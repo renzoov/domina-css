@@ -24,6 +24,25 @@ const opciones: Tipo = ({ r, d, bien, mal }) => {
   };
 };
 
+/** Se tocan de lo más antiguo a lo más nuevo. Cada acierto enseña su fecha. */
+const ordenar: Tipo = ({ r, bien, mal }) => {
+  const ops = todos<HTMLButtonElement>('.pr-ord button', r), nota = uno('.pr-n', r);
+  let n = 0;
+  const pon = (b: HTMLButtonElement) => { b.disabled = true; b.className = 'si'; };
+  ops.forEach((b) => { b.onclick = () => {
+    if (+b.dataset.k! !== n) { b.classList.add('mal'); return mal(); }
+    ops.forEach((x) => x.classList.remove('mal'));
+    pon(b);
+    if (++n === ops.length) return bien();
+    nota.className = 'pr-n';
+    nota.innerHTML = `<b>Bien.</b> <span>Ahora, lo que vino después. Van ${n} de ${ops.length}.</span>`;
+  }; });
+  return {
+    cierra() { n = ops.length; ops.forEach((b) => { pon(b); b.style.order = b.dataset.k!; }); },
+    reinicia() { n = 0; ops.forEach((b) => { b.disabled = false; b.className = ''; b.style.order = ''; }); },
+  };
+};
+
 const cascada: Tipo = ({ r, d, bien, mal }) => {
   const reglas = todos<HTMLButtonElement>('[data-regla]', r), razones = todos<HTMLButtonElement>('[data-razon]', r), ok = reglas[d.gana], okR = razones.find((b) => b.dataset.razon === d.porque)!;
   const acierta = () => { reglas.forEach((b) => { b.disabled = true; b.classList.remove('mal'); }); ok.classList.add('si'); };
@@ -95,7 +114,7 @@ const taller: Tipo = ({ r, d, bien, mal, hecho }) => {
     reinicia() { boton.disabled = false; fallos = 0; ed?.poner(d.inicio); },
   };
 };
-const TIPOS: Record<string, Tipo> = { opciones, cascada, caza, iguala: taller, detective: taller };
+const TIPOS: Record<string, Tipo> = { opciones, ordenar, cascada, caza, iguala: taller, detective: taller };
 
 function practica(caja: HTMLElement) {
   const leccion = caja.dataset.practica!, retos = todos('[data-ej]', caja), pasos = todos<HTMLButtonElement>('.pr-pasos button', caja), cuenta = uno('[data-cuenta]', caja);

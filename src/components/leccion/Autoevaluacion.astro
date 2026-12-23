@@ -1,0 +1,28 @@
+---
+// Preguntas antes del Reto. Si fallas, te lleva a la lección que conviene repasar.
+import { todas } from '../../datos/temario';
+import { enLinea } from '../../util/resaltar';
+interface Props { preguntas: { t: string; opciones: string[]; correcta: number; /** Id de la lección que lo explica */ repasa: string }[] }
+const preguntas = Astro.props.preguntas.map((p) => {
+  const l = todas.find((x) => x.leccion.id === p.repasa)?.leccion;
+  if (!l?.publicada) throw new Error(`Autoevaluación: la lección «${p.repasa}» no está publicada`);
+  return { ...p, l };
+});
+---
+<div class="panel auto">{preguntas.map((p, i) => (
+  <fieldset data-auto={p.correcta}>
+    <legend><span set:html={`${i + 1}. ${enLinea(p.t)}`} /></legend>
+    <div class="au-o">{p.opciones.map((o) => <button type="button" set:html={enLinea(o)} />)}</div>
+    <p role="status"><b></b> <a href={p.l.url} hidden>Repasa: <Fragment set:html={enLinea(p.l.titulo)} /></a></p>
+  </fieldset>
+))}</div>
+<style>
+  .auto{padding:22px;display:grid;gap:24px}fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:10px;font-weight:700}.au-o{display:flex;flex-wrap:wrap;gap:8px}.au-o button{min-height:46px;padding:8px 18px;border:2px solid var(--borde);border-radius:22px;background:var(--sup);text-align:left}.au-o button:not(:disabled):hover{border-color:var(--a1)}.au-o .si{border-color:var(--a3);background:#6ff5e233}.au-o .mal{border-color:#ff8f8f;background:#ff646433}.auto p{margin-top:8px}.auto p b{color:var(--a2)}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-auto]').forEach((f) => {
+    const bs = todos<HTMLButtonElement>('button', f), ok = +f.dataset.auto!;
+    bs.forEach((b, i) => { b.onclick = () => { bs.forEach((x, k) => { x.disabled = true; x.classList.toggle('si', k === ok); }); if (i !== ok) b.classList.add('mal'); uno('p b', f).textContent = i === ok ? 'Correcto.' : 'No es esa.'; uno('a', f).hidden = i === ok; }; });
+  });
+</script>

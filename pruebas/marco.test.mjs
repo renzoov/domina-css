@@ -23,8 +23,27 @@ for (const nombre of NAVEGADORES) {
     after(() => nav.close());
     const css = '.cuadro [data-editor=css] .cm-content';
     const respuesta = () => pag.textContent('.cuadro [data-gana]');
-    const espera = (texto, donde = '.cuadro [data-gana]') => pag.waitForFunction(([d, t]) => document.querySelector(d).textContent.includes(t), [donde, texto], { timeout: 5000 });
+    const espera = (texto, donde = '.cuadro [data-gana]') => pag.waitForFunction(([d, t]) => document.querySelector(d).textContent.includes(t), [donde, texto], { timeout: 5000, polling: 50 });
     const dentro = async () => (await pag.$('.cuadro iframe')).contentFrame();
+
+    test('espera a que el marco esté dibujado antes de responder', async () => {
+      const p = await nav.newPage();
+      await p.goto(base + RUTAS[1]);
+      await p.locator('.cuadro').scrollIntoViewIfNeeded();
+      await p.waitForFunction(() => document.querySelector('.cuadro[data-listo] li.gana'), null, { polling: 50 });
+      await p.evaluate(async () => {
+        const c = document.querySelector('.cuadro'), f = c.querySelector('iframe');
+        f.style.display = 'none';
+        await new Promise((r) => setTimeout(r, 200));
+        c.querySelector('[data-gana]').textContent = '';
+        c.querySelector('[data-propiedad]').dispatchEvent(new Event('change'));
+        await new Promise((r) => setTimeout(r, 400));
+        f.style.display = '';
+      });
+      await p.waitForFunction(() => document.querySelector('.cuadro [data-gana] li'), null, { polling: 50, timeout: 6000 });
+      assert.match(await p.textContent('.cuadro [data-gana]'), /rgb\(255, 215, 0\)/);
+      await p.close();
+    });
 
     test('explica quién gana al escribir', async () => {
       await espera('rgb(255, 215, 0)');

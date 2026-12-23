@@ -1,0 +1,94 @@
+---
+minutos: 7
+pregunta: 'El primer borrador de CSS no elegía a un ganador: hacía la media entre lo que pedías tú y lo que pedía la página. ¿Funcionaría?'
+resumen: La propuesta que Håkon Wium Lie publicó el 10 de octubre de 1994, cómo repartía la influencia entre lector y autor, y qué ideas siguen vivas hoy.
+ejercicios:
+  - id: media
+    tipo: opciones
+    enunciado: 'Con las reglas de 1994, el lector pide 40 px con el **50%** de influencia y el autor pide 20 px con el resto. ¿De qué tamaño sale?'
+    opciones: ['20 px', '30 px', '40 px', '60 px']
+    correcta: 1
+    bien: 'La mitad de 40 más la mitad de 20: 20 + 10.'
+    mal: 'No gana ninguno: se hace la media según la influencia de cada uno.'
+  - id: queda
+    tipo: opciones
+    enunciado: 'El borrador decía que daba igual el orden de dos líneas, porque la más **específica** se imponía a la más general. ¿Qué pasa hoy en CSS?'
+    opciones: ['Sigue igual: lo específico gana, esté donde esté', 'Gana siempre la que va al final', 'Se hace la media entre las dos', 'Gana siempre la que va primero']
+    correcta: 0
+    bien: 'Esa idea ya estaba en 1994. Hoy se llama **especificidad**, y el orden solo desempata.'
+    mal: 'Recuerda la lección de la cascada: ¿qué se compara antes, la especificidad o el orden?'
+  - id: no
+    tipo: opciones
+    enunciado: '¿Cuál de estas ideas de 1994 **no** llegó a CSS?'
+    opciones: ['Enlazar la hoja con `<link>`', 'Varias hojas para una misma página', 'Un porcentaje de influencia en cada línea', 'Estilos distintos para papel y pantalla']
+    correcta: 2
+    bien: 'Los porcentajes desaparecieron. En su lugar, un solo ganador.'
+    mal: 'Esa sí la usamos todavía. Busca la que hacía medias.'
+---
+import Nombre from '../../../components/Nombre.astro';
+import Mezcla from '../../../components/historia/Mezcla.astro';
+
+## Míralo
+
+Mueve la influencia. El lector quiere letra grande, azul y Georgia. El autor la quiere pequeña, roja y Helvetica.
+
+<Mezcla />
+
+El tamaño y el color se mezclan bien. La letra no: **entre dos letras no hay un punto medio**. El borrador lo reconocía y dejaba la pregunta abierta.
+
+## La historia
+
+<p class="autor"><Nombre texto="Håkon Wium Lie" /></p>
+
+En 1994, Håkon Wium Lie trabajaba en el CERN, donde nació la web. Antes había trabajado en periódicos personalizados en el Media Lab del MIT, y veía un hueco: no había forma de describir en una página algo parecido al diseño de un periódico.
+
+El **10 de octubre de 1994** publicó el primer borrador: *Cascading HTML style sheets*. Tres días después se anunció la primera beta del navegador de Netscape, con etiquetas nuevas de aspecto como `<center>`. Eran dos caminos opuestos, en la misma semana.
+
+Dave Raggett, el principal arquitecto de HTML 3.0, lo había animado a publicarlo antes de la conferencia de Chicago de noviembre. Allí la propuesta dio mucho que hablar. A unos les parecía raro equilibrar al autor con el lector. A otros les parecía **demasiado simple**: creían que hacía falta un lenguaje de programación completo.
+
+### Así se escribía
+
+El borrador no tenía llaves ni punto y coma:
+
+<div class="compara">
+<div class="co-l co-1">
+
+**1994**
+
+```html
+h1.font.size = 24pt 100%
+h2.font.size = 20pt 40%
+```
+
+</div>
+<div class="co-l co-2">
+
+**Hoy**
+
+```css
+h1 { font-size: 24pt; }
+h2 { font-size: 20pt; }
+```
+
+</div>
+</div>
+
+El porcentaje era la influencia que pedía esa línea. Desapareció, pero lo demás te va a sonar: un elemento, una propiedad y un valor. También estaban ya las hojas enlazadas con `<link>`, los estilos según el tamaño de la pantalla y la regla de que **lo específico gana a lo general**.
+
+<Fuentes fuentes={[
+  { t: 'Håkon W. Lie: Cascading HTML style sheets, a proposal (10 de octubre de 1994)', url: 'https://www.w3.org/People/howcome/p/cascade.html' },
+  { t: 'Bert Bos (W3C): A brief history of CSS until 2016', url: 'https://www.w3.org/Style/CSS20/history.html' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- Håkon Wium Lie publicó la propuesta el **10 de octubre de 1994**.
+- Repartía la influencia entre quien lee y quien escribe.
+- Las medias se abandonaron: hoy gana una sola regla.
+- `<link>`, las hojas múltiples y la especificidad ya estaban ahí.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: '10 oct', t: 'Primer borrador' }, { cuando: '13 oct', t: 'Beta de Netscape' }, { cuando: 'Nov', t: 'Se presenta en Chicago' }]} />
+
+</Resumen>

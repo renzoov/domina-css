@@ -1,0 +1,85 @@
+---
+minutos: 6
+pregunta: 'Acabas de leer sobre una propiedad nueva. ¿Cómo sabes si ya la puedes usar en tu página?'
+resumen: Cómo llega una novedad de CSS a los navegadores, qué significan los estados de Baseline y cómo decidir si ya puedes usar una propiedad.
+ejercicios:
+  - id: estado
+    tipo: opciones
+    enunciado: 'Una propiedad funciona desde hace **un año** en Chrome, Edge, Firefox y Safari. ¿En qué estado está?'
+    opciones: ['Disponibilidad limitada', 'Recién disponible', 'Ampliamente disponible']
+    correcta: 1
+    bien: 'Está en todos, pero aún no han pasado 30 meses.'
+    mal: 'Cuenta los meses desde que llegó al último de los navegadores.'
+  - id: falta
+    tipo: opciones
+    enunciado: 'Otra lleva **cuatro años** en Chrome y en Firefox, pero no está en Safari. ¿Y esta?'
+    opciones: ['Disponibilidad limitada', 'Recién disponible', 'Ampliamente disponible']
+    correcta: 0
+    bien: 'La cuenta empieza cuando llega al último. Todavía no ha empezado.'
+    mal: 'No importa cuánto tiempo lleve en algunos: tiene que estar en todos.'
+  - id: decide
+    tipo: opciones
+    enunciado: 'Quieres usar una mejora visual **recién disponible**. ¿Qué es lo más sensato?'
+    opciones: ['Esperar siempre 30 meses', 'Usarla, si la página sigue sirviendo sin ella', 'Pedirle a la gente que cambie de navegador']
+    correcta: 1
+    bien: 'El navegador que no la entienda la ignora. Si lo demás funciona, nadie pierde nada.'
+    mal: 'Recuerda qué hace un navegador con el CSS que no entiende.'
+---
+import Llegada from '../../../components/historia/Llegada.astro';
+
+## Míralo
+
+Mueve la fecha y mira cómo se van encendiendo las novedades. Son datos reales, los mismos que usan las guías para desarrolladores.
+
+<Llegada />
+
+## La idea
+
+Una novedad recorre siempre un camino parecido:
+
+1. **Se propone y se discute** en el grupo de trabajo de CSS, a la vista de todos.
+2. **Los navegadores la prueban**, cada uno a su ritmo.
+3. **Llega al último** de los grandes. Ahí empieza a contar el reloj.
+
+Para no tener que mirar navegador por navegador existe **Baseline**, un acuerdo sobre cuándo algo se considera listo. Cuenta estos navegadores: Chrome, Edge, Firefox y Safari, en computadora y en teléfono.
+
+- **Disponibilidad limitada:** falta en alguno.
+- **Recién disponible** (*newly available*): funciona en todos.
+- **Ampliamente disponible** (*widely available*): han pasado 30 meses desde entonces. Casi todo el mundo ya actualizó.
+
+En este curso verás una etiqueta al principio de muchas lecciones, con el año en que esa propiedad llegó a todos.
+
+## ¿Puedo usarla ya?
+
+- Si está **ampliamente disponible**, sí.
+- Si está **recién disponible**, piensa qué verá quien no actualizó. Si la página se sigue leyendo y usando, adelante.
+- Si es **limitada**, solo como un extra que nadie eche de menos.
+
+CSS ayuda: el navegador **ignora lo que no entiende** y sigue con lo demás.
+
+```css
+.tarjeta {
+  background: #ffcf5c;
+  background: linear-gradient(in oklch, gold, coral);
+}
+```
+
+Quien no conozca la segunda línea se queda con la primera.
+
+<Fuentes fuentes={[
+  { t: 'web.dev: Baseline', url: 'https://web.dev/baseline' },
+  { t: 'Datos de web-features, del grupo WebDX del W3C', url: 'https://github.com/web-platform-dx/web-features' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- CSS crece propiedad a propiedad, no por versiones.
+- **Baseline** dice si algo ya está en todos los navegadores.
+- A los 30 meses pasa a ser ampliamente disponible.
+- Lo que un navegador no entiende, lo ignora.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: 'Antes', t: 'Limitada: falta en alguno' }, { cuando: 'Día 0', t: 'Recién disponible' }, { cuando: '30 m', t: 'Ampliamente disponible' }]} />
+
+</Resumen>

@@ -1,0 +1,97 @@
+---
+minutos: 7
+pregunta: 'Hubo cerca de una docena de lenguajes de estilos para la web. ¿Qué tenía este para que lo llamaran «en cascada»?'
+resumen: Quién es Bert Bos, cómo se unió a Håkon Wium Lie para crear CSS y qué significa de verdad la cascada, con las hojas del navegador, del lector y del autor.
+ejercicios:
+  - id: nombre
+    tipo: opciones
+    enunciado: '¿Por qué se llama «en cascada»?'
+    opciones: ['Porque las páginas se leen de arriba abajo', 'Porque combina hojas de varios orígenes en un orden', 'Porque una regla ocupa varias líneas', 'Porque los elementos van uno debajo de otro']
+    correcta: 1
+    bien: 'Navegador, lector y autor: sus hojas se juntan, y hay un orden para resolver los choques.'
+    mal: 'No habla de cómo se ve la página, sino de dónde vienen sus estilos.'
+  - id: hache
+    tipo: opciones
+    enunciado: 'La propuesta se llamaba «Cascading **HTML** Style Sheets». ¿Por qué se quitó HTML del nombre?'
+    opciones: ['Para que las siglas fueran más cortas', 'Porque HTML iba a desaparecer', 'Para que sirviera también con otros lenguajes de marcas']
+    correcta: 2
+    bien: 'Era una de las ideas de Argo, el navegador de Bert Bos.'
+    mal: 'Piensa en qué hacía distinto el lenguaje de Argo.'
+  - id: ultimo
+    tipo: opciones
+    enunciado: 'Hoy, un lector y un autor ponen `!important` a la misma propiedad. ¿Quién gana?'
+    opciones: ['El autor', 'El lector', 'El que cargue más tarde']
+    correcta: 1
+    bien: 'Con `!important` el orden se invierte, para que quien lee tenga la última palabra.'
+    mal: 'Vuelve al control de arriba. ¿Para quién se pensó esa última palabra?'
+---
+import Nombre from '../../../components/Nombre.astro';
+import Caida from '../../../components/historia/Caida.astro';
+
+## Míralo
+
+Una página casi nunca tiene una sola hoja de estilos. Tiene tres orígenes, y sus reglas caen al mismo sitio:
+
+<Caida />
+
+Si dos piden lo mismo, gana la de más abajo. Con una excepción.
+
+## Pruébalo
+
+El autor puso letra pequeña. Quien lee necesita letra grande.
+
+<Prueba
+  titulo="La regla de quien lee"
+  html={`<p class="texto">Pan recién hecho y café de altura.</p>`}
+  css={`/* Hoja de quien lee */
+.texto {
+font-size: 28px{{v}};
+}
+/* Hoja de quien escribe */
+.texto {
+font-size: 13px;
+}`}
+  opciones={[
+    { v: '', t: 'Normal', dice: 'Gana quien escribe la página: su hoja va después.' },
+    { v: ' !important', t: 'Con !important', dice: 'Gana quien lee. Para esto se inventó `!important`: para que una persona pueda leer.' },
+  ]}
+  describe="Un párrafo que cambia de tamaño según qué regla gane"
+/>
+
+Aquí las dos hojas van juntas para poder dibujarlas. En la realidad, la del lector vive en su navegador.
+
+## La historia
+
+<p class="autor"><Nombre texto="Bert Bos" /></p>
+
+Bert Bos estudió matemáticas en Groninga, en los Países Bajos, y estaba creando **Argo**, un navegador muy personalizable para investigadores de humanidades. Argo tenía su propio lenguaje de estilos. Bert fue uno de los que respondió al borrador de Håkon, y decidieron unir fuerzas.
+
+De Argo vino una idea que cambió el nombre: su lenguaje servía para otros lenguajes de marcas, no solo para HTML. Por eso se quitó «HTML» del título, y quedó **CSS**.
+
+Había alrededor de otras diez propuestas. Lo que distinguía a esta era aceptar que, en la web, el aspecto no lo decide una sola persona: hay que **combinar** los deseos del autor, los del lector y lo que puede hacer cada pantalla. Esa combinación es la cascada.
+
+En abril de 1995, en la conferencia de Darmstadt, Håkon y Bert **se vieron en persona por primera vez**. El debate fue político: ¿quién manda, el autor o el lector? Ellos defendían que la última palabra debía ser de quien lee.
+
+### Una curiosidad
+
+En CSS1, de 1996, si los dos usaban `!important` ganaba el autor. CSS2 le dio la vuelta en 1998, y así sigue: gana el lector.
+
+<Fuentes fuentes={[
+  { t: 'Bert Bos (W3C): A brief history of CSS until 2016', url: 'https://www.w3.org/Style/CSS20/history.html' },
+  { t: 'Página personal de Bert Bos', url: 'https://www.w3.org/People/Bos/' },
+  { t: 'W3C: CSS1, diciembre de 1996 (apartado 3.1)', url: 'https://www.w3.org/TR/REC-CSS1-961217' },
+  { t: 'W3C: CSS2, la cascada (apartado 6.4.2)', url: 'https://www.w3.org/TR/1998/REC-CSS2-19980512/cascade.html' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- **Håkon Wium Lie y Bert Bos** crearon CSS juntos.
+- «En cascada» quiere decir que combina hojas de varios orígenes.
+- Normalmente manda el autor sobre el lector.
+- Con `!important`, la última palabra es de quien lee.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: '1994', t: 'Bert responde al borrador' }, { cuando: '1995', t: 'Se conocen en Darmstadt' }, { cuando: '1996', t: 'CSS1, firmado por los dos' }]} />
+
+</Resumen>

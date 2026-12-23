@@ -32,7 +32,9 @@ export function reproductor(caja: HTMLElement, escena: Escena) {
   };
   antes.onclick = () => { para(); ir(Math.max(0, paso - 1)); };
   sigue.onclick = () => { para(); ir(Math.min(escena.pasos - 1, paso + 1)); };
-  const listo = new Promise<void>((bien) => alAcercarse(caja, async () => { motor = (await import('gsap')).gsap; ir(paso, false); todos<HTMLButtonElement>('[data-m]', caja)[1].disabled = false; bien(); }));
+  const listo = new Promise<void>((bien) => alAcercarse(caja, async () => {
+    try { motor = (await import('gsap')).gsap; } catch { sigue.disabled = true; texto.textContent = 'No se pudo cargar la animación. Revisa tu conexión y recarga la página.'; return; }
+    ir(paso, false); todos<HTMLButtonElement>('[data-m]', caja)[1].disabled = false; bien(); }));
   /** Vuelve a dibujar el paso actual con datos nuevos, o empieza de cero. */
   return { listo, repinta: (desdeCero = false) => { if (desdeCero) para(); if (motor) ir(desdeCero ? 0 : Math.min(paso, escena.pasos - 1)); } };
 }

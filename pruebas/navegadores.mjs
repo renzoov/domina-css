@@ -18,3 +18,19 @@ export async function escribir(editor, texto) {
   }
   throw new Error('El editor no aceptó el texto');
 }
+
+/** Si una prueba se atasca, cuenta si la página recibía fotogramas y si el botón se movía. */
+export async function contarAtasco(p, error) {
+  const estado = await Promise.race([
+    p.evaluate(() => new Promise((bien) => {
+      let fotogramas = 0;
+      const sitios = new Set(), boton = document.querySelector('[data-ej]:not([hidden]) .pr-sig');
+      const paso = () => { fotogramas++; const r = boton.getBoundingClientRect(); sitios.add(`${r.y},${r.height}`); requestAnimationFrame(paso); };
+      requestAnimationFrame(paso);
+      setTimeout(() => bien({ fotogramas, sitios: [...sitios].slice(0, 5), visible: document.visibilityState }), 1500);
+    })),
+    new Promise((bien) => { setTimeout(() => bien('la página no responde'), 5000); }),
+  ]).catch(String);
+  error.message += `\nEstado de la página: ${JSON.stringify(estado)}`;
+  throw error;
+}

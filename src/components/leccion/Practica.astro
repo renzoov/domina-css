@@ -4,7 +4,7 @@ import { enLinea, resaltarCss, resaltarHtml } from '../../util/resaltar';
 import Muestra from './Muestra.astro';
 interface Props { leccion: string; ejercicios: Ejercicio[] }
 const { leccion, ejercicios } = Astro.props;
-const NOMBRE = { opciones: 'Elige la respuesta', cascada: 'Sé la cascada', caza: 'Caza el selector', iguala: 'Iguala el diseño', detective: 'Detective' };
+const NOMBRE = { opciones: 'Elige la respuesta', cascada: 'Sé la cascada', caza: 'Caza el selector', iguala: 'Iguala el diseño', detective: 'Detective', ordenar: 'Ordena los hechos' };
 // Mezcla fija: igual en cada compilación, y nunca en el orden original
 const mezcla = <T,>(xs: T[], semilla: string) => {
   let s = [...semilla].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -13,7 +13,7 @@ const mezcla = <T,>(xs: T[], semilla: string) => {
   if (r.every((e, i) => e.k === i)) r.push(r.shift()!);
   return r;
 };
-const datos = (e: Ejercicio) => (e.tipo === 'caza' ? { html: e.html, css: e.css, solucion: e.solucion } : e.tipo === 'iguala' || e.tipo === 'detective' ? { html: e.html, base: e.base, inicio: e.inicio, solucion: e.solucion, elementos: e.elementos, propiedades: e.propiedades, prohibe: e.prohibe && { patron: e.prohibe.patron, mensaje: enLinea(e.prohibe.mensaje) } } : e.tipo === 'cascada' ? { gana: e.gana, porque: e.porque } : { correcta: e.correcta });
+const datos = (e: Ejercicio) => (e.tipo === 'caza' ? { html: e.html, css: e.css, solucion: e.solucion } : e.tipo === 'iguala' || e.tipo === 'detective' ? { html: e.html, base: e.base, inicio: e.inicio, solucion: e.solucion, elementos: e.elementos, propiedades: e.propiedades, prohibe: e.prohibe && { patron: e.prohibe.patron, mensaje: enLinea(e.prohibe.mensaje) } } : e.tipo === 'cascada' ? { gana: e.gana, porque: e.porque } : e.tipo === 'ordenar' ? {} : { correcta: e.correcta });
 ---
 <aside class="prac panel" aria-label="Ejercicios de la lección" data-practica={leccion}>
   <div class="pr-cab"><h2>¡A practicar!</h2><span data-cuenta aria-live="polite">0 de {ejercicios.length}</span></div>
@@ -30,6 +30,7 @@ const datos = (e: Ejercicio) => (e.tipo === 'caza' ? { html: e.html, css: e.css,
           ? <button type="button" data-k={k} set:html={enLinea(x)} />
           : <div class="pd-i"><Muestra html={e.html!} css={(e.base ?? '') + x.css} describe={x.describe} /><button type="button" data-k={k}>Opción {'ABCD'[n]}</button></div>)}</div>
       </>}
+      {e.tipo === 'ordenar' && <div class="pr-ops pr-ord">{mezcla(e.hechos, e.id + leccion).map(({ x, k }) => <button type="button" data-k={k}><b>{x.cuando}</b><span set:html={enLinea(x.t)} /></button>)}</div>}
       {e.tipo === 'cascada' && <>
         <pre class="cod"><code set:html={resaltarHtml(e.html)} /></pre>
         <fieldset class="pr-reg"><legend>¿Qué regla gana?</legend>{e.reglas.map((r, k) => <button type="button" data-regla={k} aria-pressed="false"><code set:html={resaltarCss(r)} /></button>)}</fieldset>

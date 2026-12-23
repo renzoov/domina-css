@@ -1,0 +1,93 @@
+---
+minutos: 8
+pregunta: 'El mismo `width: 200px`, en dos navegadores de 1999, daba dos cajas de distinto tamaño. ¿Quién tenía razón?'
+resumen: Cómo Microsoft y Netscape llevaron CSS a sus navegadores, por qué el ancho de una caja no medía lo mismo en todos y cómo se arregló sin romper la web.
+ejercicios:
+  - id: ancho
+    tipo: opciones
+    enunciado: 'Una caja con `width: 100px`, relleno de 10 px y borde de 5 px por lado. ¿Cuánto mide de borde a borde según el estándar de CSS1?'
+    opciones: ['100 px', '115 px', '130 px', '150 px']
+    correcta: 2
+    bien: '100 + 20 de relleno + 10 de borde. Internet Explorer la dibujaba de 100.'
+    mal: 'En el estándar, `width` mide solo el contenido. El relleno y el borde van por los dos lados.'
+  - id: doctype
+    tipo: opciones
+    enunciado: '¿Qué pasa si a tu página le falta `<!DOCTYPE html>`?'
+    opciones: ['No se abre', 'El navegador usa el modo antiguo, con rarezas de los 90', 'No se carga el CSS', 'Nada: ya no sirve para nada']
+    correcta: 1
+    bien: 'Se llama *quirks mode*, y sigue existiendo para no romper páginas antiguas.'
+    mal: 'La página se ve, pero el navegador cree que es de otra época.'
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Ordena la batalla, **de lo más antiguo a lo más nuevo**.'
+    hechos:
+      - { t: 'Internet Explorer 3, el primer navegador comercial con CSS', cuando: 'Agosto de 1996' }
+      - { t: 'CSS1 pasa a ser recomendación del W3C', cuando: 'Diciembre de 1996' }
+      - { t: 'La *prueba del ácido* pone en evidencia a los navegadores', cuando: 'Octubre de 1998' }
+      - { t: 'Internet Explorer 5 para Mac estrena el cambio de modo con el doctype', cuando: '2000' }
+    bien: 'Fíjate en el principio: Internet Explorer se adelantó al propio estándar.'
+    mal: 'Ese vino después. Una pista: el primer navegador llegó antes que el estándar.'
+---
+
+## Míralo
+
+El mismo CSS, interpretado de las dos maneras que convivían en los 90:
+
+<Compara
+  html={`<div class="caja">Café Luna</div>`}
+  base={`.caja{background:#ffe083;border-color:#0b7a6b!important;font-weight:700}`}
+  mide=".caja"
+  lados={[
+    { titulo: 'Internet Explorer', css: `.caja {\nwidth: 150px;\npadding: 20px;\nborder: 5px solid;\n/* así lo calculaba */\nbox-sizing: border-box;\n}`, describe: 'Una caja de 150 píxeles de borde a borde' },
+    { titulo: 'El estándar', css: `.caja {\nwidth: 150px;\npadding: 20px;\nborder: 5px solid;\n}`, describe: 'La misma caja, de 200 píxeles de borde a borde' },
+  ]}
+/>
+
+50 píxeles de diferencia bastan para que una columna no quepa y caiga debajo de la otra.
+
+## La historia
+
+<Hitos hitos={[
+  { cuando: 'Ago 1996', t: '**Internet Explorer 3** es el primer navegador comercial con CSS. Sale antes de que el estándar esté terminado.' },
+  { cuando: 'Dic 1996', t: 'El W3C publica **CSS1** como recomendación.' },
+  { cuando: '1997', t: '**Netscape 4** añade CSS a toda prisa. Muchas propiedades no se podían usar.' },
+  { cuando: 'Oct 1998', t: 'Todd Fahrner crea la **prueba del ácido**: una página que solo sale bien si el navegador cumple.' },
+  { cuando: 'Nov 1998', t: 'El Web Standards Project publica los diez peores fallos de CSS de Internet Explorer. Ese mes, **Opera 3.5** llega con casi todo CSS1.' },
+  { cuando: '2000', t: '**Internet Explorer 5 para Mac** estrena la solución: el cambio de modo.' },
+]} />
+
+Netscape desconfiaba de las hojas de estilo. Por dentro traducía el CSS a JavaScript, y hasta propuso su propia alternativa, las hojas de estilo en JavaScript. No prosperó.
+
+Microsoft dio su apoyo a CSS muy pronto, pero se adelantó al estándar y calculó el ancho a su manera. Cuando se vio el problema, ya había millones de páginas hechas para ese cálculo. **Corregirlo las rompía; no corregirlo rompía las nuevas.**
+
+### La salida
+
+La solución fue mirar la primera línea del HTML. Si la página empezaba con un doctype moderno, el navegador aplicaba el estándar. Si no, la trataba como antigua. Por eso, todavía hoy, tus páginas empiezan así:
+
+```html
+<!DOCTYPE html>
+```
+
+### ¿Quién tenía razón?
+
+El estándar mandaba, pero la forma de Internet Explorer resultaba más cómoda. Tanto que CSS la incorporó después como opción: es `box-sizing: border-box`, y hoy casi todo el mundo la usa. La verás a fondo en la lección 5.1.
+
+<Fuentes fuentes={[
+  { t: 'Bert Bos (W3C): A brief history of CSS until 2016', url: 'https://www.w3.org/Style/CSS20/history.html' },
+  { t: 'Computerworld: Browser war stories, how CSS was saved', url: 'https://www.computerworld.com/article/1513099/browser-war-stories-how-css-was-saved.html' },
+  { t: 'Henri Sivonen: Activating browser modes with doctype', url: 'https://hsivonen.fi/doctype/' },
+  { t: 'CSS-Tricks: A look back at the history of CSS', url: 'https://css-tricks.com/look-back-history-css/' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- Internet Explorer 3 trajo CSS antes de que hubiera estándar.
+- Dos formas de medir `width` partieron la web en dos.
+- El **doctype** permitió avanzar sin romper lo antiguo.
+- La forma «equivocada» volvió como `border-box`.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: '1996', t: 'IE3 y CSS1' }, { cuando: '1997', t: 'Netscape 4' }, { cuando: '1998', t: 'La prueba del ácido' }, { cuando: '2000', t: 'El cambio de modo' }]} />
+
+</Resumen>

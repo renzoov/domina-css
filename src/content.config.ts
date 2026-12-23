@@ -12,6 +12,8 @@ export const ejercicio = z.discriminatedUnion('tipo', [
   /** La regla que gana se comprueba con el motor en pruebas/lecciones.test.mjs. */
   z.object({ tipo: z.literal('cascada'), ...comun, html: z.string(), css: z.string(), elemento: z.string(), propiedad: z.string(), reglas: z.array(z.string()).min(2), gana: z.number(), porque: z.enum(Object.keys(RAZONES) as [keyof typeof RAZONES]) }),
   z.object({ tipo: z.literal('caza'), ...comun, html: z.string(), css: z.string(), solucion: z.string(), alto: z.number().default(150) }),
+  /** «hechos» va en el orden correcto; en pantalla salen mezclados. */
+  z.object({ tipo: z.literal('ordenar'), ...comun, hechos: z.array(z.object({ t: z.string(), cuando: z.string() })).min(3) }),
   z.object({ tipo: z.literal('iguala'), ...taller }),
   z.object({ tipo: z.literal('detective'), ...taller }),
 ]);
@@ -26,7 +28,7 @@ const lecciones = defineCollection({
     resumen: z.string(),
     /** Clave de web-features para la insignia Baseline */
     baseline: z.string().optional(),
-    ejercicios: z.array(ejercicio).min(3).max(4).refine((e) => new Set(e.map((x) => x.id)).size === e.length, 'Dos ejercicios con el mismo id'),
+    ejercicios: z.array(ejercicio).min(3).max(6).refine((e) => new Set(e.map((x) => x.id)).size === e.length, 'Dos ejercicios con el mismo id'),
   }),
 });
 export const collections = { lecciones };

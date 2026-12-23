@@ -1,0 +1,30 @@
+---
+// La idea de 1994: lector y autor se reparten la influencia y el navegador hace la media.
+import Muestra from '../leccion/Muestra.astro';
+---
+<div class="panel prueba" data-mezcla>
+  <Muestra html={'<h2 class="t">Café Luna</h2><p class="p">Pan recién hecho y café de altura.</p>'} css="" describe="Un título y un párrafo que cambian según quién tenga más influencia" />
+  <label><span class="pu-t"><span>Influencia del lector</span><output>40%</output></span><input type="range" min="0" max="100" step="5" value="40" /></label>
+  <div class="mz" aria-live="polite">
+    <p><b>Tamaño</b><span data-tam></span></p>
+    <p><b>Color</b><span data-col></span></p>
+    <p><b>Letra</b><span data-letra></span></p>
+  </div>
+</div>
+<style>.mz{display:grid;gap:8px}.mz p{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;padding:10px 16px;border-radius:18px;background:var(--hondo)}.mz b{color:var(--a2)}</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { mezclar } from '../../util/mezcla';
+  todos('[data-mezcla]').forEach((p) => {
+    const r = uno<HTMLInputElement>('input', p), raiz = uno('.mu-h', p).shadowRoot!;
+    const pinta = () => {
+      const m = mezclar(+r.value);
+      uno('output', p).textContent = `${r.value}%`;
+      raiz.querySelector('#r')!.textContent = `.t{font:700 ${m.tam}px/1.15 ${m.letra === 'Georgia' ? 'Georgia,serif' : 'Helvetica,Arial,sans-serif'};color:${m.color}}.p{font:${m.tam * 0.55}px/1.4 ${m.letra === 'Georgia' ? 'Georgia,serif' : 'Helvetica,Arial,sans-serif'};margin-top:6px}`;
+      uno('[data-tam]', p).innerHTML = `El lector pide 44 px y el autor 24 px. La media da <strong>${m.tam} px</strong>.`;
+      uno('[data-col]', p).innerHTML = `Azul y rojo también se mezclan: <strong>${m.color}</strong>.`;
+      uno('[data-letra]', p).innerHTML = m.empate ? 'Georgia y Helvetica empatan. <strong>¿Y ahora?</strong>' : `No hay media entre Georgia y Helvetica: gana quien influye más, <strong>${m.letra}</strong>.`;
+    };
+    r.oninput = pinta; pinta();
+  });
+</script>

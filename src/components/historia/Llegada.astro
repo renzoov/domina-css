@@ -1,0 +1,36 @@
+---
+// Cuándo llegó cada novedad a todos los navegadores. Las fechas salen de web-features al compilar.
+import { features } from 'web-features';
+const CLAVES = { flexbox: 'Flexbox', grid: 'Grid', 'cascade-layers': '`@layer`', 'container-queries': 'Container queries', has: '`:has()`', nesting: 'Anidado', subgrid: 'Subgrid', 'anchor-positioning': 'Anchor positioning' };
+const fecha = (s?: string) => s?.replace(/^\D+/, '') ?? '';
+const lista = Object.entries(CLAVES).map(([k, t]) => {
+  const f = features[k];
+  if (!f || !('status' in f)) throw new Error(`web-features no tiene «${k}»`);
+  const nueva = fecha(f.status.baseline_low_date);
+  if (!nueva) throw new Error(`«${k}» no tiene fecha de Baseline`);
+  // Pasa a «widely available» a los 30 meses, aunque esa fecha todavía no haya llegado
+  const d = new Date(`${nueva}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 30);
+  return { k, t, nueva, amplia: fecha(f.status.baseline_high_date) || d.toISOString().slice(0, 10) };
+}).sort((a, b) => a.nueva.localeCompare(b.nueva));
+const hoy = new Date(), meses = (hoy.getUTCFullYear() - 2015) * 12 + hoy.getUTCMonth();
+---
+<div class="panel prueba" data-llegada>
+  <label><span class="pu-t"><span>Viaja en el tiempo</span><output></output></span><input type="range" min="0" max={meses} value={meses} aria-label="Fecha" /></label>
+  <ul>{lista.map((x) => <li data-nueva={x.nueva} data-amplia={x.amplia}><b set:html={x.t.replace(/`(.+)`/, '<code>$1</code>')} /><span></span></li>)}</ul>
+</div>
+<style>
+  ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}ul>li{margin:0;padding:12px 16px;border:3px dashed color-mix(in srgb,var(--linea) 55%,#0000);border-radius:22px;display:grid;gap:3px;transition:background-color .3s,border-color .3s}li b{font:700 1.15rem var(--fh)}li b :global(code){background:none;color:inherit;padding:0}li span{font-size:.95rem}
+  li.nueva{border:3px solid var(--a2);background:color-mix(in srgb,var(--a2) 20%,#0000)}li.amplia{border:3px solid var(--a3);background:var(--a3);color:var(--tinta)}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-llegada]').forEach((p) => {
+    const r = uno<HTMLInputElement>('input', p), MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const pinta = () => {
+      const a = 2015 + Math.floor(+r.value / 12), m = +r.value % 12, dia = +r.value === +r.max ? new Date().toISOString().slice(0, 10) : `${a}-${String(m + 1).padStart(2, '0')}-31`;
+      uno('output', p).textContent = r.ariaValueText = `${MES[m]} de ${a}`;
+      todos('li', p).forEach((li) => { const e = li.dataset.amplia! <= dia ? 'amplia' : li.dataset.nueva! <= dia ? 'nueva' : ''; li.className = e; uno('span', li).textContent = e === 'amplia' ? 'Ampliamente disponible' : e ? 'Recién disponible' : 'Aún no está en todos'; });
+    };
+    r.oninput = pinta; pinta();
+  });
+</script>

@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { load } from 'js-yaml';
-import { NAVEGADORES, abrir, escribir, leer } from './navegadores.mjs';
+import { NAVEGADORES, abrir, contarAtasco, escribir, leer } from './navegadores.mjs';
 import { RUTAS, servir } from './servidor.mjs';
 import { repartir } from '../src/util/reparto.ts';
 
-const LECCIONES = RUTAS.slice(1, 4);
+const LECCIONES = RUTAS.filter((r) => r.split('/').length === 4);
 let web;
 before(async () => { web = await servir(); });
 after(() => web.cerrar());
@@ -21,11 +21,11 @@ for (const nombre of NAVEGADORES) {
     after(() => nav.close());
 
     for (const ruta of LECCIONES) test(`ejercicios de ${ruta.split('/').pop()}`, async () => {
-      const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(), errores = [];
+      const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), errores = [];
       p.on('pageerror', (e) => errores.push(String(e)));
       await p.goto(web.base + ruta);
       const n = await p.locator('[data-ej]').count();
-      for (let i = 0; i < n; i++) {
+      const resuelve = async (i) => {
         const r = p.locator('[data-ej]').nth(i), d = JSON.parse(await r.getAttribute('data-datos')), tipo = await r.getAttribute('data-tipo'), nota = r.locator('.pr-n');
         await r.waitFor();
         const dice = (t) => nota.filter({ hasText: t }).waitFor({ timeout: 6000 });
@@ -34,6 +34,11 @@ for (const nombre of NAVEGADORES) {
           await r.locator(`[data-k="${(d.correcta + 1) % 3}"]`).click();
           await dice('Todavía no');
           await r.locator(`[data-k="${d.correcta}"]`).click();
+        } else if (tipo === 'ordenar') {
+          const total = await r.locator('[data-k]').count();
+          await r.locator('[data-k="1"]').click();
+          await dice('Todavía no');
+          for (let k = 0; k < total; k++) await r.locator(`[data-k="${k}"]`).click();
         } else if (tipo === 'cascada') {
           await r.locator(`[data-regla="${d.gana ? 0 : 1}"]`).click();
           await dice('Todavía no');
@@ -57,7 +62,8 @@ for (const nombre of NAVEGADORES) {
         }
         await dice('Correcto');
         await r.locator('.pr-sig').click();
-      }
+      };
+      for (let i = 0; i < n; i++) await resuelve(i).catch((e) => contarAtasco(p, e));
       assert.ok(await p.locator('[data-leida]').isChecked(), 'al terminar la práctica, la lección queda leída');
       await p.reload();
       await p.waitForFunction(() => document.querySelector('.les .hecha'));

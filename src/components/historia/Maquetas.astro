@@ -1,0 +1,52 @@
+---
+// El mismo diseño de dos columnas con las cuatro técnicas. El código que se enseña es el que se dibuja.
+import Pestanas from '../leccion/Pestanas.astro';
+const caja = '.pagina{font:15px/1.4 system-ui;color:#1b1b1f;width:100%}.cabeza,.menu,.contenido,.pie{padding:10px;box-sizing:border-box}.cabeza{background:#ffb3a0}.menu{background:#ffe083}.contenido{background:#cfe6ff}.pie{background:#93efe1}';
+const largo = 'Pan recién hecho cada mañana, café de altura y una mesa junto a la ventana para quedarse un rato.';
+const html = `<div class="pagina"><div class="cabeza">Café Luna</div><div class="medio"><div class="menu">Menú</div><div class="contenido">${largo}</div></div><div class="pie">Pie</div></div>`;
+const tabla = `<table width="100%" cellpadding="10" cellspacing="0">
+  <tr>
+    <td colspan="2" bgcolor="#ffb3a0">Café Luna</td>
+  </tr>
+  <tr>
+    <td width="30%" bgcolor="#ffe083" valign="top">Menú</td>
+    <td bgcolor="#cfe6ff">${largo}</td>
+  </tr>
+  <tr>
+    <td colspan="2" bgcolor="#93efe1">Pie</td>
+  </tr>
+</table>`;
+const floats = `.menu {
+  float: left;
+  width: 30%;
+}
+.contenido {
+  margin-left: 30%;
+}
+.pie {
+  clear: both;
+}`;
+const flex = `.medio {
+  display: flex;
+}
+.menu {
+  width: 30%;
+}
+.contenido {
+  flex: 1;
+}`;
+const grid = `.pagina {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+}
+.cabeza, .pie {
+  grid-column: 1 / -1;
+}`;
+const vistas = [
+  { v: 'Tablas', html: tabla, base: 'table{font:15px/1.4 system-ui;color:#1b1b1f}', css: '', codigo: tabla.replace(largo, 'Pan recién hecho…'), lenguaje: 'html' as const, dice: 'El diseño vive en el HTML. Para mover el menú a la derecha hay que reescribir cada página.', describe: 'Dos columnas hechas con una tabla' },
+  { v: 'Floats', html, base: caja, css: floats, codigo: floats, dice: 'El HTML queda limpio, pero `float` se pensó para rodear imágenes con texto. Mira debajo del menú: su columna no llega hasta abajo.', describe: 'Dos columnas con float. La columna del menú termina antes que la del contenido y deja un hueco' },
+  { v: 'Flexbox', html, base: caja, css: flex, codigo: flex, dice: 'Hecho para repartir espacio en una dirección. Las dos columnas miden lo mismo de alto sin pedirlo.', describe: 'Dos columnas con flexbox, de la misma altura' },
+  { v: 'Grid', html, base: caja, css: grid + '.medio{display:contents}', codigo: grid, dice: 'Filas y columnas a la vez: la página entera es una cuadrícula.', describe: 'Página completa hecha con una cuadrícula de dos columnas' },
+];
+---
+<Pestanas titulo="El mismo diseño, cuatro formas" {vistas} />

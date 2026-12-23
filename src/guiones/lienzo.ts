@@ -81,8 +81,11 @@ function molde(x: Pincel, texto: string, w: number, h: number, color: string) {
   x.fillText(texto, w / 2, h / 2 + (alto * s) / 2);
 }
 
+const SIGNOS = ['{', '}', ':', ';', '#', '.', '&', '>', '*', '@', '%', '( )', '~', '+'];
 export function anio(c: HTMLCanvasElement) {
-  const burbujas = Array.from({ length: 60 }, () => [azar(), azar(), azar(0.3, 0.1), azar(9, 2)]);
+  // Burbujas con los signos de CSS, repartidas a lo ancho para que no se amontonen
+  const signos = SIGNOS.map((s, i) => ({ s, x: ((i * 5) % SIGNOS.length + azar(0.8, 0.2)) / SIGNOS.length, y: azar(), v: azar(0.11, 0.06), r: azar(1.25, 0.9) }));
+  const burbujas = Array.from({ length: 48 }, () => [azar(), azar(), azar(0.3, 0.1), azar(9, 2)]);
   const peces = Array.from({ length: 13 }, (_, i) => ({ x: azar(), y: azar(0.85, 0.3), v: azar(0.09, 0.04), s: azar(26, 14), c: ['#ff9a80', '#ffdc5a', '#ffffff', '#8fb8ff'][i % 4] }));
   lienzo(c, (x, w, h, t) => {
     molde(x, '1994', w, h, '#d5f7ff');
@@ -94,6 +97,24 @@ export function anio(c: HTMLCanvasElement) {
     x.lineWidth = 1.6;
     x.globalAlpha = 0.7;
     for (const [a, b, v, r] of burbujas) { x.beginPath(); x.arc(a * w + Math.sin(t * 2 + b * 20) * 6, h - ((b + t * v) % 1) * h, r, 0, TAU); x.stroke(); }
+    x.globalAlpha = 1;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    // En pantallas pequeñas, la mitad: el año tiene que leerse
+    for (const b of w < 600 ? signos.slice(0, 7) : signos) {
+      const sube = (b.y + t * b.v) % 1, r = b.r * Math.min(14.5, Math.max(11, w / 70)), X = r + 8 + b.x * (w - 2 * r - 16) + Math.sin(t * 1.4 + b.y * 20) * 6, Y = h - r - 2 - sube * (h - 2 * r - 4);
+      // Aparece abajo y se deshace arriba, sin cortarse en el borde
+      x.globalAlpha = Math.min(1, sube * 9, (1 - sube) * 9);
+      x.fillStyle = '#052c52c9';
+      x.strokeStyle = '#8fdcff';
+      x.lineWidth = 1.8;
+      x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fill(); x.stroke();
+      x.strokeStyle = '#ffffffc0';
+      x.beginPath(); x.arc(X, Y, r * 0.74, Math.PI * 1.08, Math.PI * 1.4); x.stroke();
+      x.fillStyle = '#ffdc5a';
+      x.font = `700 ${r * (b.s.length > 1 ? 0.8 : 1.15)}px "Red Hat Mono Variable", monospace`;
+      x.fillText(b.s, X, Y + r * 0.06);
+    }
   });
 }
 

@@ -1,0 +1,28 @@
+---
+// Varias versiones de un mismo dibujo. Todas ocupan el mismo sitio: al cambiar, la página no salta.
+import Muestra from './Muestra.astro';
+import { enLinea, resaltarCss, resaltarHtml } from '../../util/resaltar';
+interface Vista { v: string; html: string; css: string; /** CSS que no se enseña */ base?: string; codigo?: string; lenguaje?: 'css' | 'html'; dice: string; describe: string; fondo?: string }
+interface Props { titulo: string; vistas: Vista[] }
+const { titulo, vistas } = Astro.props;
+---
+<div class="panel prueba" data-pestanas>
+  <div role="group" aria-label={titulo}><p class="pu-t">{titulo}</p><div class="seg">{vistas.map((x, i) => <button type="button" aria-pressed={i ? 'false' : 'true'}>{x.v}</button>)}</div></div>
+  <div class="vistas" aria-live="polite">{vistas.map((x, i) => (
+    <div class:list={['vista-p', { on: !i }]}>
+      <Muestra html={x.html} css={(x.base ?? '') + x.css} describe={x.describe} fondo={x.fondo} />
+      <p class="pu-d" set:html={enLinea(x.dice)} />
+      {x.codigo && <pre class="cod"><code set:html={(x.lenguaje === 'html' ? resaltarHtml : resaltarCss)(x.codigo)} /></pre>}
+    </div>
+  ))}</div>
+</div>
+<style>
+  .seg button{flex:1 1 46px;padding:4px 6px}/* Cada ejemplo se reinicia por dentro con «all:initial»: hay que ocultarlo a él, no solo a su caja */.vista-p:not(.on) :global(.mu-h){visibility:hidden}.vistas{display:grid}.vista-p{grid-area:1/1;display:grid;gap:14px;align-content:start;visibility:hidden}.vista-p.on{visibility:visible}.vista-p .cod{margin:0}
+</style>
+<script>
+  import { todos } from '../../guiones/comun';
+  todos('[data-pestanas]').forEach((p) => {
+    const bs = todos<HTMLButtonElement>('.seg button', p), vs = todos('.vista-p', p);
+    bs.forEach((b, i) => { b.onclick = () => { bs.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); vs.forEach((v, k) => v.classList.toggle('on', k === i)); }; });
+  });
+</script>

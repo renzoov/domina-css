@@ -1,0 +1,80 @@
+---
+minutos: 7
+pregunta: 'En 1993, quien hacía una página no podía elegir ni el color de sus títulos. Entonces, ¿quién lo elegía?'
+resumen: Cómo era la web antes de CSS, quién decidía el aspecto de una página y por qué meter el diseño dentro del HTML salió mal.
+ejercicios:
+  - id: quien
+    tipo: opciones
+    enunciado: 'Es 1993. ¿Quién decide la letra con la que se ve una página?'
+    opciones: ['Quien la escribe', 'El navegador y, un poco, quien la lee', 'El servidor que la envía', 'Nadie: todas se veían igual']
+    correcta: 1
+    bien: 'El navegador ponía sus estilos, y Mosaic dejaba al lector cambiar algunas letras y colores.'
+    mal: 'El autor solo decía qué era cada cosa: un título, un párrafo, un enlace.'
+  - id: cuantas
+    tipo: opciones
+    enunciado: 'Un sitio tiene 50 páginas con 10 títulos cada una, y cada título lleva su propio `<font>`. ¿Cuántos cambios hacen falta para pasarlos de rojo a azul?'
+    opciones: ['1', '10', '50', '500']
+    correcta: 3
+    bien: 'Uno por título: 50 × 10. Con una hoja de estilos compartida, sería uno solo.'
+    mal: 'El color está escrito dentro de cada título, no en un solo lugar.'
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Toca los hechos **del más antiguo al más nuevo**.'
+    hechos:
+      - { t: 'Nace HTML, con la idea de separar estructura y aspecto', cuando: '1990' }
+      - { t: 'Viola, un navegador con su propio lenguaje de estilos', cuando: '1992' }
+      - { t: 'Mosaic hace popular la web', cuando: '1993' }
+      - { t: 'HTML 3.2 incluye `<font>` en el estándar', cuando: '1997' }
+    bien: 'La idea de los estilos estuvo desde el principio. Lo que faltaba era un lenguaje para todos.'
+    mal: 'Ese vino después. Busca algo anterior.'
+---
+import Epocas from '../../../components/historia/Epocas.astro';
+
+## Míralo
+
+Esta página tiene **un solo HTML**. Cambia de época: no se toca ni una etiqueta, solo el CSS.
+
+<Epocas />
+
+Es una recreación nuestra, no la copia de un sitio real. Fíjate en 1993: ahí no hay CSS. Todo lo que ves lo puso el navegador.
+
+## La historia
+
+HTML nació en 1990 con una idea clara: decir **qué es** cada cosa, no cómo se ve. Tim Berners-Lee ya podía dar estilo en su navegador, con una hoja sencilla, pero no publicó su formato: pensaba que cada navegador debía decidir la mejor forma de mostrar las páginas.
+
+En 1992, Viola llegó con su propio lenguaje de estilos. Pero el que hizo popular la web fue Mosaic, en 1993, y en esto fue un paso atrás: solo dejaba al lector cambiar algunas letras y colores.
+
+Quienes publicaban páginas se quejaban. Una de las primeras preguntas de cualquier autor era **cómo cambiar la letra y el color**. A comienzos de 1994, Marc Andreessen, uno de los programadores de Mosaic, contaba en una lista de correo que llevaba un año respondiéndoles que no se podía.
+
+### El atajo: meter el diseño en el HTML
+
+Los navegadores empezaron a inventar etiquetas de aspecto, como `<center>` y `<font>`. Funcionaba, a un precio: el diseño quedaba repetido en cada etiqueta de cada página.
+
+<Compara
+  html={`<div class="p"><b class="t">Panes</b><b class="t">Cafés</b><b class="t">Dulces</b></div>`}
+  base={`.p{display:grid;gap:6px;font:20px Georgia,serif}.t{color:#a00000}`}
+  lados={[
+    { titulo: 'Con etiquetas: tres cambios', css: `/* En el HTML, por cada título:\n<font color="#a00000" size="4">\n*/`, describe: 'Tres títulos rojos' },
+    { titulo: 'Con CSS: un cambio', css: `h2 {\ncolor: #a00000;\nfont-size: 20px;\n}`, describe: 'Los mismos tres títulos rojos' },
+  ]}
+/>
+
+Se ven igual. La diferencia aparece el día que quieres cambiarlos. Hacía falta un lugar aparte para el diseño, y de eso trata la siguiente lección.
+
+<Fuentes fuentes={[
+  { t: 'Bert Bos (W3C): A brief history of CSS until 2016', url: 'https://www.w3.org/Style/CSS20/history.html' },
+  { t: 'W3C: HTML 3.2, enero de 1997', url: 'https://www.w3.org/TR/REC-html32' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- HTML dice **qué es** cada cosa. El aspecto quedó en manos del navegador.
+- Los autores querían decidir, y no podían.
+- Las etiquetas de aspecto repetían el diseño en cada elemento.
+- Faltaba un lugar aparte para el estilo.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: '1990', t: 'HTML' }, { cuando: '1992', t: 'Viola y sus estilos' }, { cuando: '1993', t: 'Mosaic' }, { cuando: '1994', t: 'Las quejas y las etiquetas' }]} />
+
+</Resumen>

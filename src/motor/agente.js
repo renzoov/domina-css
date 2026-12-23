@@ -118,16 +118,25 @@
     },
   };
 
-  addEventListener('message', (e) => {
-    if (e.source !== parent || !ordenes[e.data?.orden]) return;
-    const { id, orden, datos } = e.data;
+  // Firefox devuelve los estilos vacíos hasta que dibuja el marco por primera vez. Se espera a tenerlos,
+  // y las órdenes se atienden de una en una para que no se adelanten.
+  const conEstilos = async () => {
+    for (let i = 0; i < 150 && !getComputedStyle(document.body).display; i++) await new Promise((bien) => { setTimeout(bien, 20); });
+  };
+  let turno = Promise.resolve();
+  const atiende = async ({ id, orden, datos }) => {
     let respuesta;
     try {
+      if (orden !== 'poner' && orden !== 'encender') await conEstilos();
       respuesta = { id, valor: ordenes[orden](datos ?? {}) ?? null };
     } catch (error) {
       respuesta = { id, error: String(error) };
     }
     parent.postMessage(respuesta, '*');
+  };
+  addEventListener('message', (e) => {
+    if (e.source !== parent || !ordenes[e.data?.orden]) return;
+    turno = turno.then(() => atiende(e.data));
   });
   parent.postMessage({ listo: true }, '*');
 })();

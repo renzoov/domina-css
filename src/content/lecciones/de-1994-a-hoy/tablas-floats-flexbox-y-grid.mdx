@@ -1,0 +1,81 @@
+---
+minutos: 8
+pregunta: 'Poner un menú al lado del contenido parece lo más básico del mundo. ¿Por qué CSS tardó unos veinte años en hacerlo bien?'
+resumen: Cómo se colocaban las columnas de una página en cada época, de las tablas a los floats, flexbox y grid, y qué problema resolvía cada técnica.
+ejercicios:
+  - id: hueco
+    tipo: opciones
+    enunciado: 'El menú va a la izquierda con `float` y es más corto que el contenido. ¿Cómo se ve?'
+    html: '<div class="m">Menú</div><div class="c">Pan recién hecho cada mañana y café de altura</div>'
+    base: '.m,.c{box-sizing:border-box;padding:8px;font-size:14px}.m{background:#ffe083;width:36%}.c{background:#cfe6ff}'
+    opciones:
+      - { css: ':host{display:flex}.c{flex:1}', describe: 'El menú llega hasta abajo, igual de alto que el contenido' }
+      - { css: '.m{float:left}.c{margin-left:36%}', describe: 'El menú termina antes que el contenido y deja un hueco debajo' }
+      - { css: '.c{margin-left:36%}', describe: 'El menú arriba y el contenido más abajo, a la derecha' }
+    correcta: 1
+    bien: 'Cada columna mide lo que mide su contenido. Igualarlas con floats exigía trucos.'
+    mal: 'Con `float`, ninguna columna sabe cuánto mide la otra.'
+  - id: float
+    tipo: opciones
+    enunciado: '¿Para qué se pensó `float`?'
+    opciones: ['Para hacer columnas', 'Para que el texto rodee una imagen', 'Para fijar un menú en la pantalla', 'Para centrar']
+    correcta: 1
+    bien: 'Las columnas fueron un truco ingenioso que duró más de una década.'
+    mal: 'Piensa en una foto en medio de un artículo de periódico.'
+  - id: elige
+    tipo: opciones
+    enunciado: 'Hoy tienes que alinear cuatro botones **en una sola fila**. ¿Qué usas?'
+    opciones: ['Una tabla', '`float`', 'Flexbox']
+    correcta: 2
+    bien: 'Una dirección: flexbox. Si fueran filas y columnas a la vez, grid.'
+    mal: 'Es una sola dirección, y hay una herramienta hecha para eso.'
+---
+import Maquetas from '../../../components/historia/Maquetas.astro';
+
+## Míralo
+
+Una cabecera, un menú, el contenido y un pie. El dibujo casi no cambia; el código, muchísimo.
+
+<Maquetas />
+
+## La historia
+
+### Las tablas
+
+CSS1 daba color, letra y márgenes, pero no tenía nada para diseñar la página entera. Las tablas de HTML sí ponían cosas una al lado de la otra, así que se usaron para eso. El propio estándar HTML 3.2 lo admitía en 1997, con una advertencia: ese uso **suele dar problemas** al leer la página en voz alta.
+
+### Los floats
+
+`float` estaba en CSS desde 1996 y servía para que el texto rodeara una imagen. Alguien se dio cuenta de que, con anchos y márgenes, también podía formar columnas. Fue un gran avance, porque el diseño salió por fin del HTML. Pero era un truco: columnas de distinto alto, cajas que se caían y arreglos para todo.
+
+### Flexbox
+
+El primer borrador es de julio de 2009. Es la primera herramienta de CSS pensada para **repartir espacio** en una dirección. Su diseño cambió varias veces por el camino, y no llegó a todos los navegadores hasta septiembre de 2015.
+
+### Grid
+
+El primer borrador, de abril de 2011, lo propuso Microsoft. Trabaja con **filas y columnas a la vez**. En 2017 llegó a los principales navegadores en cuestión de meses, ya sin los años de diferencias de antes.
+
+### ¿Y ahora cuál uso?
+
+Las dos últimas, juntas. Grid para la estructura y flexbox para lo que va en una fila. `float` sigue siendo la forma de rodear una imagen, y las tablas, la de mostrar datos.
+
+<Fuentes fuentes={[
+  { t: 'W3C: HTML 3.2, apartado de tablas', url: 'https://www.w3.org/TR/REC-html32' },
+  { t: 'W3C: CSS1, elementos flotantes', url: 'https://www.w3.org/TR/REC-CSS1-961217' },
+  { t: 'W3C: historial de Flexbox', url: 'https://www.w3.org/standards/history/css-flexbox-1/' },
+  { t: 'W3C: primer borrador de Grid, 7 de abril de 2011', url: 'https://www.w3.org/TR/2011/WD-css3-grid-layout-20110407/' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- **Tablas:** el diseño, atrapado en el HTML.
+- **Floats:** el diseño pasa al CSS, con trucos.
+- **Flexbox:** una dirección.
+- **Grid:** filas y columnas a la vez.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: '1997', t: 'Tablas en HTML 3.2' }, { cuando: '2000s', t: 'Columnas con floats' }, { cuando: '2015', t: 'Flexbox en todos' }, { cuando: '2017', t: 'Grid en todos' }]} />
+
+</Resumen>

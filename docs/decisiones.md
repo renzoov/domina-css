@@ -59,7 +59,7 @@ El **Reto** de cada sección mezcla varios y cierra con un «Iguala el diseño»
 ### Animaciones
 
 - **CSS nativo en los ejemplos.** El código que ve el alumno nunca usa GSAP. **GSAP** queda para las explicaciones.
-- Nada se mueve solo mientras se lee, salvo la portada. Con «reducir movimiento», los pasos cambian sin transición y la portada queda quieta.
+- Nada se mueve solo mientras se lee, salvo la portada y el agua de los botones de las tres rutas, arriba (pedido el 2026-12-23). Con «reducir movimiento», los pasos cambian sin transición y la portada queda quieta.
 - GSAP se descarga solo donde se usa, al llegar a la animación.
 - Cada animación lleva descripción en texto y se maneja con el teclado.
 
@@ -114,6 +114,12 @@ Portada, temario, glosario, buscador, Mi progreso (con exportar e importar), 404
 - **Paletas y tipografías (2026-12-23), elegidas Laguna y Fredoka** (texto Lexend, código Red Hat Mono; valores en `docs/bocetos/arrecife/opciones.js`). Se comparó entre seis de cada una en `docs/bocetos/arrecife/`, combinables en vivo. Paletas: Laguna, Abismo, Caribe, Coral rojo, Bosque de algas y Atardecer. Letras: Fredoka, Titan One, Bagel Fat One, Grandstander, Chango y Bricolage. Se comprueban con `pruebas/arrecife.mjs`.
 - **Logo y favicon (2026-12-23), elegido el 4, Burbuja.** Al construir la web, afinar una versión del favicon para 16 píxeles. Se comparó entre ocho en `docs/bocetos/logos/`: Pez caja, Pez C, Entre llaves, Burbuja, Medusa, Capas de agua, Coral # y Gafas de buceo.
 - **Pie (2026-12-23), elegidas la franja 3, Olas y barquito, y la firma 1, Llena de agua, colocada debajo del párrafo.** Se comparó entre seis franjas y seis firmas combinables en `docs/bocetos/pies/`. Franjas: Fondo de arena, Cardumen, Olas y barquito, Burbujas, Medusas y Submarino. Firmas: Llena de agua, De burbujas, Flotando, Escamas, Pez que escribe y Luz del agua. Se comprueban con `pruebas/pies.mjs`.
+- **Letras (2026-12-23):** las latinas van dentro de la hoja de estilos, como en domina-go. Descargadas aparte, la página se veía un instante con otra letra y saltaba.
+- **Cambio de página (2026-12-23):** `@view-transition` evita el cuadro oscuro que se veía entre dos páginas. No se activa en Safari: WebKit 27.2 se cierra al hacerla con estas páginas (con dos páginas mínimas, no).
+- **Fondo (2026-12-23):** olas en capas, elegidas por el usuario y oscurecidas para que mande el texto. El cardumen se descartó: por detrás cruzan solo cinco peces como los de la portada, apagados y lentos (tres en el teléfono). En todas las páginas menos la portada; quietos con «reducir movimiento».
+- **Lección (2026-12-23):** el reparto de domina-go: texto a la izquierda, hasta 900 px, y la práctica con el resto, de 420 a 760 px. Los botones de las rutas miden 44 px de alto. Pedido por el usuario.
+- **Portada, quiénes crearon CSS (2026-12-23):** todo centrado bajo el 1994, y algunas burbujas llevan dentro los signos de CSS. Pedido por el usuario.
+- **Botones de las tres rutas (2026-12-23), elegido el 6, Marea,** con el agua siempre en movimiento. Se comparó entre ocho en `docs/bocetos/rutas/`.
 - **Imagen para compartir (2026-12-23), elegida la 5, Burbuja.** Se comparó entre seis de 1200 por 630 en `docs/bocetos/compartir/`: Arrecife, 1994, Bajo la superficie, Caja por capas, Burbuja y Una regla. Se generan con `node pruebas/compartir.mjs`.
 
 ## Publicación
@@ -157,9 +163,18 @@ Lo aprendido:
 - **Gráfica central de la cascada:** las reglas son burbujas que suben y se quedan en el nivel donde pierden. Quién pierde y dónde lo decide el motor, no el texto.
 - **Pruebas:** `npm run probar`. Resuelven todos los ejercicios en los tres navegadores y comprueban la cascada, el reparto de `flex-grow` y las respuestas contra el navegador real. La velocidad se mide aparte (`velocidad.solo.mjs`).
 - **Ver la web compilada:** `npm run build` y `node pruebas/servidor.mjs`.
-- **Aún no están:** temario en página propia, glosario, Novedades, atlas, fichas, autoevaluación y Retos. Van en la fase 4.
+- **Aún no están:** temario en página propia, glosario, Novedades, atlas y fichas. Van en la fase 4.
+
+## Fase 4, sección por sección
+
+- [x] **Sección 0, De 1994 a hoy (2026-12-23):** 7 lecciones, autoevaluación y Reto. Falta que el usuario la revise.
+- Piezas nuevas: `Pestanas`, `Autoevaluacion` y el ejercicio «Ordena los hechos», que sirven para todo el curso; las de `src/components/historia/` son solo de esta sección.
+- Los hechos se tomaron de las fuentes originales (W3C, el borrador de 1994) y cada lección las enlaza. Las fechas de Baseline salen de `web-features` al compilar.
+- La página «vestida» de cada época es una recreación propia, y la lección lo dice.
 
 ## Pendiente
 
 - [ ] Probar las lecciones en un teléfono real: solo se probaron con tamaño de teléfono (390 px).
 - [ ] Comprobar que `domina-css` esté libre en Cloudflare Pages.
+- Con varias páginas a la vez, el navegador deja a algunas sin fotogramas y Playwright espera por ellos: por eso a veces se agota un clic en las pruebas. No es de la web. Si vuelve, la prueba escribe el «Estado de la página».
+- **Firefox devuelve los estilos vacíos hasta que dibuja el marco.** El agente espera a tenerlos (`conEstilos`) antes de explicar o medir.

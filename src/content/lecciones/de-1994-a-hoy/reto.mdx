@@ -1,0 +1,71 @@
+---
+minutos: 10
+pregunta: 'De una web gris a la cuadrícula de hoy. ¿Puedes contar esta historia en orden?'
+resumen: Repasa la historia de CSS con cuatro preguntas y después ponte a prueba ordenando sus momentos clave.
+ejercicios:
+  - id: origen
+    tipo: ordenar
+    enunciado: '**Los comienzos.** Toca del más antiguo al más nuevo.'
+    hechos:
+      - { t: 'Mosaic hace popular la web', cuando: '1993' }
+      - { t: 'Håkon Wium Lie publica su propuesta', cuando: '1994' }
+      - { t: 'Håkon y Bert Bos se conocen en persona', cuando: '1995' }
+      - { t: 'CSS1 es recomendación del W3C', cuando: '1996' }
+    bien: 'En tres años, de no tener nada a tener un estándar.'
+    mal: 'Ese vino después.'
+  - id: culpa
+    tipo: opciones
+    enunciado: 'Una página antigua, sin doctype, muestra las cajas más estrechas de lo que esperabas. ¿Por qué?'
+    opciones: ['El CSS no se cargó', 'El navegador entró en el modo antiguo', 'La pantalla es pequeña', 'Le falta `!important`']
+    correcta: 1
+    bien: 'Es una herencia directa de la guerra de los navegadores.'
+    mal: '¿Qué miran los navegadores en la primera línea del HTML?'
+  - id: tecnica
+    tipo: ordenar
+    enunciado: '**La maquetación.** Ordena las técnicas según cuándo se usaron o llegaron a todos.'
+    hechos:
+      - { t: 'Tablas con `bgcolor` y `width`', cuando: 'Años 90' }
+      - { t: 'Columnas con `float`', cuando: 'Años 2000' }
+      - { t: 'Flexbox en todos los navegadores', cuando: '2015' }
+      - { t: 'Grid en todos los navegadores', cuando: '2017' }
+    bien: 'Cada una resolvió lo que dejaba pendiente la anterior.'
+    mal: 'Esa vino después.'
+  - id: anuncio
+    tipo: opciones
+    enunciado: 'Un curso promete enseñarte «todo CSS4». ¿Qué le dirías?'
+    opciones: ['Que mejor espere a CSS5', 'Que CSS4 solo funciona en Chrome', 'Que CSS4 no existe: cada módulo tiene su nivel']
+    correcta: 2
+    bien: 'Y, si te preguntan por una propiedad concreta, miras su estado en Baseline.'
+    mal: 'Recuerda en qué se dividió CSS después de CSS2.'
+  - id: final
+    tipo: ordenar
+    enunciado: '**La historia completa.** Seis momentos, del primero al último.'
+    hechos:
+      - { t: 'Nace HTML', cuando: '1990' }
+      - { t: 'La primera propuesta de CSS', cuando: '1994' }
+      - { t: 'Internet Explorer 3 lleva CSS al público', cuando: '1996' }
+      - { t: 'CSS2', cuando: '1998' }
+      - { t: 'CSS 2.1, por fin recomendación', cuando: '2011' }
+      - { t: 'Grid llega a todos los navegadores', cuando: '2017' }
+    bien: 'Ya conoces la historia. Ahora toca escribir CSS.'
+    mal: 'Ese vino después.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué problema traían las etiquetas como `<font>`?', opciones: ['No funcionaban', 'Repetían el diseño en cada elemento', 'Eran de pago'], correcta: 1, repasa: 'de-1994-a-hoy/la-web-sin-estilos' },
+  { t: '¿Qué combina la cascada?', opciones: ['HTML y JavaScript', 'Las hojas del navegador, del lector y del autor', 'Varias páginas en una'], correcta: 1, repasa: 'de-1994-a-hoy/bert-bos-y-por-que-se-llama-en-cascada' },
+  { t: 'En 1999, ¿qué medían distinto los navegadores?', opciones: ['El ancho de una caja', 'Los colores', 'El tamaño de la letra'], correcta: 0, repasa: 'de-1994-a-hoy/la-guerra-de-los-navegadores' },
+  { t: '¿Cuándo pasa algo a ser «ampliamente disponible»?', opciones: ['Al llegar a Chrome', 'Al llegar a todos los navegadores', '30 meses después de llegar a todos'], correcta: 2, repasa: 'de-1994-a-hoy/como-avanza-css-hoy' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** Se desbloquean al acertar, y puedes fallar las veces que quieras.
+
+## Lo que viene
+
+Ya sabes de dónde sale CSS. En la sección 1 escribirás tu primera hoja de estilos.

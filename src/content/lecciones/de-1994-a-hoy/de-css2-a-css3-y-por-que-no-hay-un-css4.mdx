@@ -1,0 +1,77 @@
+---
+minutos: 6
+pregunta: 'Hubo CSS1, CSS2 y «CSS3». Han pasado años de novedades. ¿Dónde está CSS4?'
+resumen: Por qué CSS dejó de publicarse como un solo documento, qué son los módulos y sus niveles, y por qué no existe un CSS4.
+ejercicios:
+  - id: por-que
+    tipo: opciones
+    enunciado: '¿Por qué no hay un CSS4?'
+    opciones: ['Porque CSS ya no cambia', 'Porque cada módulo tiene su propio nivel', 'Porque lo sustituyó otro lenguaje', 'Porque sale el año que viene']
+    correcta: 1
+    bien: 'CSS como conjunto ya no tiene número. Los módulos, sí.'
+    mal: 'CSS cambia todo el tiempo, pero no todo a la vez.'
+  - id: nivel
+    tipo: opciones
+    enunciado: 'Flexbox está en el **nivel 1** y Color en el **5**. ¿Qué quiere decir?'
+    opciones: ['Que flexbox es más antiguo que los colores', 'Que flexbox está a medio hacer', 'Que Color se ha ampliado más veces', 'Que Color es más difícil']
+    correcta: 2
+    bien: 'El nivel cuenta ampliaciones de ese módulo. No mide calidad ni dificultad.'
+    mal: 'El número no dice si algo está listo. Dice cuántas veces ha crecido.'
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Ordena las publicaciones, **de la más antigua a la más nueva**.'
+    hechos:
+      - { t: 'CSS1', cuando: '1996' }
+      - { t: 'CSS2', cuando: '1998' }
+      - { t: 'CSS 2.1, la versión corregida, es recomendación', cuando: '2011' }
+      - { t: 'CSS Snapshot 2026, la lista actual de módulos', cuando: '2026' }
+    bien: 'De CSS2 a su versión corregida pasaron trece años.'
+    mal: 'Ese vino después.'
+---
+import Modulos from '../../../components/historia/Modulos.astro';
+
+## Míralo
+
+Al principio, CSS cabía en un documento. Hoy son muchos, y cada uno lleva su propia cuenta:
+
+<Modulos />
+
+## La historia
+
+**CSS2** se publicó en mayo de 1998. Era un documento enorme, y los navegadores no conseguían cumplirlo entero. Hubo que revisarlo a fondo: la versión corregida, **CSS 2.1**, no fue recomendación hasta junio de 2011.
+
+Mientras tanto, la gente pedía cosas nuevas. Unas eran fáciles y otras necesitaban años de estudio. Con un solo documento, lo fácil tenía que esperar a lo difícil.
+
+La solución fue partirlo en **módulos**: uno para los selectores, otro para los colores, otro para las letras. Cada uno avanza a su ritmo.
+
+### De dónde salió «CSS3»
+
+- Un módulo que ampliaba algo de CSS2 empezaba en el **nivel 3**. Color, por ejemplo.
+- Un módulo con ideas del todo nuevas empezaba en el **nivel 1**. Flexbox y grid, por ejemplo.
+
+Al conjunto de aquellas novedades se le llamó «CSS3». Era un nombre popular: hubo libros, cursos y conferencias. Pero, como cuenta Bert Bos, el grupo de trabajo **nunca definió qué era CSS3**.
+
+### Entonces, ¿CSS4?
+
+No puede haberlo, porque CSS como conjunto dejó de tener niveles. Hay Selectores 4 y Color 4, pero no un «CSS4». Lo que hay cada cierto tiempo es una foto: el **CSS Snapshot**, con los módulos que ya son estables.
+
+Para ti es una buena noticia. No tienes que esperar a la próxima versión: basta con preguntar si **esa propiedad** ya funciona. De eso trata la lección 0.7.
+
+<Fuentes fuentes={[
+  { t: 'Bert Bos (W3C): «CSS X», marzo de 2020', url: 'https://www.w3.org/blog/2020/css-x/' },
+  { t: 'W3C: CSS Snapshot 2026', url: 'https://www.w3.org/TR/css-2026/' },
+  { t: 'W3C: historial de CSS 2.1', url: 'https://www.w3.org/standards/history/CSS21/' },
+]} />
+
+<Resumen>
+
+## En resumen
+
+- CSS1 y CSS2 eran un documento cada uno.
+- Después se dividió en **módulos**, cada uno con su nivel.
+- «CSS3» fue un nombre popular, no una versión oficial.
+- No hay CSS4: hay módulos que avanzan por separado.
+
+<Hitos slot="dibujo" corto hitos={[{ cuando: '1996', t: 'CSS1' }, { cuando: '1998', t: 'CSS2' }, { cuando: '2011', t: 'CSS 2.1' }, { cuando: 'Hoy', t: 'Módulos y una foto cada cierto tiempo' }]} />
+
+</Resumen>

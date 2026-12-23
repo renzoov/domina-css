@@ -10,7 +10,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "probar": "npm run build && node --test --test-concurrency=3 \"pruebas/*.test.mjs\" && node --test pruebas/velocidad.solo.mjs"
+    "probar": "npm run build && node --test --test-concurrency=2 \"pruebas/*.test.mjs\" && node --test pruebas/velocidad.solo.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",

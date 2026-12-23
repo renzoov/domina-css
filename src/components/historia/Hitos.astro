@@ -1,0 +1,14 @@
+---
+// Línea del tiempo vertical: burbujas que suben. Con «corto», cabe en el resumen.
+import { enLinea } from '../../util/resaltar';
+interface Props { hitos: { cuando: string; t: string }[]; corto?: boolean }
+const { hitos, corto } = Astro.props;
+---
+<ol class:list={['hitos', { corto }]}>{hitos.map((h) => <li><b>{h.cuando}</b><span set:html={enLinea(h.t)} /></li>)}</ol>
+<style>
+  .prosa .hitos,.hitos{list-style:none;padding:0;margin:22px 0;display:grid;max-width:none}.hitos li{--c:var(--a1);position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 44px;padding:12px 0;margin:0;align-items:center}.hitos li:nth-child(3n+2){--c:var(--a2)}.hitos li:nth-child(3n){--c:var(--a3)}
+  .hitos b{font:700 1.2rem/1.2 var(--fh);color:var(--c);text-align:right}.hitos li::before{content:"";position:absolute;left:133px;top:0;bottom:0;width:3px;translate:-1.5px;background:var(--linea);opacity:.5}.hitos li:first-child::before{top:50%}.hitos li:last-child::before{bottom:50%}
+  .hitos li::after{content:"";position:absolute;left:133px;top:50%;width:26px;height:26px;translate:-50% -50%;box-sizing:border-box;border:3px solid var(--c);border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 13%,#0000 15%),color-mix(in srgb,var(--c) 45%,var(--fondo))}
+  .corto li{grid-template-columns:58px minmax(0,1fr);gap:4px 36px;padding:8px 0;font-size:.97rem;line-height:1.35}.corto li::before,.corto li::after{left:76px}.corto li::after{width:20px;height:20px}.corto b{font-size:1.05rem}
+  @media(max-width:560px){.hitos:not(.corto) li{grid-template-columns:minmax(0,1fr);padding:10px 0 10px 40px}.hitos:not(.corto) b{text-align:left}.hitos:not(.corto) li::before,.hitos:not(.corto) li::after{left:13px}}
+</style>

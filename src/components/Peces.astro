@@ -1,0 +1,14 @@
+---
+// Pocos peces que cruzan el fondo de lado a lado, como en la portada. Van detrás del texto y apagados: solo adorno.
+const pez = (cuerpo: string, cola: string, y: number, t: number, v: number, x: number, r = false) => ({ cuerpo, cola, r, estilo: `--x:${x}%;--y:${y}%;--t:${t}px;--v:${v}s` });
+const PECES = [pez('#ff9a80', '#ffdc5a', 14, 78, 58, 62), pez('#6ff5e2', '#ffb84d', 36, 56, 74, 8, true), pez('#ffdc5a', '#ff7f66', 57, 64, 66, 48), pez('#8fb8ff', '#c94f6d', 76, 50, 83, 22, true), pez('#ff9a80', '#ffffff', 90, 42, 49, 80)];
+---
+<div class="peces" aria-hidden="true">
+  {PECES.map((p) => (
+    <i class:list={{ r: p.r }} style={p.estilo}><svg viewBox="0 0 100 50"><path d="M24 25L2 8q8 17 0 34z" fill={p.cola} /><path d="M18 25C34 0 74 0 96 25 74 50 34 50 18 25z" fill={p.cuerpo} /><path d="M46 7q12 18 0 36l12 1q12-19 0-38z" fill={p.cola} /><circle cx="80" cy="20" r="4.6" fill="#fff" /><circle cx="81.5" cy="20" r="2.3" fill="#04213f" /></svg></i>
+  ))}
+</div>
+<script is:inline>
+  // Según la hora, para que al pasar de página cada pez siga por donde iba
+  document.querySelectorAll('.peces i').forEach((p, i) => { const v = parseFloat(p.style.getPropertyValue('--v')); p.style.animationDelay = `-${(Date.now() / 1000 + i * 17) % v}s`; });
+</script>
