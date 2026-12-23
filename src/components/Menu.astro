@@ -1,8 +1,8 @@
 ---
 import { cuenta, lineas } from '../datos/temario';
 import { enLinea } from '../util/resaltar';
-interface Props { linea: number; actual?: string }
-const { linea, actual } = Astro.props;
+interface Props { linea?: number; actual?: string; ruta?: boolean }
+const { linea = 0, actual, ruta } = Astro.props;
 // Sin dirección: página que todavía no está escrita
 const camino: [string, string?][] = [['Novedades de CSS'], ['Atlas visual'], ['Glosario'], ['Mi progreso', '/progreso']];
 const aqui = Astro.url.pathname.replace(/\.html$/, '');
@@ -16,7 +16,7 @@ const aqui = Astro.url.pathname.replace(/\.html$/, '');
     <div data-todo>
       {lineas.map((l, k) => (
         <nav data-menu hidden={k !== linea} aria-label={`Temario: ${l.titulo}`}>
-          <p class="lt">{l.titulo}</p>
+          <p class="lt"><a href={`/${l.slug}`} aria-current={ruta && k === linea ? 'page' : undefined}>{l.titulo}</a></p>
           <p class="ln"><span data-leidas>0</span> de {cuenta(l)} lecciones leídas</p>
           <div class="av"><i></i></div>
           <ol class="secs">
@@ -46,7 +46,7 @@ const aqui = Astro.url.pathname.replace(/\.html$/, '');
   // Antes de pintar: el menú sigue donde estaba al cambiar de lección. Si la actual no se ve, la centra.
   (() => {
     const m = document.querySelector('.lat');
-    const a = m.querySelector('[aria-current]');
+    const a = m.querySelector('.les [aria-current]');
     const k = 'domina-css:menu';
     if (innerWidth <= 860) return;
     try { m.scrollTop = location.pathname === '/' ? 0 : +sessionStorage.getItem(k) || 0; } catch { /* sin almacenamiento: empieza arriba */ }

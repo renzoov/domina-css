@@ -1,9 +1,7 @@
-// Menú: cambio de línea, avance guardado, buscador y versión móvil.
+// Menú: avance guardado, buscador y versión móvil.
 import { datos } from './progreso';
-const lat = document.querySelector<HTMLElement>('.lat')!, bs = [...document.querySelectorAll<HTMLButtonElement>('.top [data-k]')], menus = [...lat.querySelectorAll<HTMLElement>('[data-menu]')], abrir = lat.querySelector<HTMLButtonElement>('.abrir')!;
-const muestra = (k: number) => { bs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k))); menus.forEach((m, i) => { m.hidden = i !== k; }); };
+const lat = document.querySelector<HTMLElement>('.lat')!, menus = [...lat.querySelectorAll<HTMLElement>('[data-menu]')], abrir = lat.querySelector<HTMLButtonElement>('.abrir')!;
 const abre = (si: boolean) => { lat.classList.toggle('ab', si); abrir.setAttribute('aria-expanded', String(si)); };
-document.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => { if (b.closest('[data-ej]')) return; b.addEventListener('click', () => { busca.value = ''; filtra(); muestra(+b.dataset.k!); lat.scrollTop = 0; if (innerWidth <= 860) { abre(true); lat.scrollIntoView({ block: 'start' }); } }); });
 abrir.onclick = () => abre(!lat.classList.contains('ab'));
 const pinta = () => {
   const { leidas } = datos();

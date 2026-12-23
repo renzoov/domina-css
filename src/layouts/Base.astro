@@ -7,8 +7,8 @@ import Menu from '../components/Menu.astro';
 import Peces from '../components/Peces.astro';
 import Pie from '../components/Pie.astro';
 import { lineas } from '../datos/temario';
-interface Props { titulo: string; descripcion: string; linea?: number; actual?: string; /** Que los buscadores no la guarden */ noindex?: boolean; /** La portada no lleva el fondo de olas */ portada?: boolean }
-const { titulo, descripcion, linea = 0, actual, noindex = false, portada = false } = Astro.props;
+interface Props { titulo: string; descripcion: string; linea?: number; actual?: string; /** Que los buscadores no la guarden */ noindex?: boolean; /** La portada no lleva el fondo de olas */ portada?: boolean; /** Es la página de la propia ruta */ ruta?: boolean }
+const { titulo, descripcion, linea, actual, noindex = false, portada = false, ruta = false } = Astro.props;
 const canonica = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site);
 ---
 <!doctype html>
@@ -38,12 +38,12 @@ const canonica = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || 
   </head>
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>
-    <Menu {linea} {actual} />
+    <Menu {linea} {actual} {ruta} />
     <div class:list={['todo', { olas: !portada }]}>
       {!portada && <Peces />}
-      <header class="top" role="group" aria-label="Líneas del curso">
-        {lineas.map((l, k) => <button type="button" data-k={k} aria-pressed={k === linea ? 'true' : 'false'}><svg viewBox="0 0 640 90" aria-hidden="true"><path d="M0 6q40-8 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0V90H0z" /></svg><span>{l.titulo}</span></button>)}
-      </header>
+      <nav class="top" aria-label="Rutas del curso">
+        {lineas.map((l, k) => <a href={`/${l.slug}`} aria-current={k === linea ? (ruta ? 'page' : 'true') : undefined}><svg viewBox="0 0 640 90" aria-hidden="true"><path d="M0 6q40-8 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0V90H0z" /></svg><span>{l.titulo}</span></a>)}
+      </nav>
       <slot />
       <Pie />
     </div>

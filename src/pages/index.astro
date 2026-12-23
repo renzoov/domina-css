@@ -5,8 +5,8 @@ import Juega from '../components/portada/Juega.astro';
 import Nombre from '../components/Nombre.astro';
 import Viste from '../components/portada/Viste.astro';
 import { abiertas, cuenta, lineas, totales } from '../datos/temario';
+import { RUTAS } from '../datos/rutas';
 import { resaltarCss } from '../util/resaltar';
-const QUE = ['De tu primera regla a la tipografía fina.', 'Flexbox, grid, diseño adaptable y animación.', 'Componentes, arquitecturas, rendimiento y depuración.'];
 ---
 <Base portada titulo="domina.css: baja a ver cómo funciona CSS" descripcion="Aprende CSS a fondo, en español y gratis. Muy gráfico: mueves un valor y ves qué cambia, qué regla gana y por qué.">
   <main id="contenido">
@@ -43,11 +43,11 @@ const QUE = ['De tu primera regla a la tipografía fina.', 'Flexbox, grid, dise�
     </section>
 
     <section class="bl" id="camino">
-      <h2>El camino: tres líneas</h2>
+      <h2>El camino: tres rutas</h2>
       <div class="lin">
         {lineas.map((l, i) => {
           const listas = l.secciones.flatMap((s) => s.lecciones).filter((x) => x.publicada).length;
-          return <button type="button" data-k={i}><b>{l.titulo}</b><span>{QUE[i]}</span><em>{l.secciones.length} secciones, {cuenta(l)} lecciones</em><span>{listas ? `${listas} ${listas > 1 ? 'lecciones listas' : 'lección lista'}, el resto en camino` : 'En camino'}</span></button>;
+          return <a href={`/${l.slug}`}><b>{l.titulo}</b><span>{RUTAS[i].lema}</span><em>{l.secciones.length} secciones, {cuenta(l)} lecciones</em><span>{listas ? `${listas} ${listas > 1 ? 'lecciones listas' : 'lección lista'}, el resto en camino` : 'En camino'}</span></a>;
         })}
       </div>
     </section>

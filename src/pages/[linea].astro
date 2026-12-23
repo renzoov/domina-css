@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import { lineas, cuenta, type Leccion } from '../datos/temario';
+import { RUTAS, SECCIONES } from '../datos/rutas';
+import { enLinea } from '../util/resaltar';
+export const getStaticPaths = () => lineas.map((l, k) => ({ params: { linea: l.slug }, props: { k } }));
+const { k } = Astro.props;
+const l = lineas[k], ruta = RUTAS[k];
+const listas = l.secciones.flatMap((s) => s.lecciones.filter((x) => x.publicada).map((x) => ({ s, x })));
+const primera = l.secciones[0].lecciones[0];
+const inicio = listas[0], sig = lineas[(k + 1) % lineas.length];
+const nombre = (x: Leccion) => (x.reto ? x.titulo : x.titulo.split(': ')[0]);
+const suma = (s: (typeof l.secciones)[number]) => {
+  const todas = s.lecciones.filter((x) => !x.reto).length, hechas = s.lecciones.filter((x) => x.publicada && !x.reto).length;
+  return !hechas ? `${todas} lecciones, en camino` : hechas < todas ? `${hechas} de ${todas} lecciones ${hechas > 1 ? 'listas' : 'lista'}` : `${todas} lecciones${s.lecciones.some((x) => x.reto) ? ' y un Reto' : ''}`;
+};
+---
+<Base titulo={`${l.titulo} · domina.css`} descripcion={`${ruta.lema} ${l.secciones.length} secciones y ${cuenta(l)} lecciones de CSS, gratis y en español.`} linea={k} ruta>
+  <main id="contenido" class="ru" style={`--c:var(--a${k + 1})`}>
+    <header>
+      <p class="ru-n">Ruta {k + 1} de {lineas.length}</p>
+      <h1>{l.titulo}</h1>
+      <p class="ba">{ruta.texto}</p>
+      {inicio
+        ? <div class="bts"><a class="bt" href={inicio.x.url} data-inicia>{inicio.x === primera ? 'Empezar por la primera lección' : 'Empezar por la que ya está lista'}<span aria-hidden="true">→</span></a></div>
+        : <><p class="ru-p">Todavía no hay lecciones listas en esta ruta. Las escribo en orden, después de las otras dos.</p><div class="bts"><a class="bt" href={`/${lineas[0].slug}`}>Ver {lineas[0].titulo}<span aria-hidden="true">→</span></a></div></>}
+      {inicio && <p class="ru-l" data-cual><b>{inicio.s.n}.{inicio.x.n}</b> <span set:html={enLinea(nombre(inicio.x))} /></p>}
+      <p class="no">{l.secciones.length} secciones y {cuenta(l)} lecciones{listas.length > 0 && <>. <span data-van>0</span> leídas</>}</p>
+    </header>
+
+    <h2 class="oculto">Secciones</h2>
+    <ol class="ru-s">
+      {l.secciones.map((s) => {
+        const pub = s.lecciones.filter((x) => x.publicada), info = SECCIONES[s.n];
+        return (
+          <li id={s.slug} class:list={['ru-t', { pronto: !pub.length }]}>
+            <div class="ru-d"><svg viewBox="0 0 120 72" aria-hidden="true" set:html={info.dibujo} /><b>{s.n}</b></div>
+            <div class="ru-c">
+              <h3 set:html={enLinea(s.titulo)} />
+              <p>{info.que}</p>
+              <p class="ru-k">{suma(s)}</p>
+              {pub.length > 0 && <div class="ru-a" data-avance><i></i></div>}
+              <details><summary>Ver las lecciones</summary><ol>{s.lecciones.map((x) => <li>{x.publicada ? <a href={x.url} data-lec={x.id} data-reto={x.reto || undefined} data-n={`${s.n}.${x.n}`} set:html={enLinea(x.titulo)} /> : <span set:html={enLinea(x.titulo)} />}</li>)}</ol></details>
+              {pub.length > 0 && <a class="bt" href={pub[0].url} data-entra aria-label={`Empezar la sección ${s.titulo.replace(/`/g, '')}`}>Empezar</a>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+    <a class="ru-z" href={`/${sig.slug}`} style={`--c:var(--a${lineas.indexOf(sig) + 1})`}><small>{k + 1 < lineas.length ? 'Siguiente ruta' : 'Volver a la primera ruta'}</small><b>{sig.titulo}</b><span>{RUTAS[lineas.indexOf(sig)].lema}</span></a>
+  </main>
+</Base>
+<style>
+  .ru{padding:10px var(--g) 30px}h1{font-size:clamp(2.6rem,5vw,4.8rem);line-height:1;color:var(--c)}.ba{max-width:56ch;margin:16px 0 22px}
+  .ru-n{display:inline-block;margin-bottom:14px;padding:3px 15px;border-radius:99px;background:var(--c);color:var(--tinta);font:700 1rem var(--fh)}.ru-p{max-width:56ch;margin-bottom:16px;color:var(--a2);font-weight:600}
+  .bt{gap:10px;background:var(--c);border-color:var(--c);color:var(--tinta)}header .bt{min-height:54px;padding:8px 26px;font-size:1.12rem}.ru-l{margin-top:12px;font-weight:600}.ru-l b{color:var(--c)}.no{margin-top:6px}
+  .ru-s{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px}
+  .ru-t{display:flex;flex-direction:column;border:3px solid var(--c);border-radius:28px;background:var(--pan);overflow:hidden;scroll-margin-top:16px}.ru-d{position:relative;display:grid;place-items:center;padding:18px;background:var(--hondo)}.ru-d svg{width:min(100%,220px);height:auto}
+  .ru-d b{position:absolute;left:14px;top:14px;display:grid;place-items:center;min-width:42px;height:42px;border-radius:99px;background:var(--c);color:var(--tinta);font:700 1.25rem/1 var(--fh)}
+  .ru-c{flex:1;display:flex;flex-direction:column;gap:9px;align-items:flex-start;padding:17px 20px 20px}h3{font-size:1.42rem;line-height:1.15}.ru-c p{color:var(--texto2);line-height:1.5}.ru-c .ru-k{color:var(--c);font-weight:700;font-size:.95rem}
+  .ru-a{width:100%;height:8px;border-radius:8px;background:#ffffff26;overflow:hidden}.ru-a i{display:block;width:0;height:100%;border-radius:inherit;background:var(--c);transition:width .5s}
+  .ru-c>.bt{margin-top:auto}details{width:100%}summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"";width:9px;height:9px;margin:0 12px 0 3px;border:solid var(--c);border-width:0 3px 3px 0;rotate:-45deg;transition:rotate .2s}[open]>summary::before{rotate:45deg}summary:hover{color:var(--c)}
+  details ol{margin:0;padding:0 0 4px 26px}details li{padding:4px 0;color:#c3d3e8;font-size:.96rem;line-height:1.4}details li::marker{color:var(--c);font-weight:700}details a{color:#fff;text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:4px}details a:hover{color:var(--c)}details .hecha::after{content:" ✓";color:var(--a3);font-weight:700}
+  .pronto{border-style:dashed;border-color:color-mix(in srgb,var(--c) 60%,#0000)}
+  .ru-z{display:grid;gap:3px;max-width:560px;margin-top:34px;padding:20px 26px;border-radius:32px;background:var(--c);color:var(--tinta);transition:translate .25s}.ru-z:hover{translate:0 -4px}.ru-z small{font-size:.95rem;font-weight:600}.ru-z b{font:700 1.6rem/1.15 var(--fh)}
+</style>
+<script>
+  import { todos, uno } from '../guiones/comun';
+  import { datos } from '../guiones/progreso';
+  // Con avance guardado, los botones llevan a la primera lección sin leer
+  const pinta = () => {
+    const { leidas } = datos(), ls = todos<HTMLAnchorElement>('[data-lec]'), si = (a: HTMLElement) => a.dataset.lec! in leidas;
+    if (!ls.length) return;
+    ls.forEach((a) => a.classList.toggle('hecha', si(a)));
+    uno('[data-van]').textContent = String(ls.filter((a) => si(a) && !a.dataset.reto).length);
+    if (ls.some(si)) {
+      const a = ls.find((x) => !si(x)), b = uno<HTMLAnchorElement>('[data-inicia]');
+      b.firstChild!.textContent = a ? 'Seguir donde te quedaste' : 'Repasar desde el principio';
+      b.href = (a ?? ls[0]).href;
+      const n = document.createElement('b'); n.textContent = (a ?? ls[0]).dataset.n!;
+      uno('[data-cual]').replaceChildren(n, ' ', ...[...(a ?? ls[0]).childNodes].map((x) => x.cloneNode(true)));
+    }
+    todos('.ru-t:not(.pronto)').forEach((t) => {
+      const suyas = todos<HTMLAnchorElement>('[data-lec]', t), h = suyas.filter(si).length, sin = suyas.find((x) => !si(x)), e = uno<HTMLAnchorElement>('[data-entra]', t);
+      uno('[data-avance] i', t).style.width = `${(h / suyas.length) * 100}%`;
+      e.textContent = !h ? 'Empezar' : sin ? 'Seguir' : 'Repasar'; e.href = (sin ?? suyas[0]).href;
+      e.setAttribute('aria-label', `${e.textContent} la sección ${uno('h3', t).textContent}`);
+    });
+  };
+  pinta(); document.addEventListener('domina:progreso', pinta); addEventListener('storage', pinta);
+</script>
