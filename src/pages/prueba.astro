@@ -1,0 +1,107 @@
+---
+// Página de la prueba técnica (fase 1). Sin diseño a propósito. Se borra al construir la muestra (fase 3).
+---
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Prueba técnica · domina-css</title>
+    <style is:global>
+      :root { color-scheme: dark; font: 1rem/1.5 system-ui; }
+      body { max-width: 70rem; margin: 0 auto; padding: 1rem; }
+      .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+      textarea { box-sizing: border-box; width: 100%; height: 16rem; font: 1rem/1.5 monospace; }
+      iframe { width: 100%; height: 16rem; border: 1px solid #888; background: #fff; color-scheme: light; }
+      h2 { margin-top: 2.5rem; }
+      li.gana { color: #9f9; }
+      li:not(.gana) code { text-decoration: line-through; }
+      input, select, button { font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>Prueba técnica</h1>
+    <p>Tres piezas, sin diseño: el cuadro de código, el motor de la cascada e «Iguala el diseño».</p>
+
+    <section id="cuadro">
+      <h2>1. Cuadro de código y quién ganó</h2>
+      <p>Cambia el CSS: el resultado y la explicación se actualizan al escribir.</p>
+      <div class="dos">
+        <label>CSS<textarea spellcheck="false" autocapitalize="off"></textarea></label>
+        <div class="marco"></div>
+      </div>
+      <p>
+        <label>Elemento <input value=".boton" size="12" autocapitalize="off" /></label>
+        <label>Propiedad <select><option>color</option><option>background-color</option><option>font-size</option><option>padding-left</option><option>margin-top</option></select></label>
+      </p>
+      <div class="respuesta" aria-live="polite"></div>
+    </section>
+
+    <section id="igualar">
+      <h2>2. Iguala el diseño</h2>
+      <p>Centra la caja dentro del marco. Vale cualquier forma de hacerlo.</p>
+      <div class="dos">
+        <div>Modelo<div class="modelo"></div></div>
+        <div>Tuyo<div class="tuyo"></div></div>
+      </div>
+      <label>CSS<textarea spellcheck="false" autocapitalize="off"></textarea></label>
+      <button type="button">Comprobar</button>
+      <div class="respuesta" aria-live="polite"></div>
+    </section>
+
+    <script>
+      import { Marco, type Explicacion } from '../motor/marco';
+      import { igualar } from '../motor/igualar';
+
+      const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+      const nodo = (etiqueta: string, texto = '', clase = '') => Object.assign(document.createElement(etiqueta), { textContent: texto, className: clase });
+
+      // 1. Cuadro y cascada
+      const MOTIVO = {
+        importancia: 'la ganadora lleva !important', 'en-linea': 'el atributo style gana a las hojas de estilo', capa: 'la capa decide antes que la especificidad',
+        especificidad: 'su selector es menos específico', cercania: 'la otra raíz de @scope está más cerca', orden: 'empatan, y gana la última', 'revert-layer': 'revert-layer descartó su capa',
+      };
+      const cuadro = $<HTMLTextAreaElement>('#cuadro textarea');
+      cuadro.value = `@layer base {\n  #enviar { color: gray; }\n}\n.menu { font-size: 20px; }\n.boton { color: white; background: crimson; padding: 8px 16px; }\n.menu .boton { background: navy; }\nbutton { background: green; }`;
+      const marco = new Marco($('#cuadro .marco'), 'Resultado');
+      const pintar = (r: Explicacion | null) => {
+        const caja = $('#cuadro .respuesta');
+        if (!r) return caja.replaceChildren(nodo('p', 'Ningún elemento coincide con ese selector.'));
+        const de = { autor: 'una regla tuya', navegador: 'los estilos del navegador', inicial: 'su valor inicial', heredado: `lo hereda de <${r.heredadoDe?.etiqueta}>` }[r.origen];
+        const lista = nodo('ol');
+        for (const c of r.candidatas) {
+          const li = nodo('li', '', c.gana ? 'gana' : '');
+          li.append(nodo('code', `${c.selector} { ${c.propiedad}: ${c.valor}${c.importante ? ' !important' : ''} }`), ` (${c.especificidad.join(', ')})${c.capa ? ` · capa ${c.capa}` : ''} · `, c.gana ? 'gana' : `pierde: ${MOTIVO[c.pierdePor!]}`);
+          lista.append(li);
+        }
+        caja.replaceChildren(nodo('p', `Valor final: ${r.valorFinal}. Viene de ${de}.`), lista, ...r.avisos.map((a) => nodo('p', `Aviso: el motor no explica ${a}.`)));
+      };
+      const alDia = async () => {
+        await marco.poner({ css: cuadro.value });
+        pintar(await marco.explicar($<HTMLInputElement>('#cuadro input').value, $<HTMLSelectElement>('#cuadro select').value).catch(() => null));
+      };
+      marco.poner({ html: '<nav class="menu"><button class="boton" id="enviar">Enviar</button> <a href="https://example.com">Un enlace</a></nav>' }).then(alDia);
+      $('#cuadro').addEventListener('input', alDia);
+
+      // 2. Iguala el diseño
+      const HTML = '<div class="marco"><div class="caja">Hola</div></div>';
+      const BASE = 'body{margin:0}.marco{height:200px;background:#eee}.caja{width:120px;height:60px;background:#c2185b;color:#fff}';
+      const editor = $<HTMLTextAreaElement>('#igualar textarea');
+      editor.value = '.marco {\n  \n}\n.caja {\n  \n}';
+      const modelo = new Marco($('#igualar .modelo'), 'Modelo');
+      const tuyo = new Marco($('#igualar .tuyo'), 'Tu versión');
+      modelo.poner({ html: HTML, css: `${BASE}.marco{display:grid;place-items:center}` });
+      const ponerTuyo = () => tuyo.poner({ css: BASE + editor.value });
+      tuyo.poner({ html: HTML }).then(ponerTuyo);
+      editor.addEventListener('input', ponerTuyo);
+      $('#igualar button').addEventListener('click', async () => {
+        const [elementos, propiedades] = [['.marco', '.caja'], ['background-color', 'color']];
+        const [m, t] = await Promise.all([modelo.medir(elementos, propiedades), tuyo.medir(elementos, propiedades)]);
+        const difs = igualar(m, t, elementos, propiedades);
+        const lista = nodo('ul');
+        for (const d of difs) lista.append(nodo('li', d.que === 'falta' ? `Falta ${d.elemento}` : `${d.elemento}: ${d.que} es ${d.tuyo} y debería ser ${d.esperado}`));
+        $('#igualar .respuesta').replaceChildren(difs.length ? lista : nodo('p', '¡Igual que el modelo!'));
+      });
+    </script>
+  </body>
+</html>
