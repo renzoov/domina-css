@@ -1,0 +1,259 @@
+---
+minutos: 12
+pregunta: Le pides 240 píxeles de ancho a un elemento y mide 304. ¿De dónde salen los otros 64?
+resumen: El modelo de caja de CSS y box-sizing explicados con cajas que se abren por capas. Por qué un elemento mide más de lo que pides y cómo se arregla.
+baseline: box-sizing
+ejercicios:
+  - id: cuanto-mide
+    tipo: opciones
+    enunciado: '¿Cuánto mide esta caja a lo ancho, de borde a borde?'
+    codigo: |-
+      .caja {
+        width: 100px;
+        padding: 10px;
+        border: 5px solid;
+      }
+    opciones: ['100 px', '115 px', '130 px', '150 px']
+    correcta: 2
+    bien: 100 de contenido, 20 de relleno y 10 de borde.
+    mal: El relleno y el borde van a los dos lados.
+  - id: cual-es
+    tipo: opciones
+    enunciado: 'La línea negra mide 120 px. ¿Qué caja lleva `width: 120px` con `box-sizing: border-box`?'
+    html: '<div class="r"></div><div class="c">Hola</div>'
+    base: '.r{width:120px;border-top:4px solid #111;margin-bottom:8px}.c{padding:16px;border:6px solid #0f8f7e;background:#ffe9a3;font-weight:700;'
+    opciones:
+      - { css: 'width:120px}', describe: La caja sobresale de la línea por los dos bordes sumados }
+      - { css: 'width:120px;box-sizing:border-box}', describe: La caja mide lo mismo que la línea }
+      - { css: 'width:80px;box-sizing:border-box}', describe: La caja es más corta que la línea }
+    correcta: 1
+    bien: 'Con `border-box`, los 120 px van de borde a borde.'
+    mal: 'Con `border-box`, el ancho que pides es el que se ve por fuera.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz que tu tarjeta mida **200 px de borde a borde**, con 20 px de relleno y 4 px de borde `teal`.'
+    html: |-
+      <div class="tarjeta">Café Luna</div>
+    base: |-
+      body { margin: 0; padding: 16px; font: 700 18px system-ui; }
+      .tarjeta { background: #ffe9a3; }
+    inicio: |-
+      .tarjeta {
+        width: 200px;
+
+      }
+    solucion: |-
+      .tarjeta {
+        width: 200px;
+        padding: 20px;
+        border: 4px solid teal;
+        box-sizing: border-box;
+      }
+    elementos: ['.tarjeta']
+    propiedades: [padding-left, padding-top, border-top-width, border-left-color]
+    alto: 130
+    bien: 'También valía `width: 152px` sin `box-sizing`, pero tendrías que rehacer la resta en cada cambio.'
+    mal: 'Si mide 248 px, el relleno y el borde se están sumando por fuera.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El campo se sale de su formulario. Encuentra la causa y arréglala. Tiene que seguir ocupando todo el ancho disponible.'
+    html: |-
+      <form class="formulario">
+        <input class="campo" value="Tu correo">
+      </form>
+    base: |-
+      body { margin: 0; padding: 14px; font: 16px system-ui; }
+      .formulario { width: 220px; padding: 14px; background: #cfe6ff; border-radius: 10px; }
+      .campo { box-sizing: content-box; margin: 0; font: inherit; }
+    inicio: |-
+      .campo {
+        width: 100%;
+        padding: 10px 14px;
+        border: 3px solid navy;
+      }
+    solucion: |-
+      .campo {
+        width: 100%;
+        padding: 10px 14px;
+        border: 3px solid navy;
+        box-sizing: border-box;
+      }
+    elementos: ['.campo', '.formulario']
+    propiedades: [padding-left, border-left-width]
+    alto: 120
+    bien: 'El 100 % ya era todo el sitio disponible. Con `border-box`, el relleno y el borde caben dentro.'
+    mal: 'El 100 % ocupa todo el sitio, y después se suman el relleno y el borde.'
+---
+import CajaCapas from '../../../components/grafico/CajaCapas.astro';
+import Resumenes from '../../../components/grafico/Resumenes.astro';
+
+export const dos = `<div class="uno">Sin relleno ni borde</div><div class="dos">Con relleno y borde</div>`;
+export const base = `.uno,.dos{background:#ffc9bd;color:#3a0d06;font-weight:700}.uno{margin-bottom:12px}`;
+
+## Míralo
+
+Las dos cajas llevan `width: 240px`. Mira lo que miden.
+
+<Muestra html={dos} css={base + '.uno,.dos{width:240px}.dos{padding:24px;border:8px solid #0f8f7e}'} mide=".uno,.dos" describe="Dos cajas con el mismo width. La primera mide 240 píxeles y la segunda, 304" />
+
+```css
+.uno { width: 240px; }
+.dos { width: 240px; padding: 24px; border: 8px solid; }
+```
+
+## Pruébalo
+
+Mueve el relleno. Las dos cajas piden `width: 220px`; solo cambia su `box-sizing`.
+
+<Prueba
+  titulo="padding"
+  html={`<div class="normal">content-box</div><div class="exacta">border-box</div>`}
+  base={`.normal,.exacta{border:6px solid #0f8f7e;background:#ffe9a3;font-weight:700}.normal{margin-bottom:12px}`}
+  css={`.normal {
+  width: 220px;
+  padding: {{v}};
+}
+.exacta {
+  width: 220px;
+  padding: {{v}};
+  box-sizing: border-box;
+}`}
+  rango={{ min: 0, max: 24, unidad: 'px', dice: 'La primera crece con el relleno. La segunda no se mueve de 220: el relleno le quita sitio al contenido.' }}
+  inicial="12"
+  mide=".normal,.exacta"
+  describe="Dos cajas: la primera crece al aumentar el relleno y la segunda mantiene su ancho"
+/>
+
+## La idea
+
+Todo elemento es una **caja** con cuatro capas, una dentro de otra. Ábrela y cambia cada una.
+
+<CajaCapas />
+
+- **Contenido:** el texto, la imagen o los hijos.
+- **Relleno** (`padding`): aire dentro de la caja. Se pinta con el fondo del elemento.
+- **Borde** (`border`): el límite de la caja.
+- **Margen** (`margin`): aire fuera de la caja. Es transparente y aparta a los vecinos.
+
+### Qué mide `width`
+
+De entrada, `width` mide **solo el contenido**. El relleno y el borde se suman por fuera: 240 + 48 + 16 = 304. Ese modo se llama `content-box`.
+
+Con `box-sizing: border-box`, `width` mide **de borde a borde**. Pides 240 y mide 240; el relleno y el borde se descuentan hacia dentro.
+
+Con `height` pasa lo mismo. El margen queda fuera en los dos casos.
+
+### El arranque de casi todos los proyectos
+
+Hacer esa suma a mano en cada caja cansa. Por eso muchas hojas empiezan así:
+
+```css
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+```
+
+`box-sizing` no se hereda: por eso la regla nombra a todos los elementos con `*`, y también a los `::before` y `::after`.
+
+## El código
+
+Quita los signos del comentario y mira cómo cambia. Con «Ver las cajas» se dibujan las cuatro capas encima del resultado.
+
+<Cuadro
+  titulo="La caja"
+  html={`<div class="regla">240px</div>
+<div class="tarjeta">
+  <h2>Café Luna</h2>
+  <p>Pan recién hecho.</p>
+</div>`}
+  css={`.tarjeta {
+  width: 240px;
+  padding: 24px;
+  border: 8px solid teal;
+  margin: 16px 0;
+  /* box-sizing: border-box; */
+}
+.regla {
+  width: 240px;
+  border-bottom: 3px solid black;
+}
+body {
+  font-family: system-ui;
+}`}
+  ver="cajas"
+  que={['.tarjeta']}
+  alto={290}
+/>
+
+## Predice
+
+<Predice
+  pregunta="Una caja con `box-sizing: border-box` pide `width: 60px`, pero lleva `padding: 40px`. ¿Qué pasa?"
+  html={`<div class="r"></div><div class="c"></div>`}
+  base={`.r{width:60px;border-top:4px solid #111;margin-bottom:8px}.c{height:36px;background:#ffd84d;`}
+  opciones={['width:60px}', 'width:80px}', 'width:140px}']}
+  describe={['La caja mide 60 píxeles, igual que la línea negra', 'La caja mide 80 píxeles, algo más que la línea', 'La caja mide 140 píxeles, más del doble que la línea']}
+  correcta={1}
+  explica="Mide 80 px: 40 de relleno a cada lado. El contenido se queda en 0, pero no puede medir menos que cero, así que la caja no puede ser más pequeña que su relleno y su borde. La línea negra mide 60 px."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `width: 100%` y un relleno, y la caja se sale de su padre.
+
+<Compara
+  html={`<div class="padre"><div class="hijo">Hola</div></div>`}
+  base={`.padre{width:150px;background:#cfe6ff;padding:12px 0;margin:0 0 0 4px}.hijo{background:#ffd84dd9;font-weight:700}`}
+  lados={[
+    { titulo: 'Se sale', css: `.hijo {
+  width: 100%;
+  padding: 20px;
+}`, describe: 'La caja amarilla sobresale del fondo azul de su padre' },
+    { titulo: 'Cabe', css: `.hijo {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}`, describe: 'La caja amarilla mide lo mismo que su padre' },
+  ]}
+/>
+
+El 100 % ya era **todo** el ancho del padre, y el relleno se sumó por fuera. Además, si es un bloque normal, ni siquiera necesitas `width: 100%`: ya ocupa todo el ancho disponible sin pedirlo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los 64 píxeles eran 24 + 24 de relleno y 8 + 8 de borde.
+
+<Prueba
+  titulo="box-sizing de la segunda caja"
+  html={dos}
+  base={base + '.uno,.dos{width:240px}.dos{border:8px solid #0f8f7e}'}
+  css={`.dos {
+  width: 240px;
+  padding: 24px;
+  border: 8px solid;
+  box-sizing: {{v}};
+}`}
+  opciones={[
+    { v: 'content-box', dice: '`width` mide el contenido: 240 + 48 + 16 = **304 px**.' },
+    { v: 'border-box', dice: '`width` mide de borde a borde: **240 px**. Al contenido le quedan 176.' },
+  ]}
+  mide=".uno,.dos"
+  describe="Las dos cajas del principio. Con border-box, las dos miden lo mismo"
+/>
+
+<Resumen>
+
+## En resumen
+
+- Una caja tiene contenido, relleno, borde y margen.
+- De entrada, `width` mide solo el contenido.
+- Con `border-box` mide de borde a borde.
+- El margen separa, pero no forma parte de la caja.
+
+<Resumenes de="caja" slot="dibujo" />
+
+</Resumen>

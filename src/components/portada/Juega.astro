@@ -1,0 +1,27 @@
+---
+const JUSTO = ['flex-start', 'center', 'flex-end'];
+---
+<div class="dosc" data-juega>
+  <div class="ctrls panel" style="padding:20px">
+    <label><span>padding<output></output></span><input type="range" min="0" max="60" value="22" data-p="padding" /></label>
+    <label><span>border-radius<output></output></span><input type="range" min="0" max="60" value="10" data-p="border-radius" /></label>
+    <div role="group" aria-labelledby="j-c"><p id="j-c" style="font-weight:600;margin-bottom:6px">justify-content</p><div class="seg">{JUSTO.map((j) => <button type="button" data-j={j} aria-pressed="false">{j}</button>)}</div></div>
+  </div>
+  <div><div class="demo"><b>Muéveme</b></div><pre class="cod"></pre></div>
+</div>
+<script>
+  import { resaltarCss } from '../../util/resaltar';
+  const j = document.querySelector<HTMLElement>('[data-juega]')!, demo = j.querySelector<HTMLElement>('.demo')!, boton = demo.querySelector('b')!, rangos = [...j.querySelectorAll('input')], botones = [...j.querySelectorAll<HTMLButtonElement>('[data-j]')];
+  let justo = 'center';
+  const pinta = () => {
+    const [relleno, radio] = rangos.map((r) => (r.previousElementSibling!.querySelector('output')!.textContent = r.value + 'px'));
+    demo.style.justifyContent = justo;
+    boton.style.padding = relleno;
+    boton.style.borderRadius = radio;
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.j === justo)));
+    j.querySelector('.cod')!.innerHTML = resaltarCss(`.marco {\n  display: flex;\n  justify-content: ${justo};\n}\n.boton {\n  padding: ${relleno};\n  border-radius: ${radio};\n}`);
+  };
+  j.oninput = pinta;
+  botones.forEach((b) => { b.onclick = () => { justo = b.dataset.j!; pinta(); }; });
+  pinta();
+</script>

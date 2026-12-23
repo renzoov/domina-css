@@ -1,0 +1,30 @@
+---
+// Cuadro de código: HTML y CSS editables, con el resultado en un marco aislado.
+import { resaltarCss, resaltarHtml } from '../../util/resaltar';
+import { sangrarCss, sangrarHtml } from '../../util/sangrar';
+interface Props { titulo: string; html: string; css: string; /** Qué dibuja el botón «Ver…» */ ver?: 'cajas' | 'ejes'; /** Elementos que se dibujan */ que?: string[]; /** Panel «¿Quién gana?» */ rayos?: { elementos: string[]; propiedades: string[] }; alto?: number }
+const html = sangrarHtml(Astro.props.html), css = sangrarCss(Astro.props.css);
+const { titulo, ver, que = [], rayos, alto = 250 } = Astro.props;
+const LENGUAS = [['css', 'CSS', resaltarCss(css)], ['html', 'HTML', resaltarHtml(html)]] as const;
+const ANCHOS = [['360', 'Teléfono'], ['768', 'Tableta'], ['1180', 'Computadora']];
+const uid = `c${Math.abs([...titulo].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7))}`;
+---
+<div class="panel cuadro" data-cuadro={JSON.stringify({ titulo, html, css, ver, que, rayos })}>
+  <div class="cu-e">
+    <div class="cu-p" role="tablist" aria-label="Código del ejemplo">{LENGUAS.map(([k, t], i) => <button type="button" role="tab" id={`${uid}-${k}`} aria-controls={`${uid}-p-${k}`} aria-selected={i ? 'false' : 'true'} tabindex={i ? -1 : 0} data-tab={k}>{t}</button>)}<span></span><button type="button" data-copia>Copiar</button><button type="button" data-reinicia>Reiniciar</button></div>
+    {LENGUAS.map(([k, , c], i) => <div class="cu-ed" role="tabpanel" id={`${uid}-p-${k}`} aria-labelledby={`${uid}-${k}`} data-editor={k} hidden={i > 0}><pre class="cod"><code set:html={c} /></pre></div>)}
+    <div class="signos" role="group" aria-label="Signos para escribir">{['{', '}', ':', ';', '.', '#', '-'].map((s) => <button type="button" data-signo={s}>{s}</button>)}</div>
+    <div class="desc" data-descartes role="status" hidden></div>
+  </div>
+  <div class="cu-r">
+    <div class="cu-v"><div class="cu-m" data-marco style={`--alto:${alto}px`}></div></div>
+    <div class="cu-a"><label><span>Ancho</span><input type="range" min="240" max="1180" step="1" aria-label="Ancho del resultado" data-ancho /><output></output></label><div class="seg">{ANCHOS.map(([n, t]) => <button type="button" data-w={n} aria-pressed="false">{t}</button>)}<button type="button" data-w="" aria-pressed="true">Ajustar</button></div>
+      {ver && <button type="button" class="bt d cu-x" data-ver aria-pressed="false">{ver === 'cajas' ? 'Ver las cajas' : 'Ver los ejes'}</button>}
+      {ver === 'cajas' && <p class="leyenda" data-leyenda hidden><span style="--c:var(--k-con)">contenido</span><span style="--c:var(--k-rel)">relleno</span><span style="--c:var(--k-bor)">borde</span><span style="--c:var(--k-mar)">margen</span></p>}
+    </div>
+  </div>
+  {rayos && (
+    <div class="rayos"><div class="ra-c"><b>¿Quién gana?</b><label>Elemento <select data-elemento>{rayos.elementos.map((e) => <option>{e}</option>)}</select></label><label>Propiedad <select data-propiedad>{rayos.propiedades.map((e) => <option>{e}</option>)}</select></label></div><div class="ra-r" data-gana aria-live="polite"></div></div>
+  )}
+</div>
+<script>import '../../guiones/cuadro';</script>

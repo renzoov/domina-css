@@ -1,0 +1,7 @@
+---
+// Un nombre con las letras siempre en movimiento. Los lectores de pantalla lo leen entero.
+interface Props { texto: string }
+const palabras = Astro.props.texto.split(' ');
+let i = 0;
+---
+<span class="nom" aria-hidden="true">{palabras.map((p, k) => <>{k > 0 && ' '}<span class="w">{[...p].map((c) => <i style={`--i:${i++}`}>{c}</i>)}</span></>)}</span><span class="oculto">{Astro.props.texto}</span>

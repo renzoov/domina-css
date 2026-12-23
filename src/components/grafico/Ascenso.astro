@@ -1,0 +1,51 @@
+---
+// La gráfica central de la cascada: cada regla es una burbuja que sube. En cada nivel se compara una cosa
+// y las que pierden se quedan ahí. La que llega a la superficie decide. Quién pierde y dónde lo dice el motor.
+import Mandos from './Mandos.astro';
+interface Props { html: string; css: string; elemento: string; propiedad: string; /** Nombre corto y color de cada regla, en el orden del CSS */ reglas: { selector: string; color: string; nota?: string }[] }
+const d = Astro.props;
+const NIVELES = [['', 'Superficie', 'decide el valor'], ['orden', 'Orden', '¿cuál va después?'], ['especificidad', 'Especificidad', '¿qué selector es más preciso?'], ['capa', 'Capas', '¿en qué @layer está?'], ['importancia', 'Importancia', '¿alguna lleva !important?'], ['', 'Salida', 'reglas que alcanzan al elemento']];
+---
+<div class="panel ascenso" data-ascenso={JSON.stringify(d)} style={`--n:${d.reglas.length}`}>
+  <div class="as-m" data-marco></div>
+  <div class="as-t">
+    {NIVELES.map(([k, t, q], i) => <div class="as-n" data-nivel={k} style={`--i:${i}`}><b>{t}</b><small>{q}</small></div>)}
+    <div class="as-b">{d.reglas.map((r, i) => <div class="bu" data-bu style={`--k:${i};--c:${r.color}`}><code>{r.selector}</code>{r.nota && <small>{r.nota}</small>}</div>)}</div>
+  </div>
+  <Mandos>Pulsa «Reproducir» o avanza paso a paso.</Mandos>
+</div>
+<script>
+  import { Marco } from '../../motor/marco';
+  import { alAcercarse, todos, uno } from '../../guiones/comun';
+  import { reproductor } from '../../guiones/reproductor';
+  import { escapar } from '../../util/resaltar';
+  const PASOS = ['importancia', 'capa', 'especificidad', 'orden'];
+  const PREGUNTA: Record<string, string> = { importancia: 'Primero se mira si alguna lleva <code>!important</code>.', capa: 'Después, en qué capa está cada una.', especificidad: 'Ahora, qué selector es más preciso.', orden: 'Y si todo empata, gana la que está escrita después.' };
+  const CAE: Record<string, string> = { importancia: 'no lleva <code>!important</code>', capa: 'su capa manda menos', especificidad: 'su selector es menos preciso', orden: 'está escrita antes' };
+  todos('[data-ascenso]').forEach((caja) => alAcercarse(caja, async () => {
+    const d = JSON.parse(caja.dataset.ascenso!), bs = todos('[data-bu]', caja), niveles = todos('[data-nivel]', caja), zona = uno('.as-b', caja), marco = new Marco(uno('[data-marco]', caja), 'Resultado del ejemplo');
+    await marco.poner({ html: d.html, css: d.css });
+    const r = (await marco.explicar(d.elemento, d.propiedad))!;
+    const cae = d.reglas.map((x: { selector: string }) => r.candidatas.find((c) => c.selector === x.selector)!.pierdePor as string | null);
+    // Nivel 0 es la superficie y el 5, la salida. Una burbuja no pasa del nivel en el que pierde.
+    const sitio = (k: number, paso: number) => { const tope = cae[k] ? PASOS.indexOf(cae[k]) + 1 : 5; return 5 - Math.min(paso, tope); };
+    const lista = (ks: number[]) => ks.map((k) => `<code>${escapar(d.reglas[k].selector)}</code>`).join(' y ');
+    const { repinta } = reproductor(caja, {
+      pasos: 6,
+      texto(i) {
+        if (!i) return `${bs.length} reglas alcanzan a <code>${escapar(d.elemento)}</code> y todas quieren decidir su <code>${d.propiedad}</code>.`;
+        if (i === 5) return `<code>${escapar(d.reglas[cae.indexOf(null)].selector)}</code> llega a la superficie: decide el valor.`;
+        const caen = d.reglas.map((_: unknown, k: number) => k).filter((k: number) => cae[k] === PASOS[i - 1]);
+        const vivas = cae.filter((c: string | null) => !c || PASOS.indexOf(c) >= i - 1).length;
+        if (vivas === 1) return `${PREGUNTA[PASOS[i - 1]]} Solo queda una, así que ya no hace falta comparar.`;
+        return `${PREGUNTA[PASOS[i - 1]]} ${caen.length ? `Se ${caen.length > 1 ? 'quedan' : 'queda'} ${lista(caen)}: ${caen.length > 1 ? 'por lo mismo, ' : ''}${CAE[PASOS[i - 1]]}.` : 'Empatan, así que siguen subiendo.'}`;
+      },
+      pinta(i, mueve) {
+        niveles.forEach((n, k) => n.classList.toggle('on', k === 5 - i));
+        const alto = zona.clientHeight / 6;
+        bs.forEach((b, k) => { const fila = sitio(k, i); mueve(b, { y: (fila - 5) * alto }); b.classList.toggle('cae', !!cae[k] && i >= PASOS.indexOf(cae[k]!) + 1); b.classList.toggle('gana', i === 5 && !cae[k]); });
+      },
+    });
+    new ResizeObserver(() => requestAnimationFrame(() => repinta())).observe(zona);
+  }));
+</script>

@@ -1,0 +1,303 @@
+---
+minutos: 14
+pregunta: Escribes `color` al final de tu hoja, donde nadie puede pisarlo, y el botón no te hace caso. ¿Quién decidió ese color?
+resumen: Cómo decide el navegador qué regla gana en CSS. La cascada completa, paso a paso, con una gráfica en la que las reglas compiten.
+ejercicios:
+  - id: precio
+    tipo: cascada
+    enunciado: 'Tres reglas quieren decidir el `color` del precio. ¿Cuál gana?'
+    html: |-
+      <div class="oferta">
+        <p class="precio">12 €</p>
+      </div>
+    css: |-
+      .oferta .precio { color: green; }
+      p { color: black; }
+      .precio { color: red; }
+    elemento: .precio
+    propiedad: color
+    reglas: ['.oferta .precio { color: green; }', 'p { color: black; }', '.precio { color: red; }']
+    gana: 0
+    porque: especificidad
+    bien: Dos clases pesan más que una, y una clase pesa más que una etiqueta. No importa que las otras vengan después.
+    mal: El orden solo decide cuando los selectores empatan. Cuenta las clases de cada uno.
+  - id: capas
+    tipo: cascada
+    enunciado: 'Ahora hay capas. ¿Qué regla decide el fondo del botón?'
+    html: |-
+      <button id="pagar" class="boton">Pagar</button>
+    css: |-
+      @layer base, tema;
+      @layer base { #pagar { background-color: gray; } }
+      @layer tema { .boton { background-color: gold; } }
+    elemento: '#pagar'
+    propiedad: background-color
+    reglas:
+      - |-
+        @layer base {
+          #pagar { background-color: gray; }
+        }
+      - |-
+        @layer tema {
+          .boton { background-color: gold; }
+        }
+    gana: 1
+    porque: capa
+    bien: 'La capa se mira antes que la especificidad. `tema` se declaró después de `base`, así que gana aunque la otra use un id.'
+    mal: 'El id pesa más, pero esa comparación llega después. ¿Qué se mira antes?'
+  - id: caza-compra
+    tipo: caza
+    enunciado: 'Escribe un selector que encienda **solo** los dos botones de compra, los del borde punteado.'
+    html: |-
+      <button class="boton">Ver</button>
+      <button class="boton compra">Comprar</button>
+      <button class="boton">Guardar</button>
+      <a class="boton compra">Reservar</a>
+    css: |-
+      body { margin: 0; padding: 24px 14px; display: flex; flex-wrap: wrap; gap: 20px; font: 16px system-ui; }
+      .boton { padding: 8px 14px; border: 0; border-radius: 8px; background: #dfe9f5; color: #04213f; }
+    solucion: .compra
+    bien: Una clase alcanza para elegirlos sin subir la especificidad de más.
+    mal: Mira qué tienen en común esos dos que no tengan los otros.
+  - id: detective
+    tipo: detective
+    enunciado: 'El aviso debería ser verde oscuro con letra blanca, pero `.exito` pierde. Arréglalo **sin** `!important`.'
+    html: |-
+      <div class="panel">
+        <p class="aviso exito">Guardado</p>
+      </div>
+    base: |-
+      body { margin: 0; padding: 20px; font: 18px system-ui; }
+      .aviso { margin: 0; padding: 14px 18px; border-radius: 10px; }
+    inicio: |-
+      .panel .aviso {
+        background: #eeeeee;
+        color: #333333;
+      }
+
+      .exito {
+        background: #0b6b3a;
+        color: white;
+      }
+    solucion: |-
+      .panel .aviso {
+        background: #eeeeee;
+        color: #333333;
+      }
+
+      .panel .exito {
+        background: #0b6b3a;
+        color: white;
+      }
+    elementos: ['.aviso']
+    propiedades: [background-color, color]
+    prohibe: { patron: '!\s*important', mensaje: 'Se ve bien, pero sin `!important`. Busca otra forma de que gane.' }
+    alto: 100
+    bien: 'Ahora los dos selectores pesan lo mismo y gana el que va después. También valía bajar el otro a `.aviso`.'
+    mal: '`.panel .aviso` lleva dos clases y `.exito`, una. Igualas el peso o lo bajas.'
+---
+import Ascenso from '../../../components/grafico/Ascenso.astro';
+import Origenes from '../../../components/grafico/Origenes.astro';
+import Resumenes from '../../../components/grafico/Resumenes.astro';
+
+export const boton = `<nav class="menu"><a class="boton" id="comprar">Comprar</a></nav>`;
+export const base = `.menu{padding:14px;border-radius:12px;background:#e6eef7;text-align:center}.boton{display:inline-block;padding:12px 28px;border-radius:99px;color:#04213f;font-weight:700;font-size:20px}`;
+
+## Míralo
+
+El botón debería ser **amarillo**: es lo último que dice la hoja. Pero sale **rosa**.
+
+<Muestra html={boton} css={base + '.menu .boton{background:#ff9ec4}.boton{background:#ffd84d}'} describe="Un botón de color rosa dentro de un menú" />
+
+```css
+.menu .boton { background: #ff9ec4; } /* rosa */
+.boton       { background: #ffd84d; } /* amarillo, y va después */
+```
+
+No hay ningún error. El navegador leyó las dos reglas, las comparó y eligió la primera.
+
+## Pruébalo
+
+Cambia solo el **selector** de la segunda regla. El color que pide es siempre el mismo.
+
+<Prueba
+  titulo="Selector de la segunda regla"
+  html={boton}
+  base={base}
+  css={`.menu .boton {
+  background: #ff9ec4;
+}
+{{v}} {
+  background: #ffd84d;
+}`}
+  opciones={[
+    { v: '.boton', dice: 'Gana el rosa. `.menu .boton` lleva dos clases, y `.boton` solo una.' },
+    { v: 'nav .boton', dice: 'Sigue ganando el rosa. Una etiqueta y una clase no alcanzan a dos clases.' },
+    { v: 'nav.menu .boton', dice: 'Gana el amarillo: dos clases **y** una etiqueta.' },
+    { v: '#comprar', dice: 'Gana el amarillo. Un id pesa más que cualquier cantidad de clases.' },
+  ]}
+  describe="El botón cambia de rosa a amarillo cuando la segunda regla gana"
+/>
+
+## La idea
+
+Es normal que varias reglas quieran decidir lo mismo. La **cascada** es el conjunto de pasos con el que el navegador elige **una** para cada propiedad.
+
+Los pasos van siempre en el mismo orden. En cuanto uno deshace el empate, los siguientes ya no se miran.
+
+Aquí cada regla es una burbuja que sube. La que pierde se queda en el nivel donde perdió.
+
+<Ascenso
+  html={`<nav class="menu"><a class="boton compra" id="comprar">Comprar</a></nav>`}
+  css={`body{margin:0;padding:18px;text-align:center;font:700 20px system-ui}a{display:inline-block;padding:12px 28px;border-radius:99px}
+@layer base { #comprar { background: #c9ced6; } }
+.boton { background: #8fd3ff; }
+.menu .boton { background: #ff9ec4; }
+.menu .compra { background: #ffd84d; }`}
+  elemento="#comprar"
+  propiedad="background-color"
+  reglas={[
+    { selector: '#comprar', color: '#c9ced6', nota: 'en una capa' },
+    { selector: '.boton', color: '#8fd3ff' },
+    { selector: '.menu .boton', color: '#ff9ec4' },
+    { selector: '.menu .compra', color: '#ffdc5a', nota: 'va después' },
+  ]}
+/>
+
+Mira la burbuja gris: tiene un **id**, el selector más fuerte de todos, y es de las primeras en caer. Está dentro de una capa, y las capas se comparan antes.
+
+### El primer paso: de dónde viene
+
+Tu hoja no está sola. El navegador trae sus propios estilos, y la persona que visita la página también puede tener los suyos. Por eso los enlaces salen azules sin que escribas nada.
+
+<Origenes />
+
+Ese giro no es un capricho. Si alguien necesita la letra grande para poder leer, su `!important` tiene que valer más que el tuyo.
+
+### Los pasos, en orden
+
+1. **Importancia y origen.** De quién es la regla y si lleva `!important`.
+2. **El atributo `style`.** Lo escrito en el propio elemento va antes que las hojas.
+3. **Capas.** Entre reglas normales, gana la capa declarada más tarde. Lo que no está en ninguna capa gana a todas.
+4. **Especificidad.** Ids, después clases, después etiquetas.
+5. **Orden.** Si todo empata, gana la última.
+
+Entre la especificidad y el orden hay un paso más, la cercanía, que solo cuenta con `@scope`. Lo verás al final de esta sección.
+
+## El código
+
+Cambia lo que quieras. Abajo se ve qué reglas compiten por el elemento, quién gana y por qué pierden las demás.
+
+<Cuadro
+  titulo="Quién gana"
+  html={`<nav class="menu">
+  <a class="boton" id="comprar">Comprar</a>
+  <a class="boton">Ver más</a>
+</nav>`}
+  css={`.menu {
+  padding: 24px;
+  font-family: system-ui;
+}
+.boton {
+  padding: 10px 20px;
+  border-radius: 99px;
+  color: black;
+}
+.menu .boton {
+  background: pink;
+}
+#comprar {
+  background: gold;
+}
+.boton {
+  background: skyblue;
+}`}
+  rayos={{ elementos: ['#comprar', '.boton:last-child', '.menu'], propiedades: ['background-color', 'color', 'font-family', 'padding-left'] }}
+  alto={150}
+/>
+
+Prueba esto:
+
+- Borra la regla de `#comprar`. ¿De qué color queda?
+- Añade `!important` al `skyblue`.
+- Escribe mal una propiedad, por ejemplo `backgroud`. El navegador no dice nada; el cuadro sí.
+
+## Predice
+
+<Predice
+  pregunta="El HTML dice `class=&quot;azul rojo&quot;`. ¿Cómo se ve el cuadro?"
+  html={`<div class="c">Hola</div>`}
+  base={`.c{padding:22px;border-radius:12px;text-align:center;font-weight:700;font-size:20px;color:#fff}`}
+  opciones={['.c{background:#c81e3a}', '.c{background:#1553c7}', '.c{background:#7a2bbf}']}
+  describe={['Cuadro rojo', 'Cuadro azul', 'Cuadro morado']}
+  correcta={1}
+  explica="La hoja dice `.rojo` primero y `.azul` después. Empatan en especificidad, así que gana la última **de la hoja**. El orden dentro de `class` no cuenta, y los colores nunca se mezclan."
+/>
+
+```css
+.rojo { background: #c81e3a; }
+.azul { background: #1553c7; }
+```
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tu regla pierde y le pones `!important`. Funciona. Una semana después, otra regla tiene que ganarle a esa, y también lleva `!important`. Cada arreglo complica el siguiente.
+
+<Compara
+  html={`<nav class="menu"><a class="boton">Comprar</a></nav>`}
+  base={`.menu{text-align:center}.boton{display:inline-block;padding:10px 24px;border-radius:99px;font-weight:700}`}
+  lados={[
+    { titulo: 'Gana a la fuerza', css: `.menu .boton {
+  background: #ff9ec4;
+}
+.boton {
+  background: #ffd84d !important;
+}`, describe: 'Botón amarillo' },
+    { titulo: 'Gana porque empata', css: `.boton {
+  background: #ff9ec4;
+}
+.boton {
+  background: #ffd84d;
+}`, describe: 'Botón amarillo' },
+  ]}
+/>
+
+Se ven igual, pero la segunda deja sitio para el próximo cambio. Antes de subir el peso de tu regla, mira si puedes **bajar el de la otra**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Es el botón del principio. La regla amarilla iba después, pero el **orden** es el último paso y la comparación terminó antes, en la especificidad.
+
+<Prueba
+  titulo="La primera regla"
+  html={boton}
+  base={base}
+  css={`{{v}} {
+  background: #ff9ec4;
+}
+.boton {
+  background: #ffd84d;
+}`}
+  opciones={[
+    { v: '.menu .boton', t: 'Como estaba', dice: 'Dos clases contra una: gana el rosa y nadie llega a mirar el orden.' },
+    { v: '.boton', t: 'Arreglado', dice: 'Una clase contra una: empatan. Ahora sí decide el orden, y gana el amarillo.' },
+  ]}
+  describe="El botón del principio, antes y después de arreglarlo"
+/>
+
+<Resumen>
+
+## En resumen
+
+- La cascada elige **una** regla para cada propiedad.
+- Compara por pasos: importancia y origen, `style`, capas, especificidad y orden.
+- El primer paso que desempata termina la comparación.
+- El orden de las clases en el HTML no cuenta; cuenta el de la hoja.
+
+<Resumenes de="cascada" slot="dibujo" />
+
+</Resumen>

@@ -1,0 +1,52 @@
+---
+// El reparto de flex-grow en cuatro pasos, con los números a la vista. Se puede cambiar el flex-grow de cada hijo.
+import Mandos from './Mandos.astro';
+interface Props { ancho: number; hijos: { base: number; crece: number }[] }
+const { ancho, hijos } = Astro.props;
+const COLOR = ['var(--a1)', 'var(--a2)', 'var(--a3)', 'var(--a4)'];
+const VALORES = [0, 0.25, 1, 2, 3];
+---
+<div class="panel reparto" data-reparto={JSON.stringify({ ancho, hijos })}>
+  <div class="rp-c">{hijos.map((h, i) => <label style={`--c:${COLOR[i]}`}><b>Hijo {i + 1}</b><span><code>flex-grow</code><select>{VALORES.map((v) => <option selected={v === h.crece}>{v}</option>)}</select></span></label>)}</div>
+  <div class="rp-e" aria-hidden="true">
+    <div class="rp-r"><span>{ancho} px</span></div>
+    <div class="rp-b"><div class="rp-s" data-sobra><span></span></div>{hijos.map((_, i) => <><div class="rp-h" data-hijo style={`--c:${COLOR[i]}`}><b>{i + 1}</b><span></span></div><div class="rp-x" data-extra style={`--c:${COLOR[i]}`}><span></span></div></>)}</div>
+  </div>
+  <Mandos>Pulsa «Reproducir» o avanza paso a paso.</Mandos>
+</div>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { reproductor } from '../../guiones/reproductor';
+  import { repartir, type Hijo } from '../../util/reparto';
+  const n = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
+  todos('[data-reparto]').forEach((caja) => {
+    const { ancho, hijos } = JSON.parse(caja.dataset.reparto!) as { ancho: number; hijos: Hijo[] };
+    const hs = todos('[data-hijo]', caja), xs = todos('[data-extra]', caja), sobra = uno('[data-sobra]', caja), eligen = todos<HTMLSelectElement>('.rp-c select', caja);
+    let r = repartir(ancho, hijos);
+    const bases = hijos.reduce((a, h) => a + h.base, 0), por = (x: number) => `${(x / ancho) * 100}%`;
+    const { repinta } = reproductor(caja, {
+      pasos: 4,
+      texto: (i) => [
+        `<b>1. El tamaño de partida.</b> Cada hijo ocupa lo suyo: ${hijos.map((h) => h.base).join(' + ')} = ${bases} px.`,
+        `<b>2. Lo que sobra.</b> ${ancho} − ${bases} = ${n(r.sobra)} px sin usar.`,
+        !r.suma ? '<b>3. Las partes.</b> Todos llevan <code>flex-grow: 0</code>: nadie pide nada.' : r.suma < 1 ? `<b>3. Las partes.</b> La suma es ${n(r.suma)} y no llega a 1, así que solo se reparte esa fracción: ${n(r.sobra - r.queda)} px.` : `<b>3. Las partes.</b> Se suman los <code>flex-grow</code>: ${hijos.map((h) => n(h.crece)).join(' + ')} = ${n(r.suma)}. Cada parte vale ${n(r.sobra)} ÷ ${n(r.suma)} = ${n(r.porParte)} px.`,
+        r.suma ? `<b>4. Cada quien recibe lo suyo.</b> Terminan midiendo ${r.final.map((f) => n(f)).join(', ')} px${r.queda > 0.5 ? `, y quedan ${n(r.queda)} px libres` : ''}.` : `<b>4. Nada cambia.</b> Los ${n(r.sobra)} px siguen vacíos.`,
+      ][i],
+      pinta(i, mueve) {
+        const fin = i === 3;
+        let x = 0, libre = bases;
+        uno('span', sobra).textContent = i === 1 ? `sobran ${n(r.sobra)} px` : '';
+        mueve(sobra, { left: por(fin ? ancho - r.queda : bases), width: por(fin ? r.queda : r.sobra), opacity: fin && r.queda < 0.5 ? 0 : i ? 1 : 0.35 });
+        hijos.forEach((h, k) => {
+          mueve(hs[k], { left: por(x), width: por(h.base) });
+          uno('span', hs[k]).textContent = fin && !r.extra[k] ? `${n(r.final[k])} px` : `${h.base} px`;
+          mueve(xs[k], { left: por(fin ? x + h.base : libre), width: por(r.extra[k]), opacity: i >= 2 ? 1 : 0 });
+          uno('span', xs[k]).textContent = r.extra[k] ? `+${n(r.extra[k])}` : '';
+          x += h.base + (fin ? r.extra[k] : 0);
+          libre += r.extra[k];
+        });
+      },
+    });
+    eligen.forEach((s, k) => { s.onchange = () => { hijos[k].crece = +s.value; r = repartir(ancho, hijos); repinta(); }; });
+  });
+</script>

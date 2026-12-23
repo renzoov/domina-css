@@ -36,6 +36,8 @@ export interface Explicacion {
 /** Un selector o el camino de un elemento desde `<body>`. */
 export type Que = string | number[];
 
+export interface Dibujo { modo: 'cajas' | 'ejes' | 'luz' | 'meta'; que: Que[] }
+
 const documento = (numero: string) => `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${numero}'; style-src 'unsafe-inline'; img-src data: ${location.origin}; font-src data: ${location.origin}">
 <meta name="viewport" content="width=device-width"><style id="css-del-alumno"></style></head>
@@ -61,7 +63,8 @@ export class Marco {
         else espera.bien(e.data.valor);
       });
     });
-    this.iframe.srcdoc = documento(crypto.randomUUID());
+    // getRandomValues funciona también sin https, por ejemplo al abrir la web desde un teléfono de la misma red
+    this.iframe.srcdoc = documento([...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''));
     contenedor.append(this.iframe);
   }
 
@@ -82,5 +85,6 @@ export class Marco {
   poner = (que: { html?: string; css?: string }) => this.#pedir<null>('poner', que);
   explicar = (que: Que, propiedad: string) => this.#pedir<Explicacion | null>('explicar', { que, propiedad });
   encender = (selector: string) => this.#pedir<{ error?: true; caminos: number[][] }>('encender', { selector });
+  dibujar = (capas: Dibujo[] | null) => this.#pedir<null>('dibujar', { capas });
   medir = (elementos: Que[], propiedades: string[]) => this.#pedir<(Medida | null)[]>('medir', { elementos, propiedades });
 }

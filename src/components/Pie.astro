@@ -1,0 +1,26 @@
+---
+import { REPO } from '../datos/sitio';
+---
+<footer class="pt">
+  <canvas class="fr" data-franja aria-hidden="true"></canvas>
+  <div class="pf">
+    <img src="/logo.svg" alt="" width="42" height="42" loading="lazy" />
+    <div class="tx">
+      <strong>domina<b>.css</b></strong>
+      <p>CSS a fondo, en español y gratis. Tu progreso se guarda solo en este navegador.</p>
+      <div class="fm"><span>Creado por</span><canvas data-firma="@renzoov" role="img" aria-label="@renzoov"></canvas><a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Código en GitHub (se abre en otra pestaña)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
+    </div>
+  </div>
+</footer>
+<script>
+  import { firma, franja } from '../guiones/lienzo';
+  franja(document.querySelector<HTMLCanvasElement>('[data-franja]')!);
+  const f = document.querySelector<HTMLCanvasElement>('[data-firma]')!;
+  firma(f, f.dataset.firma!);
+</script>
+<style>
+  .pt{margin-top:40px;background:var(--lat)}.fr{width:100%;height:clamp(110px,8vw,120px);background:var(--fondo)}
+  .pf{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 14px;padding:12px var(--g) 14px}.pf>img{flex:none}.tx{flex:1 1 300px}.tx strong{font:700 1.25rem/1.1 var(--fh)}.tx b{color:var(--a1)}.tx p{margin:2px 0 0;font-size:.92rem;line-height:1.45;color:var(--texto2)}
+  .fm{margin-top:4px;font-size:.92rem;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fm>span{font-weight:600;color:var(--a2)}.fm canvas{width:146px;max-width:100%;height:42px}
+  .gh{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #6fd6f5;color:#fff;background:radial-gradient(circle at 32% 28%,#ffffffb0 0 9%,#0000 10%),linear-gradient(var(--a2),var(--a2)) bottom/100% 0 no-repeat,#0f6cab;transition:background-size .3s,color .3s,translate .3s}.gh :global(svg){width:21px;fill:currentColor}.gh:is(:hover,:focus-visible){background-size:auto,100% 100%;color:var(--tinta);translate:0 -5px}
+</style>

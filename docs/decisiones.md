@@ -109,6 +109,12 @@ Portada, temario, glosario, buscador, Mi progreso (con exportar e importar), 404
   5. Imagen para redes.
 - Contenido, relleno, borde y margen tienen siempre el mismo color en toda la web, y también una etiqueta.
 - Ningún boceto se parece a las otras webs de la familia ni al blog de Josh Comeau.
+- **Ronda 1 (2026-12-23):** se conservó el 4, Papel recortado. Los otros nueve (Cascada, Sastrería, Vitral, Carta de ajuste, Sintetizador, Vista por capas, Teatro, Rotulista y Bloques) están en `docs/bocetos/descartados/ronda-1/`.
+- **Ronda 2 (2026-12-23), elegido el 13, Arrecife.** Se comparó con: 4 Papel recortado, 11 Azulejos, 12 Origami, 13 Arrecife, 14 Ciudad de noche, 15 Selva, 16 Plastilina, 17 Papel picado, 18 Geometría y 19 Libro desplegable. Se ven con `node pruebas/ver-bocetos.mjs`; se comprueban con `pruebas/bocetos.mjs` y se fotografían con `pruebas/fotos-bocetos.mjs`.
+- **Paletas y tipografías (2026-12-23), elegidas Laguna y Fredoka** (texto Lexend, código Red Hat Mono; valores en `docs/bocetos/arrecife/opciones.js`). Se comparó entre seis de cada una en `docs/bocetos/arrecife/`, combinables en vivo. Paletas: Laguna, Abismo, Caribe, Coral rojo, Bosque de algas y Atardecer. Letras: Fredoka, Titan One, Bagel Fat One, Grandstander, Chango y Bricolage. Se comprueban con `pruebas/arrecife.mjs`.
+- **Logo y favicon (2026-12-23), elegido el 4, Burbuja.** Al construir la web, afinar una versión del favicon para 16 píxeles. Se comparó entre ocho en `docs/bocetos/logos/`: Pez caja, Pez C, Entre llaves, Burbuja, Medusa, Capas de agua, Coral # y Gafas de buceo.
+- **Pie (2026-12-23), elegidas la franja 3, Olas y barquito, y la firma 1, Llena de agua, colocada debajo del párrafo.** Se comparó entre seis franjas y seis firmas combinables en `docs/bocetos/pies/`. Franjas: Fondo de arena, Cardumen, Olas y barquito, Burbujas, Medusas y Submarino. Firmas: Llena de agua, De burbujas, Flotando, Escamas, Pez que escribe y Luz del agua. Se comprueban con `pruebas/pies.mjs`.
+- **Imagen para compartir (2026-12-23), elegida la 5, Burbuja.** Se comparó entre seis de 1200 por 630 en `docs/bocetos/compartir/`: Arrecife, 1994, Bajo la superficie, Caja por capas, Burbuja y Una regla. Se generan con `node pruebas/compartir.mjs`.
 
 ## Publicación
 
@@ -121,14 +127,14 @@ Portada, temario, glosario, buscador, Mi progreso (con exportar e importar), 404
 ## Fases
 
 - [x] **1. Prueba técnica:** cuadro de código aislado, motor de la cascada y corrección de «Iguala el diseño», también en tamaño de teléfono. Hecha el 2026-12-23.
-- [ ] **2. Diseño**, por rondas.
-- [ ] **3. Muestra:** la estructura y las lecciones 3.1, 5.1 y 9.8. El usuario las revisa y se ajusta el molde.
+- [x] **2. Diseño**, por rondas. Terminado el 2026-12-23.
+- [x] **3. Muestra:** la estructura y las lecciones 3.1, 5.1 y 9.8. Aprobada el 2026-12-23, con un solo cambio: el pie, más pequeño.
 - [ ] **4. Secciones completas:** 0, 1, 2, 3, 5 y 9, cada una con su Reto, sus fichas y su parte del atlas.
 - [ ] **5. Revisión final** y publicación.
 
 ## Prueba técnica (2026-12-23)
 
-Chromium 156, Firefox 157 y WebKit 27.2, con `npm run probar`. Código en `src/motor/`, pruebas en `pruebas/` y página temporal en `/prueba`, que se borra en la fase 3.
+Chromium 156, Firefox 157 y WebKit 27.2, con `npm run probar`. Código en `src/motor/`, pruebas en `pruebas/` y página temporal en `/prueba`, borrada en la fase 3: sus pruebas pasaron a la lección 3.1.
 
 | Pieza | Resultado |
 |---|---|
@@ -142,9 +148,18 @@ Lo aprendido:
 - El motor cubre `@layer`, `@scope`, anidado, `@media`, `@supports`, `!important`, `style`, herencia y `revert`. Lo que no sabe explicar (`@container`, `@import`, `@scope` dentro de otro) lo dice en `avisos`; nunca adivina. `@container` hace falta en la sección 12.
 - Las hojas al azar solo prueban `color`. Los atajos y las propiedades lógicas tienen casos a mano, solo para escritura de izquierda a derecha.
 - El HTML del alumno se limpia **antes** de insertarlo: un `<meta refresh>` sacaba al marco de su página en Chrome.
-- El navegador descarta el CSS no válido sin avisar, así que el motor no lo ve. Para mostrarlo en las lecciones hará falta comparar con el texto escrito.
+- El navegador descarta el CSS no válido sin avisar, así que el motor no lo ve. Lo resuelve `src/motor/descartes.ts`, que lee el texto escrito y le pregunta al navegador por cada declaración.
+
+## Muestra (2026-12-23)
+
+- **Contenido:** una lección es un `.mdx` en `src/content/lecciones/<seccion>/`. Los bloques son componentes de `src/components/leccion/` y las gráficas propias, de `src/components/grafico/`. El menú sale de `docs/temario.md`.
+- **Cada dibujo de un ejemplo es CSS de verdad**, aislado en su propia sombra (`Muestra`), nunca una imagen. Lo que se puede editar va en el marco aislado.
+- **Gráfica central de la cascada:** las reglas son burbujas que suben y se quedan en el nivel donde pierden. Quién pierde y dónde lo decide el motor, no el texto.
+- **Pruebas:** `npm run probar`. Resuelven todos los ejercicios en los tres navegadores y comprueban la cascada, el reparto de `flex-grow` y las respuestas contra el navegador real. La velocidad se mide aparte (`velocidad.solo.mjs`).
+- **Ver la web compilada:** `npm run build` y `node pruebas/servidor.mjs`.
+- **Aún no están:** temario en página propia, glosario, Novedades, atlas, fichas, autoevaluación y Retos. Van en la fase 4.
 
 ## Pendiente
 
-- [ ] Probar `/prueba` en un teléfono real: solo se probó con tamaño de teléfono (390 px).
+- [ ] Probar las lecciones en un teléfono real: solo se probaron con tamaño de teléfono (390 px).
 - [ ] Comprobar que `domina-css` esté libre en Cloudflare Pages.

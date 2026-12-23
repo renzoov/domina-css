@@ -1,0 +1,248 @@
+---
+minutos: 13
+pregunta: 'Tres pestañas, las tres con `flex-grow: 1`. Les pediste lo mismo y cada una mide distinto. ¿Por qué?'
+resumen: Cómo reparte flex-grow el espacio que sobra, con el cálculo paso a paso y los números a la vista. Por qué tres elementos con flex-grow 1 no miden lo mismo.
+baseline: flexbox
+ejercicios:
+  - id: cuenta
+    tipo: opciones
+    enunciado: 'El contenedor mide 500 px. A y B parten de 100 px cada uno. ¿Cuánto termina midiendo B?'
+    codigo: |-
+      .a { flex-grow: 1; }
+      .b { flex-grow: 2; }
+    opciones: ['200 px', '300 px', '333 px', '400 px']
+    correcta: 1
+    bien: 'Sobran 300 px y hay 3 partes de 100. B recibe dos: 100 + 200.'
+    mal: 'Primero resta lo que ya ocupan. Después reparte solo lo que sobra.'
+  - id: medio
+    tipo: opciones
+    enunciado: 'Un solo hijo con `flex-grow: 0.5` en una fila con sitio de sobra. ¿Cómo se ve?'
+    html: '<div class="f"><div class="h">Hijo</div></div>'
+    base: '.f{display:flex;background:#cfe6ff;border-radius:8px}.h{flex:none;box-sizing:border-box;padding:14px 8px;background:#ff9a80;font-weight:700;border-radius:8px;'
+    opciones:
+      - { css: 'width:22%}', describe: El hijo no crece nada }
+      - { css: 'width:61%}', describe: El hijo toma la mitad de lo que sobra }
+      - { css: 'width:100%}', describe: El hijo llena toda la fila }
+    correcta: 1
+    bien: 'Si la suma no llega a 1, solo se reparte esa fracción: aquí, la mitad de lo que sobra.'
+    mal: 'La suma de los `flex-grow` es 0.5. Con menos de 1 no se reparte todo.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz que el buscador ocupe **todo lo que sobra**. El logo y el botón se quedan como están.'
+    html: |-
+      <div class="barra">
+        <b class="logo">Luna</b>
+        <div class="busca">Buscar</div>
+        <div class="boton">Ir</div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 16px system-ui; }
+      .barra { display: flex; gap: 8px; }
+      .barra > * { padding: 10px; border-radius: 8px; background: #cfe6ff; }
+      .busca { background: #ffe9a3; }
+    inicio: |-
+      .busca {
+
+      }
+    solucion: |-
+      .busca {
+        flex-grow: 1;
+      }
+    elementos: ['.logo', '.busca', '.boton']
+    alto: 80
+    bien: Solo uno pide, así que se lo lleva todo. Es la barra de búsqueda de medio internet.
+    mal: 'Los demás tienen `flex-grow: 0`, que es el valor inicial. ¿Qué pasa si solo pide uno?'
+  - id: detective
+    tipo: detective
+    enunciado: 'Las tres columnas deberían medir **lo mismo**, y no pasa. Arréglalo.'
+    html: |-
+      <div class="fila">
+        <div class="columna">Hoy</div>
+        <div class="columna">Pasado mañana</div>
+        <div class="columna">Ayer</div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 15px system-ui; }
+      .fila { display: flex; gap: 6px; }
+      .columna { padding: 10px 6px; border-radius: 8px; background: #b9f2e6; }
+    inicio: |-
+      .columna {
+        flex-grow: 1;
+      }
+    solucion: |-
+      .columna {
+        flex-grow: 1;
+        flex-basis: 0;
+      }
+    elementos: ['.columna:nth-child(1)', '.columna:nth-child(2)', '.columna:nth-child(3)']
+    alto: 90
+    bien: 'Si todas parten de cero, sobra todo y se reparte por igual. `flex: 1` escribe justo eso.'
+    mal: 'Crecen por igual, pero no parten del mismo tamaño. ¿Qué propiedad fija el tamaño de partida?'
+---
+import Reparto from '../../../components/grafico/Reparto.astro';
+import Resumenes from '../../../components/grafico/Resumenes.astro';
+
+export const tabs = `<div class="menu"><a class="t a pestana">Inicio</a><a class="t b pestana">Recetas de casa</a><a class="t c pestana">Mapa</a></div>`;
+export const base = `.menu{display:flex}.t{padding:12px 6px;text-align:center;font-weight:700;color:#04213f;white-space:nowrap}.a{background:#ffb3a0}.b{background:#ffe083}.c{background:#93efe1}`;
+
+## Míralo
+
+Las tres pestañas llevan `flex-grow: 1`. Uno espera tres partes iguales.
+
+<Muestra html={tabs} css={base + '.t{flex-grow:1}'} mide=".t" describe="Tres pestañas de anchos distintos: la de texto más largo es la más ancha" />
+
+## Pruébalo
+
+Cambia solo el `flex-grow` de la pestaña amarilla. Las otras dos siguen en 1.
+
+<Prueba
+  titulo="flex-grow de la amarilla"
+  html={`<div class="menu"><a class="t a">Uno</a><a class="t b amarilla">Dos</a><a class="t c">Tres</a></div>`}
+  base={base + '.t{width:50px}.a,.c{flex-grow:1}'}
+  css={`.amarilla {
+  flex-grow: {{v}};
+}`}
+  opciones={[
+    { v: '0', dice: 'No pide nada: se queda en su tamaño, y las otras dos se reparten lo que sobra.' },
+    { v: '1', dice: 'Las tres piden lo mismo y reciben lo mismo.' },
+    { v: '2', dice: 'Recibe el doble **de lo que sobra** que cada una de las otras.' },
+    { v: '5', dice: 'De 7 partes, 5 son suyas.' },
+  ]}
+  inicial="1"
+  mide=".t"
+  describe="Tres pestañas en fila. La amarilla crece según su flex-grow"
+/>
+
+## La idea
+
+`flex-grow` no dice cuánto **mide** un elemento. Dice cuánto recibe de **lo que sobra**.
+
+Primero cada hijo ocupa su tamaño de partida. Después se corta en partes el espacio que queda libre y cada uno se lleva las que pide.
+
+Cambia los números y recorre el cálculo:
+
+<Reparto ancho={600} hijos={[{ base: 80, crece: 1 }, { base: 160, crece: 2 }, { base: 120, crece: 1 }]} />
+
+### Tres detalles que importan
+
+- El valor inicial es **0**. Por eso los hijos no crecen si no lo pides.
+- Si la suma **no llega a 1**, no se reparte todo. Pon `0.25` en los tres y mira lo que queda libre.
+- Si no sobra espacio, `flex-grow` no hace nada. Cuando **falta** sitio, trabaja `flex-shrink`, la lección que sigue.
+
+### De dónde sale el tamaño de partida
+
+Lo fija `flex-basis`. De entrada vale `auto`: el `width` del elemento o, si no tiene, lo que ocupa su contenido. Un texto largo parte con ventaja.
+
+## El código
+
+Con «Ver los ejes» aparece el ancho de cada hijo. Cambia el `flex-grow` de uno, o quítaselo a todos.
+
+<Cuadro
+  titulo="Repartir lo que sobra"
+  html={`<div class="menu">
+  <a class="enlace">Inicio</a>
+  <a class="enlace largo">Recetas de casa</a>
+  <a class="enlace">Mapa</a>
+</div>`}
+  css={`.menu {
+  display: flex;
+  gap: 8px;
+  height: 130px;
+  background: lightblue;
+}
+.enlace {
+  flex-grow: 1;
+  padding: 12px;
+  background: gold;
+}
+.largo {
+  flex-grow: 1;
+}
+body {
+  margin: 12px;
+  font-family: system-ui;
+}`}
+  ver="ejes"
+  que={['.menu']}
+  rayos={{ elementos: ['.largo', '.enlace'], propiedades: ['flex-grow', 'flex-basis', 'background-color'] }}
+  alto={160}
+/>
+
+## Predice
+
+<Predice
+  pregunta="La fila tiene sitio de sobra. El primero lleva `flex-grow: 1`; el segundo, nada. ¿Cómo queda?"
+  html={`<div class="f"><i class="x">1</i><i class="y">2</i></div>`}
+  base={`.f{display:flex;background:#cfe6ff;border-radius:8px;overflow:hidden}.x,.y{padding:16px 10px;font-weight:700;font-style:normal;text-align:center}.x{background:#ffb3a0}.y{background:#ffe083}`}
+  opciones={['.x,.y{flex:1}', '.x{flex-grow:1}', '.x{flex-grow:0}']}
+  describe={['Los dos miden lo mismo y llenan la fila', 'El primero ocupa todo lo que sobra y empuja al segundo al final', 'Los dos se quedan pequeños al principio de la fila']}
+  correcta={1}
+  explica="El segundo se queda con 0, que es el valor inicial. Solo pide uno, así que se lleva todo lo que sobra."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres que una columna mida **el doble** que la otra y le pones `flex-grow: 2`. No mide el doble.
+
+<Compara
+  html={`<div class="f"><div class="h una">Texto largo</div><div class="h doble">Dos</div></div>`}
+  base={`.f{display:flex}.h{font-weight:700;overflow:hidden;white-space:nowrap}.una{background:#ffb3a0}.doble{background:#ffe083}.h{height:44px;line-height:44px}`}
+  lados={[
+    { titulo: 'No es el doble', css: `.una {
+flex-grow: 1;
+}
+.doble {
+flex-grow: 2;
+}`, describe: 'La segunda columna no llega al doble de la primera' },
+    { titulo: 'Ahora sí', css: `.una {
+flex-grow: 1;
+flex-basis: 0;
+}
+.doble {
+flex-grow: 2;
+flex-basis: 0;
+}`, describe: 'La segunda columna mide el doble que la primera' },
+  ]}
+  mide=".h"
+/>
+
+El doble era de **lo que sobra**, no del total. Con `flex-basis: 0` nadie ocupa nada al empezar: sobra todo, y entonces repartir lo que sobra es repartir el total.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las tres pestañas sí recibieron lo mismo. Lo que era distinto era su tamaño de partida, que salía del texto.
+
+<Prueba
+  titulo="Tamaño de partida"
+  html={tabs}
+  base={base}
+  css={`.pestana {
+  flex-grow: 1;
+  flex-basis: {{v}};
+}`}
+  opciones={[
+    { v: 'auto', dice: 'Parten del tamaño de su texto. Cada una recibe lo mismo, pero no terminan iguales.' },
+    { v: '0', dice: 'Parten de cero. Todo el espacio sobra y se reparte en tres partes iguales.' },
+  ]}
+  mide=".t"
+  describe="Las tres pestañas del principio. Con flex-basis 0 miden lo mismo"
+/>
+
+El atajo `flex: 1` escribe esas dos cosas a la vez. Lo verás a fondo en la lección 9.10.
+
+<Resumen>
+
+## En resumen
+
+- `flex-grow` reparte **lo que sobra**, no el total.
+- Final = tamaño de partida + las partes que le tocan.
+- El valor inicial es 0: nadie crece si no lo pides.
+- Para que midan lo mismo, además, `flex-basis: 0`.
+
+<Resumenes de="crecer" slot="dibujo" />
+
+</Resumen>

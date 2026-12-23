@@ -1,0 +1,7 @@
+---
+// Los bloques ```css y ```html de las lecciones, coloreados.
+import { resaltarCss, resaltarHtml } from '../../util/resaltar';
+const h = await Astro.slots.render('default');
+const texto = h.replace(/<[^>]+>/g, '').replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\n$/, '');
+---
+<pre class="cod"><code set:html={/language-html/.test(h) ? resaltarHtml(texto) : resaltarCss(texto)} /></pre>

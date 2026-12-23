@@ -1,0 +1,50 @@
+---
+// Un control que cambia una sola cosa, con el resultado y el código cambiando a la vez.
+// En «css», {{v}} es el sitio del valor. Con «opciones» salen botones; con «rango», un deslizador.
+import Muestra from './Muestra.astro';
+import { enLinea, resaltarCss } from '../../util/resaltar';
+import { sangrarCss } from '../../util/sangrar';
+interface Opcion { v: string; t?: string; /** Qué pasa con ese valor */ dice?: string }
+interface Props { titulo: string; html: string; css: string; /** CSS que no se enseña */ base?: string; opciones?: (string | Opcion)[]; rango?: { min: number; max: number; paso?: number; unidad?: string; dice?: string }; inicial?: string; mide?: string; fondo?: string; /** Descripción para lectores de pantalla */ describe?: string }
+const css = sangrarCss(Astro.props.css.replaceAll('{{v}}', '§')).replaceAll('§', '{{v}}');
+const { titulo, html, base = '', opciones, rango, mide, fondo, describe } = Astro.props;
+const ops = opciones?.map((o) => (typeof o === 'string' ? { v: o } : o));
+const inicial = Astro.props.inicial ?? ops?.[0].v ?? String(rango!.min);
+const con = (v: string) => css.replaceAll('{{v}}', v).replace(/^\s*\n/gm, '');
+const valor = inicial + (rango?.unidad ?? '');
+const dice = ops?.find((o) => o.v === inicial)?.dice ?? rango?.dice;
+---
+<div class="panel prueba" data-prueba={JSON.stringify({ css, base, unidad: rango?.unidad ?? '', dice: Object.fromEntries((ops ?? []).map((o) => [o.v, o.dice ? enLinea(o.dice) : ''])) })}>
+  <Muestra {html} css={base + con(valor)} {mide} {fondo} {describe} />
+  <div class="pu-c">
+    {ops ? (
+      <div role="group" aria-label={titulo}><p class="pu-t" set:html={enLinea(titulo)} /><div class="seg">{ops.map((o) => <button type="button" data-v={o.v} aria-pressed={o.v === inicial ? 'true' : 'false'}>{o.t ?? <code>{o.v}</code>}</button>)}</div></div>
+    ) : (
+      <label><span class="pu-t"><span set:html={enLinea(titulo)} /><output>{valor}</output></span><input type="range" min={rango!.min} max={rango!.max} step={rango!.paso ?? 1} value={inicial} /></label>
+    )}
+    <pre class="cod"><code data-codigo set:html={resaltarCss(con(valor))} /></pre>
+  </div>
+  {(dice || ops?.some((o) => o.dice)) && <p class="pu-d" data-dice aria-live="polite" set:html={enLinea(dice ?? '')} />}
+</div>
+<script>
+  import { medir } from '../../guiones/muestra';
+  import { todos } from '../../guiones/comun';
+  import { resaltarCss } from '../../util/resaltar';
+  todos('[data-prueba]').forEach((p) => {
+    const d = JSON.parse(p.dataset.prueba!) as { css: string; base: string; unidad: string; dice: Record<string, string> };
+    const h = p.querySelector<HTMLElement>('.mu-h')!, rango = p.querySelector('input'), codigo = p.querySelector('[data-codigo]')!, dice = p.querySelector('[data-dice]');
+    let antes = codigo.textContent!.split('\n');
+    const poner = (v: string) => {
+      const css = d.css.replaceAll('{{v}}', v).replace(/^\s*\n/gm, '');
+      h.shadowRoot!.querySelector('#r')!.textContent = d.base + css;
+      // La línea que cambió se marca: es lo que hay que mirar
+      const lineas = css.split('\n');
+      codigo.innerHTML = resaltarCss(css).split('\n').map((l, i) => (antes.includes(lineas[i]) ? l : `<mark>${l}</mark>`)).join('\n');
+      antes = lineas;
+      medir(h);
+    };
+    if (rango) rango.oninput = () => { const v = rango.value + d.unidad; p.querySelector('output')!.textContent = v; poner(v); };
+    const botones = todos<HTMLButtonElement>('[data-v]', p);
+    botones.forEach((b) => { b.onclick = () => { if (b.getAttribute('aria-pressed') === 'true') return; botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); poner(b.dataset.v!); if (dice) dice.innerHTML = d.dice[b.dataset.v!]; }; });
+  });
+</script>

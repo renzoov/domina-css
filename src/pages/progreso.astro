@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { cuenta, lineas } from '../datos/temario';
+import { enLinea } from '../util/resaltar';
+const ejs = new Map((await getCollection('lecciones')).map((e) => [e.id, e.data.ejercicios.map((x) => `${e.id}#${x.id}`)]));
+const abiertas = lineas.map((l) => ({ ...l, secciones: l.secciones.filter((s) => s.lecciones.some((x) => x.publicada)) }));
+---
+<Base noindex titulo="Mi progreso · domina.css" descripcion="Lo que llevas aprendido, guardado solo en este navegador.">
+  <main id="contenido" class="ap">
+    <header>
+      <div>
+        <h1>¿Hasta dónde has <em>bajado</em>?</h1>
+        <p class="ba">Cada lección que lees te lleva más abajo. Se guarda solo en este navegador, sin cuentas.</p>
+        <a class="bt" data-sigue href="/">Empieza por aquí</a>
+      </div>
+      <div class="panel pozo">
+        <svg viewBox="0 0 200 260" aria-hidden="true"><defs><linearGradient id="hondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd6f5" /><stop offset=".35" stop-color="#1f8fd0" /><stop offset="1" stop-color="#04213f" /></linearGradient></defs><path fill="url(#hondo)" d="M0 24q25-12 50 0t50 0 50 0 50 0V260H0z" /><g data-buzo><path d="M100-14V14" stroke="#ffdc5a" stroke-width="4" /><circle cx="100" cy="34" r="22" fill="#ff7f66" /><circle cx="100" cy="34" r="13" fill="#d5f7ff" /><circle cx="95" cy="33" r="2.500" fill="#04213f" /><circle cx="105" cy="33" r="2.500" fill="#04213f" /></g></svg>
+        <ul><li><b data-n="lec">0</b> de <span data-t="lec"></span> lecciones publicadas</li><li><b data-n="ej">0</b> de <span data-t="ej"></span> ejercicios</li></ul>
+      </div>
+    </header>
+    {abiertas.map((l, k) => (
+      <section class="pl" style={`--c:var(--a${k + 1})`}>
+        <h2>{l.titulo}</h2>
+        {!l.secciones.length && <p>En camino: {cuenta(lineas[k])} lecciones.</p>}
+        {l.secciones.map((s) => <div class="panel"><h3>{s.n}. <Fragment set:html={enLinea(s.titulo)} /></h3><ol>{s.lecciones.filter((x) => x.publicada).map((x) => <li data-id={x.id} data-ej={JSON.stringify(ejs.get(x.id) ?? [])}><a href={x.url}><i aria-hidden="true"></i><span set:html={enLinea(x.titulo)} /><small></small></a></li>)}</ol></div>)}
+      </section>
+    ))}
+    <section class="panel copia">
+      <h2>Llévatelo a otro equipo</h2>
+      <p>Si borras los datos del navegador, esto se pierde. Guarda una copia y ábrela donde quieras: se suma a lo que tengas allí.</p>
+      <div class="bts"><button type="button" class="bt" data-baja>Guardar una copia</button><label class="bt d">Abrir una copia<input type="file" accept="application/json,.json" class="oculto" data-sube /></label><button type="button" class="bt d" data-borra>Empezar de cero</button><button type="button" class="bt d" data-no hidden>No, déjalo</button></div>
+      <p role="status" data-aviso></p>
+    </section>
+  </main>
+</Base>
+<style>
+  .ap{padding:10px var(--g) 30px}header{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}h1{font-size:clamp(2.4rem,4.4vw,4rem)}
+  .pozo{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:22px}.pozo svg{width:190px}.pozo ul{list-style:none;padding:0 16px 0 0;display:grid;gap:14px}.pozo b{display:block;font:700 2.6rem/1 var(--fh);color:var(--a2)}[data-buzo]{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}
+  .pl{margin-top:38px}.pl h2{color:var(--c);font-size:1.9rem;margin-bottom:14px}.pl .panel{padding:18px 20px}.pl .panel+.panel{margin-top:14px}h3{font-size:1.25rem;margin-bottom:8px}.pl ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:4px 18px}
+  .pl a{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:46px;padding:6px 12px;border-radius:99px}.pl a:hover{background:#8fdcff2b}.pl i{width:18px;height:18px;border:3px solid var(--c);border-radius:50%}.pl .on i{background:var(--c)}.pl small{color:var(--texto2)}
+  .copia{margin-top:42px;padding:22px 24px}.copia h2{color:var(--a2);margin-bottom:8px}.copia .bts{margin-top:16px}.copia label{cursor:pointer}.copia label:focus-within{outline:3px solid var(--a3);outline-offset:3px}.seguro{background:#ff8f8f!important;color:#3a0d06!important}[data-aviso]{margin-top:12px;min-height:1.6em;color:var(--a2)}
+  @media(max-width:1000px){header{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.pozo{grid-template-columns:120px minmax(0,1fr)}.pozo svg{width:120px}}
+</style>
+<script>
+  import { todos, uno } from '../guiones/comun';
+  import { borrar, datos, exportar, importar } from '../guiones/progreso';
+  const lis = todos('.pl li');
+  const ejs = lis.flatMap((l) => JSON.parse(l.dataset.ej!) as string[]);
+  const pinta = () => {
+    const { leidas, ej } = datos();
+    let siguiente: HTMLElement | undefined;
+    for (const l of lis) {
+      const suyos = JSON.parse(l.dataset.ej!) as string[], hechos = suyos.filter((i) => ej[i]).length, si = l.dataset.id! in leidas;
+      l.classList.toggle('on', si);
+      uno('small', l).textContent = si && hechos === suyos.length ? 'Completa' : `${si ? 'Leída, ' : ''}${hechos}/${suyos.length}`;
+      if (!si) siguiente ??= l;
+    }
+    const n = todos('.pl .on').length, hechos = ejs.filter((i) => ej[i]).length;
+    uno('[data-n=lec]').textContent = String(n);
+    uno('[data-n=ej]').textContent = String(hechos);
+    uno('[data-t=lec]').textContent = String(lis.length);
+    uno('[data-t=ej]').textContent = String(ejs.length);
+    uno('[data-buzo]').style.transform = `translateY(${(n / lis.length) * 196}px)`;
+    const a = uno<HTMLAnchorElement>('[data-sigue]');
+    a.href = uno<HTMLAnchorElement>('a', siguiente ?? lis[0]).href;
+    a.textContent = siguiente ? `${n ? 'Sigue con' : 'Empieza por'}: ${uno('span', siguiente).textContent}` : 'Repasa desde el principio';
+  };
+  pinta();
+  document.addEventListener('domina:progreso', pinta);
+  addEventListener('storage', pinta);
+  const aviso = uno('[data-aviso]'), borra = uno('[data-borra]'), no = uno('[data-no]');
+  const calma = () => { borra.classList.remove('seguro'); borra.textContent = 'Empezar de cero'; no.hidden = true; };
+  uno('[data-baja]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportar()], { type: 'application/json' })); a.download = `domina-css-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href); aviso.textContent = 'Copia guardada en tus descargas.'; };
+  uno<HTMLInputElement>('[data-sube]').onchange = async (e) => { const i = e.target as HTMLInputElement, f = i.files?.[0]; if (!f) return; aviso.textContent = importar(await f.text()) ? 'Listo: la copia se sumó a lo que tenías.' : 'Ese archivo no es una copia de domina.css. No he cambiado nada.'; i.value = ''; };
+  borra.onclick = () => { if (!borra.classList.contains('seguro')) { borra.classList.add('seguro'); borra.textContent = 'Sí, borrar todo'; no.hidden = false; aviso.textContent = 'Se borrará lo que llevas en este navegador, y no se puede deshacer.'; return; } borrar(); calma(); aviso.textContent = 'Todo a cero.'; };
+  no.onclick = () => { calma(); aviso.textContent = ''; borra.focus(); };
+</script>

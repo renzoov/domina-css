@@ -1,11 +1,59 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Base from '../layouts/Base.astro';
+import Escena from '../components/portada/Escena.astro';
+import Juega from '../components/portada/Juega.astro';
+import Nombre from '../components/Nombre.astro';
+import Viste from '../components/portada/Viste.astro';
+import { abiertas, cuenta, lineas, totales } from '../datos/temario';
+import { resaltarCss } from '../util/resaltar';
+const QUE = ['De tu primera regla a la tipografía fina.', 'Flexbox, grid, diseño adaptable y animación.', 'Componentes, arquitecturas, rendimiento y depuración.'];
 ---
+<Base titulo="domina.css: baja a ver cómo funciona CSS" descripcion="Aprende CSS a fondo, en español y gratis. Muy gráfico: mueves un valor y ves qué cambia, qué regla gana y por qué.">
+  <main id="contenido">
+    <section class="hero">
+      <Escena />
+      <div>
+        <h1>Baja a ver <em>cómo funciona</em> CSS</h1>
+        <p class="ba">Desde arriba solo se ve la superficie. Ponte las gafas: debajo están las reglas que lo mueven todo.</p>
+        <div class="bts"><a class="bt" href={abiertas[0].leccion.url}>Empezar</a><a class="bt d" href="#camino">Ver el camino</a></div>
+        <p class="no">{totales.secciones} secciones y {totales.lecciones} lecciones. Gratis y sin cuentas.</p>
+      </div>
+      <div><Viste /></div>
+    </section>
 
-<Layout>
-	<Welcome />
-</Layout>
+    <section class="bl">
+      <h2>¿Por qué cuesta CSS?</h2>
+      <ul class="tres">
+        <li><h3>Falla en silencio</h3><pre set:html={resaltarCss('.aviso {\n  colr: red;\n}')} /><p>Una letra de menos y no pasa nada: ni color, ni error.</p><p class="aqui">Aquí ves qué se descartó y por qué.</p></li>
+        <li><h3>Unas propiedades dependen de otras</h3><pre set:html={resaltarCss('.foto {\n  height: 100%;\n}')} /><p>¿El 100 % de qué? Depende de la altura del padre.</p><p class="aqui">Aquí mueves un valor y ves qué cambia con él.</p></li>
+        <li><h3>Las reglas que deciden no se ven</h3><pre set:html={`${resaltarCss('#menu a {\n  color: gold;\n}')}\n<s>${resaltarCss('.enlace {\n  color: red;\n}')}</s>`} /><p>Escribes un color y sale otro. Algo le ganó.</p><p class="aqui">Aquí ves quién compitió y quién ganó.</p></li>
+      </ul>
+    </section>
+
+    <section class="bl"><h2>Pruébalo aquí</h2><Juega /></section>
+
+    <section class="au" aria-label="Quiénes crearon CSS">
+      <h2>Quiénes crearon <Nombre texto="CSS" /></h2>
+      <div class="an"><canvas data-anio role="img" aria-label="CSS nació en 1994"></canvas></div>
+      <ul class="pub"><li>Primera propuesta: <b>octubre de 1994</b></li><li>Nació en el <b>CERN</b>, igual que la web</li><li>CSS1: <b>diciembre de 1996</b></li></ul>
+      <ul class="duo">
+        <li><h3><Nombre texto="Håkon Wium Lie" /></h3><p>Propuso las hojas de estilo en cascada mientras trabajaba en el CERN, donde Tim Berners-Lee había creado la web y HTML, el lenguaje que enseña <a href="https://domina-html.pages.dev">domina.html</a>.</p></li>
+        <li><h3><Nombre texto="Bert Bos" /></h3><p>Se unió muy pronto a la propuesta. Juntos diseñaron CSS1, la primera versión del lenguaje.</p></li>
+      </ul>
+    </section>
+
+    <section class="bl" id="camino">
+      <h2>El camino: tres líneas</h2>
+      <div class="lin">
+        {lineas.map((l, i) => {
+          const listas = l.secciones.flatMap((s) => s.lecciones).filter((x) => x.publicada).length;
+          return <button type="button" data-k={i}><b>{l.titulo}</b><span>{QUE[i]}</span><em>{l.secciones.length} secciones, {cuenta(l)} lecciones</em><span>{listas ? `${listas} ${listas > 1 ? 'lecciones listas' : 'lección lista'}, el resto en camino` : 'En camino'}</span></button>;
+        })}
+      </div>
+    </section>
+  </main>
+</Base>
+<script>
+  import { anio } from '../guiones/lienzo';
+  anio(document.querySelector<HTMLCanvasElement>('[data-anio]')!);
+</script>

@@ -1,0 +1,36 @@
+// Usa los controles de cada boceto como lo haría una persona. Uso: node pruebas/bocetos.mjs [01 02 ...]
+import { chromium } from 'playwright';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const DIR = fileURLToPath(new URL('../docs/bocetos/', import.meta.url));
+const nav = await chromium.launch();
+const una = async (f) => {
+  const mal = [], url = pathToFileURL(DIR + f).href, p = await nav.newPage({ viewport: { width: 1440, height: 900 } });
+  const ve = (nombre, bien) => bien || mal.push(nombre);
+  p.on('pageerror', (e) => mal.push(String(e)));
+  await p.goto(url); await p.waitForTimeout(900);
+  const cuadro = () => p.locator('.au').screenshot();
+  const a = await cuadro(); await p.waitForTimeout(500); ve('el año o los nombres no se mueven', !a.equals(await cuadro()));
+  await p.evaluate(() => scrollTo(0, 0)); const v = await p.locator('.vis').boundingBox(); await p.mouse.move(v.x + v.width / 2, v.y + v.height / 2);
+  await p.click('.viste [data-v="0"]', { timeout: 5000 });
+  const reglas = () => p.textContent('.viste output'), r0 = parseInt(await reglas());
+  await p.click('.viste [data-v="1"]'); ve('siguiente regla', parseInt(await reglas()) === Math.min(7, r0 + 1));
+  await p.locator('[data-p=padding]').fill('40'); ve('padding', (await p.textContent('#juega .cod')).includes('padding: 40px') && await p.$eval('.demo b', (e) => getComputedStyle(e).paddingLeft) === '40px');
+  await p.click('[data-j="flex-end"]'); ve('justify-content', await p.$eval('.demo', (e) => getComputedStyle(e).justifyContent) === 'flex-end');
+  await p.click('.top [data-k="1"]'); ve('cambio de línea', (await p.textContent('#menu')).includes('Flexbox'));
+  await p.goto(url + '#leccion'); await p.waitForTimeout(200); ve('lección visible', await p.isVisible('#lec') && !(await p.isVisible('#portada')));
+  await p.locator('[data-c=bor]').fill('10'); ve('cuenta de la caja', (await p.textContent('#caja .suma')).includes('120 + 48 + 20 = 188px'));
+  await p.click('[data-s="0"]'); await p.waitForTimeout(700); ve('caja cerrada', await p.$eval('.capa.bor', (e) => Math.abs(e.getBoundingClientRect().width - 188) < 2));
+  const ancho = () => p.frameLocator('.edit iframe').locator('.tarjeta').evaluate((e) => e.offsetWidth);
+  ve('ancho del ejemplo', await ancho() === 304);
+  const t = p.locator('.edit textarea'); await t.fill((await t.inputValue()).replace('/* ', '').replace(' */', '')); await p.waitForTimeout(300); ve('border-box en el ejemplo', await ancho() === 240);
+  await p.click('.ops button >> nth=0'); ve('respuesta mala', (await p.textContent('.di')).startsWith('Todavía')); await p.click('.ops [data-si]'); ve('respuesta buena', (await p.textContent('.di')).startsWith('Correcto'));
+  await p.close();
+  const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } }), q = await c.newPage(); await q.goto(url); await q.waitForTimeout(1500);
+  const x = await q.screenshot(); await q.waitForTimeout(500); ve('se mueve con «reducir movimiento»', x.equals(await q.screenshot())); await c.close();
+  console.log(f.slice(0, 2), mal.length ? 'FALLA: ' + mal.join(' | ') : 'bien');
+};
+const pide = process.argv.slice(2);
+const L = readdirSync(DIR).filter((f) => /^\d\d-/.test(f) && (!pide.length || pide.includes(f.slice(0, 2))));
+for (let i = 0; i < L.length; i += 4) await Promise.all(L.slice(i, i + 4).map(una));
+await nav.close();

@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Baseline from '../../../components/leccion/Baseline.astro';
+import Bloque from '../../../components/leccion/Bloque.astro';
+import Cierre from '../../../components/leccion/Cierre.astro';
+import Compara from '../../../components/leccion/Compara.astro';
+import Cuadro from '../../../components/leccion/Cuadro.astro';
+import Fallo from '../../../components/leccion/Fallo.astro';
+import Muestra from '../../../components/leccion/Muestra.astro';
+import Practica from '../../../components/leccion/Practica.astro';
+import Predice from '../../../components/leccion/Predice.astro';
+import Prueba from '../../../components/leccion/Prueba.astro';
+import Resumen from '../../../components/leccion/Resumen.astro';
+import { lineas, todas } from '../../../datos/temario';
+import { enLinea } from '../../../util/resaltar';
+export async function getStaticPaths() {
+  return (await getCollection('lecciones')).map((entrada) => {
+    const i = todas.findIndex((t) => t.leccion.id === entrada.id), t = todas[i];
+    return { params: { linea: lineas[t.linea].slug, seccion: t.seccion.slug, tema: t.leccion.slug }, props: { entrada, i } };
+  });
+}
+const { entrada, i } = Astro.props, { linea, seccion, leccion } = todas[i], d = entrada.data;
+const { Content } = await render(entrada);
+const [antes, ...resto] = leccion.titulo.split(': ');
+---
+<Base titulo={`${leccion.titulo.replace(/`/g, '')} · domina.css`} descripcion={d.resumen} {linea} actual={entrada.id}>
+  <main id="contenido" class="lec">
+    <div class="cuerpo">
+      <header>
+        <p class="donde"><b>{leccion.reto ? 'Reto' : `${seccion.n}.${leccion.n}`}</b><span set:html={enLinea(seccion.titulo)} /><span>{d.minutos} minutos</span>{d.baseline && <Baseline clave={d.baseline} />}</p>
+        <h1><Fragment set:html={enLinea(antes)} />{resto.length > 0 && <>: <em set:html={enLinea(resto.join(': '))} /></>}</h1>
+        <p class="pre" set:html={enLinea(d.pregunta)} />
+      </header>
+      <article class="prosa"><Content components={{ pre: Bloque, Compara, Cuadro, Fallo, Muestra, Predice, Prueba, Resumen }} /></article>
+      <Cierre {i} />
+    </div>
+    <Practica leccion={entrada.id} ejercicios={d.ejercicios} />
+  </main>
+</Base>

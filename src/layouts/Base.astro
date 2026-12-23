@@ -1,0 +1,49 @@
+---
+import '../estilos/letras.css';
+import '../estilos/base.css';
+import '../estilos/leccion.css';
+import '../estilos/practica.css';
+import Menu from '../components/Menu.astro';
+import Pie from '../components/Pie.astro';
+import { lineas } from '../datos/temario';
+interface Props { titulo: string; descripcion: string; linea?: number; actual?: string; /** Que los buscadores no la guarden */ noindex?: boolean }
+const { titulo, descripcion, linea = 0, actual, noindex = false } = Astro.props;
+const canonica = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonica} />}
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content="es" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="domina.css" />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="domina.css: baja a ver cómo funciona CSS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b5c96" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <Menu {linea} {actual} />
+    <div class="todo">
+      <header class="top" role="group" aria-label="Líneas del curso">
+        {lineas.map((l, k) => <button type="button" data-k={k} aria-pressed={k === linea ? 'true' : 'false'}>{l.titulo}</button>)}
+      </header>
+      <slot />
+      <Pie />
+    </div>
+  </body>
+</html>

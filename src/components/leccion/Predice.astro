@@ -1,0 +1,24 @@
+---
+// Elegir entre varias imágenes antes de ver la respuesta.
+import Muestra from './Muestra.astro';
+import { enLinea } from '../../util/resaltar';
+interface Props { pregunta: string; html: string; /** Un CSS por imagen */ opciones: string[]; base?: string; correcta: number; explica: string; describe: string[]; fondo?: string }
+const { pregunta, html, opciones, base = '', correcta, explica, describe, fondo } = Astro.props;
+if (describe.length !== opciones.length) throw new Error('Predice: falta la descripción de alguna imagen');
+---
+<div class="panel predice" data-predice={correcta}>
+  <p set:html={enLinea(pregunta)} />
+  <div class="pd-o">{opciones.map((css, i) => <div class="pd-i"><Muestra {html} css={base + css} {fondo} describe={describe[i]} /><button type="button" class="bt d">Opción {'ABCDE'[i]}</button></div>)}</div>
+  <p class="pu-d" data-explica aria-live="polite" hidden><b></b><span set:html={enLinea(explica)} /></p>
+</div>
+<script>
+  import { todos } from '../../guiones/comun';
+  todos('[data-predice]').forEach((p) => {
+    const ok = +p.dataset.predice!, bs = todos<HTMLButtonElement>('button', p), e = p.querySelector<HTMLElement>('[data-explica]')!;
+    bs.forEach((b, i) => { b.onclick = () => {
+      bs.forEach((x, k) => { x.disabled = true; x.parentElement!.classList.toggle('bien', k === ok); x.parentElement!.classList.toggle('mal', k === i && i !== ok); });
+      e.hidden = false;
+      e.querySelector('b')!.textContent = i === ok ? 'Eso es. ' : `Era la ${'ABCDE'[ok]}. `;
+    }; });
+  });
+</script>

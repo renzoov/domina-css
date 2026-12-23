@@ -1,0 +1,57 @@
+---
+import { RAZONES, type Ejercicio } from '../../content.config';
+import { enLinea, resaltarCss, resaltarHtml } from '../../util/resaltar';
+import Muestra from './Muestra.astro';
+interface Props { leccion: string; ejercicios: Ejercicio[] }
+const { leccion, ejercicios } = Astro.props;
+const NOMBRE = { opciones: 'Elige la respuesta', cascada: 'Sé la cascada', caza: 'Caza el selector', iguala: 'Iguala el diseño', detective: 'Detective' };
+// Mezcla fija: igual en cada compilación, y nunca en el orden original
+const mezcla = <T,>(xs: T[], semilla: string) => {
+  let s = [...semilla].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const r = xs.map((x, k) => ({ x, k }));
+  for (let i = r.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = (s >>> 8) % (i + 1); [r[i], r[j]] = [r[j], r[i]]; }
+  if (r.every((e, i) => e.k === i)) r.push(r.shift()!);
+  return r;
+};
+const datos = (e: Ejercicio) => (e.tipo === 'caza' ? { html: e.html, css: e.css, solucion: e.solucion } : e.tipo === 'iguala' || e.tipo === 'detective' ? { html: e.html, base: e.base, inicio: e.inicio, solucion: e.solucion, elementos: e.elementos, propiedades: e.propiedades, prohibe: e.prohibe && { patron: e.prohibe.patron, mensaje: enLinea(e.prohibe.mensaje) } } : e.tipo === 'cascada' ? { gana: e.gana, porque: e.porque } : { correcta: e.correcta });
+---
+<aside class="prac panel" aria-label="Ejercicios de la lección" data-practica={leccion}>
+  <div class="pr-cab"><h2>¡A practicar!</h2><span data-cuenta aria-live="polite">0 de {ejercicios.length}</span></div>
+  <div class="pr-pasos" role="tablist" aria-label="Ejercicios">
+    {ejercicios.map((e, i) => <button type="button" role="tab" id={`tab-${e.id}`} aria-controls={`ej-${e.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Ejercicio ${i + 1}`} disabled={i > 0}>{i + 1}</button>)}
+  </div>
+  {ejercicios.map((e, i) => (
+    <div role="tabpanel" id={`ej-${e.id}`} aria-labelledby={`tab-${e.id}`} hidden={i > 0} data-ej={e.id} data-tipo={e.tipo} data-bien={enLinea(e.bien)} data-mal={enLinea(e.mal)} data-datos={JSON.stringify(datos(e))}>
+      <p class="pr-tipo">{e.titulo ?? NOMBRE[e.tipo]}</p>
+      <p class="pr-e" set:html={enLinea(e.enunciado)} />
+      {e.tipo === 'opciones' && <>
+        {e.codigo && <pre class="cod"><code set:html={resaltarCss(e.codigo)} /></pre>}
+        <div class:list={['pr-ops', { imagenes: typeof e.opciones[0] !== 'string' }]}>{mezcla(e.opciones, e.id + leccion).map(({ x, k }, n) => typeof x === 'string'
+          ? <button type="button" data-k={k} set:html={enLinea(x)} />
+          : <div class="pd-i"><Muestra html={e.html!} css={(e.base ?? '') + x.css} describe={x.describe} /><button type="button" data-k={k}>Opción {'ABCD'[n]}</button></div>)}</div>
+      </>}
+      {e.tipo === 'cascada' && <>
+        <pre class="cod"><code set:html={resaltarHtml(e.html)} /></pre>
+        <fieldset class="pr-reg"><legend>¿Qué regla gana?</legend>{e.reglas.map((r, k) => <button type="button" data-regla={k} aria-pressed="false"><code set:html={resaltarCss(r)} /></button>)}</fieldset>
+        <fieldset class="pr-ops" data-porque><legend>¿Por qué?</legend>{Object.entries(RAZONES).filter(([k]) => k === e.porque || k !== 'en-linea').map(([k, t]) => <button type="button" data-razon={k} disabled set:html={enLinea(t)} />)}</fieldset>
+      </>}
+      {e.tipo === 'caza' && <>
+        <pre class="cod"><code set:html={resaltarHtml(e.html)} /></pre>
+        <div class="pr-ma" data-mio style={`--alto:${e.alto}px`}></div>
+        <form class="pr-esc"><input aria-label="Tu selector" placeholder="Escribe un selector" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /><button class="bt">Comprobar</button></form>
+        <div class="signos" role="group" aria-label="Signos para escribir">{['.', '#', '>', ':', '-', '(', ')'].map((s) => <button type="button" data-signo={s}>{s}</button>)}</div>
+      </>}
+      {(e.tipo === 'iguala' || e.tipo === 'detective') && <>
+        <div class="pr-par"><div><b>{e.tipo === 'iguala' ? 'El modelo' : 'Así debería verse'}</b><div class="pr-ma" data-modelo style={`--alto:${e.alto}px`}></div></div><div><b>{e.tipo === 'iguala' ? 'El tuyo' : 'Así se ve'}</b><div class="pr-ma" data-mio style={`--alto:${e.alto}px`}></div></div></div>
+        <details class="pr-html"><summary>Ver el HTML</summary><pre class="cod"><code set:html={resaltarHtml(e.html)} /></pre></details>
+        <div class="cu-ed" data-editor><pre class="cod"><code set:html={resaltarCss(e.inicio)} /></pre></div>
+        <div class="signos" role="group" aria-label="Signos para escribir">{['{', '}', ':', ';', '.', '#', '-'].map((s) => <button type="button" data-signo={s}>{s}</button>)}</div>
+        <div class="desc" data-descartes role="status" hidden></div>
+        <div class="bts"><button type="button" class="bt" data-comprobar>Comprobar</button><button type="button" class="bt d" data-solucion hidden>Ver una solución</button></div>
+      </>}
+      <div class="pr-n" role="status"></div>
+      <button type="button" class="bt pr-sig" disabled>Acierta para continuar</button>
+    </div>
+  ))}
+</aside>
+<script>import '../../guiones/practica';</script>

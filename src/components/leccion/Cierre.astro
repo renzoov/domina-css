@@ -1,0 +1,48 @@
+---
+// Final de la lección: interruptor «leída», lecciones vecinas y aviso de errores.
+import { reportarLeccion } from '../../datos/sitio';
+import { todas } from '../../datos/temario';
+import { enLinea } from '../../util/resaltar';
+interface Props { i: number }
+const { i } = Astro.props, { seccion, leccion } = todas[i], ids = seccion.lecciones.filter((l) => !l.reto).map((l) => l.id);
+const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo: 'Siguiente', clase: 'sig', x: todas[i + 1] }];
+---
+<div class="fin">
+  <label class="marcar">
+    <input type="checkbox" data-leida={leccion.id} data-seccion={JSON.stringify(ids)} />
+    <svg viewBox="0 0 90 90" aria-hidden="true"><circle class="bur" cx="45" cy="45" r="40" /><g clip-path="url(#marca-b)"><path class="agua" d="M5 45q10-8 20 0t20 0 20 0 20 0V130H5z" /></g><path class="bri" d="M20 34a28 28 0 0 1 14-15" /><path class="ok" d="M29 46l12 12 21-25" /><clipPath id="marca-b"><circle cx="45" cy="45" r="37" /></clipPath></svg>
+    <span class="tx"><b class="no">Marcar como leída</b><b class="si">Lección leída</b><small>Sección {seccion.n}: <span data-cuantas>0</span> de {ids.length} lecciones leídas</small></span>
+  </label>
+  <nav class="vecinas" aria-label="Otras lecciones">
+    {vecinas.map(({ rotulo, clase, x }) => {
+      const url = x ? (x.leccion.publicada ? x.leccion.url : undefined) : '/', Caja = url ? 'a' : 'span';
+      return (
+        <Caja class:list={['vecina', clase, { prox: !url }]} href={url} rel={x && url ? (clase === 'ant' ? 'prev' : 'next') : undefined}>
+          <svg viewBox="0 0 100 50" aria-hidden="true"><path d="M24 25L2 8q8 17 0 34z" /><path d="M18 25C34 0 74 0 96 25 74 50 34 50 18 25z" /><circle cx="80" cy="20" r="4.500" fill="#04213f" /></svg>
+          <span class="tv"><small>{x ? rotulo : 'Inicio'}{!url && ' · en camino'}</small><b set:html={x ? enLinea(x.leccion.titulo) : 'Volver a la portada'} /></span>
+        </Caja>
+      );
+    })}
+  </nav>
+  <p class="reporte">¿Viste un error en esta lección? <a href={reportarLeccion(leccion.url, leccion.titulo.replace(/`/g, ''))} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="oculto"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
+</div>
+<style>
+  .fin{display:grid;gap:22px;margin-top:56px}
+  .marcar{position:relative;display:flex;align-items:center;gap:20px;padding:16px 24px;border:3px solid color-mix(in srgb,var(--linea) 40%,#0000);border-radius:30px;background:var(--pan);cursor:pointer;transition:border-color .3s}.marcar:hover{border-color:var(--a3)}.marcar input{position:absolute;opacity:0;width:1px;height:1px}.marcar:has(:focus-visible){outline:3px solid var(--a3);outline-offset:3px}
+  .marcar svg{flex:none;width:84px;fill:none;stroke-linecap:round;stroke-linejoin:round}.bur{fill:#0f6cab55;stroke:#6fd6f5;stroke-width:4}.bri{stroke:#d5f7ff;stroke-width:4}.agua{fill:var(--a3);transform:translateY(46px);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}.ok{stroke:var(--tinta);stroke-width:7;stroke-dasharray:60;stroke-dashoffset:60;transition:stroke-dashoffset .35s .3s}
+  .marcar:hover .agua{transform:translateY(30px)}:checked~svg .agua,.marcar:hover :checked~svg .agua{transform:translateY(-34px)}:checked~svg .ok{stroke-dashoffset:0}.marcar:has(:checked){border-color:var(--a3)}
+  .tx{display:grid;gap:3px}.tx b{font:700 1.4rem/1.2 var(--fh);color:var(--a2)}.tx small{font-size:.97rem;color:var(--texto2)}.tx .si{display:none;color:var(--a3)}:checked~.tx .si{display:block}:checked~.tx .no{display:none}
+  .vecinas{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vecina{--c:var(--a1);display:flex;align-items:center;gap:16px;min-height:100px;padding:14px 22px;border-radius:50px;background:var(--c);color:var(--tinta);transition:translate .25s}.sig{--c:var(--a2);flex-direction:row-reverse;text-align:right}
+  .vecina svg{flex:none;width:58px;fill:var(--tinta);transition:translate .3s}.vecina circle{fill:var(--c)}.ant svg{scale:-1 1}.tv{display:grid;gap:3px}.tv small{font-weight:700}.tv b{font:700 1.15rem/1.2 var(--fh)}.tv :global(code){color:inherit;background:none;padding:0;font-size:.88em}
+  a.vecina:is(:hover,:focus-visible){translate:0 -4px}a.ant:hover svg{translate:-7px}a.sig:hover svg{translate:7px}
+  .prox{background:none;border:3px dashed color-mix(in srgb,var(--c) 70%,#0000);color:#fff}.prox small{color:var(--c)}.prox svg{fill:none;stroke:var(--c);stroke-width:3}.prox svg circle{stroke:none;fill:var(--c)}
+  .reporte{color:var(--texto2)}.reporte a{color:var(--a3);text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:620px){.vecinas{grid-template-columns:minmax(0,1fr)}.sig{order:-1}.marcar{padding:14px 16px;gap:14px}.marcar svg{width:64px}.tx b{font-size:1.2rem}}
+</style>
+<script>
+  import { datos, marcarLeida } from '../../guiones/progreso';
+  const c = document.querySelector<HTMLInputElement>('[data-leida]')!, ids = JSON.parse(c.dataset.seccion!) as string[], n = document.querySelector('[data-cuantas]')!;
+  const pinta = () => { const { leidas } = datos(); c.checked = c.dataset.leida! in leidas; n.textContent = String(ids.filter((x) => x in leidas).length); };
+  c.onchange = () => { c.parentElement!.classList.toggle('recien', c.checked); marcarLeida(c.dataset.leida!, c.checked); };
+  document.addEventListener('domina:progreso', pinta); addEventListener('storage', pinta); pinta();
+</script>

@@ -1,0 +1,10 @@
+---
+// Lo que se espera y lo que pasa, lado a lado.
+import Muestra from './Muestra.astro';
+import { resaltarCss } from '../../util/resaltar';
+import { sangrarCss } from '../../util/sangrar';
+interface Lado { titulo: string; css: string; describe: string; html?: string }
+interface Props { html: string; base?: string; lados: [Lado, Lado]; mide?: string; fondo?: string }
+const { html, base = '', lados, mide, fondo } = Astro.props;
+---
+<div class="compara">{lados.map((l, i) => <figure class:list={['co-l', i ? 'co-2' : 'co-1']}><figcaption>{l.titulo}</figcaption><Muestra html={l.html ?? html} css={base + l.css} {mide} {fondo} describe={l.describe} /><pre class="cod"><code set:html={resaltarCss(sangrarCss(l.css))} /></pre></figure>)}</div>

@@ -1,0 +1,32 @@
+---
+// La caja se abre por capas: contenido, relleno, borde y margen.
+const C = [['con', 'width', 60, 160, 120], ['rel', 'padding', 0, 36, 24], ['bor', 'border', 0, 24, 14], ['mar', 'margin', 0, 36, 22]] as const;
+---
+<div class="panel" data-capas>
+  <div class="caja3">
+    <div class="vista" role="img" aria-label="Las cuatro capas de una caja, una encima de otra: margen, borde, relleno y contenido"><div class="pila">{[['mar', 'margen'], ['bor', 'borde'], ['rel', 'relleno'], ['con', 'contenido']].map(([k, t], i) => <div class={`capa ${k}`} style={`--z:${i}`}>{t}</div>)}</div></div>
+    <div class="lado">
+      {C.map(([k, t, min, max, v]) => <label style={`--c:var(--k-${k})`}><span>{t}<output>{v}px</output></span><input type="range" {min} {max} value={v} data-c={k} /></label>)}
+      <div class="seg" role="group" aria-label="Vista"><button type="button" data-s="0" aria-pressed="false">Cerrada</button><button type="button" data-s="1" aria-pressed="true">Por capas</button></div>
+    </div>
+  </div>
+  <p class="pu-d" data-suma aria-live="polite"></p>
+</div>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-capas]').forEach((c) => {
+    const rangos = todos<HTMLInputElement>('input', c), vistas = todos<HTMLButtonElement>('[data-s]', c);
+    const pinta = () => {
+      const v = Object.fromEntries(rangos.map((r) => { r.parentElement!.querySelector('output')!.textContent = r.value + 'px'; return [r.dataset.c!, +r.value]; }));
+      let w = v.con, h = 70;
+      for (const k of ['con', 'rel', 'bor', 'mar']) {
+        if (k !== 'con') { w += v[k] * 2; h += v[k] * 2; }
+        Object.assign(uno(`.capa.${k}`, c).style, { width: `${w}px`, height: `${h}px`, lineHeight: `${k === 'con' ? 18 : Math.min(18, v[k])}px`, fontSize: k !== 'con' && v[k] < 14 ? '0' : '' });
+      }
+      uno('[data-suma]', c).innerHTML = `De borde a borde mide <b>${v.con} + ${v.rel * 2} + ${v.bor * 2} = ${v.con + v.rel * 2 + v.bor * 2} px</b>. El margen la separa ${v.mar} px de sus vecinas, pero no forma parte de ella.`;
+    };
+    c.addEventListener('input', pinta);
+    vistas.forEach((b) => { b.onclick = () => { vistas.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); uno('.pila', c).style.setProperty('--s', b.dataset.s!); }; });
+    pinta();
+  });
+</script>

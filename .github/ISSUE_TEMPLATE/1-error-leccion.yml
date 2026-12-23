@@ -1,0 +1,50 @@
+name: Error en una lección o un ejercicio
+description: Algo está mal explicado, un dato no es correcto, un ejemplo no hace lo que dice, una animación muestra algo raro o un ejercicio no se puede resolver.
+title: "[Lección] "
+labels: ["contenido"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Cada reporte ayuda a que el curso sea mejor para todos.
+        Si llegaste desde el enlace al final de una lección, la página ya viene completada.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: La dirección de la lección donde viste el problema.
+      placeholder: https://domina-css.pages.dev/el-lenguaje/la-caja/el-modelo-de-caja-y-box-sizing
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde está el problema?
+      options:
+        - En el texto de la lección
+        - En un ejemplo de código o en su resultado
+        - En la explicación de qué regla gana
+        - En un gráfico o una animación
+        - En un ejercicio
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué está mal?
+      description: Si es un ejemplo, di cuál y qué esperabas ver. Si es un ejercicio, di cuál y qué respondiste o qué código escribiste.
+      placeholder: En «Iguala el diseño», mi caja se ve igual que el modelo y aun así no me lo da por resuelto.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: ¿Qué esperabas?
+      description: Opcional. Si sabes cuál sería lo correcto, cuéntalo, y si puedes, con la fuente.
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y dispositivo
+      description: Opcional, pero ayuda mucho: en CSS el resultado puede cambiar de un navegador a otro.
+      placeholder: Chrome en Windows, Safari en iPhone…

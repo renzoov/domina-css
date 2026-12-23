@@ -1,0 +1,57 @@
+---
+import { cuenta, lineas } from '../datos/temario';
+import { enLinea } from '../util/resaltar';
+interface Props { linea: number; actual?: string }
+const { linea, actual } = Astro.props;
+// Sin dirección: página que todavía no está escrita
+const camino: [string, string?][] = [['Novedades de CSS'], ['Atlas visual'], ['Glosario'], ['Mi progreso', '/progreso']];
+const aqui = Astro.url.pathname.replace(/\.html$/, '');
+---
+<aside class="lat" aria-label="Barra lateral">
+  <a class="marca" href="/" aria-label="domina.css: ir al inicio"><img src="/logo.svg" alt="" width="44" height="44" /><span>domina<b>.css</b><small>Bajo la superficie</small></span></a>
+  <button type="button" class="abrir" aria-expanded="false">Temario y buscador</button>
+  <div class="in">
+    <label class="busca"><input type="search" placeholder="Buscar un tema" aria-label="Buscar un tema" autocomplete="off" /><kbd aria-hidden="true">/</kbd></label>
+    <div data-res hidden aria-live="polite" class="res"></div>
+    <div data-todo>
+      {lineas.map((l, k) => (
+        <nav data-menu hidden={k !== linea} aria-label={`Temario: ${l.titulo}`}>
+          <p class="lt">{l.titulo}</p>
+          <p class="ln"><span data-leidas>0</span> de {cuenta(l)} lecciones leídas</p>
+          <div class="av"><i></i></div>
+          <ol class="secs">
+            {l.secciones.map((s) => {
+              const hay = s.lecciones.some((x) => x.publicada);
+              return (
+                <li><details open={s.lecciones.some((x) => x.id === actual)}>
+                  <summary class:list={{ pronto: !hay }}><i class="nodo"></i><span class="nu">{s.n}</span><span class="ti" set:html={enLinea(s.titulo)} /><span class="co" data-abierta={hay || undefined}>{hay ? `0/${s.lecciones.filter((x) => !x.reto).length}` : 'en camino'}</span></summary>
+                  <ol class="les">
+                    {s.lecciones.map((x) => (
+                      <li>{x.publicada
+                        ? <a href={x.url} data-id={x.id} data-reto={x.reto || undefined} aria-current={x.id === actual ? 'page' : undefined} set:html={enLinea(x.titulo)} />
+                        : <span data-id={x.id} set:html={enLinea(x.titulo)} />}</li>
+                    ))}
+                  </ol>
+                </details></li>
+              );
+            })}
+          </ol>
+        </nav>
+      ))}
+      <div class="cam"><p>Para el camino</p>{camino.map(([t, u]) => u ? <a href={u} aria-current={u === aqui ? 'page' : undefined}>{t}</a> : <span>{t}<small>en camino</small></span>)}</div>
+    </div>
+  </div>
+</aside>
+<script is:inline>
+  // Antes de pintar: el menú sigue donde estaba al cambiar de lección. Si la actual no se ve, la centra.
+  (() => {
+    const m = document.querySelector('.lat');
+    const a = m.querySelector('[aria-current]');
+    const k = 'domina-css:menu';
+    if (innerWidth <= 860) return;
+    try { m.scrollTop = location.pathname === '/' ? 0 : +sessionStorage.getItem(k) || 0; } catch { /* sin almacenamiento: empieza arriba */ }
+    if (a) { const r = a.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 40) m.scrollTop += r.top - innerHeight / 2; }
+    addEventListener('pagehide', () => { try { sessionStorage.setItem(k, m.scrollTop); } catch { /* nada */ } });
+  })();
+</script>
+<script>import '../guiones/menu';</script>

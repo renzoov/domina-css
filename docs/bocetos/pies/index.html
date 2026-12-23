@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pie de página · domina-css</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:linear-gradient(#0b5c96,#052c52 760px);color:#fff;font:17px/1.5 Lexend,sans-serif;padding:30px 0 60px}body>*:not(#pie):not(#fr){padding-inline:clamp(16px,3vw,44px)}h1,h2,h3{font-family:Fredoka;margin:0}h1{font-size:2.6rem}h2{font-size:2rem;color:#ff9a80;margin:50px 0 6px}h3{font-size:1.45rem;color:#ffdc5a}p{margin:4px 0 12px;max-width:75ch}canvas{display:block}
+.con{display:flex;flex-wrap:wrap;gap:12px 24px;margin:18px 0}.con label{display:flex;align-items:center;gap:10px;font-weight:600}select,button{font:inherit;min-height:46px;padding:8px 16px;border-radius:99px;border:2px solid #8fdcff;background:#04213f;color:#fff}button{background:#ff9a80;border-color:#ff9a80;color:#3a0d06;font-weight:600;cursor:pointer}:focus-visible{outline:3px solid #6ff5e2;outline-offset:3px}
+#fr>section{margin-top:26px}#fr .cab{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:0 clamp(16px,3vw,44px)}.fr{width:100%;height:clamp(140px,13vw,190px);background:linear-gradient(#0a3d6b,#052c52)}
+#fi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:20px}#fi section{border:3px solid #8fdcff66;border-radius:30px;background:#0a3d6b;padding:22px}#fi canvas{width:290px;max-width:100%;height:84px;margin:8px 0 14px}
+.pt{background:#04213f}.pf{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 22px;padding:26px clamp(16px,3vw,44px) 30px}.pf>svg{width:68px;flex:none}.tx{flex:1 1 340px}.tx strong{font:700 1.8rem/1.1 Fredoka}.tx b{color:#ff9a80}.tx p{margin:6px 0 0;color:#e2e2ea}.fm{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.fm>span{font-weight:600;color:#ffdc5a}.fm canvas{width:290px;max-width:100%;height:84px}
+.gh{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:3px solid #6fd6f5;color:#fff;background:radial-gradient(circle at 32% 28%,#ffffffb0 0 9%,#0000 10%),linear-gradient(#ffdc5a,#ffdc5a) bottom/100% 0 no-repeat,#0f6cab;transition:background-size .3s,color .3s,translate .3s}.gh svg{width:26px;fill:currentColor}.gh:is(:hover,:focus-visible){background-size:auto,100% 100%;color:#04213f;translate:0 -5px}@media(prefers-reduced-motion:reduce){.gh{transition:none}}</style></head>
+<body><header><h1>Pie de página</h1><p>El elegido: Olas y barquito, con la firma Llena de agua debajo del párrafo. Más abajo siguen las demás opciones.</p></header>
+<div id="combina"><div class="con"><label>Franja <select id="s1"></select></label><label>Firma <select id="s2"></select></label></div></div><div id="pie"></div>
+<div><h2>Las seis franjas</h2></div><div id="fr"></div><div><h2>Las seis firmas</h2></div><div id="fi"></div>
+<script src="../comun/familia.js"></script><script src="../logos/logos.js"></script><script src="pies.js"></script><script>
+const [s1, s2] = [$('#s1'), $('#s2')], Q = new URLSearchParams(location.search), num = (k) => Math.min(6, Math.max(1, +Q.get(k) || { f: 3, r: 1 }[k])) - 1;
+[[s1, FRANJAS, 'f'], [s2, FIRMAS, 'r']].forEach(([s, l, k]) => { s.innerHTML = l.map((o, i) => `<option value="${i}">${i + 1}. ${o.n}</option>`).join(''); s.value = num(k); });
+const monta = () => { ponPie($('#pie'), +s1.value, +s2.value); history.replaceState(null, '', `?f=${+s1.value + 1}&r=${+s2.value + 1}`); };
+const tarjeta = (o, i, k) => `<section>${k ? '' : '<div class="cab"><div>'}<h3>${i + 1}. ${o.n}</h3><p>${o.q}</p>${k ? '<canvas aria-hidden="true"></canvas>' : '</div>'}<button data-k="${k}" data-i="${i}">Ponerla en el pie</button>${k ? '' : '</div><canvas class="fr" aria-hidden="true"></canvas>'}</section>`;
+$('#fr').innerHTML = FRANJAS.map((o, i) => tarjeta(o, i, 0)).join(''); $('#fi').innerHTML = FIRMAS.map((o, i) => tarjeta(o, i, 1)).join('');
+$$('button').forEach((b) => { b.onclick = () => { (+b.dataset.k ? s2 : s1).value = b.dataset.i; monta(); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); }; });
+s1.onchange = s2.onchange = monta;
+document.fonts.load('700 40px Fredoka').then(() => { monta(); $$('#fr canvas').forEach((c, i) => FRANJAS[i].f(c)); $$('#fi canvas').forEach((c, i) => FIRMAS[i].f(c)); });
+</script></body></html>

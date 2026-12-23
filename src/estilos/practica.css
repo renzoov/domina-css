@@ -1,0 +1,16 @@
+/* ¡A practicar! */
+.prac{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin;padding:20px;display:grid;gap:14px;font-size:1rem}
+.pr-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pr-cab h2{font-size:1.7rem;color:var(--a2)}.pr-cab span{color:var(--texto2);font-weight:600}
+.pr-pasos{display:flex;gap:10px}.pr-pasos button{width:46px;height:46px;border:3px solid #6fd6f5;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffffffb0 0 9%,#0000 10%),#0f6cab;font:700 1.1rem var(--fh)}.pr-pasos button:disabled{opacity:.6;border-style:dashed;cursor:default}.pr-pasos [aria-selected=true]{background-color:var(--a1);border-color:#fff;color:var(--sobre)}.pr-pasos .ok:not([aria-selected=true]){background-color:var(--a3);color:var(--tinta);border-color:var(--a3)}
+.prac [role=tabpanel]{display:grid;gap:12px}.pr-tipo{font:700 1.15rem var(--fh);color:var(--a3)}.prac .cod{margin:0;font-size:.88rem;padding:12px 14px}
+.pr-ops{display:grid;gap:9px;border:0;margin:0;padding:0}.pr-ops legend,.pr-reg legend{padding:0;margin-bottom:8px;font-weight:700;color:var(--a2)}.pr-reg{display:grid;gap:8px;border:0;margin:0;padding:0}
+.pr-ops>button,.pr-reg button{min-height:48px;padding:9px 16px;border:2px solid var(--borde);border-radius:20px;background:var(--sup);text-align:left}.pr-reg button{font-size:.88rem;white-space:pre-wrap}:is(.pr-ops,.pr-reg) button:not(:disabled):hover{border-color:var(--a1)}.pr-ops button:disabled,.pr-reg button:disabled{cursor:default}.pr-ops[data-porque] button:disabled:not(.si){opacity:.62}
+:is(.pr-ops,.pr-reg) button.si{border-color:var(--a3);background:#6ff5e233}:is(.pr-ops,.pr-reg) button.mal{border-color:#ff8f8f;background:#ff646433}
+.imagenes .pd-i{padding:8px}.imagenes button{min-height:44px;border:2px solid var(--borde);border-radius:99px;background:var(--sup);font-weight:700}
+.pr-ma{--alto:150px;border-radius:16px;overflow:hidden;background:#fff}.pr-ma iframe{height:var(--alto)}.pr-par{display:grid;gap:12px}.pr-par b{display:block;margin-bottom:5px;color:var(--a2)}.pr-par>div+div b{color:var(--a1)}.pr-html summary{cursor:pointer;font-weight:600;padding:8px 0}
+.prac .cu-ed{border:2px solid var(--borde);border-radius:18px;overflow:hidden;background:var(--hondo);min-height:120px}.prac .cm-editor{font-size:15px}.prac .desc{margin:0}.prac .signos{padding:0}
+.pr-esc{display:flex;gap:8px}.pr-esc input{flex:1;min-height:46px;padding:8px 16px;border:2px solid var(--a1);border-radius:99px;background:var(--hondo);font:16px var(--fm)}
+.pr-n:not(:empty){padding:11px 15px;border-radius:18px;background:#6ff5e22e;border:2px solid var(--a3);line-height:1.5}.pr-n.no{margin:0;color:#fff;font-size:1rem;background:#ff64642e;border-color:#ff8f8f}.pr-sig{width:100%}
+@media(max-width:1360px){/* La práctica va al final de la lección, antes de marcarla como leída */.cuerpo{display:contents}.cuerpo>*{max-width:880px;width:100%;justify-self:center}.lec .prac{order:1}.lec .fin{order:2}.prac{position:static;max-height:none;max-width:880px;width:100%;justify-self:center}.pr-par{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.imagenes{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}}
+@media(max-width:480px){.prac{padding:16px 13px}}
+@media(pointer:coarse){.prac .cm-editor{font-size:16px}}

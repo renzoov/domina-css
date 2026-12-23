@@ -1,0 +1,16 @@
+---
+// De dónde vienen las reglas y qué origen manda más. Con !important, el orden se da la vuelta.
+const O = [['Tu hoja de estilos', 'lo que escribes tú', 'var(--a1)'], ['La persona', 'sus ajustes: letra más grande, por ejemplo', 'var(--a2)'], ['El navegador', 'los estilos que ya trae', 'var(--a4)']];
+---
+<div class="panel origenes" data-origenes>
+  <div class="seg" role="group" aria-label="Tipo de regla"><button type="button" aria-pressed="true">Reglas normales</button><button type="button" aria-pressed="false">Con !important</button></div>
+  <ol>{O.map(([t, q, c], i) => <li style={`--i:${i};--c:${c}`}><b>{t}</b><span>{q}</span></li>)}</ol>
+  <p class="pu-d" aria-live="polite">Manda lo que está más arriba. Tus reglas normales ganan a las del navegador.</p>
+</div>
+<script>
+  import { todos } from '../../guiones/comun';
+  todos('[data-origenes]').forEach((o) => {
+    const bs = todos<HTMLButtonElement>('button', o);
+    bs.forEach((b, i) => { b.onclick = () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); o.classList.toggle('rev', i === 1); o.querySelector('.pu-d')!.innerHTML = i ? 'Se da la vuelta: así, un ajuste que la persona necesita para leer gana a tu <code>!important</code>.' : 'Manda lo que está más arriba. Tus reglas normales ganan a las del navegador.'; }; });
+  });
+</script>

@@ -1,0 +1,26 @@
+---
+// El fondo del arrecife: algas, corales, arena y peces. Solo adorno.
+const pez = (cuerpo: string, cola: string, y: number, t: number, v: number, e: number, r = false) => ({ cuerpo, cola, r, estilo: `--x:${e * 4}%;--y:${y}%;--t:${t}px;--v:${v}s;--e:-${e}s` });
+const PECES = [pez('#ff9a80', '#ffdc5a', 3, 92, 34, 6), pez('#6ff5e2', '#ffb84d', 78, 70, 27, 15), pez('#ffdc5a', '#ff7f66', 88, 58, 22, 3, true), pez('#8fb8ff', '#c94f6d', 0, 48, 30, 21, true), pez('#ff9a80', '#ffffff', 83, 40, 19, 11)];
+const rama = (x: number, y: number, largo: number, a: number, n: number): string => {
+  if (!n) return '';
+  const u = x + Math.cos(a) * largo, v = y + Math.sin(a) * largo;
+  return `<path d="M${x | 0} ${y | 0}L${u | 0} ${v | 0}" stroke-width="${n * 7}"/>` + rama(u, v, largo * 0.74, a - 0.5, n - 1) + rama(u, v, largo * 0.74, a + 0.42, n - 1);
+};
+const coral = (x: number, h: number, c: string) => `<g class="alga" fill="none" stroke="${c}" stroke-linecap="round">${rama(x, 630, h, -1.57, 4)}</g>`;
+const alga = (x: number, h: number, c: string) => `<path class="alga" d="M${x} 650C${x - 34} ${650 - h * 0.35} ${x + 30} ${650 - h * 0.6} ${x} ${650 - h}C${x + 54} ${650 - h * 0.55} ${x - 6} ${650 - h * 0.35} ${x + 26} 650z" fill="${c}"/>`;
+const PLANTAS = alga(60, 150, '#0f7f86') + alga(110, 105, '#12a08f') + coral(210, 38, '#c94f6d') + alga(500, 120, '#0f7f86') + coral(640, 44, '#ff7f66') + alga(1090, 260, '#12a08f') + alga(1140, 190, '#0f7f86') + coral(1010, 50, '#ffb84d');
+---
+<div class="escena" aria-hidden="true">
+  <svg class="mar" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 560C200 500 380 590 620 540S1000 500 1200 550V640H0z" fill="#0a3f70" />
+    <Fragment set:html={PLANTAS} />
+    <path d="M0 610C260 575 420 625 700 598S1040 585 1200 606V640H0z" fill="#e8c27a" />
+  </svg>
+  {PECES.map((p) => (
+    <svg class:list={['pez', { r: p.r }]} style={p.estilo} viewBox="0 0 100 50">
+      <path class="cola" d="M24 25L2 8q8 17 0 34z" fill={p.cola} /><path d="M18 25C34 0 74 0 96 25 74 50 34 50 18 25z" fill={p.cuerpo} />
+      <path d="M46 7q12 18 0 36l12 1q12-19 0-38z" fill={p.cola} /><circle cx="80" cy="20" r="4.6" fill="#fff" /><circle cx="81.5" cy="20" r="2.3" fill="#04213f" />
+    </svg>
+  ))}
+</div>

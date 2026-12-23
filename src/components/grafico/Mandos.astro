@@ -1,0 +1,8 @@
+---
+// Botones del reproductor. Los maneja src/guiones/reproductor.ts.
+---
+<div class="mandos">
+  <span class="m-p" data-paso></span>
+  <p class="m-t" data-texto aria-live="polite"><slot /></p>
+  <div class="md"><button type="button" class="bt d" data-m disabled>Anterior</button><button type="button" class="bt" data-m disabled>Reproducir</button><button type="button" class="bt d" data-m>Siguiente</button><label>Velocidad <select data-velocidad><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></label></div>
+</div>

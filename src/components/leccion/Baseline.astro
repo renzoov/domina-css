@@ -1,0 +1,10 @@
+---
+// Desde cuándo funciona en todos los navegadores. Los datos salen de web-features al compilar.
+import { features } from 'web-features';
+interface Props { clave: string }
+const f = features[Astro.props.clave];
+if (!f || !('status' in f)) throw new Error(`web-features no tiene «${Astro.props.clave}»`);
+const { baseline, baseline_low_date: desde } = f.status;
+const anio = desde?.replace(/^\D+/, '').slice(0, 4);
+---
+<span class:list={['bz', { pronto: !baseline }]} title={baseline ? 'Funciona en las versiones actuales de Chrome, Edge, Firefox y Safari' : 'Todavía no funciona en todos los navegadores'}>{baseline ? `En todos los navegadores desde ${anio}` : 'En camino'}</span>
