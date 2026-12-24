@@ -9,12 +9,16 @@ import Bloque from '../../../components/leccion/Bloque.astro';
 import Cierre from '../../../components/leccion/Cierre.astro';
 import Compara from '../../../components/leccion/Compara.astro';
 import Cuadro from '../../../components/leccion/Cuadro.astro';
+import Ficha from '../../../components/leccion/Ficha.astro';
 import Fallo from '../../../components/leccion/Fallo.astro';
 import Muestra from '../../../components/leccion/Muestra.astro';
+import Pestanas from '../../../components/leccion/Pestanas.astro';
 import Practica from '../../../components/leccion/Practica.astro';
 import Predice from '../../../components/leccion/Predice.astro';
 import Prueba from '../../../components/leccion/Prueba.astro';
 import Resumen from '../../../components/leccion/Resumen.astro';
+import Soporte from '../../../components/leccion/Soporte.astro';
+import Arbol from '../../../components/grafico/Arbol.astro';
 import { lineas, todas } from '../../../datos/temario';
 import { enLinea } from '../../../util/resaltar';
 export async function getStaticPaths() {
@@ -35,7 +39,7 @@ const [antes, ...resto] = leccion.titulo.split(': ');
         <h1><Fragment set:html={enLinea(antes)} />{resto.length > 0 && <>: <em set:html={enLinea(resto.join(': '))} /></>}</h1>
         <p class="pre" set:html={enLinea(d.pregunta)} />
       </header>
-      <article class="prosa"><Content components={{ pre: Bloque, Autoevaluacion, Compara, Fuentes, Hitos, Cuadro, Fallo, Muestra, Predice, Prueba, Resumen }} /></article>
+      <article class="prosa"><Content components={{ pre: Bloque, Autoevaluacion, Compara, Fuentes, Hitos, Cuadro, Fallo, Ficha, Muestra, Pestanas, Predice, Prueba, Resumen, Soporte, Arbol }} /></article>
       <Cierre {i} />
     </div>
     <Practica leccion={entrada.id} ejercicios={d.ejercicios} />

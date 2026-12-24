@@ -1,0 +1,162 @@
+---
+minutos: 9
+pregunta: 'Hay cuatro sitios donde escribir CSS, y los cuatro funcionan. ¿Por qué casi siempre se usa el mismo?'
+resumen: Las cuatro formas de añadir CSS a una página (archivo, style, en línea e import), qué cuesta cada una y cuándo conviene.
+ejercicios:
+  - id: en-linea
+    tipo: cascada
+    enunciado: 'El color está escrito en dos sitios. ¿Quién decide?'
+    html: |-
+      <p class="aviso" style="color: green">Abierto</p>
+    css: |-
+      .aviso { color: red; }
+    elemento: .aviso
+    propiedad: color
+    reglas: ['.aviso { color: red; }', 'style="" { color: green; }']
+    gana: 1
+    porque: en-linea
+    bien: 'Lo escrito en el propio elemento va antes que las hojas. Por eso cuesta tanto cambiarlo después.'
+    mal: 'Uno de los dos está pegado al elemento.'
+  - id: cien
+    tipo: opciones
+    enunciado: 'Un sitio de cien páginas cambia su color principal. ¿Dónde conviene que esté escrito?'
+    opciones: ['En `style="..."` de cada elemento', 'En un `<style>` por página', 'En un archivo `.css`']
+    correcta: 2
+    bien: 'Un cambio, y cambian las cien. Además, el navegador lo descarga una vez y lo guarda.'
+    mal: 'Cuenta cuántos sitios tendrías que tocar.'
+  - id: import
+    tipo: opciones
+    enunciado: '¿Dónde tiene que ir `@import` para que funcione?'
+    opciones: ['Al principio de la hoja', 'Al final', 'Da igual']
+    correcta: 0
+    bien: 'Delante solo pueden ir otros `@import`, `@charset` y la lista de capas.'
+    mal: 'Si va después de una regla, el navegador lo ignora.'
+---
+
+## Míralo
+
+Tres textos rojos, y cada uno recibe el color por un camino distinto. A la vista son iguales.
+
+<Ficha
+  html="<p>Hola</p>"
+  base="p{font-size:24px;font-weight:700;text-align:center}"
+  valores={[
+    { v: 'archivo .css', css: 'p{color:#c81e3a}', nota: 'Sirve a todo el sitio' },
+    { v: '`<style>`', html: '<style>p{color:#c81e3a}</style><p>Hola </p>', css: '', nota: 'Sirve a una página' },
+    { v: 'style="..."', html: '<p style="color:#c81e3a">Hola</p>', css: '', nota: 'Sirve a un elemento' },
+  ]}
+/>
+
+La diferencia aparece el día que quieres cambiarlos.
+
+## Pruébalo
+
+La hoja pide un color para todos. Mira cuál obedece.
+
+<Prueba
+  titulo="color en la hoja"
+  html={`<p class="texto">Desde la hoja</p><p class="texto" style="color:#c81e3a">Con style en línea</p>`}
+  base={`p{font-size:21px;font-weight:700}`}
+  css={`.texto {
+  color: {{v}};
+}`}
+  opciones={[
+    { v: 'black', dice: 'El segundo sigue rojo: su color está escrito en el propio elemento.' },
+    { v: 'teal', dice: 'El primero cambia. El segundo no se entera.' },
+    { v: 'teal !important', dice: 'Solo a la fuerza obedece también el segundo.' },
+  ]}
+  describe="Dos textos. Solo el primero cambia con la hoja"
+/>
+
+## La idea
+
+### 1. En un archivo, con `<link>`
+
+```html
+<link rel="stylesheet" href="estilos.css">
+```
+
+Es lo normal. Una hoja sirve para todas las páginas, y el navegador la guarda: en la segunda página ya no la descarga.
+
+### 2. Dentro de la página, con `<style>`
+
+```html
+<style>
+  h1 { color: teal; }
+</style>
+```
+
+Va en el `<head>`. No pide otro archivo, así que sirve para una página suelta, una prueba o el poco CSS que hace falta para dibujar el principio cuanto antes. Si se repite en muchas páginas, se descarga muchas veces.
+
+### 3. En el elemento, con `style`
+
+```html
+<p style="color: teal">Hola</p>
+```
+
+Solo afecta a ese elemento. No admite `:hover` ni `@media`, y gana a las hojas. Tiene un buen uso: pasar un dato que cambia, como `style="--avance: 40%"`. Lo verás con las variables.
+
+### 4. Desde otra hoja, con `@import`
+
+```css
+@import url("botones.css");
+```
+
+Trae una hoja dentro de otra. El problema es que el navegador no sabe que la necesita hasta que lee la primera, así que las descarga **una detrás de otra**. En la página, mejor varios `<link>`. Muchas herramientas unen los archivos por ti antes de publicar.
+
+### ¿Y si se mezclan?
+
+`<link>` y `<style>` valen lo mismo: si dos reglas empatan, gana la que aparece después en el HTML.
+
+## El código
+
+Quita el atributo `style` en la pestaña HTML y mira quién decide ahora.
+
+<Cuadro
+  titulo="Hoja y style"
+  html={`<p class="aviso" style="color: crimson">Cerrado</p>
+<p class="aviso">Abierto</p>`}
+  css={`.aviso {
+  color: teal;
+  font: 700 22px system-ui;
+}`}
+  rayos={{ elementos: ['.aviso', '.aviso:last-child'], propiedades: ['color', 'font-size'] }}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El `@import` está bien escrito, pero va después de una regla. El navegador lo salta sin avisar.
+
+```css
+/* No se carga */
+body { margin: 0; }
+@import url("botones.css");
+```
+
+```css
+/* Se carga */
+@import url("botones.css");
+body { margin: 0; }
+```
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los tres textos rojos se veían igual, pero cambiar el primero cuesta una línea para todo el sitio. Cambiar el tercero obliga a buscarlo, elemento por elemento.
+
+<Resumen>
+
+## En resumen
+
+- **Archivo:** lo normal, para todo el sitio.
+- **`<style>`:** para una sola página.
+- **`style`:** para un elemento, y gana a las hojas.
+- **`@import`:** al principio de la hoja, y con cuidado: descarga en fila.
+
+<Ficha slot="dibujo" html="<i></i><i></i><i></i>" base=":host{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}i{height:34px;border-radius:7px;background:#d9e2ee}" valores={[{ v: '.css', css: 'i{background:#0f8f7e}', nota: 'todos' }, { v: 'style', css: 'i:nth-of-type(2){background:#c81e3a}', nota: 'uno solo' }]} />
+
+</Resumen>

@@ -1,0 +1,172 @@
+---
+minutos: 14
+pregunta: 'Una hoja que han tocado cinco personas y un botón que no obedece a nadie. ¿Pones orden?'
+resumen: Reto de la cascada de CSS. Decide quién gana con pesos, capas, herencia e important, y arregla una hoja enredada sin subir la voz.
+ejercicios:
+  - id: peso
+    tipo: cascada
+    enunciado: 'Tres reglas, un fondo. ¿Quién gana?'
+    html: |-
+      <main>
+        <a class="boton" href="/">Ir</a>
+      </main>
+    css: |-
+      main a.boton { background-color: teal; }
+      .boton[href] { background-color: gold; }
+      main a[href] { background-color: crimson; }
+    elemento: .boton
+    propiedad: background-color
+    reglas: ['main a.boton { background-color: teal; }', '.boton[href] { background-color: gold; }', 'main a[href] { background-color: crimson; }']
+    gana: 1
+    porque: especificidad
+    bien: 'Dos en la casilla de las clases. Las otras tienen una sola y dos etiquetas.'
+    mal: 'Cuenta clases y atributos juntos. Las etiquetas solo desempatan.'
+  - id: capa
+    tipo: cascada
+    enunciado: 'Hay capas y un `!important`. Piensa despacio.'
+    html: |-
+      <p class="nota">Hola</p>
+    css: |-
+      @layer base, tema;
+      @layer base { p { color: teal !important; } }
+      @layer tema { .nota { color: crimson !important; } }
+    elemento: .nota
+    propiedad: color
+    reglas:
+      - |-
+        @layer base {
+          p { color: teal !important; }
+        }
+      - |-
+        @layer tema {
+          .nota { color: crimson !important; }
+        }
+    gana: 0
+    porque: capa
+    bien: 'Con `!important`, el orden de las capas se da la vuelta: manda la primera.'
+    mal: 'Las dos son importantes. ¿Qué pasa entonces con el orden de las capas?'
+  - id: hereda
+    tipo: opciones
+    enunciado: '¿De qué color sale la negrita?'
+    codigo: |-
+      /* <div id="caja"><p><b>Hola</b></p></div> */
+      #caja { color: crimson !important; }
+      p { color: teal; }
+    opciones: ['`crimson`', '`teal`', 'Negro']
+    correcta: 1
+    bien: 'Ninguna regla apunta a la negrita, así que hereda de su padre, el párrafo. Y el párrafo tiene su propio color.'
+    mal: 'Hereda de su padre directo, no de quien pesa más.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El título debe ser `navy` y el aviso, con fondo `gold`. Arréglalo sin `!important`.'
+    html: |-
+      <section class="panel">
+        <h2 class="titulo">Reservas</h2>
+        <p class="aviso">Quedan 2 mesas</p>
+      </section>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      h2 { margin: 0 0 8px; }
+      p { margin: 0; padding: 10px; }
+    inicio: |-
+      section.panel h2 {
+        color: gray;
+      }
+
+      .titulo {
+        color: navy;
+      }
+
+      .panel p {
+        background: lightgray;
+      }
+
+      .aviso {
+        background: gold;
+      }
+    solucion: |-
+      :where(.panel h2) {
+        color: gray;
+      }
+
+      .titulo {
+        color: navy;
+      }
+
+      :where(.panel p) {
+        background: lightgray;
+      }
+
+      .aviso {
+        background: gold;
+      }
+    elementos: ['.titulo', '.aviso']
+    propiedades: [color, background-color]
+    prohibe: { patron: '!\s*important', mensaje: 'Se ve bien, pero el Reto es sin `!important`. Baja el peso de las reglas generales.', trampa: '.titulo { color: navy !important; } .aviso { background: gold !important; }' }
+    alto: 130
+    bien: 'Las reglas generales pesan cero, y las concretas ganan sin esfuerzo.'
+    mal: 'Las reglas generales pesan más que las concretas. ¿Cómo las dejas en cero?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La librería va en su capa y no se toca. Haz tu tema: todos los botones, con fondo `teal`; el que además lleva `.principal`, `gold` con letra `black`; y el de `.pie`, con el fondo que tenía en la librería.'
+    html: |-
+      <div id="lib">
+        <button class="lib-boton">Ver</button>
+        <button class="lib-boton principal">Pagar</button>
+        <p class="pie"><button class="lib-boton">Ayuda</button></p>
+      </div>
+    base: |-
+      @layer libreria, tema;
+      @layer libreria {
+        #lib .lib-boton { background: slategray; color: white; }
+      }
+      body { margin: 0; padding: 14px; }
+      button { padding: 9px 18px; border: 0; border-radius: 8px; font: 700 16px system-ui; }
+      p { margin: 12px 0 0; }
+    inicio: |-
+      @layer tema {
+        .lib-boton {
+
+        }
+      }
+    solucion: |-
+      @layer tema {
+        .lib-boton {
+          background: teal;
+
+          &.principal {
+            background: gold;
+            color: black;
+          }
+
+          .pie & {
+            background: revert-layer;
+          }
+        }
+      }
+    elementos: ['.lib-boton:nth-child(1)', '.principal', '.pie .lib-boton']
+    propiedades: [background-color, color]
+    alto: 140
+    bien: 'Una capa para mandar, `&` para las variantes y `revert-layer` para volver atrás. También valía escribir `slategray`.'
+    mal: 'Dentro de `tema`, una clase ya gana al id de la librería. Para el pie hay una palabra que vuelve a la capa anterior.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué se compara antes, la capa o la especificidad?', opciones: ['La capa', 'La especificidad', 'Depende del orden'], correcta: 0, repasa: 'cascada-especificidad-y-herencia/quien-gana' },
+  { t: '¿Quién gana, un id o veinte clases?', opciones: ['El id', 'Las veinte clases', 'La última'], correcta: 0, repasa: 'cascada-especificidad-y-herencia/especificidad-sin-calculadora' },
+  { t: '¿Cuál se hereda?', opciones: ['`padding`', '`color`', '`border`'], correcta: 1, repasa: 'cascada-especificidad-y-herencia/herencia' },
+  { t: '¿Qué vuelve a los estilos del navegador?', opciones: ['`initial`', '`inherit`', '`revert`'], correcta: 2, repasa: 'cascada-especificidad-y-herencia/inherit-initial-unset-y-revert' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última junta capas, anidado y `revert-layer` en un mismo diseño.
+
+## Lo que viene
+
+Ya sabes quién decide. En la sección 4 verás **cuánto**: píxeles, porcentajes, cálculos y variables.

@@ -1,0 +1,180 @@
+---
+minutos: 9
+pregunta: 'Quieres deshacer un estilo y volver a «como estaba». Pero ¿como estaba antes de qué?'
+resumen: Las palabras inherit, initial, unset, revert y revert-layer de CSS. Qué valor pone cada una y cuál conviene para deshacer un estilo.
+baseline: revert-value
+ejercicios:
+  - id: initial-div
+    tipo: opciones
+    enunciado: 'Pones `display: initial` en un `<div>`. ¿Qué pasa?'
+    opciones: ['Sigue siendo un bloque', 'Pasa a ir en línea', 'Desaparece']
+    correcta: 1
+    bien: 'El valor inicial de `display` es `inline` para todos. Que un `<div>` sea un bloque lo decide el navegador.'
+    mal: '`initial` no sabe qué etiqueta es: usa el valor de la propiedad.'
+  - id: deshacer
+    tipo: opciones
+    enunciado: 'Un reinicio quitó los puntos de todas las listas. En los artículos los quieres de vuelta, **como los pone el navegador**. ¿Qué escribes?'
+    opciones: ['`list-style: initial`', '`list-style: revert`', '`list-style: inherit`']
+    correcta: 1
+    bien: '`revert` vuelve a lo que diría el navegador, también en las listas numeradas.'
+    mal: '¿Cuál de las tres sabe qué dice la hoja del navegador?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El título perdió su aspecto. Devuélvele el **tamaño** y el **grosor** que le da el navegador.'
+    html: |-
+      <h1 class="titulo">Café Luna</h1>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      h1 { margin: 0; font-size: 16px; font-weight: 400; }
+    inicio: |-
+      .titulo {
+
+      }
+    solucion: |-
+      .titulo {
+        font-size: revert;
+        font-weight: revert;
+      }
+    elementos: ['.titulo']
+    propiedades: [font-size, font-weight]
+    alto: 80
+    bien: 'También valía escribir los valores a mano, pero `revert` no necesita que te los sepas.'
+    mal: 'Busca la palabra que descarta tus estilos y deja los del navegador.'
+---
+
+## Míralo
+
+El mismo título, con el tamaño y el color deshechos de tres maneras.
+
+<Ficha
+  html="<div class='p'><h2>Café</h2></div>"
+  base=".p{color:#7a2bbf;font-size:20px;font-family:system-ui}h2{font-size:1.5em;font-weight:700}"
+  valores={[
+    { v: 'inherit', css: 'h2{font-size:inherit;font-weight:inherit;color:inherit}', nota: 'lo de su padre' },
+    { v: 'initial', css: 'h2{font-size:initial;font-weight:initial;color:initial}', nota: 'el valor de fábrica' },
+    { v: 'revert', css: 'h2{color:inherit}', nota: 'lo del navegador' },
+  ]}
+/>
+
+Ninguna de las tres es «quitar el estilo». Cada una vuelve a un sitio distinto.
+
+## Pruébalo
+
+La caja tiene letra roja. Cambia solo el `color` del enlace.
+
+<Prueba
+  titulo="color del enlace"
+  html={`<p class="caja">Texto de la caja · <a class="enlace" href="#">enlace</a></p>`}
+  base={`.caja{color:#c81e3a;font:700 20px system-ui}`}
+  css={`.enlace {
+  color: {{v}};
+}`}
+  opciones={[
+    { v: 'teal', dice: 'Un valor normal.' },
+    { v: 'inherit', dice: 'Toma el de su padre: rojo.' },
+    { v: 'initial', dice: 'El valor inicial de `color`: negro.' },
+    { v: 'unset', dice: '`color` se hereda, así que aquí hace lo mismo que `inherit`.' },
+    { v: 'revert', dice: 'Lo que diría el navegador: azul de enlace.' },
+  ]}
+  describe="Un enlace cuyo color cambia según la palabra usada"
+/>
+
+## La idea
+
+Estas palabras sirven en **todas** las propiedades. Piensa en ellas como pasos hacia atrás.
+
+- **`inherit`**: lo que tenga mi padre.
+- **`initial`**: el valor de fábrica de la **propiedad**. No sabe si eres un título o un enlace.
+- **`unset`**: `inherit` si la propiedad se hereda, e `initial` si no.
+- **`revert`**: descarta lo de tu hoja y deja lo que diga el **navegador**.
+- **`revert-layer`**: descarta solo lo de esta capa y deja lo de las anteriores.
+
+### Cuál usar
+
+Para deshacer, casi siempre **`revert`**. Es la que da el resultado que la gente espera: un `<div>` sigue siendo un bloque y una lista recupera sus puntos.
+
+`initial` sorprende: con `display: initial`, un `<div>` pasa a ir en línea.
+
+<Ficha
+  html="<div class='p'><div class='x'>div</div><div class='x'>div</div></div>"
+  base=".x{padding:6px;background:#ffd84d;border-radius:6px;font:700 15px system-ui;margin-bottom:4px}"
+  valores={[
+    { v: 'display: revert', css: '.x{display:block}', nota: 'bloques, como siempre' },
+    { v: 'display: initial', css: '.x{display:initial}', nota: 'en línea' },
+  ]}
+/>
+
+### Todo a la vez: `all`
+
+```css
+.anuncio {
+  all: revert;
+}
+```
+
+`all` cambia todas las propiedades de una vez, menos las variables, `direction` y `unicode-bidi`. Sirve para aislar una pieza que viene de otro sitio.
+
+## El código
+
+Cambia `revert` por `initial` y mira qué pierde la lista.
+
+<Cuadro
+  titulo="Deshacer estilos"
+  html={`<ul class="menu"><li>Inicio</li><li>Carta</li></ul>
+<ul class="articulo"><li>Harina</li><li>Agua</li></ul>`}
+  css={`ul {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  background: lightcyan;
+}
+.articulo {
+  padding: revert;
+  list-style: revert;
+}
+body {
+  font: 18px system-ui;
+}`}
+  rayos={{ elementos: ['.articulo', '.menu'], propiedades: ['list-style-type', 'padding-left'] }}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `width: initial` esperando que la caja mida lo que su contenido.
+
+<Compara
+  html={`<div class="c">Café</div>`}
+  base={`.c{padding:8px;background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'Sigue ancha', css: `.c {
+  width: initial;
+}`, describe: 'La caja ocupa todo el ancho' },
+    { titulo: 'Lo que buscabas', css: `.c {
+  width: fit-content;
+}`, describe: 'La caja mide lo que su texto' },
+  ]}
+/>
+
+El valor inicial de `width` es `auto`, y en un bloque `auto` significa «todo el ancho». `initial` no quiere decir «natural», sino «de fábrica».
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`initial` dejó el título pequeño porque el tamaño grande no es de la propiedad `font-size`: es de la hoja del navegador. `revert` vuelve justo a esa hoja.
+
+<Resumen>
+
+## En resumen
+
+- `inherit`: lo de mi padre.
+- `initial`: el valor de fábrica de la propiedad.
+- `unset`: uno u otro, según se herede o no.
+- `revert`: lo del navegador. Casi siempre es la que quieres.
+
+<Ficha slot="dibujo" html="<p class='p'>A <a href='#'>B</a></p>" base=".p{color:#c81e3a;font:700 24px system-ui;text-align:center}" valores={[{ v: 'inherit', css: 'a{color:inherit}' }, { v: 'initial', css: 'a{color:initial}' }, { v: 'unset', css: 'a{color:unset}', nota: 'aquí, como inherit' }, { v: 'revert', css: 'a{color:revert}' }]} />
+
+</Resumen>

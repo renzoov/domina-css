@@ -1,0 +1,195 @@
+---
+minutos: 9
+pregunta: 'El mismo texto, la misma letra y el mismo tamaño. Uno se lee solo y el otro cansa en tres líneas. ¿Qué cambia?'
+resumen: Interlineado y ancho de línea en CSS. Cómo elegir line-height, por qué va sin unidad y cuántas letras deben caber en un renglón.
+baseline: line-height
+ejercicios:
+  - id: sin
+    tipo: opciones
+    enunciado: '¿Por qué se escribe `line-height: 1.5` y no `1.5em`?'
+    opciones: ['Es más corto, nada más', 'Con `em` se hereda una medida fija en píxeles', '`em` no vale en `line-height`']
+    correcta: 1
+    bien: 'Sin unidad se hereda el número, y cada elemento lo multiplica por su letra.'
+    mal: 'Piensa qué recibe un título grande que está dentro.'
+  - id: detective
+    tipo: detective
+    enunciado: 'Las líneas del título se pisan. El fallo está en la regla de `.caja`.'
+    html: |-
+      <div class="caja"><h2>Pan de la semana recién hecho</h2></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .caja { width: 260px; font: 16px system-ui; }
+      h2 { margin: 0; font-size: 36px; background: gold; }
+    inicio: |-
+      .caja {
+        line-height: 1.2em;
+      }
+    solucion: |-
+      .caja {
+        line-height: 1.2;
+      }
+    elementos: ['h2']
+    alto: 170
+    bien: 'Ahora el título calcula el suyo: 36 × 1.2.'
+    mal: '`1.2em` se convierte en 19 px y así lo recibe el título. ¿Qué sobra?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Que ningún renglón pase de unas `30` letras (usa `ch`) y que el interlineado sea `1.6`.'
+    html: |-
+      <p class="texto">Horneamos cada noche con harina de la zona, agua, sal y mucha paciencia.</p>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      .texto { margin: 0; line-height: 1; background: lightblue; }
+    inicio: |-
+      .texto {
+
+      }
+    solucion: |-
+      .texto {
+        max-width: 30ch;
+        line-height: 1.6;
+      }
+    elementos: ['.texto']
+    propiedades: [max-width, line-height]
+    alto: 130
+    bien: 'Un máximo, no un ancho fijo: en pantallas estrechas se adapta.'
+    mal: 'Un ancho máximo en `ch` y un interlineado sin unidad.'
+---
+import Linea from '../../../components/grafico/Linea.astro';
+
+## Míralo
+
+Mueve los dos controles. La franja amarilla es la línea; las rayas salen de la propia fuente.
+
+<Linea />
+
+## Pruébalo
+
+Ahora, un párrafo entero.
+
+<Prueba
+  titulo="line-height"
+  html={`<p class="x">Horneamos cada noche con harina de la zona. A las seis abrimos, y a las diez ya casi no queda nada.</p>`}
+  base={`.x{max-width:380px;margin:auto;font-size:18px;font-family:Georgia,serif}`}
+  css={`.x {
+  line-height: {{v}};
+}`}
+  opciones={[
+    { v: '1', dice: 'Apretado: los rabos de una línea tocan la siguiente.' },
+    { v: '1.25', dice: 'Bien para títulos; justo para leer.' },
+    { v: '1.55', dice: 'Cómodo. Entre 1.4 y 1.7 suele acertarse.' },
+    { v: '2.4', dice: 'Demasiado suelto: cada línea parece un párrafo.' },
+  ]}
+  describe="Un párrafo con las líneas más o menos separadas"
+/>
+
+## La idea
+
+### Qué es una línea
+
+Cada fuente trae sus alturas: la **línea base**, donde se apoyan las letras; la **ascendente**, hasta donde sube; y la **descendente**, hasta donde baja la «g».
+
+`line-height` es la altura de toda la franja. Lo que sobra se reparte **mitad arriba y mitad abajo**. Por eso el texto queda siempre centrado en su línea.
+
+### Sin unidad
+
+`line-height: 1.5` es «una vez y media mi letra». El número se hereda, y cada hijo hace su propia cuenta.
+
+### Cuánto
+
+- Texto para leer: entre **1.4 y 1.7**.
+- Títulos grandes: entre **1.05 y 1.25**.
+- Cuanto más **largo** es el renglón, más interlineado necesita.
+
+### La medida
+
+Es el largo del renglón. Si es muy largo, el ojo se pierde al volver; si es muy corto, salta sin parar. Lo cómodo está entre **45 y 75 letras**.
+
+```css
+.articulo {
+  max-width: 65ch;
+}
+```
+
+`ch` es el ancho de un cero, así que `65ch` son unas 65 a 75 letras normales.
+
+<Ficha
+  ancha
+  html="<p>Horneamos cada noche con harina de la zona. A las seis abrimos, y a las diez ya casi no queda nada. Si quieres uno, resérvalo la tarde anterior y te lo guardamos con tu nombre.</p>"
+  base="p{font:13px/1.5 Georgia,serif}"
+  valores={[
+    { v: 'sin límite', css: '', nota: 'el ojo se pierde al volver' },
+    { v: 'max-width: 42ch', css: 'p{max-width:42ch}', nota: 'cómodo' },
+  ]}
+/>
+
+### Espacio entre párrafos
+
+Tiene que ser **mayor** que el que hay entre líneas. Con `margin-bottom: 1lh` dejas exactamente una línea en blanco.
+
+## El código
+
+Prueba `line-height` 1 y 2 en `.articulo`, y estrecha el resultado.
+
+<Cuadro
+  titulo="Un texto cómodo"
+  html={`<article class="articulo">
+  <h2>El pan de hoy</h2>
+  <p>Horneamos cada noche con harina de la zona. A las seis abrimos, y a las diez ya casi no queda nada.</p>
+  <p>Si quieres uno, resérvalo la tarde anterior.</p>
+</article>`}
+  css={`.articulo {
+  max-width: 45ch;
+  font: 18px Georgia, serif;
+  line-height: 1.55;
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: 32px;
+  line-height: 1.15;
+}
+p {
+  margin: 0 0 1lh;
+}`}
+  alto={270}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das un porcentaje al interlineado y el título sale aplastado.
+
+<Compara
+  html={`<div class="c"><h4>Pan de la semana</h4></div>`}
+  base={`.c{width:170px;font-size:16px}h4{font:700 32px system-ui;line-height:inherit;background:#ffd84d}`}
+  lados={[
+    { titulo: 'Con unidad', css: `.c {
+  line-height: 120%;
+}`, describe: 'Las dos líneas del título se pisan' },
+    { titulo: 'Sin unidad', css: `.c {
+  line-height: 1.2;
+}`, describe: 'Las dos líneas del título están bien separadas' },
+  ]}
+/>
+
+`120%` se calcula **en la caja**, da 19 px y eso heredan todos. Con el número suelto, el título calcula 38.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los dos textos tenían la misma letra, pero uno dejaba aire entre líneas y paraba a tiempo. El ojo no se cansa de las letras: se cansa de buscar la línea siguiente.
+
+<Resumen>
+
+## En resumen
+
+- `line-height` sin unidad: 1.4 a 1.7 para leer.
+- En títulos grandes, menos.
+- Renglones de 45 a 75 letras: `max-width: 65ch`.
+- Más aire entre párrafos que entre líneas.
+
+<Ficha slot="dibujo" html="<p>Pan de hoy recién hecho cada noche</p>" base="p{font:15px Georgia,serif}" valores={[{ v: '1', css: 'p{line-height:1}' }, { v: '1.6', css: 'p{line-height:1.6}' }]} />
+
+</Resumen>

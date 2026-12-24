@@ -1,0 +1,192 @@
+---
+minutos: 10
+pregunta: 'Un botón bonito que no reacciona parece roto. ¿Cómo sabe CSS que alguien lo está tocando?'
+resumen: Los estados hover, focus-visible y active en CSS. Cómo hacer que un botón responda al ratón, al teclado y al dedo, y en qué orden escribirlos.
+baseline: focus-visible
+ejercicios:
+  - id: teclado
+    tipo: opciones
+    enunciado: 'Alguien recorre la página con la tecla Tab. ¿Qué selector le enseña dónde está?'
+    opciones: ['`:hover`', '`:focus-visible`', '`:active`']
+    correcta: 1
+    bien: 'Es la única señal que tiene quien no usa ratón. No la quites.'
+    mal: 'No hay ratón encima ni nada pulsado: solo está el foco.'
+  - id: orden
+    tipo: opciones
+    enunciado: 'Las tres reglas pesan igual. ¿Cuál debe ir la última para que se note al pulsar?'
+    opciones: ['`.boton:hover`', '`.boton:active`', '`.boton`']
+    correcta: 1
+    bien: 'Mientras pulsas, el ratón también está encima. Si `:hover` va después, tapa a `:active`.'
+    mal: 'Al pulsar se cumplen dos estados a la vez. Gana el último escrito.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El botón ya tiene su estado normal. Añade un contorno de foco: `outline` de 3 px, `solid` y `navy`, separado 4 px con `outline-offset`.'
+    html: |-
+      <button class="boton con-foco">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 20px; }
+      .boton { padding: 12px 22px; border: 0; border-radius: 10px; background: gold; font: 700 17px system-ui; }
+    inicio: |-
+      /* en tu página sería .boton:focus-visible */
+      .con-foco {
+
+      }
+    solucion: |-
+      /* en tu página sería .boton:focus-visible */
+      .con-foco {
+        outline: 3px solid navy;
+        outline-offset: 4px;
+      }
+    elementos: ['.boton']
+    propiedades: [outline-width, outline-style, outline-color, outline-offset]
+    alto: 90
+    bien: 'El contorno no ocupa sitio: aparece y nada se mueve.'
+    mal: 'Son dos declaraciones: `outline`, con sus tres valores, y `outline-offset`.'
+---
+
+## Míralo
+
+El mismo botón, en cuatro momentos.
+
+<Ficha
+  html="<b class='b'>Reservar</b>"
+  base=":host{text-align:center}.b{display:inline-block;padding:10px 18px;border-radius:99px;background:#ffd84d;color:#04213f;font:700 17px system-ui}"
+  valores={[
+    { v: 'normal', css: '' },
+    { v: ':hover', css: '.b{background:#ffe88f}', nota: 'el ratón está encima' },
+    { v: ':focus-visible', css: '.b{outline:3px solid #0b5cd6;outline-offset:3px}', nota: 'llegó con el teclado' },
+    { v: ':active', css: '.b{background:#e0b400;scale:.94}', nota: 'lo está pulsando' },
+  ]}
+/>
+
+## Pruébalo
+
+Simula cada estado. En el cuadro de más abajo puedes probarlos de verdad.
+
+<Pestanas
+  titulo="Simular"
+  vistas={[
+    { v: 'Normal', html: '<b class="boton">Reservar</b>', base: ':host{text-align:center;padding:26px}.boton{display:inline-block;padding:13px 26px;border-radius:99px;font:700 20px system-ui;color:#04213f}', css: '.boton{background:gold}', codigo: `.boton {
+  background: gold;
+}`, dice: 'Nadie lo toca.', describe: 'Botón dorado' },
+    { v: ':hover', html: '<b class="boton">Reservar</b>', base: ':host{text-align:center;padding:26px}.boton{display:inline-block;padding:13px 26px;border-radius:99px;font:700 20px system-ui;color:#04213f}', css: '.boton{background:orange}', codigo: `.boton:hover {
+  background: orange;
+}`, dice: 'El ratón está encima. En una pantalla táctil no hay ratón: no escondas nada importante aquí.', describe: 'Botón naranja' },
+    { v: ':focus-visible', html: '<b class="boton">Reservar</b>', base: ':host{text-align:center;padding:26px}.boton{display:inline-block;padding:13px 26px;border-radius:99px;font:700 20px system-ui;color:#04213f}', css: '.boton{background:gold;outline:4px solid navy;outline-offset:4px}', codigo: `.boton:focus-visible {
+  outline: 4px solid navy;
+  outline-offset: 4px;
+}`, dice: 'Alguien llegó con el teclado. Tiene que verse a la primera.', describe: 'Botón dorado con un contorno azul' },
+    { v: ':active', html: '<b class="boton">Reservar</b>', base: ':host{text-align:center;padding:26px}.boton{display:inline-block;padding:13px 26px;border-radius:99px;font:700 20px system-ui;color:#04213f}', css: '.boton{background:orange;scale:.93}', codigo: `.boton:active {
+  scale: 0.93;
+}`, dice: 'Está pulsado en este instante. Al soltar, se acaba.', describe: 'Botón naranja, un poco más pequeño' },
+  ]}
+/>
+
+## La idea
+
+Los dos puntos anuncian una **pseudoclase**: una condición que se cumple o no según el momento. El HTML no cambia; cambia la situación.
+
+- **`:hover`**: el puntero está encima.
+- **`:active`**: se está pulsando.
+- **`:focus`**: el elemento recibe el teclado.
+- **`:focus-visible`**: tiene el foco, y el navegador cree que hace falta mostrarlo.
+
+### `:focus` o `:focus-visible`
+
+Un clic también da el foco a un botón, y ahí un contorno grande molesta. `:focus-visible` lo enseña a quien navega con teclado. En un campo de texto se cumple siempre, porque ahí vas a escribir.
+
+Usa `:focus-visible`. Y nunca escribas `outline: none` sin poner otra señal en su lugar.
+
+### El orden importa
+
+Al pulsar se cumplen `:hover` y `:active` a la vez, y pesan igual. Gana la última regla:
+
+```css
+.boton { background: gold; }
+.boton:hover { background: orange; }
+.boton:focus-visible { outline: 3px solid navy; }
+.boton:active { scale: 0.95; }
+```
+
+### Los enlaces tienen dos más
+
+`:link` es un enlace sin visitar y `:visited`, uno visitado. Por privacidad, en `:visited` solo se pueden cambiar colores: así ninguna página averigua qué sitios has abierto.
+
+### El teléfono no tiene `:hover`
+
+En una pantalla táctil, el efecto puede quedarse pegado después de tocar. Si es muy llamativo, limítalo a quien tenga un puntero de verdad:
+
+```css
+@media (hover: hover) {
+  .boton:hover { translate: 0 -3px; }
+}
+```
+
+## El código
+
+Pasa el ratón, pulsa y después llega con la tecla Tab. En el teléfono, toca el botón.
+
+<Cuadro
+  titulo="Estados de verdad"
+  html={`<button class="boton">Reservar</button>
+<button class="boton">Ver la carta</button>`}
+  css={`.boton {
+  margin: 14px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 99px;
+  background: gold;
+  font: 700 17px system-ui;
+}
+.boton:hover {
+  background: orange;
+}
+.boton:focus-visible {
+  outline: 4px solid navy;
+  outline-offset: 4px;
+}
+.boton:active {
+  scale: 0.93;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Al pasar el ratón pones un borde, y todo lo de alrededor da un salto.
+
+<Compara
+  html={`<p><b class="a">Carta</b><b class="hover">Vinos</b><b>Té</b></p>`}
+  base={`p{display:flex;gap:6px}b{padding:8px 10px;background:#e6eef7;border-radius:8px}`}
+  lados={[
+    { titulo: 'Empuja', css: `.hover {
+  border: 6px solid teal;
+}`, describe: 'El botón del medio crece y empuja a los demás' },
+    { titulo: 'No mueve nada', css: `.hover {
+  outline: 6px solid teal;
+}`, describe: 'El botón del medio tiene contorno y nada se mueve' },
+  ]}
+/>
+
+El borde ocupa sitio; `outline` y `box-shadow`, no. Otra salida es tener el borde desde el principio, transparente, y cambiar solo su color.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El botón del principio era uno solo con cuatro reglas. CSS no «sabe» nada de ti: el navegador va marcando qué condiciones se cumplen, y tus reglas hacen el resto.
+
+<Resumen>
+
+## En resumen
+
+- `:hover`, ratón encima; `:active`, pulsado; `:focus-visible`, teclado.
+- `:active`, siempre después de `:hover`.
+- No quites el contorno sin poner otra señal.
+- Lo importante no puede depender solo de `:hover`.
+
+<Ficha slot="dibujo" html="<b>Ir</b>" base=":host{text-align:center}b{display:inline-block;padding:7px 18px;border-radius:99px;background:#ffd84d}" valores={[{ v: ':hover', css: 'b{background:#ff9f1c}' }, { v: ':focus-visible', css: 'b{outline:3px solid #0b5cd6;outline-offset:3px}' }]} />
+
+</Resumen>

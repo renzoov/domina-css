@@ -1,0 +1,49 @@
+---
+// Doce colores en círculo. La altura de cada columna es la claridad que ve el ojo (la L de OKLCH).
+const N = 12;
+const lineal = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+/** Claridad percibida de un hsl(h 100% 50%), con la fórmula de OKLab. */
+const claridad = (h: number) => {
+  const f = (n: number) => { const k = (n + h / 30) % 12; return lineal(0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+  const [r, g, b] = [f(0), f(8), f(4)];
+  return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+};
+const HSL = Array.from({ length: N }, (_, i) => ({ c: `hsl(${i * 30} 100% 50%)`, l: claridad(i * 30) }));
+const OK = Array.from({ length: N }, (_, i) => ({ c: `oklch(0.75 0.12 ${i * 30})`, l: 0.75 }));
+---
+<div class="panel" data-anillo data-hsl={JSON.stringify(HSL)} data-ok={JSON.stringify(OK)}>
+  <div class="caja3">
+    <div class="vista" role="img" aria-label="Doce columnas de colores en círculo. En HSL tienen alturas muy distintas; en OKLCH, todas la misma">
+      <div class="an-g">{HSL.map((x, i) => <i style={`--i:${i};--c:${x.c};--l:${x.l}`} />)}</div>
+    </div>
+    <div class="lado">
+      <div class="seg" role="group" aria-label="Espacio de color"><button type="button" data-e="hsl" aria-pressed="true">HSL</button><button type="button" data-e="ok" aria-pressed="false">OKLCH</button></div>
+      <label><span>Girar<output>20°</output></span><input type="range" min="0" max="360" value="20" /></label>
+      <label class="an-gris"><span>En grises</span><input type="checkbox" /></label>
+    </div>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .an-g{--g:20;position:relative;width:0;height:0;transform-style:preserve-3d;transform:translateY(90px) rotateX(-24deg) rotateY(calc(var(--g)*1deg));transition:filter .3s}
+  .an-g i{position:absolute;left:-23px;bottom:0;width:46px;height:calc(var(--l)*210px);border-radius:8px;background:var(--c);transform:rotateY(calc(var(--i)*30deg)) translateZ(135px);transition:height .7s,background .7s}
+  .vista.gris{filter:grayscale(1)}
+  .an-gris{display:flex;align-items:center;gap:12px}.an-gris input{width:24px;height:24px}
+  @media(max-width:700px){.an-g{zoom:.8}}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-anillo]').forEach((c) => {
+    const cols = todos('.an-g i', c), bs = todos<HTMLButtonElement>('[data-e]', c), r = uno<HTMLInputElement>('input[type=range]', c), g = uno<HTMLInputElement>('input[type=checkbox]', c);
+    const pinta = (e: string) => {
+      const d = JSON.parse(c.dataset[e]!) as { c: string; l: number }[], ls = d.map((x) => Math.round(x.l * 100));
+      cols.forEach((x, i) => { x.style.setProperty('--c', d[i].c); x.style.setProperty('--l', String(d[i].l)); });
+      bs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.e === e)));
+      uno('[data-dice]', c).innerHTML = e === 'hsl' ? `Todos dicen «luminosidad 50 %», pero el ojo ve entre <b>${Math.min(...ls)} %</b> (azul) y <b>${Math.max(...ls)} %</b> (amarillo).` : 'Todos dicen «claridad 75 %», y el ojo ve <b>75 % en los doce</b>. El anillo queda parejo.';
+    };
+    bs.forEach((b) => { b.onclick = () => pinta(b.dataset.e!); });
+    r.oninput = () => { uno('.an-g', c).style.setProperty('--g', r.value); uno('output', c).textContent = r.value + '°'; };
+    g.onchange = () => uno('.vista', c).classList.toggle('gris', g.checked);
+    pinta('hsl');
+  });
+</script>

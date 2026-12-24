@@ -1,0 +1,29 @@
+---
+// Una regla que se estira: cuánto mide la misma cifra según la unidad, la letra y la pantalla.
+interface Props { /** Medidas que se comparan */ medidas: string[]; /** Qué se puede mover */ mueve?: ('raiz' | 'letra' | 'ancho')[] }
+const { medidas, mueve = ['raiz', 'letra', 'ancho'] } = Astro.props;
+const M = { raiz: ['Letra de la página', 10, 32, 16], letra: ['Letra del elemento', 10, 40, 24], ancho: ['Ancho de la pantalla', 320, 1600, 1000] } as const;
+---
+<div class="panel regla4" data-regla4>
+  <div class="r4-c">{mueve.map((k) => <label><span class="pu-t"><span>{M[k][0]}</span><output></output></span><input type="range" min={M[k][1]} max={M[k][2]} value={M[k][3]} data-m={k} /></label>)}</div>
+  <div class="r4-v"><div class="r4-e" aria-hidden="true">{[0, 100, 200, 300, 400, 500].map((x) => <i style={`left:${x / 5}%`}>{x}</i>)}</div>{medidas.map((m, i) => <div class="r4-f" data-v={m}><code>{m}</code><div><span style={`--c:var(--a${(i % 4) + 1})`}></span></div><output></output></div>)}</div>
+</div>
+<style>
+  .r4-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;padding:18px 20px}.r4-v{padding:16px 20px 20px;background:var(--hondo);display:grid;gap:10px}.r4-f{display:grid;grid-template-columns:92px minmax(0,1fr) 76px;gap:10px;align-items:center}.r4-f>div{overflow:hidden;border-radius:10px}.r4-f span{display:block;height:34px;border-radius:10px;background:repeating-linear-gradient(90deg,#04213f55 0 2px,#0000 2px 10px),var(--c)}.r4-f code{font-weight:700}.r4-f output{text-align:right;color:var(--a3);font-weight:700;font-size:.92rem}
+  .r4-e{position:relative;height:22px;margin:0 86px 0 102px;border-bottom:2px solid #fff}.r4-e i{position:absolute;bottom:2px;translate:-50%;font:.75rem var(--fm)}.r4-e i:nth-child(even){color:var(--texto2)}
+  @media(max-width:700px){.r4-f{grid-template-columns:66px minmax(0,1fr) 62px;gap:6px}.r4-f code,.r4-f output{font-size:.82rem}.r4-e{margin:0 68px 0 72px}.r4-e i:nth-child(even){display:none}}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-regla4]').forEach((r) => {
+    const rangos = todos<HTMLInputElement>('input', r), filas = todos('.r4-f', r);
+    const pinta = () => {
+      const v: Record<string, number> = { raiz: 16, letra: 16, ancho: 1000 };
+      rangos.forEach((x) => { v[x.dataset.m!] = +x.value; uno('output', x.parentElement!).textContent = `${x.value}px`; });
+      const px: Record<string, number> = { px: 1, rem: v.raiz, em: v.letra, vw: v.ancho / 100 };
+      filas.forEach((f) => { const [, n, u] = f.dataset.v!.match(/^([\d.]+)(\w+)$/)!, x = +n * px[u]; uno('span', f).style.width = `${x / 5}%`; uno('output', f).textContent = `${Math.round(x * 10) / 10} px`; });
+    };
+    rangos.forEach((x) => { x.oninput = pinta; });
+    pinta();
+  });
+</script>

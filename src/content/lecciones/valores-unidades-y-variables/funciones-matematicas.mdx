@@ -1,0 +1,196 @@
+---
+minutos: 10
+pregunta: 'Doce puntos en un círculo perfecto, como un reloj. ¿Hay que calcular doce posiciones a mano?'
+resumen: Funciones matemáticas de CSS. Redondear con round, repetir con mod y colocar elementos en círculo con sin y cos, con dibujos y sin fórmulas de más.
+baseline: round-mod-rem
+ejercicios:
+  - id: redondea
+    tipo: opciones
+    enunciado: '¿Cuánto es `round(47px, 10px)`?'
+    opciones: ['40 px', '47 px', '50 px']
+    correcta: 2
+    bien: 'El múltiplo de 10 más cercano a 47.'
+    mal: 'Busca los múltiplos de 10 que rodean a 47 y quédate con el más cercano.'
+  - id: abajo
+    tipo: opciones
+    enunciado: 'Quieres que el ancho baje **siempre** al múltiplo de 20 anterior. ¿Qué escribes?'
+    opciones: ['`round(down, 100%, 20px)`', '`round(up, 100%, 20px)`', '`mod(100%, 20px)`']
+    correcta: 0
+    bien: 'Primero la dirección, después el valor y, al final, el paso.'
+    mal: 'Hay que redondear hacia abajo.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El punto está en el centro. Llévalo a **las tres del reloj**, a 60 px, usando `cos()` y `sin()` con un ángulo de `0deg`.'
+    html: |-
+      <div class="reloj"><i class="punto"></i></div>
+    base: |-
+      body { margin: 0; padding: 10px; }
+      .reloj { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: lightblue; }
+      .punto { width: 22px; height: 22px; border-radius: 50%; background: crimson; }
+    inicio: |-
+      .punto {
+        --angulo: 90deg;
+        --x: calc(cos(var(--angulo)) * 60px);
+        --y: calc(sin(var(--angulo)) * 60px);
+        translate: var(--x) var(--y);
+      }
+    solucion: |-
+      .punto {
+        --angulo: 0deg;
+        --x: calc(cos(var(--angulo)) * 60px);
+        --y: calc(sin(var(--angulo)) * 60px);
+        translate: var(--x) var(--y);
+      }
+    elementos: ['.punto']
+    alto: 175
+    bien: 'Cero grados apunta a la derecha, y se gira como las agujas del reloj.'
+    mal: 'Con `90deg` está abajo. ¿Hacia dónde gira al restar?'
+---
+
+## Míralo
+
+Doce puntos y **una** regla. Ninguna posición escrita a mano.
+
+<Muestra
+  html={`<div class="r">${Array.from({ length: 12 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>`}
+  css={`.r{display:grid;place-items:center;width:210px;height:210px;margin:auto;border-radius:50%;background:#e6eef7}i{grid-area:1/1;width:22px;height:22px;border-radius:50%;background:#ff7f66;--a:calc(var(--i)*30deg);translate:calc(cos(var(--a))*85px) calc(sin(var(--a))*85px)}i:nth-child(3n + 1){background:#0f8f7e;scale:1.4}`}
+  describe="Doce puntos colocados en círculo como las horas de un reloj"
+/>
+
+## Pruébalo
+
+Mueve el ángulo. `cos()` decide cuánto a la derecha y `sin()`, cuánto hacia abajo.
+
+<Prueba
+  titulo="--angulo"
+  html={`<div class="r"><u></u><i></i></div>`}
+  base={`.r{position:relative;display:grid;place-items:center;width:200px;height:200px;margin:auto;border-radius:50%;background:#e6eef7}.r::before,.r::after{content:"";position:absolute;background:#9fb0c4}.r::before{width:100%;height:2px}.r::after{height:100%;width:2px}i,u{grid-area:1/1;z-index:1}i{width:30px;height:30px;border-radius:50%;background:#ff7f66}u{width:12px;height:12px;border-radius:50%;background:#04213f}`}
+  css={`i {
+  --angulo: {{v}};
+  translate:
+    calc(cos(var(--angulo)) * 80px)
+    calc(sin(var(--angulo)) * 80px);
+}`}
+  rango={{ min: 0, max: 360, paso: 15, unidad: 'deg', dice: 'Cero está a la derecha, 90 abajo, 180 a la izquierda y 270 arriba.' }}
+  inicial="45"
+  describe="Un punto que gira alrededor de un centro"
+/>
+
+## La idea
+
+### Redondear: `round()`
+
+`round(valor, paso)` lleva el valor al múltiplo más cercano. Delante puedes decir hacia dónde: `up`, `down` o `to-zero`.
+
+<Ficha
+  html="<div class='p'><i></i></div>"
+  base=".p{padding:5px 0;background:repeating-linear-gradient(90deg,#9fb0c4 0 1px,#e6eef7 1px 20px);width:121px}i{display:block;height:26px;background:#ff7f66;border-radius:0 5px 5px 0}"
+  valores={[
+    { v: '73px', css: 'i{width:73px}', nota: 'tal cual' },
+    { v: 'round(73px, 20px)', css: 'i{width:round(73px,20px)}', nota: '80, el más cercano' },
+    { v: 'round(down, …)', css: 'i{width:round(down,73px,20px)}', nota: '60, hacia abajo' },
+  ]}
+/>
+
+Va bien para que una caja encaje en una rejilla de fondo, o para que un número calculado no quede en 17,38 px.
+
+### El resto: `mod()`
+
+`mod(18px, 5px)` es lo que sobra al dividir: 3 px. Sirve para lo que se **repite** cada cierto número de pasos.
+
+### Signo y valor absoluto
+
+`abs()` quita el signo. `sign()` devuelve -1, 0 o 1.
+
+### Círculos: `sin()` y `cos()`
+
+No hace falta recordar trigonometría. Basta una idea: si te colocas en el centro y miras en un ángulo, `cos()` dice cuánto hay que ir **de lado** y `sin()`, cuánto **hacia abajo**. Se multiplica por el radio y ya está.
+
+```css
+.punto {
+  --angulo: calc(var(--i) * 30deg);
+  translate:
+    calc(cos(var(--angulo)) * 85px)
+    calc(sin(var(--angulo)) * 85px);
+}
+```
+
+`--i` es el número de cada punto, puesto en el HTML con `style="--i: 3"`. Doce puntos: 360 entre 12, 30 grados cada uno.
+
+### Y algunas más
+
+`pow()`, `sqrt()`, `hypot()`, `log()` y `exp()` funcionan igual que en una calculadora. Una escala de letra, por ejemplo: `calc(1rem * pow(1.25, 3))`.
+
+## El código
+
+Cambia el radio. Después pon ocho puntos en lugar de seis: hay que tocar el HTML y el ángulo.
+
+<Cuadro
+  titulo="En círculo"
+  html={`<div class="rueda">
+  <i style="--i: 0"></i>
+  <i style="--i: 1"></i>
+  <i style="--i: 2"></i>
+  <i style="--i: 3"></i>
+  <i style="--i: 4"></i>
+  <i style="--i: 5"></i>
+</div>`}
+  css={`.rueda {
+  display: grid;
+  place-items: center;
+  height: 220px;
+}
+i {
+  --angulo: calc(var(--i) * 60deg);
+  --radio: 80px;
+  grid-area: 1 / 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: coral;
+  translate:
+    calc(cos(var(--angulo)) * var(--radio))
+    calc(sin(var(--angulo)) * var(--radio));
+}`}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes el ángulo sin unidad y los puntos salen en sitios raros.
+
+<Compara
+  html={`<div class="r"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i></div>`}
+  base={`.r{display:grid;place-items:center;height:130px}i{grid-area:1/1;width:22px;height:22px;border-radius:50%;background:#ff7f66;translate:calc(cos(var(--a))*50px) calc(sin(var(--a))*50px)}`}
+  lados={[
+    { titulo: 'Son radianes', css: `i {
+  --a: calc(var(--i) * 90);
+}`, describe: 'Los cuatro puntos están repartidos sin orden' },
+    { titulo: 'Son grados', css: `i {
+  --a: calc(var(--i) * 90deg);
+}`, describe: 'Los cuatro puntos forman una cruz' },
+  ]}
+/>
+
+Un número suelto se lee en **radianes**, y 90 radianes son más de catorce vueltas. Escribe siempre `deg`, o `turn` si prefieres contar vueltas.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El reloj son doce elementos con un número. La regla multiplica ese número por 30 grados y deja que `cos()` y `sin()` hagan el resto. Para poner sesenta minutos, solo cambia el 30 por un 6.
+
+<Resumen>
+
+## En resumen
+
+- `round(valor, paso)` va al múltiplo más cercano.
+- `mod()` da el resto: para lo que se repite.
+- `cos()`, de lado; `sin()`, hacia abajo. Por el radio.
+- Los ángulos, con `deg`.
+
+<Ficha slot="dibujo" ancha html="<div class='r'><i></i><b></b><u></u></div>" base=".r{position:relative;width:150px;height:110px;margin:auto;font:700 15px monospace}i{position:absolute;left:10px;bottom:20px;width:110px;height:5px;background:#ff5a36}b{position:absolute;left:115px;bottom:20px;width:5px;height:70px;background:#0f8f7e}u{position:absolute;left:12px;bottom:20px;width:128px;height:4px;transform-origin:0 100%;rotate:-32.500deg;background:#04213f}.r::before{content:'cos';position:absolute;left:50px;bottom:0}.r::after{content:'sin';position:absolute;right:0;top:44px}" valores={[{ v: 'de lado y en vertical', css: '' }]} />
+
+</Resumen>

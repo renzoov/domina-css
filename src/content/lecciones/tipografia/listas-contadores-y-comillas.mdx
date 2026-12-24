@@ -1,0 +1,229 @@
+---
+minutos: 10
+pregunta: 'Mueves el paso 3 de una receta al principio y tienes que cambiar todos los números. ¿Y si los números los pusiera CSS?'
+resumen: Personaliza listas en CSS con ::marker, numera cualquier cosa con contadores y @counter-style, y usa comillas según el idioma.
+baseline: counter-style
+ejercicios:
+  - id: orden
+    tipo: opciones
+    enunciado: 'Un contador se queda siempre en 1. ¿Qué pasa?'
+    codigo: |-
+      h2 {
+        counter-reset: paso;
+        counter-increment: paso;
+      }
+      h2::before { content: counter(paso); }
+    opciones: ['Se pone a cero en cada título', 'Falta `!important`', '`counter()` no va en `content`']
+    correcta: 0
+    bien: 'El `counter-reset` va en el padre, una sola vez.'
+    mal: '¿Cuántas veces se ejecuta `counter-reset`?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pinta **solo los números** de la lista: `crimson` y peso `700`.'
+    html: |-
+      <ol class="pasos"><li>Mezclar</li><li>Reposar</li><li>Hornear</li></ol>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .pasos { margin: 0; font: 20px/1.6 system-ui; }
+    inicio: |-
+      .pasos li {
+
+      }
+    solucion: |-
+      .pasos li::marker {
+        color: crimson;
+        font-weight: 700;
+      }
+    elementos: ['.pasos li::marker']
+    propiedades: [color, font-weight]
+    alto: 130
+    bien: 'El número es una pieza aparte, con su propio nombre.'
+    mal: 'Añade al selector el pseudoelemento de las marcas.'
+  - id: contador
+    tipo: iguala
+    enunciado: 'Cada `.paso` tiene que sumar uno al contador `paso`. Falta **una** declaración.'
+    html: |-
+      <div class="receta"><p class="paso">Mezclar</p><p class="paso">Reposar</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 20px system-ui; }
+      .receta { counter-reset: paso; }
+      .paso { margin: 0 0 8px; }
+      .paso::before { content: counter(paso) ". "; font-weight: 700; }
+    inicio: |-
+      .paso {
+
+      }
+    solucion: |-
+      .paso {
+        counter-increment: paso;
+      }
+    elementos: ['.paso:nth-child(1)', '.paso:nth-child(2)']
+    propiedades: [counter-increment]
+    alto: 100
+    bien: 'Empieza en cero y suma uno en cada paso.'
+    mal: 'Incrementar, en inglés, es *increment*.'
+---
+
+## Míralo
+
+En el HTML solo hay tres párrafos. Los números los pone CSS.
+
+<Muestra
+  html={`<div class="r"><p>Mezclar la harina y el agua</p><p>Dejar reposar toda la noche</p><p>Hornear a las seis</p></div>`}
+  css={`.r{counter-reset:paso;display:grid;gap:10px}p{counter-increment:paso;display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;background:#e6eef7;font:600 18px system-ui}p::before{content:counter(paso);flex:none;width:42px;height:42px;border-radius:50%;background:#ff7f66;font:800 21px/42px system-ui;text-align:center}`}
+  describe="Tres pasos con sus números en círculos de color"
+/>
+
+```css
+.receta { counter-reset: paso; }
+.paso { counter-increment: paso; }
+.paso::before { content: counter(paso); }
+```
+
+## Pruébalo
+
+La misma lista con otras marcas.
+
+<Prueba
+  titulo="list-style-type"
+  html={`<ol><li>Mezclar</li><li>Reposar</li><li>Hornear</li></ol>`}
+  base={`ol{width:max-content;margin:auto;font:22px/1.6 system-ui}li::marker{color:#d9431f;font-weight:700}`}
+  css={`ol {
+  list-style-type: {{v}};
+}`}
+  opciones={[
+    { v: 'decimal', dice: 'Lo normal en una lista ordenada.' },
+    { v: 'upper-roman', dice: 'Números romanos.' },
+    { v: 'lower-alpha', dice: 'Letras.' },
+    { v: '"→ "', dice: 'Un texto cualquiera, entre comillas.' },
+  ]}
+  describe="Una lista de tres pasos con distintas marcas"
+/>
+
+## La idea
+
+### La marca: `::marker`
+
+El punto o el número de una lista es una pieza aparte. Admite color, letra y `content`, pero no fondo ni relleno.
+
+```css
+li::marker {
+  color: crimson;
+  font-weight: 700;
+}
+```
+
+Si necesitas un círculo de fondo, quita la marca y ponla con `::before` y un contador.
+
+### Contar: tres pasos
+
+1. **`counter-reset: paso`** en el padre: empieza en cero.
+2. **`counter-increment: paso`** en cada elemento: suma uno.
+3. **`counter(paso)`** dentro de `content`: lo escribe.
+
+Con `counters(nivel, ".")`, en plural, las listas dentro de listas salen como 1, 1.1, 1.2.
+
+<Ficha
+  html="<ol><li>Pan<ol><li>Trigo</li><li>Centeno</li></ol></li><li>Café</li></ol>"
+  base="ol{padding-left:14px;list-style:none;counter-reset:n;font:16px/1.5 system-ui}li{counter-increment:n}li::before{margin-right:6px;color:#d9431f;font-weight:700}"
+  valores={[
+    { v: 'counter()', css: 'li::before{content:counter(n)}' },
+    { v: 'counters()', css: 'li::before{content:counters(n,".")}' },
+  ]}
+/>
+
+### Tus propias marcas: `@counter-style`
+
+```css
+@counter-style lunas {
+  system: cyclic;
+  symbols: "🌑" "🌓" "🌕";
+  suffix: " ";
+}
+ul { list-style: lunas; }
+```
+
+`cyclic` las repite en orden. Con `system: extends decimal` puedes partir de los números y cambiar solo lo que va detrás.
+
+### Comillas
+
+`<q>` pone las comillas de cada idioma sin escribirlas. `quotes` las cambia, con un segundo par para una cita dentro de otra:
+
+<Ficha
+  html="<p><q>Dijo <q>ya voy</q></q></p>"
+  base="p{font:21px Georgia,serif;text-align:center}"
+  valores={[
+    { v: 'latinas', css: `p{quotes:"«" "»" "“" "”"}` },
+    { v: 'inglesas', css: `p{quotes:"“" "”" "‘" "’"}` },
+  ]}
+/>
+
+### No quites la lista al quitar los puntos
+
+Con `list-style: none`, VoiceOver en Safari deja de anunciarla como lista. Si importa saber que lo es, añade `role="list"` en el HTML.
+
+## El código
+
+Cambia de orden los párrafos en la pestaña HTML. Los números se arreglan solos.
+
+<Cuadro
+  titulo="Una receta"
+  html={`<div class="receta">
+  <p class="paso">Mezclar</p>
+  <p class="paso">Reposar</p>
+  <p class="paso">Hornear</p>
+</div>`}
+  css={`.receta {
+  counter-reset: paso;
+}
+.paso {
+  counter-increment: paso;
+  font: 20px system-ui;
+}
+.paso::before {
+  content: "Paso " counter(paso) ": ";
+  color: crimson;
+  font-weight: 700;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escondes un paso con `display: none` y el contador se lo salta. Con `visibility: hidden`, no.
+
+<Compara
+  html={`<div class="r"><p>Mezclar</p><p class="no">Reposar</p><p>Hornear</p></div>`}
+  base={`.r{counter-reset:n;font:19px/1.6 system-ui}p{counter-increment:n}p::before{content:counter(n) ". ";color:#d9431f;font-weight:700}`}
+  lados={[
+    { titulo: 'No cuenta', css: `.no {
+  display: none;
+}`, describe: 'Mezclar es el 1 y Hornear, el 2' },
+    { titulo: 'Sí cuenta', css: `.no {
+  visibility: hidden;
+}`, describe: 'Mezclar es el 1, un hueco y Hornear, el 3' },
+  ]}
+/>
+
+Es lo de la lección de las tres formas de desaparecer: con `display: none` el elemento no está, y no suma.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los números no eran contenido: eran **posición**. Si los escribes en el HTML, hay que cambiarlos a mano. Si los cuenta CSS, siempre están bien.
+
+<Resumen>
+
+## En resumen
+
+- `::marker` da color y letra a la marca.
+- Contador: `reset` en el padre, `increment` en cada uno, `counter()` en `content`.
+- `@counter-style` crea marcas propias.
+- `<q>` y `quotes`, para las comillas.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base="div{counter-reset:n;display:grid;gap:6px}i{counter-increment:n;display:flex;align-items:center;height:24px;border-radius:7px;background:#e6eef7}i::before{content:counter(n);width:28px;border-radius:7px;background:#ff7f66;font:700 15px/24px system-ui;text-align:center}" valores={[{ v: 'counter(n)', css: '' }]} />
+
+</Resumen>

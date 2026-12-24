@@ -1,0 +1,14 @@
+---
+// Ficha visual: los valores de una propiedad, dibujados con CSS de verdad.
+import Muestra from './Muestra.astro';
+import { enLinea } from '../../util/resaltar';
+interface Valor { v: string; css: string; nota?: string; html?: string; describe?: string }
+interface Props { html: string; base?: string; valores: Valor[]; fondo?: string; /** Una sola columna */ ancha?: boolean }
+const { html, base = '', valores, fondo, ancha } = Astro.props;
+---
+<div class:list={['ficha', { ancha, c4: valores.length === 4 && !ancha }]}>{valores.map((x) => <figure><Muestra html={x.html ?? html} css={':host{padding:12px}' + base + x.css} {fondo} describe={x.describe ?? `Así se ve ${x.v.replace(/`/g, '')}`} /><figcaption><b set:html={enLinea(x.v)} />{x.nota && <small set:html={enLinea(x.nota)} />}</figcaption></figure>)}</div>
+<style>
+  .ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin:18px 0}.ficha.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha.ancha,.resumen .ficha.ancha{grid-template-columns:minmax(0,1fr)}
+  :global(.resumen) .ficha{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:10px}:global(.resumen) .ficha.ancha{grid-template-columns:minmax(0,1fr)}
+  figure{margin:0;display:grid;grid-template-rows:1fr auto;gap:6px}figure :global(:is(.mu,.mu-h)){height:100%}figcaption{display:grid;line-height:1.35;text-align:center}b{font:700 .9rem/1.35 var(--fm);color:var(--a2);overflow-wrap:anywhere}b :global(code){background:none!important;padding:0!important;color:inherit!important}small{font-size:.88rem;color:var(--texto2)}
+</style>

@@ -1,0 +1,188 @@
+---
+minutos: 9
+pregunta: 'Un texto gris claro queda elegante en tu pantalla. En la calle, con sol, no lo lee nadie. ¿Cuánto contraste hace falta?'
+resumen: Contraste de color en CSS. Los mínimos de 4.5 y 3, cómo comprobarlos y cómo deja contrast-color que el navegador elija el texto.
+baseline: contrast-color
+ejercicios:
+  - id: minimo
+    tipo: opciones
+    enunciado: '¿Cuál es el mínimo para un texto normal?'
+    opciones: ['3 a 1', '4.5 a 1', '21 a 1']
+    correcta: 1
+    bien: '3 a 1 vale para textos grandes. 21 a 1 es negro sobre blanco, el máximo.'
+    mal: 'Uno es para textos grandes y otro es el máximo posible.'
+  - id: que
+    tipo: opciones
+    enunciado: '¿Qué puede devolver `contrast-color(navy)`?'
+    opciones: ['Un azul más claro', 'Blanco', 'Amarillo']
+    correcta: 1
+    bien: 'Elige entre blanco y negro, el que más contraste dé.'
+    mal: 'Solo sabe devolver dos colores.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Cada etiqueta tiene su `--fondo`. Con **una sola línea**, que el navegador elija si el texto va en blanco o en negro.'
+    html: |-
+      <b class="e" style="--fondo: gold">Pan</b>
+      <b class="e" style="--fondo: navy">Té</b>
+      <b class="e" style="--fondo: maroon">Vino</b>
+    base: |-
+      body { margin: 0; padding: 18px; }
+      .e { padding: 9px 18px; border-radius: 99px; background: var(--fondo); color: gray; font: 700 18px system-ui; }
+    inicio: |-
+      .e {
+
+      }
+    solucion: |-
+      .e {
+        color: contrast-color(var(--fondo));
+      }
+    elementos: ['.e:nth-child(1)', '.e:nth-child(2)', '.e:nth-child(3)']
+    propiedades: [color]
+    alto: 80
+    bien: 'Negro sobre el dorado y blanco sobre los oscuros, sin escribir ninguno.'
+    mal: 'La función recibe el color del fondo.'
+---
+
+## Míralo
+
+El mismo texto en cuatro grises. El número es su contraste con el blanco.
+
+<Ficha
+  html="<p>Abierto de ocho a seis</p>"
+  base="p{font:17px/1.4 system-ui;text-align:center}"
+  valores={[
+    { v: '1.6', css: 'p{color:#cccccc}', nota: 'no se lee' },
+    { v: '2.8', css: 'p{color:#999999}', nota: 'cuesta' },
+    { v: '4.5', css: 'p{color:#767676}', nota: 'el mínimo' },
+    { v: '12.6', css: 'p{color:#333333}', nota: 'cómodo' },
+  ]}
+/>
+
+## Pruébalo
+
+Mueve la claridad del fondo. El color del texto lo elige el navegador.
+
+<Prueba
+  titulo="Claridad del fondo"
+  html={`<p class="caja">Café Luna</p>`}
+  base={`.caja{padding:30px;border-radius:14px;font:700 28px system-ui;text-align:center}`}
+  css={`.caja {
+  --fondo: oklch({{v}} 0.1 250);
+  background: var(--fondo);
+  color: contrast-color(var(--fondo));
+}`}
+  rango={{ min: 10, max: 95, paso: 5, unidad: '%', dice: 'En algún punto, el texto pasa de blanco a negro.' }}
+  inicial="30"
+  describe="Una caja azul que se aclara; su texto cambia de blanco a negro"
+/>
+
+## La idea
+
+El **contraste** compara lo clara que es la letra con lo claro que es el fondo. Va de 1 (iguales) a 21 (negro sobre blanco).
+
+### Los mínimos
+
+- **4.5** para el texto normal.
+- **3** para el texto grande: desde 24 px, o desde unos 19 px en negrita.
+- **3** para iconos y bordes que hacen falta para entender algo.
+
+Son los de la norma WCAG, y en muchos países son obligatorios para sitios públicos.
+
+### Cómo se mide
+
+En las DevTools, pulsa el cuadradito de color junto a `color`: sale el número y te avisa si no llega. No te fíes del ojo: tu pantalla y tu vista no son las de todos.
+
+### `contrast-color()`
+
+Le das un fondo y devuelve **blanco o negro**, el que mejor se lea:
+
+```css
+.etiqueta {
+  background: var(--fondo);
+  color: contrast-color(var(--fondo));
+}
+```
+
+Es perfecto cuando **no sabes** qué fondo habrá: una etiqueta que la gente pinta a su gusto o una marca que cambia.
+
+<Ficha
+  html="<b>Etiqueta</b>"
+  base=":host{text-align:center}b{display:inline-block;padding:8px 14px;border-radius:99px;font:700 16px system-ui;background:var(--f);color:contrast-color(var(--f))}"
+  valores={[
+    { v: 'gold', css: 'b{--f:gold}' },
+    { v: 'indigo', css: 'b{--f:indigo}' },
+    { v: 'aquamarine', css: 'b{--f:aquamarine}' },
+    { v: 'firebrick', css: 'b{--f:firebrick}' },
+  ]}
+/>
+
+Con fondos intermedios, hasta el mejor de los dos puede verse regular. Sigue siendo mejor partir de fondos claramente claros u oscuros.
+
+### No solo con color
+
+Cerca de uno de cada doce hombres distingue mal el rojo y el verde; entre las mujeres es mucho menos frecuente. Si un campo tiene un error, no lo digas solo con rojo: añade un texto o un icono.
+
+## El código
+
+Cambia los fondos por otros. No toques el color del texto.
+
+<Cuadro
+  titulo="Texto automático"
+  html={`<b class="e pan">Pan</b>
+<b class="e cafe">Café</b>
+<b class="e te">Té</b>`}
+  css={`.pan { --fondo: gold; }
+.cafe { --fondo: saddlebrown; }
+.te { --fondo: palegreen; }
+
+.e {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 99px;
+  background: var(--fondo);
+  color: black;
+  color: contrast-color(var(--fondo));
+  font: 700 20px system-ui;
+}`}
+  alto={90}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El contraste era bueno sobre blanco, y la letra está sobre una foto.
+
+<Compara
+  html={`<div class="f"><p class="x">Café Luna</p></div>`}
+  base={`.f{border-radius:10px;background:linear-gradient(90deg,#04213f,#fff2c4 70%)}.x{padding:26px 14px;color:#fff;font:700 26px system-ui;text-align:right}`}
+  lados={[
+    { titulo: 'Se pierde', css: `.x {
+  background: none;
+}`, describe: 'El texto blanco no se lee sobre la parte clara' },
+    { titulo: 'Con una capa', css: `.x {
+  background: rgb(0 0 0 / 60%);
+}`, describe: 'El texto blanco se lee sobre una capa oscura' },
+  ]}
+/>
+
+Una foto tiene zonas claras y oscuras. Pon una capa entre las dos, y mide contra la zona **más parecida** al color del texto.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El gris elegante no llegaba a 3. En una pantalla buena y con poca luz lo salvabas tú; al sol, nadie. Con 4.5 como suelo, se lee en casi cualquier sitio.
+
+<Resumen>
+
+## En resumen
+
+- 4.5 para texto normal; 3 para texto grande e iconos.
+- Mídelo en las DevTools, con el fondo real.
+- `contrast-color(fondo)` elige blanco o negro.
+- No digas nada solo con color.
+
+<Ficha slot="dibujo" html="<b>Aa</b>" base="b{display:block;padding:10px;border-radius:8px;font:700 26px system-ui;text-align:center}" valores={[{ v: '1.6', css: 'b{background:#fff;color:#ccc}', nota: 'no' }, { v: '8.9', css: 'b{background:#04213f;color:#9fc4e8}', nota: 'sí' }]} />
+
+</Resumen>

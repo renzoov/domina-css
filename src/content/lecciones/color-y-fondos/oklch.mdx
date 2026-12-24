@@ -1,0 +1,184 @@
+---
+minutos: 11
+pregunta: 'Un amarillo y un azul con la misma luminosidad en `hsl()`. Uno deslumbra y el otro casi no se ve. ¿Quién miente?'
+resumen: Qué es OKLCH en CSS y por qué da colores más parejos que HSL. Claridad, croma y tono con un gráfico en 3D y paletas que salen solas.
+baseline: oklab
+ejercicios:
+  - id: partes
+    tipo: opciones
+    enunciado: 'En `oklch(0.7 0.15 250)`, ¿qué es `0.7`?'
+    opciones: ['El tono', 'La claridad', 'La transparencia']
+    correcta: 1
+    bien: 'De 0, negro, a 1, blanco. También se puede escribir `70%`.'
+    mal: 'La primera letra es la L, de *lightness*.'
+  - id: gris
+    tipo: opciones
+    enunciado: '¿Qué sale de `oklch(0.6 0 140)`?'
+    opciones: ['Un verde', 'Un gris', 'Negro']
+    correcta: 1
+    bien: 'Sin croma no hay color, dé igual el tono.'
+    mal: 'El segundo valor es cuánto color hay. ¿Cuánto hay aquí?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Las tres etiquetas deben verse **igual de claras**: claridad `0.85` y croma `0.1` en todas. Los tonos ya están bien.'
+    html: |-
+      <b class="pan">Pan</b> <b class="te">Té</b> <b class="mar">Mar</b>
+    base: |-
+      body { margin: 0; padding: 16px; font: 700 18px system-ui; }
+      b { padding: 9px 18px; border-radius: 99px; }
+    inicio: |-
+      .pan { background: oklch(0.95 0.1 80); }
+      .te { background: oklch(0.6 0.1 150); }
+      .mar { background: oklch(0.4 0.1 250); }
+    solucion: |-
+      .pan { background: oklch(0.85 0.1 80); }
+      .te { background: oklch(0.85 0.1 150); }
+      .mar { background: oklch(0.85 0.1 250); }
+    elementos: ['.pan', '.te', '.mar']
+    propiedades: [background-color]
+    alto: 80
+    bien: 'Misma claridad y mismo croma: una familia de colores.'
+    mal: 'Cambia solo el primer número de cada uno.'
+---
+import Anillo from '../../../components/grafico/Anillo.astro';
+
+## Míralo
+
+Doce colores en círculo. La altura de cada columna es la claridad **que ve tu ojo**. Pulsa «OKLCH».
+
+<Anillo />
+
+En HSL todos dicen tener la misma luminosidad. El anillo muestra que no es verdad.
+
+## Pruébalo
+
+Mueve el tono en los dos a la vez. El texto es siempre blanco.
+
+<Prueba
+  titulo="Tono"
+  html={`<div class="f"><b class="hsl">hsl</b><b class="ok">oklch</b></div>`}
+  base={`.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}b{padding:30px 0;border-radius:12px;color:#fff;font:700 24px system-ui;text-align:center}`}
+  css={`.hsl {
+  background: hsl({{v}} 80% 50%);
+}
+.ok {
+  background: oklch(0.55 0.12 {{v}});
+}`}
+  rango={{ min: 0, max: 360, paso: 5, unidad: 'deg', dice: 'En `hsl()`, el texto se pierde en los amarillos. En `oklch()` se lee siempre igual.' }}
+  inicial="60"
+  describe="Dos cajas con texto blanco: en la primera cambia mucho la claridad, en la segunda no"
+/>
+
+## La idea
+
+`oklch()` describe el color como lo percibe una persona:
+
+- **L**, la claridad: de `0` a `1`.
+- **C**, el croma: cuánto color hay. `0` es gris; en la práctica, casi nunca pasa de `0.37`.
+- **H**, el tono: un ángulo. No es el mismo que en `hsl()`: aquí el rojo está cerca de 29, el verde de 142 y el azul de 264.
+
+```css
+.boton {
+  background: oklch(0.55 0.15 250);
+}
+```
+
+### Lo que ganas
+
+**Cambias el tono y la claridad no se mueve.** Si el texto se lee sobre uno, se lee casi igual sobre los demás.
+
+**Aclaras y el tono no se desvía mucho.** En `hsl()`, un azul aclarado se va hacia el morado.
+
+<Ficha
+  html="<div><i></i><i></i><i></i><i></i><i></i></div>"
+  base="div{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}i{height:56px;border-radius:5px}"
+  valores={[
+    { v: 'hsl', nota: 'mismo 50 %: saltos', css: 'i:nth-child(1){background:hsl(0 90% 50%)}i:nth-child(2){background:hsl(60 90% 50%)}i:nth-child(3){background:hsl(140 90% 50%)}i:nth-child(4){background:hsl(240 90% 50%)}i:nth-child(5){background:hsl(300 90% 50%)}' },
+    { v: 'oklch', nota: 'misma claridad: parejos', css: 'i:nth-child(1){background:oklch(.7 .13 20)}i:nth-child(2){background:oklch(.7 .13 90)}i:nth-child(3){background:oklch(.7 .13 150)}i:nth-child(4){background:oklch(.7 .13 260)}i:nth-child(5){background:oklch(.7 .13 320)}' },
+  ]}
+/>
+
+### Una escala en cinco líneas
+
+Deja quieto el tono y baja la claridad en pasos iguales:
+
+```css
+:root {
+  --azul-1: oklch(0.95 0.03 250);
+  --azul-2: oklch(0.8 0.09 250);
+  --azul-3: oklch(0.65 0.15 250);
+  --azul-4: oklch(0.45 0.13 250);
+  --azul-5: oklch(0.25 0.07 250);
+}
+```
+
+En los extremos, baja también el croma: casi blanco y casi negro admiten poco color.
+
+### Colores más vivos
+
+`oklch()` puede nombrar colores que el hexadecimal no alcanza y que muchas pantallas actuales sí muestran. Si la tuya no puede, el navegador elige el más parecido.
+
+## El código
+
+Cambia el tono de `--h`. Los cinco pasos siguen siendo igual de claros.
+
+<Cuadro
+  titulo="Una escala"
+  html={`<div class="escala">
+  <i></i><i></i><i></i><i></i><i></i>
+</div>`}
+  css={`.escala {
+  --h: 250;
+  display: flex;
+}
+i {
+  flex: 1;
+  height: 110px;
+}
+i:nth-child(1) { background: oklch(0.95 0.03 var(--h)); }
+i:nth-child(2) { background: oklch(0.8 0.09 var(--h)); }
+i:nth-child(3) { background: oklch(0.65 0.13 var(--h)); }
+i:nth-child(4) { background: oklch(0.45 0.11 var(--h)); }
+i:nth-child(5) { background: oklch(0.25 0.06 var(--h)); }`}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Subes el croma y llega un punto en que el color ya no cambia como esperabas.
+
+<Compara
+  html={`<div class="f"><i></i><i></i><i></i></div>`}
+  base={`.f{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}i{height:70px;border-radius:8px}`}
+  lados={[
+    { titulo: 'Croma imposible', css: `i:nth-child(1) { background: oklch(0.9 0.3 250); }
+i:nth-child(2) { background: oklch(0.9 0.35 250); }
+i:nth-child(3) { background: oklch(0.9 0.4 250); }`, describe: 'Tres azules casi idénticos' },
+    { titulo: 'Croma posible', css: `i:nth-child(1) { background: oklch(0.9 0.02 250); }
+i:nth-child(2) { background: oklch(0.9 0.04 250); }
+i:nth-child(3) { background: oklch(0.9 0.07 250); }`, describe: 'Tres azules que van de casi gris a celeste' },
+  ]}
+/>
+
+Un azul muy claro y muy vivo no existe en ninguna pantalla. El navegador lo cambia por otro, y ya no controlas cuál. Si un color claro sale raro, **baja el croma**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Mentía `hsl()`. Su luminosidad es una cuenta rápida con las tres luces, y no tiene en cuenta que el ojo ve el amarillo mucho más claro que el azul. OKLCH sí.
+
+<Resumen>
+
+## En resumen
+
+- `oklch(claridad croma tono)`.
+- Misma claridad, mismo peso para el ojo.
+- Sin croma, gris.
+- Cambia un número y los otros dos no se mueven.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}i{height:38px;border-radius:6px}i:nth-child(1){background:oklch(.75 .12 0)}i:nth-child(2){background:oklch(.75 .12 60)}i:nth-child(3){background:oklch(.75 .12 120)}i:nth-child(4){background:oklch(.75 .12 180)}i:nth-child(5){background:oklch(.75 .12 240)}i:nth-child(6){background:oklch(.75 .12 300)}" valores={[{ v: 'oklch(0.75 0.12 …)', css: '' }]} />
+
+</Resumen>

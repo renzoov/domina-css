@@ -1,0 +1,187 @@
+---
+minutos: 8
+pregunta: 'Escribes `font-family: Avenir` y en tu equipo queda precioso. En otro sale Times. ¿Quién decidió eso?'
+resumen: Cómo elige CSS la fuente de un texto. Listas de font-family, familias genéricas, system-ui y las fuentes que ya trae cada sistema.
+baseline: font-family-system
+ejercicios:
+  - id: lista
+    tipo: opciones
+    enunciado: 'El equipo no tiene `Avenir`, pero sí `Arial`. ¿Cuál sale?'
+    codigo: |-
+      p { font-family: Avenir, Arial, serif; }
+    opciones: ['Avenir', 'Arial', 'La que tenga serifa']
+    correcta: 1
+    bien: 'Prueba en orden y se queda con la primera que encuentra.'
+    mal: 'La lista se recorre de izquierda a derecha.'
+  - id: comillas
+    tipo: opciones
+    enunciado: '¿Cuál está bien escrita?'
+    opciones: ['`font-family: "system-ui", "sans-serif"`', '`font-family: "Times New Roman", serif`', '`font-family: Times New Roman; serif`']
+    correcta: 1
+    bien: 'Comillas para los nombres con espacios. Las genéricas, sin comillas.'
+    mal: 'Con comillas, `"sans-serif"` sería el nombre de una fuente, y no existe.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El código debe salir con letra **de ancho fijo**, y el resto como está. Usa la familia genérica.'
+    html: |-
+      <p>Escribe <code class="codigo">display: grid</code></p>
+    base: |-
+      body { margin: 0; padding: 16px; font: 20px sans-serif; }
+      .codigo { font-family: sans-serif; background: gold; }
+    inicio: |-
+      .codigo {
+
+      }
+    solucion: |-
+      .codigo {
+        font-family: monospace;
+      }
+    elementos: ['.codigo']
+    alto: 90
+    bien: 'Con `monospace`, cada letra ocupa lo mismo.'
+    mal: 'La genérica de ancho fijo empieza por *mono*.'
+---
+
+## Míralo
+
+Cinco palabras de CSS y cinco voces. Ninguna descarga nada.
+
+<Ficha
+  html="<p>Café Luna</p>"
+  base="p{font-size:26px;text-align:center}"
+  valores={[
+    { v: 'serif', css: 'p{font-family:serif}', nota: 'con remates' },
+    { v: 'sans-serif', css: 'p{font-family:sans-serif}', nota: 'sin remates' },
+    { v: 'monospace', css: 'p{font-family:monospace}', nota: 'ancho fijo' },
+    { v: 'cursive', css: 'p{font-family:cursive}', nota: 'a mano' },
+    { v: 'system-ui', css: 'p{font-family:system-ui}', nota: 'la de tu sistema' },
+  ]}
+/>
+
+En tu equipo pueden verse distintas que en el mío. De eso trata la lección.
+
+## Pruébalo
+
+Cada lista empieza por una fuente distinta. ¿Cuáles tienes?
+
+<Prueba
+  titulo="font-family"
+  html={`<p class="x">Pan recién hecho, 1234</p>`}
+  base={`.x{font-size:28px;text-align:center}`}
+  css={`.x {
+  font-family: {{v}};
+}`}
+  opciones={[
+    { v: 'NoExiste, serif', dice: 'La primera no existe en ningún sitio: pasa a la genérica.' },
+    { v: 'Georgia, serif', dice: 'Está en Windows y en Apple. En Android sale la genérica.' },
+    { v: '"Courier New", monospace', dice: 'Lleva espacios, así que va entre comillas.' },
+    { v: 'system-ui, sans-serif', dice: 'La de los menús de tu sistema.' },
+  ]}
+  describe="Una frase con distintas fuentes"
+/>
+
+## La idea
+
+`font-family` no es una orden: es una **lista de deseos**. El navegador usa la primera que tenga la persona **en su equipo** o que tú le mandes.
+
+```css
+body {
+  font-family: Avenir, "Segoe UI", sans-serif;
+}
+```
+
+Decide **letra por letra**. Si la fuente elegida no tiene un signo, por ejemplo un emoji, solo ese sale con la siguiente.
+
+### Termina siempre con una genérica
+
+`serif`, `sans-serif` y `monospace` existen en todas partes. Son la red de seguridad, y van **sin comillas**.
+
+### Las del sistema
+
+- `system-ui`: la de los menús. San Francisco en Apple, Segoe UI en Windows, Roboto en muchos Android.
+- `ui-monospace`, `ui-serif` y `ui-rounded`: sus hermanas, sobre todo en Apple.
+
+Cargan al instante y resultan familiares. A cambio, tu página no se verá igual en todos los equipos.
+
+### Listas que funcionan sin descargar nada
+
+```css
+/* Moderna y neutra */
+font-family: system-ui, sans-serif;
+
+/* Para leer mucho */
+font-family: Charter, Georgia, Cambria, serif;
+
+/* Para código */
+font-family: ui-monospace, Consolas, Menlo, monospace;
+```
+
+### Los campos no heredan
+
+Botones, campos y desplegables traen su propia fuente. Casi siempre querrás esto:
+
+```css
+button, input, select, textarea {
+  font: inherit;
+}
+```
+
+## El código
+
+Pon un nombre inventado al principio de la lista. Después quita la línea del botón.
+
+<Cuadro
+  titulo="La lista"
+  html={`<p>Pan recién hecho</p>
+<button>Reservar</button>`}
+  css={`body {
+  font-family: Georgia, Cambria, serif;
+  font-size: 24px;
+}
+button {
+  font: inherit;
+  padding: 8px 16px;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Una fuente con espacios y números sin comillas, y toda la línea se descarta.
+
+<Compara
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{font-size:28px}`}
+  lados={[
+    { titulo: 'Se descarta', css: `.x {
+  /* font-family: Source 3, monospace */
+  font-family: inherit;
+}`, describe: 'El texto sale con la fuente heredada' },
+    { titulo: 'Entre comillas', css: `.x {
+  font-family: "Source 3", monospace;
+}`, describe: 'El texto sale con letra de ancho fijo' },
+  ]}
+/>
+
+Una palabra que empieza por un número no es un nombre válido suelto. Pon comillas en todo lo que tenga espacios, números o signos, y no tendrás que recordarlo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Lo decidió cada equipo. Tú pediste Avenir, el otro no la tenía, y como no había un plan B usó su letra de toda la vida. La lista es ese plan B.
+
+<Resumen>
+
+## En resumen
+
+- `font-family` es una lista: gana la primera disponible.
+- Termina con una genérica, sin comillas.
+- `system-ui`: la del sistema, sin descargas.
+- `font: inherit` en los campos.
+
+<Ficha slot="dibujo" html="<b>Ag</b>" base="b{display:block;font-size:46px;line-height:1.2;text-align:center;font-weight:400}" valores={[{ v: 'serif', css: 'b{font-family:serif}' }, { v: 'sans-serif', css: 'b{font-family:sans-serif}' }]} />
+
+</Resumen>

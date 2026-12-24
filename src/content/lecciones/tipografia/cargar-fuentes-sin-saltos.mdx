@@ -1,0 +1,185 @@
+---
+minutos: 9
+pregunta: 'Estás leyendo y, de golpe, llega la fuente, cambian los renglones y pierdes el sitio. ¿Se puede evitar?'
+resumen: Evita que el texto salte cuando llega la fuente. font-display, precarga y una fuente de reserva ajustada con size-adjust en CSS.
+baseline: font-metric-overrides
+ejercicios:
+  - id: swap
+    tipo: opciones
+    enunciado: '¿Qué hace `font-display: swap`?'
+    opciones: ['Esconde el texto hasta que llega la fuente', 'Muestra otra letra enseguida y la cambia al llegar', 'No carga la fuente']
+    correcta: 1
+    bien: 'Se puede leer desde el primer momento, a cambio de un salto.'
+    mal: '*Swap* es intercambiar.'
+  - id: optional
+    tipo: opciones
+    enunciado: 'Prefieres que **nunca** haya un salto, aunque en la primera visita se vea la letra de reserva. ¿Qué valor usas?'
+    opciones: ['`block`', '`swap`', '`optional`']
+    correcta: 2
+    bien: 'Si no llega casi al instante, se guarda para la próxima visita.'
+    mal: 'Los otros dos cambian la letra cuando llega, por tarde que sea.'
+  - id: ajuste
+    tipo: opciones
+    enunciado: 'Tu fuente es un 7 % más ancha que Arial. ¿Qué pones en la de reserva?'
+    opciones: ['`font-size: 107%`', '`size-adjust: 107%`', '`font-display: 107%`']
+    correcta: 1
+    bien: 'Agranda los dibujos de esa fuente, y solo de esa.'
+    mal: 'Tiene que afectar solo a la fuente de reserva, dentro de su `@font-face`.'
+---
+
+<style>{`@font-face{font-family:"Reserva ajustada";src:local("Arial"),local("Liberation Sans"),local("Roboto");size-adjust:106%;ascent-override:90%;descent-override:22%;line-gap-override:0%}`}</style>
+
+## Míralo
+
+El mismo párrafo antes y después de que llegue la fuente. Fíjate en dónde termina cada línea.
+
+<Pestanas
+  titulo="El salto"
+  vistas={[
+    { v: 'antes', html: `<p>Horneamos cada noche con harina de la zona. A las seis abrimos, y a las diez ya casi no queda nada. Si quieres uno, resérvalo la tarde anterior.</p><b>Reservar</b>`, base: `p{width:260px;margin:0 auto 14px}b{display:block;width:100px;margin:auto;padding:9px;border-radius:9px;background:#ffd84d;text-align:center}`, css: `p{font:18px/1.45 Arial,sans-serif}`, codigo: `p { font-family: Arial; }`, dice: 'Mientras llega la fuente, una de reserva.', describe: 'Un párrafo en Arial y un botón debajo' },
+    { v: 'después', html: `<p>Horneamos cada noche con harina de la zona. A las seis abrimos, y a las diez ya casi no queda nada. Si quieres uno, resérvalo la tarde anterior.</p><b>Reservar</b>`, base: `p{width:260px;margin:0 auto 14px}b{display:block;width:100px;margin:auto;padding:9px;border-radius:9px;background:#ffd84d;text-align:center}`, css: `p{font:18px/1.45 "Lexend Variable"}`, codigo: `p { font-family: "Lexend"; }`, dice: 'Llega, es más ancha, el párrafo gana líneas y el botón se mueve justo cuando ibas a pulsarlo.', describe: 'El mismo párrafo con una letra más ancha, más líneas y el botón más abajo' },
+  ]}
+/>
+
+## Pruébalo
+
+La letra de reserva es Arial. Cambia su tamaño hasta que ocupe lo mismo que la otra.
+
+<Prueba
+  titulo="Tamaño de la reserva"
+  html={`<p class="web">Pan recién hecho</p><p class="reserva">Pan recién hecho</p>`}
+  base={`p{width:max-content;font-size:24px;line-height:1.5;padding:0 2px}.web{margin-bottom:8px;background:#6ff5e2;font-family:"Lexend Variable"}.reserva{background:#ffd84d;font-family:Arial,"Liberation Sans",sans-serif}`}
+  css={`.reserva {
+  font-size: calc(24px * {{v}});
+}`}
+  opciones={[
+    { v: '1', dice: 'Arial, sin tocar: se queda corta.' },
+    { v: '1.06', dice: 'Casi clavada: al cambiar, las líneas no se mueven.' },
+    { v: '1.25', dice: 'Demasiado.' },
+  ]}
+  mide="p"
+  describe="Dos frases una debajo de otra, con anchos que se acercan o se alejan"
+/>
+
+En tu hoja no se cambia el `font-size`: se escribe `size-adjust: 106%` en la fuente de reserva.
+
+## La idea
+
+Una fuente tarda en llegar. Mientras tanto hay dos opciones: **esconder** el texto o enseñarlo con **otra letra**.
+
+### `font-display`
+
+Va dentro de `@font-face`:
+
+- **`swap`**: otra letra enseguida, y se cambia al llegar. Se lee siempre, pero salta.
+- **`optional`**: si no llega casi al instante, se queda la otra hasta la próxima visita. No salta nunca.
+- **`fallback`**: un término medio.
+- **`block`**: texto invisible hasta tres segundos. Evítalo.
+
+Para leer, `swap` u `optional`.
+
+### Que el salto no se note
+
+Si la reserva ocupa **lo mismo**, el cambio casi no se ve. Se ajusta así:
+
+```css
+@font-face {
+  font-family: "Reserva";
+  src: local("Arial");
+  size-adjust: 106%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+body {
+  font-family: "Lexend", "Reserva", sans-serif;
+}
+```
+
+`size-adjust` iguala el ancho. Los otros tres igualan el alto de la línea. Los números los calculan herramientas gratuitas, y muchos programas para crear webs lo hacen solos.
+
+<Ficha
+  html="<p>Pan de centeno con nueces y pasas de Corinto, hecho cada noche en horno de leña</p>"
+  base="p{font-size:15px;line-height:1.5}"
+  valores={[
+    { v: 'la web', css: 'p{font-family:"Lexend Variable"}' },
+    { v: 'Arial', css: 'p{font-family:Arial,"Liberation Sans",sans-serif}', nota: 'otras líneas' },
+    { v: 'ajustada', css: 'p{font-family:"Reserva ajustada",sans-serif}', nota: 'casi las mismas' },
+  ]}
+/>
+
+### Que llegue antes
+
+El navegador no sabe que necesita la fuente hasta que lee el CSS. Se lo puedes adelantar en el HTML:
+
+```html
+<link rel="preload" href="/fuentes/lexend.woff2"
+  as="font" type="font/woff2" crossorigin>
+```
+
+Solo para **una o dos**, las que se ven al entrar. El `crossorigin` es obligatorio aunque esté en tu servidor; sin él se descarga dos veces.
+
+Y lo que más ayuda: **menos fuentes**. Dos familias bastan casi siempre.
+
+## El código
+
+Compara las dos listas. En la segunda, la reserva lleva ajuste.
+
+<Cuadro
+  titulo="Reserva ajustada"
+  html={`<p class="a">Pan recién hecho</p>
+<p class="b">Pan recién hecho</p>`}
+  css={`@font-face {
+  font-family: "Reserva";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 106%;
+}
+.a { font-family: Arial, sans-serif; }
+.b { font-family: "Reserva", sans-serif; }
+p {
+  width: max-content;
+  margin: 0 0 10px;
+  background: gold;
+  font-size: 26px;
+}`}
+  alto={120}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `font-display` en el párrafo y no pasa nada.
+
+```css
+/* No vale: no es una propiedad de un elemento */
+p { font-display: swap; }
+
+/* Vale: describe la fuente */
+@font-face {
+  font-family: "Marca";
+  src: url("marca.woff2") format("woff2");
+  font-display: swap;
+}
+```
+
+`font-display`, `size-adjust` y los `-override` solo existen **dentro de `@font-face`**. Describen el archivo, no el texto.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El salto no viene de la espera: viene de que las dos letras ocupan distinto. Haz que ocupen lo mismo y el cambio pasa sin mover nada.
+
+<Resumen>
+
+## En resumen
+
+- `font-display: swap` se lee siempre; `optional` no salta nunca.
+- Una reserva con `size-adjust` evita que se muevan las líneas.
+- Precarga solo la principal, con `crossorigin`.
+- Menos fuentes, menos espera.
+
+<Ficha slot="dibujo" ancha html="<div><p class='w'>Pan de hoy</p><p class='r'>Pan de hoy</p></div>" base="p{width:max-content;margin:0 auto 6px;font-size:26px;line-height:1.35}.w{background:#6ff5e2;font-family:'Lexend Variable'}.r{background:#ffd84d}" valores={[{ v: 'sin ajustar', css: '.r{font-family:Arial,"Liberation Sans",sans-serif}' }, { v: 'ajustada', css: '.r{font-family:"Reserva ajustada",sans-serif}' }]} />
+
+</Resumen>

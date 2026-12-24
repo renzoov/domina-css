@@ -1,0 +1,207 @@
+---
+minutos: 9
+pregunta: 'Un título con 30 px debajo y un párrafo con 20 px arriba. Entre los dos no hay 50. ¿Dónde están los que faltan?'
+resumen: Por qué los márgenes verticales de CSS se juntan en uno solo, cuándo pasa entre hermanos y entre padre e hijo, y cómo evitarlo.
+ejercicios:
+  - id: cuanto
+    tipo: opciones
+    enunciado: '¿Cuánto espacio queda entre los dos párrafos?'
+    codigo: |-
+      p {
+        margin: 24px 0;
+      }
+    opciones: ['48 px', '24 px', '12 px']
+    correcta: 1
+    bien: 'Los dos márgenes son iguales y se juntan en uno.'
+    mal: 'No se suman: se quedan con el mayor.'
+  - id: flex
+    tipo: opciones
+    enunciado: 'Los mismos párrafos, ahora dentro de un `display: flex` en columna. ¿Cuánto queda?'
+    opciones: ['48 px', '24 px', '0']
+    correcta: 0
+    bien: 'En flexbox y en grid los márgenes no se juntan nunca.'
+    mal: 'Flexbox cambia las normas: ahí los márgenes sí se suman.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El margen del título se escapa por arriba de la caja azul. Tiene que quedar **dentro**. No cambies el título.'
+    html: |-
+      <div class="caja">
+        <h3>Café Luna</h3>
+      </div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 17px system-ui; }
+      h3 { margin: 24px 0; font-size: 20px; }
+    inicio: |-
+      .caja {
+        background: lightblue;
+      }
+    solucion: |-
+      .caja {
+        background: lightblue;
+        display: flow-root;
+      }
+    elementos: ['.caja', 'h3']
+    alto: 120
+    bien: '`flow-root` encierra los márgenes. También valían `display: flex` o `display: grid`.'
+    mal: 'Hay un valor de `display` hecho justo para esto.'
+---
+
+## Míralo
+
+Cada caja lleva sus márgenes pintados de azul. En el centro, los dos están **uno encima del otro**.
+
+<Ficha
+  html="<div class='t'><i class='a'></i><i class='b'></i></div>"
+  base=".t{padding:0 4px}i{display:block;position:relative;height:34px;border-radius:6px;background:#ff9a80}.a::after,.b::before{content:'';position:absolute;inset:auto 0;opacity:.75;border-radius:4px}.a::after{top:100%;height:40px;background:#8fb8ff}.b::before{bottom:100%;height:24px;background:#3d74d6}"
+  valores={[
+    { v: 'lo que esperas', css: '.a{margin-bottom:64px}', nota: '40 + 24 = 64' },
+    { v: 'lo que pasa', css: '.a{margin-bottom:40px}.b{margin-top:24px}', nota: 'solo 40, el mayor' },
+  ]}
+/>
+
+## Pruébalo
+
+El de abajo lleva siempre 30 px arriba. Mueve el margen del de arriba.
+
+<Prueba
+  titulo="margin-bottom del primero"
+  html={`<div class="t"><p class="uno">Uno</p><p class="dos">Dos, con margin-top: 30px</p></div>`}
+  base={`.t{padding:8px;border-radius:10px;background:#cfe6ff}p{padding:8px 12px;border-radius:8px;background:#ff9a80;font:700 16px system-ui}`}
+  css={`.uno {
+  margin-bottom: {{v}};
+}
+.dos {
+  margin-top: 30px;
+}`}
+  rango={{ min: 0, max: 80, unidad: 'px', dice: 'Hasta 30 no pasa nada: manda el del segundo. Desde ahí manda el del primero.' }}
+  inicial="10"
+  describe="Dos párrafos. El hueco entre ellos no cambia hasta que un margen supera al otro"
+/>
+
+## La idea
+
+Cuando dos márgenes **verticales** se tocan, no se suman: queda uno solo, el **mayor**. A eso se le llama *colapsar*.
+
+### Por qué existe
+
+Piensa en un artículo. Cada párrafo lleva margen arriba y abajo. Si se sumaran, entre párrafos habría el doble que al principio y al final. Al juntarse, el hueco es parejo.
+
+### Entre hermanos
+
+El margen de abajo de uno toca el de arriba del siguiente. Gana el mayor.
+
+### Entre padre e hijo
+
+Este es el que más confunde. Si no hay nada entre el borde del padre y el del hijo, el margen del hijo **se sale** por arriba y empuja al padre entero.
+
+<Compara
+  html={`<div class="t"><div class="padre"><b class="hijo">hijo</b></div></div>`}
+  base={`.t{padding:4px 0 8px;border-radius:10px;background:#e6eef7}.t::before{content:"";display:block;height:6px;background:#7a8aa0}.padre{background:#6fc3ff}.hijo{display:block;margin-top:26px;padding:8px;background:#ff9a80;font:700 16px system-ui}`}
+  lados={[
+    { titulo: 'Se escapa', css: `.padre {
+  /* nada que lo frene */
+}`, describe: 'El hueco queda por encima del padre' },
+    { titulo: 'Se queda', css: `.padre {
+  display: flow-root;
+}`, describe: 'El hueco queda dentro del padre, de color azul' },
+  ]}
+/>
+
+### Qué lo impide
+
+- Un **borde** o un **relleno** entre los dos márgenes.
+- Que el padre sea `flow-root`, `flex` o `grid`.
+- Que el elemento sea flotante o esté en posición absoluta.
+
+Los márgenes de los **lados** no colapsan nunca.
+
+### Con números negativos
+
+Si uno es negativo, se restan: 30 y -10 dejan 20. Si los dos lo son, queda el más negativo.
+
+### Cómo no pensar en esto
+
+Usa `gap`. En un contenedor flex o grid, el hueco entre hijos lo pone el padre, y los márgenes no hacen falta:
+
+```css
+.lista {
+  display: grid;
+  gap: 16px;
+}
+```
+
+## El código
+
+Pulsa «Ver las cajas»: los márgenes de los párrafos se pisan. Añade `display: grid` a `.texto` y mira cómo se separan.
+
+<Cuadro
+  titulo="Márgenes que se juntan"
+  html={`<div class="texto">
+  <p>Pan recién hecho</p>
+  <p>Café de altura</p>
+</div>`}
+  css={`.texto {
+  background: lightblue;
+}
+p {
+  margin: 24px 0;
+  padding: 8px;
+  background: gold;
+  font: 700 17px system-ui;
+}`}
+  ver="cajas"
+  que={['p']}
+  alto={210}
+/>
+
+## Predice
+
+<Predice
+  pregunta="Un elemento **vacío**, sin alto, con `margin: 20px 0`, entre dos cajas pegadas. ¿Cuánto hueco deja?"
+  html={`<div><i></i><u></u><i></i></div>`}
+  base={`i{display:block;height:24px;border-radius:5px;background:#ff9a80}u{display:block;`}
+  opciones={['margin:0}', 'margin:20px 0}', 'height:40px}']}
+  describe={['Las cajas están pegadas', 'Hay un hueco de 20 píxeles', 'Hay un hueco de 40 píxeles']}
+  correcta={1}
+  explica="Deja 20. Como no hay nada en medio, su propio margen de arriba y el de abajo se tocan, y se juntan en uno."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Subes el margen de un elemento y el hueco no crece.
+
+<Compara
+  html={`<div class="t"><p class="a">Uno</p><p class="b">Dos</p></div>`}
+  base={`p{padding:7px 12px;border-radius:8px;background:#ff9a80;font:700 16px system-ui}.t{border-radius:10px;background:#cfe6ff;padding:6px}`}
+  lados={[
+    { titulo: 'Manda el otro', css: `.a { margin-bottom: 12px; }
+.b { margin-top: 32px; }`, describe: 'Un hueco de 32 píxeles, el margen del segundo' },
+    { titulo: 'Un solo dueño', css: `.t {
+  display: grid;
+  gap: 12px;
+}`, describe: 'Un hueco de 12 píxeles, el que pone el padre' },
+  ]}
+/>
+
+Mientras el margen de la vecina sea mayor, el tuyo no se nota. Decide que el espacio lo ponga siempre el mismo: solo `margin-bottom`, o el padre con `gap`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los 20 px del párrafo están ahí, pero debajo de los 30 del título. No se perdieron: se superpusieron.
+
+<Resumen>
+
+## En resumen
+
+- Los márgenes verticales que se tocan se juntan: queda el mayor.
+- También entre padre e hijo, si no hay borde ni relleno.
+- En flex y grid no colapsan.
+- `gap` evita el problema; `flow-root` lo encierra.
+
+<Ficha slot="dibujo" html="<div><i class='a'></i><i class='b'></i></div>" base="i{display:block;height:18px;border-radius:4px;background:#ff9a80}div{border-radius:6px;background:#cfe6ff}" valores={[{ v: 'bloque', css: '.a{margin-bottom:22px}.b{margin-top:16px}', nota: 'el mayor' }, { v: 'grid', css: 'div{display:grid}.a{margin-bottom:22px}.b{margin-top:16px}', nota: 'la suma' }]} />
+
+</Resumen>

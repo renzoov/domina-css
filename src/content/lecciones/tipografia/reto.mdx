@@ -1,0 +1,140 @@
+---
+minutos: 15
+pregunta: 'La portada de una revista: un titular bien repartido, un texto que se lee solo y una lista numerada con estilo. ¿La montas?'
+resumen: Reto de tipografía en CSS. Interlineado, medida, números de tabla, subrayados y contadores para terminar una página que se lee sola.
+ejercicios:
+  - id: hereda
+    tipo: opciones
+    enunciado: '¿Qué interlineado tiene el `h2`?'
+    codigo: |-
+      body { font-size: 16px; line-height: 1.5; }
+      h2 { font-size: 40px; }
+    opciones: ['24 px', '40 px', '60 px']
+    correcta: 2
+    bien: 'Hereda el número 1.5 y lo multiplica por su propia letra.'
+    mal: 'Sin unidad se hereda el número, no los píxeles.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El subrayado debía ser **grueso**, de `4px`, y salir separado `6px`. Hay algo en mal orden y algo que falta.'
+    html: |-
+      <a class="enlace" href="#carta">Ver la carta</a>
+    base: |-
+      body { margin: 0; padding: 18px; }
+      .enlace { color: navy; font: 700 26px system-ui; }
+    inicio: |-
+      .enlace {
+        text-decoration-thickness: 4px;
+        text-decoration: underline coral;
+      }
+    solucion: |-
+      .enlace {
+        text-decoration: underline coral;
+        text-decoration-thickness: 4px;
+        text-underline-offset: 6px;
+      }
+    elementos: ['.enlace']
+    propiedades: [text-decoration-thickness, text-decoration-color, text-underline-offset]
+    alto: 90
+    bien: 'El atajo, primero. Y la separación va siempre aparte.'
+    mal: 'El atajo borra lo que se escribió antes de él. Y falta la distancia a la letra.'
+  - id: precios
+    tipo: iguala
+    enunciado: 'Precios: cifras del mismo ancho, alineadas **al final** de su celda.'
+    html: |-
+      <table>
+        <tr><td>Pan</td><td class="precio">1,11</td></tr>
+        <tr><td>Tarta</td><td class="precio">28,80</td></tr>
+      </table>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      table { width: 220px; font: 22px system-ui; }
+      .precio { font-variant-numeric: proportional-nums; background: lightblue; }
+    inicio: |-
+      .precio {
+
+      }
+    solucion: |-
+      .precio {
+        font-variant-numeric: tabular-nums;
+        text-align: end;
+      }
+    elementos: ['.precio']
+    propiedades: [font-variant-numeric, text-align]
+    alto: 100
+    bien: 'Las comas quedan una debajo de otra.'
+    mal: 'Una propiedad para el tipo de número y otra para la alineación. Usa `end`.'
+  - id: cuenta
+    tipo: opciones
+    enunciado: '¿Dónde va el `counter-reset` para numerar los pasos de una receta?'
+    opciones: ['En cada paso', 'En el elemento que los contiene', 'En `::before`']
+    correcta: 1
+    bien: 'Una vez, en el padre. Cada paso solo suma.'
+    mal: 'Si estuviera en cada paso, todos serían el 1.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La página: `.texto` con máximo de `34ch` e interlineado `1.6`. El `h2`, letra `serif`, interlineado `1.1` y líneas equilibradas. Los números de la lista, `crimson` y de peso `700`.'
+    html: |-
+      <article class="texto">
+        <h2>El pan que hacemos cada noche</h2>
+        <p>Harina de la zona, agua, sal y mucha paciencia.</p>
+        <ol><li>Mezclar</li><li>Reposar</li><li>Hornear</li></ol>
+      </article>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      h2 { margin: 0 0 10px; font-size: 30px; }
+      p { margin: 0 0 8px; }
+      ol { margin: 0; padding-left: 24px; }
+    inicio: |-
+      .texto {
+
+      }
+
+      h2 {
+
+      }
+
+      li::marker {
+
+      }
+    solucion: |-
+      .texto {
+        max-width: 34ch;
+        line-height: 1.6;
+      }
+
+      h2 {
+        font-family: serif;
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+
+      li::marker {
+        color: crimson;
+        font-weight: 700;
+      }
+    elementos: ['.texto', 'h2', 'li', 'li::marker']
+    propiedades: [line-height, font-family, text-wrap-style, color, font-weight]
+    alto: 280
+    bien: 'Medida, interlineado, título repartido y números con carácter. Se lee sola.'
+    mal: 'Ve regla por regla: el contenedor, el título y, al final, las marcas.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Cómo debe terminar una lista de `font-family`?', opciones: ['Con una familia genérica', 'Con `!important`', 'Con el nombre más bonito'], correcta: 0, repasa: 'tipografia/familias-y-fuentes-del-sistema' },
+  { t: '¿Qué evita que el texto salte al llegar la fuente?', opciones: ['`line-height`', 'Una reserva con `size-adjust`', '`font-weight: 400`'], correcta: 1, repasa: 'tipografia/cargar-fuentes-sin-saltos' },
+  { t: '¿Cuántas letras por renglón se leen bien?', opciones: ['De 20 a 30', 'De 45 a 75', 'De 100 a 140'], correcta: 1, repasa: 'tipografia/interlineado-y-medida' },
+  { t: '¿Qué reparte las líneas de un título?', opciones: ['`text-align: justify`', '`hyphens: auto`', '`text-wrap: balance`'], correcta: 2, repasa: 'tipografia/text-wrap' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es la página de una revista.
+
+## Lo que viene
+
+Con esto terminas la Línea 1. Ya sabes elegir, decidir, medir y dar color y voz a cualquier elemento. En la Línea 2 aprenderás a **colocarlos**.

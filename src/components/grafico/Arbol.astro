@@ -1,0 +1,43 @@
+---
+// El árbol del documento: al elegir un selector se encienden los elementos que alcanza.
+// Los busca el navegador con querySelectorAll, así que el dibujo no puede equivocarse.
+import { enLinea, escapar } from '../../util/resaltar';
+interface Props { html: string; selectores: { s: string; dice: string }[]; titulo?: string }
+const { html, selectores, titulo = 'Elige un selector' } = Astro.props;
+const SOLAS = /^(img|input|br|hr)$/;
+let lista = '', n = 0;
+for (const m of html.matchAll(/<(\/?)([\w-]+)([^>]*)>([^<]*)/g)) {
+  const texto = m[4].trim();
+  if (m[1]) lista += '</ul></li>';
+  else {
+    lista += `<li><span data-n="${n++}"><code>${escapar(m[2])}</code>${m[3].trim() ? `<small>${escapar(m[3].trim())}</small>` : ''}${texto ? `<i>${escapar(texto)}</i>` : ''}</span><ul>`;
+    if (SOLAS.test(m[2])) lista += '</ul></li>';
+  }
+}
+---
+<div class="panel arbol" data-arbol={JSON.stringify({ html, selectores: selectores.map((x) => ({ s: x.s, dice: enLinea(x.dice) })) })}>
+  <div role="group" aria-label={titulo}><p class="pu-t">{titulo}</p><div class="seg">{selectores.map((x, i) => <button type="button" aria-pressed={i ? 'false' : 'true'}><code>{x.s}</code></button>)}</div></div>
+  <ul class="ar-r" set:html={lista} />
+  <p class="pu-d" aria-live="polite"><b></b> <span set:html={enLinea(selectores[0].dice)} /></p>
+</div>
+<style is:global>
+  .arbol{padding:20px;display:grid;gap:16px}.arbol .seg button{flex:1 1 auto;padding:4px 14px}.arbol .ar-r{overflow-x:auto}.arbol ul{list-style:none;margin:0!important;padding:0 0 0 24px!important}.arbol .ar-r{padding:0!important}.arbol ul ul{border-left:3px solid var(--borde);margin-left:14px!important;padding-left:16px!important}.arbol ul:empty{display:none}
+  .arbol li{margin:6px 0 0!important}.arbol li>span{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;padding:4px 14px;border:2px solid var(--borde);border-radius:16px;background:var(--hondo);transition:background-color .3s,color .3s,scale .3s}.arbol li>span code{background:none!important;padding:0!important;color:var(--a1)!important;font-weight:700}.arbol small{font:.82rem var(--fm);color:var(--texto2)}.arbol i{font-size:.88rem;color:#fff}
+  .arbol li>.luz{background:var(--a2);border-color:#fff}.arbol li>.luz :is(code,small,i){color:var(--tinta)!important}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-arbol]').forEach((a) => {
+    const d = JSON.parse(a.dataset.arbol!) as { html: string; selectores: { s: string; dice: string }[] }, bs = todos<HTMLButtonElement>('.seg button', a), nodos = todos('[data-n]', a);
+    const cuerpo = new DOMParser().parseFromString(d.html, 'text/html').body, els = [...cuerpo.querySelectorAll('*')];
+    const elige = (i: number) => {
+      const si = new Set(cuerpo.querySelectorAll(d.selectores[i].s));
+      bs.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      nodos.forEach((x, k) => x.classList.toggle('luz', si.has(els[k])));
+      uno('.pu-d b', a).textContent = `Enciende ${si.size}.`;
+      uno('.pu-d span', a).innerHTML = d.selectores[i].dice;
+    };
+    bs.forEach((b, i) => { b.onclick = () => elige(i); });
+    elige(0);
+  });
+</script>

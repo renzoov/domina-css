@@ -1,0 +1,199 @@
+---
+minutos: 8
+pregunta: 'Una tabla de precios tiene los números bien puestos, pero las cifras no se alinean unas con otras. ¿Qué les falta?'
+resumen: Ligaduras, versalitas, fracciones y números que se alinean en una tabla. Las propiedades font-variant de CSS para afinar un texto.
+baseline: font-variant-numeric
+ejercicios:
+  - id: tabla
+    tipo: opciones
+    enunciado: 'Un contador tiembla cada vez que cambia de número. ¿Qué lo arregla?'
+    opciones: ['`font-variant-numeric: tabular-nums`', '`font-variant-caps: small-caps`', '`letter-spacing: 1px`']
+    correcta: 0
+    bien: 'Todas las cifras ocupan lo mismo, así que nada se mueve.'
+    mal: 'Tiembla porque un 1 es más estrecho que un 8.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pon `XIX` en **versalitas**: mayúsculas del tamaño de las minúsculas. Está escrito en minúsculas en el HTML.'
+    html: |-
+      <p>Horno del siglo <span class="siglo">xix</span></p>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      p { margin: 0; font: 28px Georgia, serif; }
+    inicio: |-
+      .siglo {
+
+      }
+    solucion: |-
+      .siglo {
+        font-variant-caps: small-caps;
+      }
+    elementos: ['.siglo']
+    propiedades: [font-variant-caps]
+    alto: 80
+    bien: 'Un siglo en mayúsculas grandes gritaría en medio de la frase.'
+    mal: 'La propiedad empieza por `font-variant-` y habla de mayúsculas: *caps*.'
+  - id: liga
+    tipo: opciones
+    enunciado: '¿Qué es una ligadura?'
+    opciones: ['Un espacio que no se parte', 'Dos letras dibujadas como una', 'Una línea bajo el texto']
+    correcta: 1
+    bien: 'Evita que choquen, como la «f» y la «i».'
+    mal: 'Mira la «fi» de cerca: ¿cuántos dibujos ves?'
+---
+
+## Míralo
+
+La misma lista de precios. Mira las comas.
+
+<Compara
+  html={`<p>111,10</p><p>888,80</p><p>71,17</p>`}
+  base={`p{font:26px/1.35 Cambria,"Segoe UI",system-ui;text-align:right}`}
+  lados={[
+    { titulo: 'Proporcionales', css: `p {
+  font-variant-numeric: proportional-nums;
+}`, describe: 'Las cifras no quedan unas encima de otras' },
+    { titulo: 'De tabla', css: `p {
+  font-variant-numeric: tabular-nums;
+}`, describe: 'Las cifras forman columnas perfectas' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el tipo de número.
+
+<Prueba
+  titulo="font-variant-numeric"
+  html={`<p class="x">1/2 taza · 1987 · 3/4</p>`}
+  base={`.x{font:clamp(24px,6vw,34px)/1.4 Cambria,"Segoe UI",system-ui;text-align:center}`}
+  css={`.x {
+  font-variant-numeric: {{v}};
+}`}
+  opciones={[
+    { v: 'normal', dice: 'Como vengan en la fuente.' },
+    { v: 'diagonal-fractions', dice: 'Las fracciones se dibujan de verdad.' },
+    { v: 'oldstyle-nums', dice: 'Cifras con subidas y bajadas, como las minúsculas. Van bien dentro de una frase.' },
+    { v: 'lining-nums', dice: 'Todas de la misma altura, como las mayúsculas.' },
+  ]}
+  describe="Una frase con fracciones y un año"
+/>
+
+## La idea
+
+Muchas fuentes traen dibujos extra que no se usan solos. Las propiedades `font-variant-*` los encienden. Si la fuente no trae uno, casi siempre **no pasa nada**: el texto se queda igual.
+
+### Números
+
+- **`tabular-nums`**: todas las cifras miden lo mismo. Para tablas, relojes y contadores.
+- **`oldstyle-nums`**: para leer dentro de un párrafo.
+- **`diagonal-fractions`**: ½ a partir de 1/2.
+- **`slashed-zero`**: un cero que no se confunde con la O.
+
+Se pueden sumar: `font-variant-numeric: tabular-nums slashed-zero`.
+
+### Versalitas
+
+Son mayúsculas del alto de las minúsculas. Van bien en siglas y siglos.
+
+<Ficha
+  html="<p>Siglo <span>xix</span>, la <span>onu</span></p>"
+  base="p{font:23px Georgia,Cambria,serif;text-align:center}"
+  valores={[
+    { v: 'mayúsculas', css: 'span{text-transform:uppercase}', nota: 'gritan' },
+    { v: 'small-caps', css: 'span{font-variant-caps:small-caps}', nota: 'acompañan' },
+  ]}
+/>
+
+Si la fuente no las trae, el navegador **encoge** las mayúsculas. Quedan un poco finas.
+
+### Ligaduras
+
+Dos letras que chocarían se dibujan juntas. Vienen encendidas. En las letras para código a veces unen signos como `=>`; si te molesta:
+
+```css
+code {
+  font-variant-ligatures: none;
+}
+```
+
+<Ficha
+  html="<p>fi ffi</p>"
+  base="p{font:500 46px/1.2 'Fredoka Variable';text-align:center}"
+  valores={[
+    { v: 'con ligaduras', css: 'p{font-variant-ligatures:common-ligatures}' },
+    { v: 'sin ellas', css: 'p{font-variant-ligatures:none}' },
+  ]}
+/>
+
+### El ajuste entre letras
+
+En `AVATAR`, la A y la V se acercan para que no quede un hueco. Se llama *kerning* y ya viene encendido. `letter-spacing` es otra cosa: separa **todas** por igual. Úsalo en mayúsculas pequeñas y déjalo en paz en las minúsculas.
+
+### La puerta de atrás
+
+`font-feature-settings: "ss01"` enciende cualquier cosa por su código interno. Tiene el problema de siempre: cada vez que lo escribes borra lo anterior. Usa las `font-variant-*` cuando existan.
+
+## El código
+
+Quita la línea de los números y mira las columnas.
+
+<Cuadro
+  titulo="Una tabla de precios"
+  html={`<table>
+  <tr><td>Pan</td><td class="n">1,11</td></tr>
+  <tr><td>Tarta</td><td class="n">18,80</td></tr>
+  <tr><td>Café</td><td class="n">2,17</td></tr>
+</table>`}
+  css={`table {
+  font: 24px Cambria, system-ui;
+  font-variant-numeric: proportional-nums;
+}
+.n {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding-left: 40px;
+}`}
+  alto={140}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `small-caps` y las letras siguen siendo grandes.
+
+<Compara
+  html={`<p class="x"></p>`}
+  base={`.x{font:28px Georgia,Cambria,serif;font-variant-caps:small-caps}`}
+  lados={[
+    { titulo: 'Escrito ONU', css: `/* <p class="x">ONU</p> */
+.x::before {
+  content: "ONU";
+}`, describe: 'Mayúsculas grandes' },
+    { titulo: 'Escrito onu', css: `/* <p class="x">onu</p> */
+.x::before {
+  content: "onu";
+}`, describe: 'Mayúsculas pequeñas' },
+  ]}
+/>
+
+`small-caps` solo cambia las **minúsculas**. Si el texto ya está en mayúsculas, usa `all-small-caps`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Un 1 es más estrecho que un 8, así que cada fila medía distinto. `tabular-nums` cambia las cifras por otras del mismo ancho, y la columna se forma sola.
+
+<Resumen>
+
+## En resumen
+
+- `tabular-nums` para tablas y contadores.
+- `small-caps` para siglas y siglos.
+- Las ligaduras y el ajuste entre letras ya vienen puestos.
+- Si la fuente no lo trae, no pasa nada.
+
+<Ficha slot="dibujo" html="<p>111<br>888</p>" base="p{font:34px/1.15 Cambria,'Segoe UI',system-ui;text-align:right;padding-right:20%}" valores={[{ v: 'proporcionales', css: 'p{font-variant-numeric:proportional-nums}' }, { v: 'de tabla', css: 'p{font-variant-numeric:tabular-nums}' }]} />
+
+</Resumen>

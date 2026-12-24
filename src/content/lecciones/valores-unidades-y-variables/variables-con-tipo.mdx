@@ -1,0 +1,220 @@
+---
+minutos: 9
+pregunta: 'Animas una variable que guarda un color y cambia de golpe, sin transición. ¿Por qué el navegador no sabe pasar de uno a otro?'
+resumen: La regla @property de CSS. Da un tipo a tus variables para poder animarlas, protegerlas de valores que no sirven y decidir si se heredan.
+baseline: registered-custom-properties
+ejercicios:
+  - id: anima
+    tipo: opciones
+    enunciado: '¿Por qué una variable normal no se puede animar poco a poco?'
+    opciones: ['El navegador no sabe qué es: solo ve un texto', 'Las variables no cambian', 'Falta `!important`']
+    correcta: 0
+    bien: 'Entre dos textos no hay valores intermedios. Entre dos colores o dos ángulos, sí.'
+    mal: '¿Qué hay a medio camino entre dos palabras?'
+  - id: malo
+    tipo: opciones
+    enunciado: '¿Cuánto vale `--hueco` en `.caja`?'
+    codigo: |-
+      @property --hueco {
+        syntax: "<length>";
+        inherits: false;
+        initial-value: 10px;
+      }
+      .caja { --hueco: azul; }
+    opciones: ['`azul`', '`10px`', 'Nada']
+    correcta: 1
+    bien: '`azul` no es una longitud. Se descarta y queda el valor inicial.'
+    mal: 'El tipo hace de portero: ¿deja pasar a `azul`?'
+  - id: falta
+    tipo: opciones
+    enunciado: 'Esta regla no funciona. ¿Qué falta?'
+    codigo: |-
+      @property --giro {
+        syntax: "<angle>";
+        initial-value: 0deg;
+      }
+    opciones: ['`inherits`', '`name`', '`type`']
+    correcta: 0
+    bien: '`syntax` e `inherits` son obligatorios. `initial-value` también, salvo con el tipo `"*"`.'
+    mal: 'Falta decir si pasa a los hijos.'
+---
+
+<style>{`@property --giro-lec{syntax:"<angle>";inherits:false;initial-value:0deg}@property --tono-lec{syntax:"<color>";inherits:true;initial-value:teal}`}</style>
+
+## Míralo
+
+Pulsa los dos cuadros, o pasa el ratón. El de arriba salta; el de abajo cambia poco a poco.
+
+<Cuadro
+  titulo="Con tipo y sin tipo"
+  html={`<button class="caja sin">Sin tipo</button>
+<button class="caja con">Con tipo</button>`}
+  css={`@property --tono {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: teal;
+}
+.sin {
+  --color: teal;
+  background: linear-gradient(var(--color), navy);
+  transition: --color 1s;
+}
+.sin:is(:hover, :focus) {
+  --color: orange;
+}
+.con {
+  --tono: teal;
+  background: linear-gradient(var(--tono), navy);
+  transition: --tono 1s;
+}
+.con:is(:hover, :focus) {
+  --tono: orange;
+}
+.caja {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 20px;
+  border: 0;
+  color: white;
+  font: 700 18px system-ui;
+}`}
+  alto={170}
+/>
+
+Un degradado no se puede animar directamente. Una variable de color con tipo, sí.
+
+## Pruébalo
+
+La variable solo acepta colores, y su valor inicial es `teal`. Cambia lo que le das.
+
+<Prueba
+  titulo="--tono"
+  html={`<p class="caja">Café Luna</p>`}
+  base={`.caja{padding:18px;border-radius:14px;color:#fff;font:700 22px system-ui;text-align:center;background:var(--tono-lec)}`}
+  css={`.caja {
+  --tono-lec: {{v}};
+  /* background: var(--tono-lec); */
+}`}
+  opciones={[
+    { v: 'crimson', dice: 'Es un color: pasa.' },
+    { v: '20px', dice: 'No es un color: se descarta y queda `teal`, el inicial.' },
+    { v: 'rgb(120 40 190)', dice: 'También es un color, aunque se escriba de otra forma.' },
+  ]}
+  describe="Una caja que cambia de color, salvo cuando el valor no es un color"
+/>
+
+## La idea
+
+Para el navegador, `--color: teal` es un **texto** que copiará donde lo pidas. No sabe si es un color, una medida o una frase.
+
+`@property` le da un tipo:
+
+```css
+@property --tono {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: teal;
+}
+```
+
+- **`syntax`**: qué acepta, entre comillas.
+- **`inherits`**: si pasa a los hijos.
+- **`initial-value`**: cuánto vale si nadie la define, o si le dan algo que no sirve.
+
+### Los tipos más usados
+
+`"<color>"`, `"<length>"`, `"<percentage>"`, `"<number>"`, `"<angle>"` y `"<length-percentage>"`. También palabras concretas: `"claro | oscuro"`. Con `"*"` acepta cualquier cosa.
+
+### Qué ganas
+
+**1. Se puede animar.** Entre `0deg` y `90deg` hay valores intermedios, y ahora el navegador lo sabe.
+
+<Ficha
+  html="<i></i>"
+  base="i{display:block;width:84px;height:84px;margin:auto;border-radius:50%;background:conic-gradient(#ff7f66 var(--giro-lec),#d9e2ee 0)}"
+  valores={[
+    { v: '--giro: 60deg', css: 'i{--giro-lec:60deg}' },
+    { v: '150deg', css: 'i{--giro-lec:150deg}', nota: 'a medio camino' },
+    { v: '300deg', css: 'i{--giro-lec:300deg}' },
+  ]}
+/>
+
+Con eso se hace un círculo de avance animado, sin una línea de JavaScript.
+
+**2. Un error no rompe nada.** Con un valor que no sirve, vuelve al inicial en lugar de dejar la propiedad vacía.
+
+**3. Puede no heredarse.** Con `inherits: false`, cada elemento empieza de cero.
+
+### Va en el primer nivel
+
+`@property` vale para **toda la página**, esté donde esté. No la metas dentro de un selector.
+
+## El código
+
+Un círculo de avance. Pulsa el botón redondo; después cambia la duración.
+
+<Cuadro
+  titulo="Círculo de avance"
+  html={`<button class="avance" aria-label="Llenar"></button>`}
+  css={`@property --giro {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 40deg;
+}
+.avance {
+  width: 130px;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(coral var(--giro), lightgray 0);
+  transition: --giro 1s;
+}
+.avance:is(:hover, :focus) {
+  --giro: 320deg;
+}`}
+  alto={160}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Usas `em` en el valor inicial y la regla entera deja de valer.
+
+```css
+/* No vale: 1em depende de cada elemento */
+@property --hueco {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1em;
+}
+
+/* Vale: no depende de nadie */
+@property --hueco {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 16px;
+}
+```
+
+El valor inicial tiene que poder calcularse **sin mirar la página**. Después, al usar la variable, sí puedes darle `2em`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El primer cuadro saltaba porque `teal` y `orange` eran dos textos. Con `@property` pasaron a ser dos colores, y entre dos colores siempre hay un camino.
+
+<Resumen>
+
+## En resumen
+
+- `@property` da tipo a una variable.
+- Lleva `syntax`, `inherits` e `initial-value`.
+- Con tipo se puede animar.
+- Si le das algo que no sirve, vuelve al valor inicial.
+
+<Ficha slot="dibujo" ancha html="<div class='f'><i></i><i></i><i></i><i></i><i></i></div>" base=".f{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}i{height:26px;border-radius:6px;background:#0f8f7e}" valores={[{ v: 'sin tipo: salta', css: 'i:nth-child(n+3){background:#ff9f1c}' }, { v: 'con tipo: pasa por el medio', css: 'i:nth-child(2){background:#4b9365}i:nth-child(3){background:#87974d}i:nth-child(4){background:#c39b35}i:nth-child(5){background:#ff9f1c}' }]} />
+
+</Resumen>

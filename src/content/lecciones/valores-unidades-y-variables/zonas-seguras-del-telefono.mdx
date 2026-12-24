@@ -1,0 +1,188 @@
+---
+minutos: 7
+pregunta: 'Tu barra de abajo queda debajo de la raya del teléfono y cuesta pulsarla. ¿Cómo sabe CSS dónde están la muesca y las esquinas?'
+resumen: Usa env() y las zonas seguras para que la muesca, las esquinas redondas y la barra de gestos del teléfono no tapen tu página.
+baseline: safe-area-inset
+ejercicios:
+  - id: falta
+    tipo: opciones
+    enunciado: 'Usas `env(safe-area-inset-bottom)` y siempre vale 0. ¿Qué falta en el HTML?'
+    opciones: ['`viewport-fit=cover` en la etiqueta `viewport`', 'Un `<footer>`', 'La clase `segura`']
+    correcta: 0
+    bien: 'Sin eso, el navegador ya aparta la página de las zonas peligrosas, y no hay nada que descontar.'
+    mal: 'Hay que pedir primero que la página ocupe toda la pantalla.'
+  - id: suma
+    tipo: opciones
+    enunciado: 'Quieres **siempre** 16 px de aire, y además el hueco de la barra de gestos si existe. ¿Qué escribes?'
+    opciones: ['`padding-bottom: env(safe-area-inset-bottom)`', '`padding-bottom: calc(16px + env(safe-area-inset-bottom))`', '`padding-bottom: 16px env(safe-area-inset-bottom)`']
+    correcta: 1
+    bien: 'En una computadora suma cero, y quedan los 16.'
+    mal: 'Hay que sumar las dos cosas en un solo valor.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Escribe el relleno de abajo con `env()` y **20 px** de reserva: el valor que se usa si el navegador no conoce ese nombre.'
+    html: |-
+      <nav class="barra">Inicio · Carta</nav>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 17px system-ui; }
+      .barra { padding: 10px 10px 0; background: gold; }
+    inicio: |-
+      .barra {
+        /* este nombre no existe en ningún navegador */
+        padding-bottom: env(hueco-inventado);
+      }
+    solucion: |-
+      .barra {
+        /* este nombre no existe en ningún navegador */
+        padding-bottom: env(hueco-inventado, 20px);
+      }
+    elementos: ['.barra']
+    propiedades: [padding-bottom]
+    alto: 80
+    bien: 'El segundo valor es la red de seguridad.'
+    mal: 'Dentro de `env()`, después del nombre, va una coma y el valor de reserva.'
+---
+
+## Míralo
+
+El mismo menú en el mismo teléfono.
+
+<Ficha
+  html="<div class='t'><div class='m'></div><nav><b>Inicio</b><b>Carta</b></nav><u></u></div>"
+  base=".t{position:relative;height:190px;width:124px;margin:auto;border:5px solid #04213f;border-radius:26px;overflow:hidden;background:#dff3ff;font-family:system-ui}.m{width:54px;height:15px;margin:5px auto;border-radius:99px;background:#04213f}nav{position:absolute;inset:auto 0 0;display:flex;justify-content:space-around;background:#ffd84d;font-size:13px}u{position:absolute;left:50%;bottom:5px;width:56px;height:5px;translate:-50%;border-radius:9px;background:#04213f}"
+  valores={[
+    { v: 'sin env()', css: 'nav{padding:4px 0 3px}', nota: 'la raya tapa el menú', describe: 'La raya de gestos queda encima de las palabras del menú' },
+    { v: 'con env()', css: 'nav{padding:8px 0 20px}', nota: 'queda por encima', describe: 'Las palabras del menú quedan por encima de la raya' },
+  ]}
+/>
+
+## Pruébalo
+
+En una computadora, el hueco vale 0. Aquí lo simulamos.
+
+<Prueba
+  titulo="Hueco de abajo"
+  html={`<nav class="barra"><b>Inicio</b><b>Carta</b><b>Mesa</b></nav><u></u>`}
+  base={`:host{position:relative;padding:0;border-radius:0 0 34px 34px;background:#dff3ff}.barra{--hueco:0px;display:flex;justify-content:space-around;margin-top:60px;background:#ffd84d;font:700 18px system-ui}u{position:absolute;left:50%;bottom:9px;width:120px;height:6px;translate:-50%;border-radius:9px;background:#04213f}`}
+  css={`/* lo que vale en este teléfono */
+.barra { --hueco: {{v}}; }
+
+.barra {
+  padding-top: 12px;
+  padding-bottom: calc(12px + var(--hueco));
+}`}
+  opciones={[
+    { v: '0px', t: 'Sin contarlo', dice: 'La raya cae encima de las palabras.' },
+    { v: '34px', t: 'Contándolo', dice: 'El fondo llega hasta abajo, pero las palabras se apartan.' },
+  ]}
+  describe="Una barra de menú con la raya de gestos del teléfono"
+/>
+
+## La idea
+
+Los teléfonos ya no son rectángulos limpios: tienen muesca, esquinas redondas y una barra de gestos. La **zona segura** es la parte donde nada de eso tapa tu página.
+
+`env()` lee datos que da el dispositivo. Son cuatro huecos:
+
+- `env(safe-area-inset-top)`
+- `env(safe-area-inset-right)`
+- `env(safe-area-inset-bottom)`
+- `env(safe-area-inset-left)`
+
+### Primero, pide toda la pantalla
+
+De entrada, el navegador ya deja la página dentro de la zona segura, con franjas a los lados si hace falta. Para llegar hasta el borde hay que pedirlo en el HTML:
+
+```html
+<meta name="viewport"
+  content="width=device-width, viewport-fit=cover">
+```
+
+Desde ese momento, apartar lo importante es cosa tuya.
+
+### Después, aparta solo lo importante
+
+El **fondo** puede llegar al borde. Lo que se lee y se pulsa, no:
+
+```css
+.barra {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+```
+
+En un dispositivo sin huecos, `env()` vale cero y queda el relleno de siempre.
+
+### Con `max()`, sin sumar
+
+Si prefieres que el hueco **sustituya** al relleno en vez de sumarse:
+
+```css
+.pagina {
+  padding-left: max(16px, env(safe-area-inset-left));
+}
+```
+
+## El código
+
+Cambia `env(...)` por `34px` para imaginar un teléfono con barra de gestos.
+
+<Cuadro
+  titulo="Zona segura"
+  html={`<main>Contenido</main>
+<nav class="barra">Inicio · Carta · Mesa</nav>`}
+  css={`.barra {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: gold;
+  text-align: center;
+}
+body {
+  font: 700 18px system-ui;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Aplicas el hueco como `margin` y debajo de la barra asoma la página.
+
+<Compara
+  html={`<div class="t"><p>Pan, café, fruta, té, zumo, tarta y bollos</p><nav class="barra">Menú</nav></div>`}
+  base={`.t{position:relative;height:120px;overflow:hidden;border-radius:0 0 24px 24px;background:#dff3ff;font:700 17px/1.6 system-ui}p{padding:0 10px}.barra{position:absolute;inset:auto 0 0;padding:8px;background:#ffd84d;text-align:center}`}
+  lados={[
+    { titulo: 'Con margen', css: `.barra {
+  margin-bottom: 30px;
+}`, describe: 'Debajo de la barra se ve la página' },
+    { titulo: 'Con relleno', css: `.barra {
+  padding-bottom: 38px;
+}`, describe: 'La barra llega hasta abajo' },
+  ]}
+/>
+
+El margen aparta la caja entera. El relleno aparta el contenido y deja que el fondo llegue al borde.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+CSS no adivina dónde está la muesca: se lo dice el teléfono, y tú lo lees con `env()`. En el resto de pantallas vale cero, así que la misma regla sirve para todas.
+
+<Resumen>
+
+## En resumen
+
+- `env()` lee datos del dispositivo.
+- Hace falta `viewport-fit=cover` en el HTML.
+- El fondo llega al borde; lo que se pulsa, no.
+- Suma con `calc()` o elige el mayor con `max()`.
+
+<Ficha slot="dibujo" ancha html="<div class='t'><i></i></div>" base=".t{height:120px;width:78px;margin:auto;padding:17px 5px;box-sizing:border-box;border:4px solid #04213f;border-radius:18px;background:#ff9a80}i{display:block;height:100%;border-radius:4px;background:#6ff5e2}" valores={[{ v: 'zona segura', css: '' }]} />
+
+</Resumen>

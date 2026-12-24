@@ -1,0 +1,197 @@
+---
+minutos: 10
+pregunta: 'Tienes un solo color de marca y necesitas una versión clara, una oscura y una transparente. ¿Las buscas a ojo?'
+resumen: Crea paletas enteras desde un solo color en CSS con color-mix y los colores relativos. Aclarar, oscurecer y cambiar el tono sin Sass.
+baseline: relative-color
+ejercicios:
+  - id: mezcla
+    tipo: opciones
+    enunciado: '¿Cuánto azul lleva `color-mix(in oklab, blue 20%, white)`?'
+    opciones: ['20 %', '50 %', '80 %']
+    correcta: 0
+    bien: 'Un 20 % de azul y el resto, 80 %, de blanco: un celeste muy claro.'
+    mal: 'El porcentaje acompaña al color que tiene delante.'
+  - id: relativo
+    tipo: opciones
+    enunciado: '¿Qué cambia aquí respecto a `--marca`?'
+    codigo: |-
+      .boton:hover {
+        background: oklch(from var(--marca) calc(l - 0.1) c h);
+      }
+    opciones: ['El tono', 'La claridad: es más oscuro', 'La transparencia']
+    correcta: 1
+    bien: '`c` y `h` se quedan como están. Solo baja la `l`.'
+    mal: 'Mira cuál de las tres letras lleva una cuenta.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El fondo de la tarjeta debe ser su `--marca` mezclada: **15 %** de marca y el resto `white`, `in oklab`.'
+    html: |-
+      <div class="tarjeta">Café Luna</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .tarjeta { --marca: teal; padding: 20px; border: 3px solid var(--marca); border-radius: 12px; font: 700 20px system-ui; }
+    inicio: |-
+      .tarjeta {
+        background: var(--marca);
+      }
+    solucion: |-
+      .tarjeta {
+        background: color-mix(in oklab, var(--marca) 15%, white);
+      }
+    elementos: ['.tarjeta']
+    propiedades: [background-color]
+    alto: 110
+    bien: 'Si cambias `--marca`, el fondo la sigue.'
+    mal: 'Dentro de `color-mix()`: el espacio, el color con su porcentaje y `white`.'
+---
+
+## Míralo
+
+Los cinco salen del mismo color. Solo uno está escrito a mano.
+
+<Muestra
+  html={`<div class="p"><b>clara</b><b>suave</b><b>marca</b><b>oscura</b><b>opuesta</b></div>`}
+  css={`.p{--marca:#0f8f7e;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}b{display:grid;place-items:end center;height:90px;padding-bottom:9px;border-radius:11px;color:#04213f;font:700 15px system-ui}b:nth-child(1){background:color-mix(in oklab,var(--marca) 15%,white)}b:nth-child(2){background:color-mix(in oklab,var(--marca) 45%,white)}b:nth-child(3){background:var(--marca);color:#fff}b:nth-child(4){background:oklch(from var(--marca) calc(l - .2) c h);color:#fff}b:nth-child(5){background:oklch(from var(--marca) l c calc(h + 180));color:#fff}`}
+  describe="Cinco muestras: verde muy claro, verde suave, el verde de la marca, uno oscuro y su opuesto, rosado"
+/>
+
+```css
+.clara { background: color-mix(in oklab, var(--marca) 15%, white); }
+.oscura { background: oklch(from var(--marca) calc(l - 0.2) c h); }
+.opuesta { background: oklch(from var(--marca) l c calc(h + 180)); }
+```
+
+## Pruébalo
+
+Mezcla coral con azul.
+
+<Prueba
+  titulo="Porcentaje"
+  html={`<div class="f"><i class="a"></i><i class="m"></i><i class="b"></i></div>`}
+  base={`.f{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px}i{height:100px;border-radius:12px}.a{background:coral}.b{background:royalblue}`}
+  css={`.m {
+  background: color-mix(in oklab, coral {{v}}, royalblue);
+}`}
+  rango={{ min: 0, max: 100, paso: 5, unidad: '%', dice: 'El porcentaje es la parte de coral. Lo que falta hasta 100 es de azul.' }}
+  inicial="50"
+  describe="Coral a la izquierda, azul a la derecha y su mezcla en el centro"
+/>
+
+## La idea
+
+### `color-mix()`: mezclar dos
+
+```css
+color-mix(in oklab, coral 30%, white)
+```
+
+Primero **dónde** se mezcla, después los dos colores. Si no pones porcentaje, mitad y mitad.
+
+El espacio importa. `oklab` da mezclas limpias; `srgb` a veces las ensucia:
+
+<Ficha
+  html="<div><i></i><i></i><i></i><i></i><i></i></div>"
+  base="div{display:grid;grid-template-columns:repeat(5,1fr)}i{height:48px}i:nth-child(1){background:blue}i:nth-child(5){background:yellow}"
+  valores={['srgb', 'oklab'].map((e) => ({ v: `in ${e}`, css: [75, 50, 25].map((x, i) => `i:nth-child(${i + 2}){background:color-mix(in ${e},blue ${x}%,yellow)}`).join('') }))}
+/>
+
+Para una versión **transparente**, mezcla con `transparent`:
+
+```css
+background: color-mix(in oklab, var(--marca) 40%, transparent);
+```
+
+### Colores relativos: partir de uno
+
+`from` abre un color y te da sus piezas con nombre. Tú decides cuáles cambias:
+
+```css
+oklch(from var(--marca) l c h)              /* igual */
+oklch(from var(--marca) calc(l - 0.1) c h)  /* más oscuro */
+oklch(from var(--marca) l 0.05 h)           /* más apagado */
+oklch(from var(--marca) l c calc(h + 180))  /* el tono opuesto */
+oklch(from var(--marca) l c h / 50%)        /* transparente */
+```
+
+En `oklch()`, las letras son `l`, `c` y `h`, y son números sueltos: en las cuentas se suma `0.1`, no `10%`.
+
+### ¿Cuál uso?
+
+- Aclarar u oscurecer hacia el blanco o el negro: **`color-mix()`**. Es más corto.
+- Tocar una sola pieza, como el tono: **`from`**.
+
+## El código
+
+Cambia `--marca` por otro color. No hay que tocar nada más.
+
+<Cuadro
+  titulo="Un color, un tema"
+  html={`<div class="tarjeta">
+  <h3>Café Luna</h3>
+  <button>Reservar</button>
+</div>`}
+  css={`.tarjeta {
+  --marca: teal;
+  padding: 20px;
+  border: 2px solid color-mix(in oklab, var(--marca) 40%, white);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--marca) 12%, white);
+  font-family: system-ui;
+}
+h3 {
+  margin: 0 0 12px;
+  color: oklch(from var(--marca) 0.3 c h);
+}
+button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--marca);
+  color: white;
+  font-size: 17px;
+}
+button:hover {
+  background: oklch(from var(--marca) calc(l - 0.12) c h);
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Los porcentajes no llegan a 100 y el color sale transparente.
+
+<Compara
+  html={`<div class="r"><p class="x">Café Luna</p></div>`}
+  base={`.r{padding:12px;border-radius:10px;background:repeating-linear-gradient(45deg,#ccd6e4 0 10px,#fff 10px 20px)}.x{padding:16px;border-radius:8px;font:700 20px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'Suman 50', css: `.x {
+  background: color-mix(in oklab, teal 20%, gold 30%);
+}`, describe: 'Se ven las rayas de detrás a través de la caja' },
+    { titulo: 'Suman 100', css: `.x {
+  background: color-mix(in oklab, teal 40%, gold 60%);
+}`, describe: 'La caja es sólida' },
+  ]}
+/>
+
+Lo que falta para llegar a 100 se convierte en transparencia. Escribe **un solo** porcentaje y el otro se calcula solo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No busques las versiones a ojo: pídeselas al navegador. Escribes un color, dices cómo se derivan los demás, y el día que cambie la marca cambia toda la paleta.
+
+<Resumen>
+
+## En resumen
+
+- `color-mix(in oklab, a 30%, b)` mezcla dos colores.
+- `oklch(from color l c h)` abre un color para cambiar una pieza.
+- Con `transparent` o `/ 50%`, versiones transparentes.
+- Un solo porcentaje: el otro sale solo.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i><i></i><i></i></div>" base="div{--m:#0f8f7e;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}i{height:38px;border-radius:6px;background:var(--m)}i:nth-child(1){background:color-mix(in oklab,var(--m) 20%,white)}i:nth-child(2){background:color-mix(in oklab,var(--m) 55%,white)}i:nth-child(4){background:color-mix(in oklab,var(--m) 70%,black)}i:nth-child(5){background:color-mix(in oklab,var(--m) 40%,black)}" valores={[{ v: 'de un solo color', css: '' }]} />
+
+</Resumen>

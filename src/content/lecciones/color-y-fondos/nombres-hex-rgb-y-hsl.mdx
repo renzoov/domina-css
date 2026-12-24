@@ -1,0 +1,187 @@
+---
+minutos: 9
+pregunta: '`tomato`, `#ff6347` y `rgb(255 99 71)` son el mismo rojo. ¿Por qué hay tantas formas de escribirlo?'
+resumen: Las formas clásicas de escribir un color en CSS. Nombres, hexadecimal, RGB y HSL, cómo se leen y cuándo conviene cada una.
+ejercicios:
+  - id: hex
+    tipo: opciones
+    enunciado: '¿Qué color es `#00ff00`?'
+    opciones: ['Rojo', 'Verde', 'Azul']
+    correcta: 1
+    bien: 'Rojo 00, verde ff, azul 00: solo hay verde.'
+    mal: 'Van de dos en dos: rojo, verde y azul.'
+  - id: corto
+    tipo: opciones
+    enunciado: '¿A qué equivale `#f80`?'
+    opciones: ['`#f80000`', '`#ff8800`', '`#0f0800`']
+    correcta: 1
+    bien: 'En la forma corta, cada cifra se repite.'
+    mal: 'Cada una de las tres cifras se escribe dos veces.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El botón necesita el mismo tono, pero **más oscuro** al pulsarlo. Cambia solo la luminosidad: de `50%` a `30%`.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .boton { padding: 12px 22px; border: 0; border-radius: 9px; color: white; font: 700 18px system-ui; }
+    inicio: |-
+      .boton {
+        background: hsl(200 90% 50%);
+      }
+    solucion: |-
+      .boton {
+        background: hsl(200 90% 30%);
+      }
+    elementos: ['.boton']
+    propiedades: [background-color]
+    alto: 80
+    bien: 'Un solo número. Con hexadecimal habría que cambiar los tres.'
+    mal: 'La luminosidad es el tercer valor de `hsl()`.'
+---
+
+## Míralo
+
+Cuatro escrituras y un solo color.
+
+<Ficha
+  html="<i></i>"
+  base="i{display:block;height:58px;border-radius:9px}"
+  valores={[
+    { v: 'tomato', css: 'i{background:tomato}', nota: 'un nombre' },
+    { v: '#ff6347', css: 'i{background:#ff6347}', nota: 'hexadecimal' },
+    { v: 'rgb(255 99 71)', css: 'i{background:rgb(255 99 71)}', nota: 'tres luces' },
+    { v: 'hsl(9 100% 64%)', css: 'i{background:hsl(9 100% 64%)}', nota: 'tono, viveza y luz' },
+  ]}
+/>
+
+## Pruébalo
+
+Recorre la rueda de color. Solo cambia el **tono**.
+
+<Prueba
+  titulo="Tono"
+  html={`<div class="c"></div>`}
+  base={`.c{height:110px;border-radius:14px}`}
+  css={`.c {
+  background: hsl({{v}} 90% 55%);
+}`}
+  rango={{ min: 0, max: 360, paso: 5, unidad: 'deg', dice: '0 es rojo, 120 verde y 240 azul. En 360 vuelve al rojo.' }}
+  inicial="200"
+  describe="Un rectángulo que recorre todos los tonos"
+/>
+
+## La idea
+
+La pantalla mezcla tres luces: roja, verde y azul. Todos estos formatos terminan ahí; cambia lo fácil que te resulta leerlos.
+
+### Nombres
+
+Hay 148: `tomato`, `gold`, `teal`, `rebeccapurple`. Van bien para probar y para aprender. Para una marca no alcanzan.
+
+### Hexadecimal
+
+`#ff6347` son tres parejas: rojo `ff`, verde `63`, azul `47`. Cada pareja va de `00` (nada) a `ff` (todo). Es lo que copias de un programa de diseño.
+
+Si las parejas se repiten, se acorta: `#ff8800` es `#f80`.
+
+### `rgb()`
+
+Lo mismo con números de 0 a 255: `rgb(255 99 71)`. Las comas de antes, `rgb(255, 99, 71)`, siguen valiendo.
+
+### `hsl()`
+
+Está pensado para personas:
+
+- **Tono**: un ángulo en la rueda de color.
+- **Saturación**: de gris (0 %) a vivo (100 %).
+- **Luminosidad**: de negro (0 %) a blanco (100 %), con el color en el medio.
+
+<Ficha
+  html="<div><i></i><i></i><i></i><i></i><i></i></div>"
+  base="div{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}i{height:48px;border-radius:5px}"
+  valores={[
+    { v: 'tono', css: 'i:nth-child(1){background:hsl(0 90% 55%)}i:nth-child(2){background:hsl(60 90% 55%)}i:nth-child(3){background:hsl(120 90% 55%)}i:nth-child(4){background:hsl(200 90% 55%)}i:nth-child(5){background:hsl(290 90% 55%)}' },
+    { v: 'saturación', css: 'i:nth-child(1){background:hsl(200 0% 55%)}i:nth-child(2){background:hsl(200 25% 55%)}i:nth-child(3){background:hsl(200 50% 55%)}i:nth-child(4){background:hsl(200 75% 55%)}i:nth-child(5){background:hsl(200 100% 55%)}' },
+    { v: 'luminosidad', css: 'i:nth-child(1){background:hsl(200 90% 15%)}i:nth-child(2){background:hsl(200 90% 35%)}i:nth-child(3){background:hsl(200 90% 50%)}i:nth-child(4){background:hsl(200 90% 70%)}i:nth-child(5){background:hsl(200 90% 90%)}' },
+  ]}
+/>
+
+Tiene un defecto: su luminosidad no es la que ve el ojo. De eso va la lección siguiente.
+
+### ¿Cuál uso?
+
+Si copias un color, hexadecimal. Si vas a **ajustarlo**, uno que se entienda. Y guárdalo en una variable para escribirlo una sola vez.
+
+## El código
+
+Cambia el tono de `--tono`: se mueve toda la tarjeta.
+
+<Cuadro
+  titulo="Un tono para todo"
+  html={`<div class="tarjeta">
+  <h3>Café Luna</h3>
+  <button>Reservar</button>
+</div>`}
+  css={`.tarjeta {
+  --tono: 200;
+  padding: 20px;
+  border-radius: 14px;
+  background: hsl(var(--tono) 80% 92%);
+  color: hsl(var(--tono) 80% 20%);
+  font-family: system-ui;
+}
+h3 {
+  margin: 0 0 12px;
+}
+button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: hsl(var(--tono) 80% 32%);
+  color: white;
+  font-size: 17px;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+A `hsl()` le falta un signo en la forma con comas, o al hexadecimal le falta una cifra.
+
+<Compara
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{padding:12px;border-radius:8px;font:700 20px system-ui}`}
+  lados={[
+    { titulo: 'Cinco cifras', css: `.x {
+  /* background: #ffd84 */
+  background: none;
+}`, describe: 'El párrafo sale sin fondo' },
+    { titulo: 'Seis cifras', css: `.x {
+  background: #ffd84d;
+}`, describe: 'El párrafo sale con fondo amarillo' },
+  ]}
+/>
+
+Un hexadecimal tiene 3, 4, 6 u 8 cifras. Con 5 no es un color, y la línea se descarta. Con 4 y 8, las últimas son la transparencia.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los cuatro dicen lo mismo a la pantalla. El nombre se recuerda, el hexadecimal se copia, `rgb()` cuenta luces y `hsl()` se puede retocar sin adivinar.
+
+<Resumen>
+
+## En resumen
+
+- Hexadecimal: rojo, verde y azul, de `00` a `ff`.
+- `rgb()`: lo mismo, de 0 a 255.
+- `hsl()`: tono, saturación y luminosidad.
+- Un hexadecimal mal escrito se descarta.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><b></b><u></u></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}i,b,u{height:40px;border-radius:7px}i{background:#f00}b{background:#0f0}u{background:#00f}" valores={[{ v: '#ff 00 00 · 00 ff 00 · 00 00 ff', css: '' }]} />
+
+</Resumen>

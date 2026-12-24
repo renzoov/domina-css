@@ -1,0 +1,211 @@
+---
+minutos: 9
+pregunta: 'Pones un color en la página y cambian todos los textos. Pones un borde y solo lo recibe ella. ¿Por qué uno pasa a los hijos y el otro no?'
+resumen: Qué propiedades de CSS se heredan y cuáles no, por qué un valor heredado pierde siempre y cómo aprovechar la herencia para escribir menos.
+ejercicios:
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Cuál de estas propiedades **no** se hereda?'
+    opciones: ['`color`', '`font-family`', '`padding`', '`line-height`']
+    correcta: 2
+    bien: 'El espacio es de cada caja. Lo que se hereda es, sobre todo, lo del texto.'
+    mal: 'Esa tiene que ver con el texto, y pasa a los hijos.'
+  - id: pierde
+    tipo: opciones
+    enunciado: 'El enlace está dentro de `.pie`. ¿De qué color sale?'
+    codigo: |-
+      #pagina .pie { color: white; }
+      a { color: gold; }
+    opciones: ['Blanco: esa regla pesa más', 'Dorado: la regla del enlace apunta a él', 'Azul: el del navegador']
+    correcta: 1
+    bien: 'El blanco llega heredado. Cualquier regla que apunte al propio enlace le gana, por poco que pese.'
+    mal: 'Fíjate en a quién apunta cada selector.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El pie tiene letra blanca, pero el enlace sigue azul y casi no se lee. Haz que use el color de su padre.'
+    html: |-
+      <footer class="pie">
+        Café Luna · <a href="#">Contacto</a>
+      </footer>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .pie { padding: 16px; background: midnightblue; }
+      a { text-decoration: underline; }
+    inicio: |-
+      .pie {
+        color: white;
+      }
+    solucion: |-
+      .pie {
+        color: white;
+      }
+
+      .pie a {
+        color: inherit;
+      }
+    elementos: ['.pie', 'a']
+    propiedades: [color]
+    alto: 90
+    bien: 'El navegador da su propio color a los enlaces. `inherit` le pide que tome el del padre.'
+    mal: 'El enlace ya tiene un color, el del navegador. Escribe una regla para él.'
+---
+
+## Míralo
+
+Las dos declaraciones están en el mismo sitio: la caja de fuera.
+
+<Compara
+  html={`<div class="caja">Café <p>Pan <b>fresco</b></p></div>`}
+  base={`.caja{font-size:19px}p{margin-top:6px}`}
+  lados={[
+    { titulo: 'color pasa', css: `.caja {
+  color: crimson;
+}`, describe: 'Todos los textos son rojos' },
+    { titulo: 'border se queda', css: `.caja {
+  border: 3px solid crimson;
+}`, describe: 'Solo la caja de fuera tiene borde' },
+  ]}
+/>
+
+## Pruébalo
+
+La regla está siempre en el padre. Cambia la propiedad y mira si llega a los hijos.
+
+<Prueba
+  titulo="En el padre"
+  html={`<div class="padre"><p>Un párrafo</p><p>Otro con <b>negrita</b></p></div>`}
+  base={`.padre{border-radius:12px;font-size:18px}p{margin:8px 0}`}
+  css={`.padre {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'color: crimson;', dice: 'Se hereda: llega hasta la negrita.' },
+    { v: 'text-align: center;', dice: 'Se hereda: los dos párrafos se centran.' },
+    { v: 'font-style: italic;', dice: 'Se hereda, como casi todo lo de la letra.' },
+    { v: 'padding: 24px;', dice: 'No se hereda. Solo la caja de fuera gana espacio.' },
+    { v: 'border: 4px dashed teal;', dice: 'No se hereda: hay un solo borde.' },
+  ]}
+  describe="Una caja con dos párrafos. Unas propiedades llegan a los hijos y otras no"
+/>
+
+## La idea
+
+Cuando **ninguna** regla dice qué vale una propiedad en un elemento, el navegador tiene dos salidas:
+
+- Si la propiedad **se hereda**, toma el valor de su padre.
+- Si no, usa su **valor inicial**.
+
+### Qué se hereda
+
+Casi todo lo del texto: `color`, `font-*`, `line-height`, `letter-spacing`, `text-align`, `white-space`. También `list-style`, `cursor`, `visibility` y las variables.
+
+### Qué no
+
+Lo que tiene que ver con la caja: `margin`, `padding`, `border`, `width`, `background`, `display`, `position`.
+
+Tiene sentido. Si el borde se heredara, cada palabra en negrita tendría el suyo:
+
+<Ficha
+  html="<div class='c'>Pan <p>recién <b>hecho</b></p></div>"
+  base=".c{padding:8px;font-size:17px}p{margin-top:5px}"
+  valores={[
+    { v: 'como es', css: '.c{border:2px solid #c81e3a}' },
+    { v: 'si se heredara', css: '.c,.c p,.c b{border:2px solid #c81e3a}', nota: 'no pasa' },
+  ]}
+/>
+
+### Lo heredado pierde siempre
+
+Un valor que llega del padre no compite. Cualquier regla que apunte al propio elemento le gana, aunque sea `*` y la del padre lleve un id.
+
+Los estilos del navegador también cuentan. Por eso un enlace no toma el color de su padre: el navegador le puso el suyo.
+
+### Escribe menos
+
+Pon lo común arriba y cambia solo las excepciones:
+
+```css
+body {
+  color: #222222;
+  font-family: system-ui;
+  line-height: 1.5;
+}
+```
+
+## El código
+
+En «¿Quién gana?», elige `b` y `color`: dice de quién lo hereda. Después mira `border-top-width`.
+
+<Cuadro
+  titulo="Herencia"
+  html={`<div class="caja">
+  <p>Pan <b>recién hecho</b></p>
+  <a href="#">Ver la carta</a>
+</div>`}
+  css={`.caja {
+  color: crimson;
+  font: 20px system-ui;
+  border: 3px solid teal;
+  padding: 14px;
+}
+p {
+  margin: 0 0 8px;
+}`}
+  rayos={{ elementos: ['b', 'p', 'a', '.caja'], propiedades: ['color', 'border-top-width', 'font-size', 'font-family'] }}
+  alto={130}
+/>
+
+## Predice
+
+<Predice
+  pregunta="`* { color: black }` y `#pie { color: crimson }`. ¿De qué color sale la negrita de dentro del pie?"
+  html={`<p class="pie">Café <b>Luna</b></p>`}
+  base={`.pie{text-align:center;font-size:22px}`}
+  opciones={['.pie{color:#c81e3a}', '.pie{color:#c81e3a}b{color:#000}', '.pie{color:#000}']}
+  describe={['Todo el texto rojo', 'El pie rojo y la negrita negra', 'Todo el texto negro']}
+  correcta={1}
+  explica="El `*` apunta **directamente** a la negrita. El rojo del pie solo le llegaría heredado, y lo heredado pierde contra cualquier regla."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cambias la letra de la caja, y el título sigue con el tamaño de antes.
+
+<Compara
+  html={`<div class="caja"><h4>Carta</h4><p>Pan y café</p></div>`}
+  base={`h4{font-size:26px}`}
+  lados={[
+    { titulo: 'El título no hereda', css: `.caja {
+  font-size: 15px;
+}`, describe: 'El título sigue grande' },
+    { titulo: 'Se lo pides', css: `.caja {
+  font-size: 15px;
+}
+.caja h4 {
+  font-size: inherit;
+}`, describe: 'El título y el párrafo tienen el mismo tamaño' },
+  ]}
+/>
+
+El título ya tenía una regla con su tamaño. Mientras exista, no mira a su padre.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`color` bajó porque ninguna regla decía otra cosa sobre los hijos, y es de las que se heredan. `border` es de la caja, y ahí se queda.
+
+<Resumen>
+
+## En resumen
+
+- Lo del texto se hereda; lo de la caja, no.
+- Se hereda solo si **ninguna** regla apunta al elemento.
+- Un valor heredado pierde contra cualquier regla.
+- `inherit` lo pide a la fuerza.
+
+<Ficha slot="dibujo" html="<div class='c'><p>a <b>b</b></p></div>" base=".c{padding:10px;border-radius:9px;background:#e6eef7;font-size:19px;text-align:center}" valores={[{ v: 'color', css: '.c{color:#e0002b}', nota: 'baja' }, { v: 'border', css: '.c{border:3px solid #e0002b}', nota: 'se queda' }]} />
+
+</Resumen>

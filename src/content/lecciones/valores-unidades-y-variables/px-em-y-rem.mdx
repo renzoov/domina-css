@@ -1,0 +1,175 @@
+---
+minutos: 10
+pregunta: 'Alguien agranda la letra en su navegador para poder leer, y tu página no se entera. ¿Qué unidad usaste?'
+resumen: Diferencias entre px, em y rem en CSS. A qué mira cada unidad, por qué em se acumula y cuál usar para letras, espacios y bordes.
+baseline: rem
+ejercicios:
+  - id: cuanto
+    tipo: opciones
+    enunciado: 'La página está en 16 px. ¿Cuánto mide el relleno del botón?'
+    codigo: |-
+      .boton {
+        font-size: 20px;
+        padding: 2em;
+      }
+    opciones: ['16 px', '32 px', '40 px']
+    correcta: 2
+    bien: '`em` mira la letra del propio elemento: 2 × 20.'
+    mal: '`em` no mira la letra de la página, sino la del elemento.'
+  - id: anidado
+    tipo: opciones
+    enunciado: 'Una lista con `font-size: 0.8em` está dentro de otra igual, en una página de 20 px. ¿Cuánto mide la letra de dentro?'
+    opciones: ['16 px', '12,8 px', '20 px']
+    correcta: 1
+    bien: '20 × 0,8 son 16, y 16 × 0,8 son 12,8. Se acumula.'
+    mal: 'La lista de dentro parte de la letra de la de fuera, que ya era más pequeña.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Usa **una** unidad que mire la letra del botón: relleno de media letra arriba y abajo, y una letra entera a los lados.'
+    html: |-
+      <button class="boton">Ver</button>
+      <button class="boton grande">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { padding: 0; border: 0; border-radius: 8px; background: gold; font: 700 16px system-ui; }
+      .grande { font-size: 30px; }
+    inicio: |-
+      .boton {
+
+      }
+    solucion: |-
+      .boton {
+        padding: 0.5em 1em;
+      }
+    elementos: ['.boton', '.grande']
+    propiedades: [padding-top, padding-left]
+    alto: 100
+    bien: 'Una regla, y el espacio crece con la letra de cada botón.'
+    mal: 'Con `px` o `rem`, los dos botones tendrían el mismo relleno.'
+---
+import Regla from '../../../components/grafico/Regla.astro';
+
+## Míralo
+
+A la izquierda, la página como viene. A la derecha, la misma cuando la persona pide la letra más grande.
+
+<Ficha
+  html="<div class='p'><p class='px'>En px</p><p class='rem'>En rem</p></div>"
+  base="p{padding:5px 0;font-family:system-ui;font-weight:700}.px{font-size:16px;color:#c81e3a}.rem{color:#0f7a6c}"
+  valores={[
+    { v: 'letra normal', css: '.rem{font-size:16px}' },
+    { v: 'letra grande', css: '.rem{font-size:28px}', nota: 'px no se entera' },
+  ]}
+/>
+
+## Pruébalo
+
+Mueve los dos controles. `em` sigue a uno y `rem`, al otro.
+
+<Regla medidas={['100px', '10rem', '10em']} mueve={['raiz', 'letra']} />
+
+## La idea
+
+### `px`: siempre igual
+
+Un píxel de CSS no cambia si cambia la letra. Va bien para lo que no debe crecer con el texto: bordes finos, sombras, esquinas.
+
+### `rem`: la letra de la página
+
+`1rem` es el `font-size` de `<html>`. De entrada son 16 px, pero **la persona puede cambiarlo** en su navegador. Si tus letras van en `rem`, la obedecen.
+
+Por eso, no pongas `html { font-size: 16px }`: borra esa elección.
+
+### `em`: la letra de aquí
+
+`1em` es el `font-size` del **propio elemento**. Va bien para lo que tiene que crecer con su texto: el relleno de un botón o el tamaño de un icono.
+
+En `font-size`, como todavía no hay letra propia, mira la del padre.
+
+### Cuál usar
+
+- **Letra:** `rem`.
+- **Espacios entre bloques:** `rem`.
+- **Relleno de botones e iconos junto a un texto:** `em`.
+- **Bordes y sombras:** `px`.
+
+<Ficha
+  html="<b class='b'>Ver</b>"
+  base=":host{text-align:center}.b{display:inline-block;border-radius:9px;background:#ffd84d;font-family:system-ui}"
+  valores={[
+    { v: 'relleno en px', css: '.b{font-size:34px;padding:6px 10px}', nota: 'se queda corto' },
+    { v: 'relleno en em', css: '.b{font-size:34px;padding:.4em .8em}', nota: 'crece con la letra' },
+  ]}
+/>
+
+### ¿Y el truco del 62,5 %?
+
+Verás hojas que ponen `html { font-size: 62.5% }` para que `1rem` sean 10 px. Funciona, pero obliga a corregir la letra de todo lo demás. No hace falta: 24 px son `1.5rem`, y para lo difícil está `calc(18 / 16 * 1rem)`.
+
+## El código
+
+Cambia el `font-size` de `html` a `24px`. ¿Qué crece y qué no?
+
+<Cuadro
+  titulo="px, em y rem"
+  html={`<h2>Café Luna</h2>
+<p class="fija">Letra en px</p>
+<button class="boton">Reservar</button>`}
+  css={`html {
+  font-size: 16px;
+}
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+.fija {
+  font-size: 16px;
+}
+.boton {
+  padding: 0.6em 1.2em;
+  border: 2px solid teal;
+  font-size: 1.25rem;
+}`}
+  rayos={{ elementos: ['.boton', 'h2', '.fija'], propiedades: ['font-size', 'padding-left', 'border-top-width'] }}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La letra se hace más pequeña en cada nivel de una lista.
+
+<Compara
+  html={`<ul><li>Pan <ul><li>Blanco <ul><li>De molde</li></ul></li></ul></li></ul>`}
+  base={`:host{font-size:22px}ul{padding-left:18px}li{line-height:1.5}`}
+  lados={[
+    { titulo: 'Se acumula', css: `li {
+  font-size: 0.75em;
+}`, describe: 'Cada nivel tiene la letra más pequeña que el anterior' },
+    { titulo: 'Todos iguales', css: `li {
+  font-size: 1rem;
+}`, describe: 'Los tres niveles tienen la misma letra' },
+  ]}
+/>
+
+Cada `li` calcula su `em` sobre la letra de su padre, que ya se había reducido. `rem` mira siempre al mismo sitio.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Al agrandar la letra del navegador cambia el valor de `1rem`. Lo escrito en `px` no depende de él. La diferencia no se nota en tu pantalla, pero sí en la de quien lo necesita.
+
+<Resumen>
+
+## En resumen
+
+- `rem` mira la letra de la página; `em`, la del elemento.
+- `em` se acumula en `font-size`.
+- Letras en `rem`, relleno de botones en `em`, bordes en `px`.
+- No fijes en `px` la letra de `<html>`.
+
+<Ficha slot="dibujo" html="<b>A</b>" base=":host{text-align:center}b{display:inline-block;border-radius:8px;background:#ffd84d;font-size:30px;line-height:1}" valores={[{ v: '1em', css: 'b{padding:.5em}', nota: 'su letra' }, { v: '1rem', css: 'b{padding:8px;background:#6ff5e2}', nota: 'la de la página' }]} />
+
+</Resumen>

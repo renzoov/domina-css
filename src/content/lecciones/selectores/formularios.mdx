@@ -1,0 +1,197 @@
+---
+minutos: 10
+pregunta: 'Abres un formulario vacío y ya está lleno de bordes rojos. Todavía no has escrito nada. ¿Quién te está regañando?'
+resumen: Dar estilo a los campos según su estado con user-valid, user-invalid, checked, disabled y required, sin JavaScript y sin avisar antes de tiempo.
+baseline: user-pseudos
+ejercicios:
+  - id: cuando
+    tipo: opciones
+    enunciado: 'Quieres el borde rojo solo **después** de que la persona escriba mal su correo. ¿Qué usas?'
+    opciones: ['`:invalid`', '`:user-invalid`', '`:required`']
+    correcta: 1
+    bien: 'Espera a que la persona termine con el campo.'
+    mal: 'Uno de los dos se cumple desde que abre la página.'
+  - id: caza-marcadas
+    tipo: caza
+    enunciado: 'Enciende solo las casillas **marcadas**.'
+    html: |-
+      <input type="checkbox" checked>
+      <input type="checkbox">
+      <input type="checkbox" checked>
+      <input type="checkbox">
+    css: |-
+      body { margin: 0; padding: 26px; display: flex; gap: 34px; }
+      input { width: 26px; height: 26px; margin: 0; }
+    solucion: ':checked'
+    alto: 90
+    bien: 'Sigue la casilla aunque la marques después. `[checked]` solo miraría el HTML del principio.'
+    mal: 'Hay una pseudoclase para «marcado», en inglés.'
+  - id: caza-texto
+    tipo: caza
+    enunciado: 'Enciende la **etiqueta** de la opción elegida, no el botón redondo.'
+    html: |-
+      <input type="radio" name="t" id="a">
+      <label for="a">Pequeño</label>
+      <input type="radio" name="t" id="b" checked>
+      <label for="b">Grande</label>
+    css: |-
+      body { margin: 0; padding: 24px 16px; display: flex; align-items: center; gap: 14px; font: 17px system-ui; }
+    solucion: ':checked + label'
+    alto: 90
+    bien: 'Primero el estado del campo, y con `+`, la etiqueta que lo sigue.'
+    mal: 'La etiqueta va justo después del campo marcado. ¿Qué signo mira al siguiente?'
+---
+
+## Míralo
+
+Los dos formularios acaban de abrirse. Nadie ha escrito nada.
+
+<Compara
+  html={`<p><input type="email" required placeholder="Correo"></p><p><input required placeholder="Nombre"></p>`}
+  base={`p{margin-bottom:8px}input{box-sizing:border-box;width:100%;padding:9px;border:3px solid #9fb0c4;border-radius:9px;font:16px system-ui}`}
+  lados={[
+    { titulo: 'Regaña antes de tiempo', css: `input:invalid {
+  border-color: crimson;
+}`, describe: 'Los dos campos vacíos tienen el borde rojo' },
+    { titulo: 'Espera', css: `input:user-invalid {
+  border-color: crimson;
+}`, describe: 'Los dos campos vacíos tienen el borde gris' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el estado que busca la regla.
+
+<Prueba
+  titulo="Estado"
+  html={`<div class="f"><input value="Ana" required><input value="Luna" disabled><label><input type="checkbox" checked> Recordarme</label><label><input type="checkbox"> Avisos</label></div>`}
+  base={`.f{display:grid;gap:10px;font:17px system-ui}input{padding:8px;font:inherit}input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}`}
+  css={`{{v}} {
+  outline: 4px solid gold;
+}`}
+  opciones={[
+    { v: ':required', dice: 'Los campos obligatorios.' },
+    { v: ':disabled', dice: 'Los que están apagados: no se pueden usar.' },
+    { v: ':checked', dice: 'Las casillas marcadas.' },
+    { v: 'input:enabled', dice: 'Los que sí se pueden usar.' },
+  ]}
+  describe="Un formulario con cuatro campos. Se marca el que cumple el estado"
+/>
+
+## La idea
+
+El navegador ya sabe en qué estado está cada campo. CSS solo tiene que preguntar.
+
+### Válido o no
+
+El HTML dice qué se espera: `type="email"`, `required`, `min`, `pattern`. Con eso, el navegador decide si lo escrito sirve.
+
+- **`:valid`** e **`:invalid`**: se cumplen siempre, desde que se abre la página.
+- **`:user-valid`** y **`:user-invalid`**: esperan a que la persona haya usado el campo.
+
+Casi siempre quieres los segundos.
+
+### Marcado, apagado, obligatorio
+
+- **`:checked`**: casillas y botones de opción marcados.
+- **`:disabled`** y **`:enabled`**: apagados o en uso.
+- **`:required`** y **`:optional`**: obligatorios o no.
+- **`:placeholder-shown`**: todavía se ve el texto de ejemplo, así que está vacío.
+- **`:indeterminate`**: una casilla a medias.
+
+### Una casilla que cambia a su vecina
+
+Con `:checked` y `+` puedes dar estilo a la etiqueta de la opción elegida. Así se hacen los selectores de talla o de plan, sin JavaScript:
+
+<Muestra
+  html={`<div class="t"><input type="radio" name="x" id="p"><label for="p">P</label><input type="radio" name="x" id="m" checked><label for="m">M</label><input type="radio" name="x" id="g"><label for="g">G</label></div>`}
+  css={`.t{display:flex;gap:10px}input{position:absolute;opacity:0}label{padding:10px 22px;border:3px solid #9fb0c4;border-radius:12px;font:700 19px system-ui}:checked+label{background:#ffd84d;border-color:#04213f}`}
+  describe="Tres tallas. La elegida, M, está resaltada"
+/>
+
+```css
+input:checked + label {
+  background: gold;
+}
+```
+
+### No avises solo con color
+
+Hay personas que no distinguen el rojo del verde. Acompaña el borde con un texto o un icono.
+
+## El código
+
+Escribe un correo incompleto y sal del campo. Después complétalo.
+
+<Cuadro
+  titulo="Un formulario que espera"
+  html={`<label>Correo
+  <input type="email" required placeholder="tu@correo.es">
+</label>
+<label>
+  <input type="checkbox"> <span>Acepto</span>
+</label>
+<button>Enviar</button>`}
+  css={`input[type="email"] {
+  padding: 8px;
+  border: 3px solid gray;
+}
+input:user-invalid {
+  border-color: crimson;
+}
+input:user-valid {
+  border-color: seagreen;
+}
+:checked + span {
+  background: gold;
+}
+label {
+  display: block;
+  margin-bottom: 12px;
+}
+body {
+  font: 17px system-ui;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres que cambie la etiqueta cuando el campo está marcado, pero la etiqueta va **antes** en el HTML.
+
+<Compara
+  html={`<p><label>Avisos</label> <input type="checkbox" checked></p>`}
+  base={`label{padding:4px 8px;font-size:18px}input{width:20px;height:20px}`}
+  lados={[
+    { titulo: 'No la alcanza', css: `:checked + label {
+  background: gold;
+}`, describe: 'La etiqueta sale sin fondo' },
+    { titulo: 'Con :has()', css: `label:has(+ :checked) {
+  background: gold;
+}`, describe: 'La etiqueta sale con fondo dorado' },
+  ]}
+/>
+
+`+` solo mira hacia delante. Pon la etiqueta después del campo, o usa `:has()`, que puede mirar a lo que viene luego.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Un campo vacío y obligatorio **es** inválido, y `:invalid` lo dice sin rodeos. `:user-invalid` hace la misma pregunta, pero espera a que la persona haya tenido ocasión de contestar.
+
+<Resumen>
+
+## En resumen
+
+- `:user-invalid` avisa después; `:invalid`, desde el principio.
+- `:checked` sigue a la casilla, no al HTML.
+- `:checked + label` cambia la etiqueta de la opción elegida.
+- Color y texto: nunca solo color.
+
+<Ficha slot="dibujo" html="<p><input type='checkbox'></p>" base=":host{text-align:center}input{width:26px;height:26px}" valores={[{ v: ':checked', html: "<input type='checkbox' checked>", css: ':checked{outline:4px solid #ffb300}' }, { v: ':disabled', html: "<input type='checkbox' disabled>", css: ':disabled{outline:4px solid #9fb0c4}' }]} />
+
+</Resumen>

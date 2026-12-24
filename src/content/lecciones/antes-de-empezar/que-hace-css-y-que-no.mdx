@@ -1,0 +1,148 @@
+---
+minutos: 7
+pregunta: 'La misma página puede verse como un documento gris o como un sitio terminado, sin cambiar una palabra. ¿Qué parte de eso es CSS?'
+resumen: Qué hace CSS en una página web, qué le toca a HTML y a JavaScript, y qué cosas CSS no puede hacer por ti.
+ejercicios:
+  - id: quien
+    tipo: opciones
+    enunciado: 'Quieres que el título diga **«Café Sol»** en lugar de «Café Luna». ¿Dónde lo cambias?'
+    opciones: ['En el HTML', 'En el CSS', 'En los dos']
+    correcta: 0
+    bien: 'El texto es contenido, y el contenido vive en el HTML.'
+    mal: 'Pregúntate si cambia lo que la página dice o cómo se ve.'
+  - id: sin-css
+    tipo: opciones
+    enunciado: 'El archivo CSS no llega a cargarse. ¿Qué ve quien visita la página?'
+    opciones: ['Una página en blanco', 'El contenido, con los estilos básicos del navegador', 'Un mensaje de error']
+    correcta: 1
+    bien: 'El contenido sigue ahí. Por eso conviene que el HTML se entienda solo.'
+    mal: 'El HTML no depende del CSS para existir.'
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Cuál de estas cosas **no** puedes hacer solo con CSS?'
+    opciones: ['Poner el menú en una fila', 'Cambiar un color al pasar el ratón', 'Guardar los datos de un formulario']
+    correcta: 2
+    bien: 'CSS decide la apariencia. Guardar datos necesita un programa.'
+    mal: 'Esa sí es apariencia, y CSS se encarga de ella.'
+---
+import Viste from '../../../components/portada/Viste.astro';
+
+## Míralo
+
+Avanza regla por regla. El HTML es siempre el mismo: no cambia ni una palabra.
+
+<Viste quieta />
+
+## Pruébalo
+
+Cambia una sola cosa: el color de fondo del botón. Lo que dice y lo que hace siguen igual.
+
+<Prueba
+  titulo="background del botón"
+  html={`<h1>Café Luna</h1><p>Pan recién hecho.</p><button class="boton">Reservar</button>`}
+  base={`h1{font-size:30px}p{margin:4px 0 14px}.boton{padding:11px 24px;border:0;border-radius:99px;font:700 18px system-ui;color:#04213f}`}
+  css={`.boton {
+  background: {{v}};
+}`}
+  opciones={[
+    { v: 'lightgray', dice: 'Se parece al botón que trae el navegador.' },
+    { v: 'gold', dice: 'Ahora es lo primero que se ve. El HTML no ha cambiado.' },
+    { v: 'none', dice: 'Sin fondo parece un texto cualquiera, aunque sigue siendo un botón.' },
+  ]}
+  describe="Un botón que cambia de color de fondo"
+/>
+
+## La idea
+
+Una página reparte el trabajo entre tres lenguajes:
+
+- **HTML dice qué es cada cosa:** un título, un párrafo, un botón.
+- **CSS dice cómo se ve:** color, letra, tamaño, sitio y movimiento.
+- **JavaScript dice qué pasa** cuando alguien la usa: guardar, calcular, pedir datos.
+
+<Ficha
+  html={`<button class="b">Reservar</button>`}
+  base={`.b{font:16px serif}`}
+  valores={[
+    { v: 'Solo HTML', css: '', nota: 'Es un botón', describe: 'Un botón sin estilos' },
+    { v: 'HTML y CSS', css: '.b{padding:9px 18px;border:0;border-radius:99px;background:#ff9a80;color:#3a0d06;font:700 16px system-ui}', nota: 'Es un botón con estilo', describe: 'El mismo botón, de color coral y redondeado' },
+    { v: 'Y JavaScript', html: '<button class="b">✓ Reservado</button>', css: '.b{padding:9px 18px;border:0;border-radius:99px;background:#6ff5e2;color:#04213f;font:700 16px system-ui}', nota: 'Además, reserva', describe: 'El botón ya pulsado, con el texto Reservado' },
+  ]}
+/>
+
+### Lo que CSS hace mejor de lo que parece
+
+CSS no es solo pintar. También coloca las piezas, las adapta al tamaño de la pantalla, reacciona cuando alguien pasa el ratón o escribe, y anima. Muchas cosas que antes pedían JavaScript hoy se hacen con unas líneas de CSS.
+
+### Lo que CSS no hace
+
+- **No escribe el contenido.** Puede añadir un adorno, pero el texto importante va en el HTML.
+- **No arregla un mal HTML.** Un `<div>` con aspecto de botón no es un botón: no se puede alcanzar con el teclado.
+- **No guarda ni calcula datos.**
+- **No protege nada.** Lo que escondes con CSS sigue en la página, a la vista de quien mire el código.
+
+## El código
+
+Borra todo el CSS y mira qué queda. Después vuelve con «Reiniciar» y cambia lo que quieras.
+
+<Cuadro
+  titulo="Con y sin CSS"
+  html={`<h1>Café Luna</h1>
+<p>Pan recién hecho.</p>
+<button class="boton">Reservar</button>`}
+  css={`body {
+  padding: 16px;
+  background: lightcyan;
+  font-family: system-ui;
+}
+h1 {
+  color: teal;
+}
+.boton {
+  padding: 12px 24px;
+  background: gold;
+  border: 0;
+  border-radius: 99px;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escondes un precio con CSS para que nadie lo vea. A la vista desaparece, pero sigue en el HTML que recibió el navegador.
+
+<Compara
+  html={`<p class="precio">Costo real: 4 €</p><p>Precio: 12 €</p>`}
+  base={`p{font-size:18px;font-weight:600}`}
+  lados={[
+    { titulo: 'Escondido no es secreto', css: `.precio {
+  display: none;
+}`, describe: 'Solo se ve el precio de 12 euros' },
+    { titulo: 'Lo que hay en la página', css: `.precio {
+  display: block;
+}`, describe: 'Se ven el costo real y el precio' },
+  ]}
+/>
+
+Cualquiera puede abrir el código y leerlo. Lo que nadie debe ver no se manda a la página.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La página del principio nunca cambió de contenido. Siete reglas de CSS decidieron el color, la letra, los espacios y el sitio de cada cosa. Esa separación permite rediseñar un sitio entero sin tocar sus textos.
+
+<Resumen>
+
+## En resumen
+
+- HTML dice **qué es**; CSS, **cómo se ve**; JavaScript, **qué hace**.
+- Sin CSS, el contenido sigue ahí.
+- CSS no arregla un HTML mal elegido.
+- Esconder con CSS no protege nada.
+
+<Ficha slot="dibujo" html="<b class='x'>Hola</b>" base=".x{font-size:20px}" valores={[{ v: 'Sin CSS', css: '.x{font-family:serif;font-weight:400}' }, { v: 'Con CSS', css: '.x{display:inline-block;padding:6px 16px;border-radius:99px;background:#ffdc5a}' }]} />
+
+</Resumen>

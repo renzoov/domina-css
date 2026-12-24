@@ -1,0 +1,223 @@
+---
+minutos: 9
+pregunta: 'Un título relleno con un degradado, como si fuera una ventana. ¿Es una imagen o es CSS?'
+resumen: Usa varios fondos a la vez en CSS, recórtalos al texto con background-clip y crea marcos con border-image y degradados.
+baseline: background-clip
+ejercicios:
+  - id: orden
+    tipo: opciones
+    enunciado: '¿Cuál queda **encima**?'
+    codigo: |-
+      .caja {
+        background: url("sol.svg"), url("cielo.jpg");
+      }
+    opciones: ['`cielo.jpg`', '`sol.svg`', 'Se mezclan']
+    correcta: 1
+    bien: 'El primero de la lista es el de arriba.'
+    mal: 'Al revés que en la cascada: aquí la lista empieza por arriba.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El título ya tiene un degradado de fondo. Recórtalo **al texto** y haz la letra `transparent`.'
+    html: |-
+      <h2 class="titulo">Luna</h2>
+    base: |-
+      body { margin: 0; padding: 10px 16px; }
+      .titulo { margin: 0; font: 800 64px system-ui; }
+    inicio: |-
+      .titulo {
+        background: linear-gradient(90deg, tomato, indigo);
+      }
+    solucion: |-
+      .titulo {
+        background: linear-gradient(90deg, tomato, indigo);
+        background-clip: text;
+        color: transparent;
+      }
+    elementos: ['.titulo']
+    propiedades: [background-clip, color]
+    alto: 110
+    bien: 'El fondo se ve solo donde hay letras.'
+    mal: 'Recorta el fondo con `background-clip` y quita el color de la letra.'
+  - id: origen
+    tipo: opciones
+    enunciado: 'Una caja con borde de puntos: el color de fondo asoma entre los puntos. ¿Cómo lo evitas?'
+    opciones: ['`background-clip: padding-box`', '`background-size: contain`', '`border-image: none`']
+    correcta: 0
+    bien: 'El fondo se corta donde termina el relleno, antes del borde.'
+    mal: 'Hay que decirle al fondo dónde debe terminar.'
+---
+
+## Míralo
+
+Es texto de verdad: se puede seleccionar, copiar y traducir.
+
+<Muestra
+  html={`<h3>Café Luna</h3>`}
+  css={`h3{background:radial-gradient(circle at 20% 30%,#ffd84d 0 12%,transparent 13%),linear-gradient(100deg,#ff5a36,#b0329a 55%,#2f4fd0);background-clip:text;color:transparent;font:800 clamp(44px,11vw,84px)/1.15 system-ui;text-align:center}`}
+  describe="El título Café Luna relleno con un degradado de naranja a azul y un círculo amarillo"
+/>
+
+```css
+h1 {
+  background: linear-gradient(100deg, tomato, indigo);
+  background-clip: text;
+  color: transparent;
+}
+```
+
+## Pruébalo
+
+El mismo fondo, cortado en cuatro sitios. El borde es de puntos para que se note.
+
+<Prueba
+  titulo="background-clip"
+  html={`<p class="caja">Luna</p>`}
+  base={`.caja{padding:18px;border:14px dotted #04213f;color:rgb(4 33 63/35%);font:800 64px/1 system-ui;text-align:center}`}
+  css={`.caja {
+  background: linear-gradient(gold, tomato);
+  background-clip: {{v}};
+}`}
+  opciones={[
+    { v: 'border-box', dice: 'Llega hasta debajo del borde. Es lo normal.' },
+    { v: 'padding-box', dice: 'Termina donde empieza el borde.' },
+    { v: 'content-box', dice: 'Solo debajo del contenido.' },
+    { v: 'text', dice: 'Solo debajo de las letras. Se ve porque son medio transparentes.' },
+  ]}
+  describe="Una caja con borde de puntos cuyo fondo se recorta en distintos sitios"
+/>
+
+## La idea
+
+### Varios fondos
+
+Se separan con comas. El **primero** queda encima, y el color, si lo hay, va en el último:
+
+```css
+.portada {
+  background:
+    linear-gradient(transparent, rgb(0 0 0 / 70%)),
+    url("mar.jpg") center / cover,
+    navy;
+}
+```
+
+Ese primer degradado es el truco de siempre para que un texto se lea sobre una foto:
+
+<Ficha
+  html="<b>Montaña</b>"
+  base="b{display:grid;align-items:end;height:120px;padding:10px;box-sizing:border-box;border-radius:9px;color:#fff;font:700 20px system-ui}"
+  valores={[
+    { v: 'solo la foto', css: `b{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect width='300' height='150' fill='%23bfe6ff'/%3E%3Ccircle cx='70' cy='45' r='24' fill='%23ffd84d'/%3E%3Cpath d='M0 150 90 60 160 150z' fill='%233d74d6'/%3E%3Cpath d='M100 150 210 30 300 150z' fill='%230f8f7e'/%3E%3C/svg%3E") center/cover}` },
+    { v: 'con una sombra encima', css: `b{background:linear-gradient(transparent 30%,rgb(0 0 0/80%)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect width='300' height='150' fill='%23bfe6ff'/%3E%3Ccircle cx='70' cy='45' r='24' fill='%23ffd84d'/%3E%3Cpath d='M0 150 90 60 160 150z' fill='%233d74d6'/%3E%3Cpath d='M100 150 210 30 300 150z' fill='%230f8f7e'/%3E%3C/svg%3E") center/cover}` },
+  ]}
+/>
+
+### Dónde se corta y dónde empieza
+
+- `background-clip`: hasta dónde **se pinta**.
+- `background-origin`: desde dónde **se mide** la posición.
+
+### Un borde con degradado
+
+Con dos fondos y un borde transparente. El primero tapa el centro y el segundo asoma por el borde:
+
+```css
+.caja {
+  border: 6px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(90deg, tomato, indigo) border-box;
+}
+```
+
+### `border-image`
+
+Usa una imagen como borde. Es más corto, pero **no respeta** las esquinas redondas:
+
+```css
+.caja {
+  border: 6px solid;
+  border-image: linear-gradient(90deg, tomato, indigo) 1;
+}
+```
+
+<Ficha
+  html="<p>Luna</p>"
+  base="p{padding:18px 6px;border-radius:16px;font:700 19px system-ui;text-align:center}"
+  valores={[
+    { v: 'dos fondos', css: 'p{border:6px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,tomato,indigo) border-box}', nota: 'esquinas redondas' },
+    { v: 'border-image', css: 'p{border:6px solid;border-image:linear-gradient(90deg,tomato,indigo) 1}', nota: 'esquinas rectas' },
+  ]}
+/>
+
+## El código
+
+Cambia los colores del degradado. Después quita `background-clip` para ver qué había detrás.
+
+<Cuadro
+  titulo="Texto con fondo"
+  html={`<h1 class="titulo">Café Luna</h1>
+<p class="marco">Abierto hoy</p>`}
+  css={`.titulo {
+  margin: 0 0 16px;
+  font: 800 56px system-ui;
+  background: linear-gradient(90deg, tomato, indigo);
+  background-clip: text;
+  color: transparent;
+}
+.marco {
+  padding: 14px;
+  border: 5px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(90deg, tomato, indigo) border-box;
+  font: 700 20px system-ui;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes el atajo después del recorte y el texto desaparece bajo un bloque de color.
+
+<Compara
+  html={`<h3 class="x">Luna</h3>`}
+  base={`.x{font:800 56px/1.2 system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'El atajo lo borra', css: `.x {
+  color: transparent;
+  background-clip: text;
+  background: linear-gradient(gold, tomato);
+}`, describe: 'Un bloque de color y ninguna letra' },
+    { titulo: 'El recorte, al final', css: `.x {
+  color: transparent;
+  background: linear-gradient(gold, tomato);
+  background-clip: text;
+}`, describe: 'La palabra Luna rellena con el degradado' },
+  ]}
+/>
+
+`background` devuelve a su valor inicial **todo** lo que no menciona, también `background-clip`. El atajo, primero; los detalles, después.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El título es CSS. El fondo siempre estuvo detrás de las letras, en toda la caja. `background-clip: text` lo recorta con su forma y `color: transparent` abre la ventana.
+
+<Resumen>
+
+## En resumen
+
+- Varios fondos, con comas; el primero, encima.
+- `background-clip`: dónde termina el fondo. `text` lo recorta a las letras.
+- Borde con degradado: dos fondos y un borde transparente.
+- El atajo `background` va siempre primero.
+
+<Ficha slot="dibujo" ancha html="<b>Aa</b>" base="b{display:block;background:linear-gradient(90deg,#ff5a36,#2f4fd0);font:800 60px/1.1 system-ui;text-align:center}" valores={[{ v: 'background-clip: text', css: 'b{background-clip:text;color:transparent}' }]} />
+
+</Resumen>

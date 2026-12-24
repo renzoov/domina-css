@@ -1,0 +1,186 @@
+---
+minutos: 8
+pregunta: 'Un cielo con cincuenta estrellas, cada una en su sitio y de su tamaño. ¿Las colocas a mano?'
+resumen: La función random() de CSS. Da a cada elemento un valor al azar entre dos límites, con pasos y con valores compartidos, sin JavaScript.
+baseline: random-function
+ejercicios:
+  - id: limites
+    tipo: opciones
+    enunciado: '¿Qué puede salir de `random(10px, 40px, 10px)`?'
+    opciones: ['Cualquier valor entre 10 y 40', '10, 20, 30 o 40', 'Solo 10 o 40']
+    correcta: 1
+    bien: 'El tercer valor es el paso.'
+    mal: '¿Qué hace el tercer número?'
+  - id: comparte
+    tipo: opciones
+    enunciado: 'Diez cajas llevan `rotate: random(--giro, -9deg, 9deg)`. ¿Cómo salen?'
+    opciones: ['Cada una con un giro distinto', 'Todas con el mismo giro', 'Sin girar']
+    correcta: 1
+    bien: 'Quien usa el mismo nombre comparte el mismo azar.'
+    mal: '¿Para qué sirve ponerle un nombre?'
+  - id: cuando
+    tipo: opciones
+    enunciado: '¿Para qué **no** conviene usar `random()`?'
+    opciones: ['Para el tamaño de unas burbujas de adorno', 'Para girar un poco unas fotos', 'Para el orden de los pasos de una receta']
+    correcta: 2
+    bien: 'El azar es para adornar. Lo que significa algo no puede cambiar en cada visita.'
+    mal: 'Esa es pura decoración, y ahí el azar va muy bien.'
+---
+
+## Míralo
+
+Todas las estrellas comparten **una sola regla**. Recarga la página: cambian de sitio.
+
+<Muestra
+  html={`<div class="c">${'<i></i>'.repeat(40)}</div>`}
+  css={`:host{padding:0}.c{position:relative;height:190px;background:linear-gradient(#0b1f4a,#2b2f7a)}i{position:absolute;border-radius:50%;background:#fff}${Array.from({ length: 40 }, (_, k) => `i:nth-child(${k + 1}){left:${(k * 37 + 11) % 97}%;top:${(k * 53 + 7) % 93}%;width:${2 + (k * 7) % 6}px;height:${2 + (k * 7) % 6}px}`).join('')}i{left:random(0%,97%)!important;top:random(0%,94%)!important}`}
+  describe="Un cielo nocturno con cuarenta estrellas repartidas al azar"
+/>
+
+<Soporte si="width: random(1px, 2px)">
+  <p>Las estrellas de arriba, colocadas a mano en sitios fijos. Con `random()` cambiarían en cada visita.</p>
+</Soporte>
+
+```css
+.estrella {
+  position: absolute;
+  left: random(0%, 97%);
+  top: random(0%, 94%);
+}
+```
+
+## Pruébalo
+
+Cinco fotos con distinta cantidad de azar en el giro.
+
+<Prueba
+  titulo="rotate"
+  html={`<div class="f"><i></i><i></i><i></i><i></i><i></i></div>`}
+  base={`.f{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:16px 6px}i{height:64px;border:5px solid #fff;border-radius:5px;background:#ff9a80;box-shadow:0 2px 7px #04213f66}i:nth-child(even){background:#6fc3ff}`}
+  css={`i {
+  rotate: {{v}};
+}`}
+  opciones={[
+    { v: '0deg', dice: 'Sin azar: ordenadas y un poco sosas.' },
+    { v: 'random(-4deg, 4deg)', dice: 'Cada una elige su giro, y ninguna se pasa.' },
+    { v: 'random(-25deg, 25deg)', dice: 'Los mismos elementos, con más desorden.' },
+    { v: 'random(--todas, -25deg, 25deg)', dice: 'Con un nombre, todas comparten el mismo valor.' },
+  ]}
+  describe="Cinco fotos giradas"
+/>
+
+<Soporte si="width: random(1px, 2px)">
+  <Muestra html={`<div class="f"><i></i><i></i><i></i><i></i><i></i></div>`} css={`.f{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:16px 6px}i{height:64px;border:5px solid #fff;border-radius:5px;background:#ff9a80;box-shadow:0 2px 7px #04213f66}i:nth-child(1){rotate:-3deg}i:nth-child(2){rotate:2deg}i:nth-child(3){rotate:4deg}i:nth-child(4){rotate:-1deg}i:nth-child(5){rotate:3deg}`} describe="Cinco fotos, cada una con un giro distinto" />
+</Soporte>
+
+## La idea
+
+`random(mínimo, máximo)` elige un valor entre los dos. Los límites pueden ser medidas, ángulos, tiempos o números, pero del mismo tipo.
+
+### Con pasos
+
+Un tercer valor limita las opciones:
+
+```css
+.ficha {
+  width: random(100px, 200px, 25px);
+  /* 100, 125, 150, 175 o 200 */
+}
+```
+
+### Quién comparte el azar
+
+- **Sin nombre:** cada elemento y cada propiedad sacan su propio número.
+- **Con nombre:** `random(--n, 1px, 9px)`. Todo el que use ese nombre, con los mismos límites, recibe el mismo.
+
+Eso resuelve un problema típico: un círculo necesita **el mismo** número en el ancho y en el alto. Pero con un nombre compartido, todos los círculos saldrían iguales. Lo más sencillo es sacar un solo número y dejar que la otra medida lo siga:
+
+```css
+.burbuja {
+  width: random(10px, 60px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+```
+
+### Cuándo cambia
+
+El valor se elige al cargar la página y se queda quieto. No cambia solo mientras miras; al recargar, sale otro.
+
+### Úsalo para adornar
+
+Llegó a todos los navegadores en diciembre de 2026. En uno anterior se descarta la línea, así que escribe antes un valor fijo. Y nunca dejes al azar algo que alguien tenga que leer o encontrar.
+
+## El código
+
+Cambia los límites. Con cada tecla que escribas puede salir otro azar.
+
+<Cuadro
+  titulo="Al azar"
+  html={`<div class="mar">
+  <i></i><i></i><i></i><i></i>
+  <i></i><i></i><i></i><i></i>
+</div>`}
+  css={`i {
+  width: 40px;
+  width: random(14px, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  opacity: 0.8;
+}
+.mar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: steelblue;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres círculos al azar y salen huevos.
+
+<Compara
+  html={`<div class="f"><i></i><i></i><i></i></div>`}
+  base={`.f{display:flex;gap:10px;align-items:center;height:100px}i{border-radius:50%;background:#6fc3ff}i:nth-child(1){--a:30px;--b:70px}i:nth-child(2){--a:64px;--b:34px}i:nth-child(3){--a:44px;--b:58px}`}
+  lados={[
+    { titulo: 'Dos números', css: `/* width: random(20px, 80px) */
+/* height: random(20px, 80px) */
+i {
+  width: var(--a);
+  height: var(--b);
+}`, describe: 'Tres óvalos' },
+    { titulo: 'Uno solo', css: `/* width: random(20px, 80px) */
+i {
+  width: var(--a);
+  aspect-ratio: 1;
+}`, describe: 'Tres círculos de distinto tamaño' },
+  ]}
+/>
+
+Cada `random()` sin nombre es una tirada nueva. Aquí los valores están fijados para que veas siempre el mismo caso.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Cuarenta estrellas y una regla. El navegador lee la misma línea en cada elemento, y en cada uno tira los dados otra vez.
+
+<Resumen>
+
+## En resumen
+
+- `random(mín, máx)`: uno distinto por elemento.
+- Un tercer valor pone los pasos.
+- Con nombre, todos comparten el número.
+- Solo para adornar, y con un valor fijo delante.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;gap:7px;justify-content:center;padding:8px 0}i{width:22px;height:30px;border-radius:4px;background:#ff7f66}" valores={[{ v: 'sin nombre', css: 'i:nth-child(1){rotate:-14deg}i:nth-child(2){rotate:9deg}i:nth-child(3){rotate:20deg}' }, { v: 'con nombre', css: 'i{rotate:12deg}' }]} />
+
+</Resumen>

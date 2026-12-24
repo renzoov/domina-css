@@ -1,0 +1,41 @@
+---
+// Anatomía de una línea: se mide la letra de verdad y se dibujan sus alturas encima.
+const RAYAS = [['asc', 'ascendente'], ['may', 'mayúscula'], ['equis', 'altura de la x'], ['base', 'línea base'], ['des', 'descendente']];
+---
+<div class="panel" data-linea>
+  <div class="ln-v" role="img" aria-label="La palabra Hoy con sus líneas: ascendente, altura de la mayúscula, altura de la x, línea base y descendente, dentro de la franja del interlineado">
+    <div class="ln-c"><span class="ln-t">Hoy</span><i class="ln-b"></i>{RAYAS.map(([k, t]) => <u data-r={k}><small>{t}</small></u>)}</div>
+  </div>
+  <div class="ln-m">
+    <label><span>font-size<output></output></span><input type="range" min="50" max="90" value="80" data-m="letra" /></label>
+    <label><span>line-height<output></output></span><input type="range" min="0.6" max="2.4" step="0.1" value="1.6" data-m="alto" /></label>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .ln-v{min-height:270px;display:grid;align-items:center;padding:20px 16px;overflow:hidden}
+  .ln-c{position:relative;background:color-mix(in oklab,var(--a2) 24%,transparent);outline:2px dashed var(--a2);white-space:nowrap;font-family:var(--fh);color:#fff}
+  .ln-t{padding-left:8px}.ln-b{display:inline-block;width:0;height:0}
+  u{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--a3);text-decoration:none}u[data-r=base]{border-color:var(--a1);border-width:3px}
+  small{position:absolute;right:4px;bottom:1px;font:700 .8rem/1.1 var(--fh);color:var(--a3)}u[data-r=base] small{color:var(--a1)}
+  .ln-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:16px;border-top:2px solid var(--borde)}.ln-m label{display:grid;gap:8px}.ln-m span{display:flex;justify-content:space-between;font:700 .95rem var(--fm)}.ln-m input{width:100%}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  const lapiz = document.createElement('canvas').getContext('2d')!;
+  todos('[data-linea]').forEach((c) => {
+    const caja = uno('.ln-c', c), rs = todos<HTMLInputElement>('input', c);
+    const pinta = () => {
+      const [letra, alto] = rs.map((r) => +r.value), dec = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+      Object.assign(caja.style, { fontSize: `${letra}px`, lineHeight: String(alto) });
+      rs[0].parentElement!.querySelector('output')!.textContent = `${letra}px`; rs[1].parentElement!.querySelector('output')!.textContent = dec(alto).replace(',', '.');
+      lapiz.font = `${letra}px ${getComputedStyle(caja).fontFamily}`;
+      const base = uno('.ln-b', c).getBoundingClientRect().bottom - caja.getBoundingClientRect().top, t = lapiz.measureText('x'), sube = (s: string) => lapiz.measureText(s).actualBoundingBoxAscent;
+      const y: Record<string, number> = { asc: base - t.fontBoundingBoxAscent, may: base - sube('H'), equis: base - sube('x'), base, des: base + t.fontBoundingBoxDescent };
+      todos('u', c).forEach((u) => { u.style.top = `${y[u.dataset.r!]}px`; });
+      const pide = t.fontBoundingBoxAscent + t.fontBoundingBoxDescent, hay = letra * alto;
+      uno('[data-dice]', c).innerHTML = `La franja amarilla es el interlineado: ${letra} × ${dec(alto)} = <b>${dec(hay)} px</b>. La fuente pide ${dec(pide)} px. ${hay >= pide ? `Lo que sobra, ${dec(hay - pide)} px, se reparte por igual arriba y abajo.` : 'No alcanza: las letras se salen de su franja y pisarían a la línea vecina.'}`;
+    };
+    c.addEventListener('input', pinta); pinta(); document.fonts.ready.then(pinta);
+  });
+</script>

@@ -1,0 +1,195 @@
+---
+minutos: 9
+pregunta: 'Tienes un archivo HTML y otro CSS en la misma carpeta, pero la página sigue gris. ¿Qué falta entre los dos?'
+resumen: Crea tu primera hoja de estilos paso a paso, únela al HTML con link y descubre los fallos típicos cuando los estilos no aparecen.
+ejercicios:
+  - id: une
+    tipo: opciones
+    enunciado: '¿Qué línea une `estilos.css` con la página?'
+    opciones: ['`<link rel="stylesheet" href="estilos.css">`', '`<style href="estilos.css">`', '`<a href="estilos.css">`']
+    correcta: 0
+    bien: '`rel` dice qué es y `href`, dónde está.'
+    mal: 'Busca la etiqueta pensada para unir la página con otro archivo.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Escribe tu primera hoja: título de color `teal`, y párrafo con fondo `gold` y 12 px de relleno.'
+    html: |-
+      <h1>Café Luna</h1>
+      <p>Abrimos a las 8</p>
+    base: |-
+      body { margin: 0; padding: 14px; font: 17px system-ui; }
+      h1 { margin: 0 0 10px; font-size: 28px; }
+      p { margin: 0; }
+    inicio: |-
+      h1 {
+
+      }
+
+      p {
+
+      }
+    solucion: |-
+      h1 {
+        color: teal;
+      }
+
+      p {
+        background-color: gold;
+        padding: 12px;
+      }
+    elementos: ['h1', 'p']
+    propiedades: [color, background-color, padding-top, padding-left]
+    alto: 130
+    bien: 'Dos reglas y tres declaraciones. Con esa misma forma se escribe todo lo demás.'
+    mal: 'Cada línea lleva propiedad, dos puntos, valor y punto y coma.'
+  - id: ruta
+    tipo: opciones
+    enunciado: 'La hoja está en `css/estilos.css`, y la página, en la carpeta de fuera. ¿Qué va en `href`?'
+    opciones: ['`estilos.css`', '`css/estilos.css`', '`C:\css\estilos.css`']
+    correcta: 1
+    bien: 'La ruta se escribe desde donde está la página.'
+    mal: 'Piensa en el camino que hay que recorrer desde el HTML hasta la hoja.'
+---
+
+## Míralo
+
+Los dos archivos existen, y los dos están bien escritos. Solo cambia una línea del HTML.
+
+<Compara
+  html={`<h1>Café Luna</h1><p>Abrimos a las 8</p>`}
+  base={`h1{font-size:26px}`}
+  lados={[
+    { titulo: 'Sin la línea', css: `/* la hoja existe, */
+/* pero nadie la llama */`, describe: 'Página sin estilos' },
+    { titulo: 'Con la línea', css: `h1 { color: teal; }
+p { background: gold; }`, describe: 'Título verde azulado y párrafo con fondo dorado' },
+  ]}
+/>
+
+```html
+<link rel="stylesheet" href="estilos.css">
+```
+
+## Pruébalo
+
+Tu primera regla. Cambia solo el valor de `color`.
+
+<Prueba
+  titulo="color del título"
+  html={`<h1>Café Luna</h1><p>Abrimos a las 8</p>`}
+  base={`h1{font-size:34px}`}
+  css={`h1 {
+  color: {{v}};
+}`}
+  opciones={[
+    { v: 'black', dice: 'El color de siempre.' },
+    { v: 'teal', dice: 'Un nombre de color, en inglés. Hay casi 150.' },
+    { v: 'tomato', dice: 'Otro nombre. El párrafo no cambia, porque la regla solo busca `h1`.' },
+  ]}
+  describe="Un título que cambia de color"
+/>
+
+## La idea
+
+Hazlo ahora en tu computadora. Solo necesitas un editor de texto y un navegador.
+
+### 1. Crea una carpeta con dos archivos
+
+```html
+<!-- index.html -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <title>Café Luna</title>
+    <link rel="stylesheet" href="estilos.css">
+  </head>
+  <body>
+    <h1>Café Luna</h1>
+    <p>Abrimos a las 8</p>
+  </body>
+</html>
+```
+
+```css
+/* estilos.css */
+h1 {
+  color: teal;
+}
+```
+
+### 2. Abre `index.html` en el navegador
+
+Basta con hacer doble clic. El título tiene que salir de color.
+
+### 3. Cambia, guarda y recarga
+
+Ese es el ritmo de trabajo: escribes, guardas el archivo y recargas la página. Si algo no cambia, casi siempre faltó guardar.
+
+### Qué hace esa línea
+
+`<link>` va dentro de `<head>`. `rel="stylesheet"` avisa de que es una hoja de estilos y `href` dice dónde está. El navegador la descarga y espera a tenerla antes de dibujar, así no se ve la página gris por un momento.
+
+Una misma hoja puede servir a cien páginas. Cambias un color en un sitio y cambia en todas.
+
+### Los comentarios
+
+Lo que va entre `/*` y `*/` no lo lee el navegador. Sirve para dejar notas a quien venga después, que muchas veces serás tú.
+
+## El código
+
+Aquí la hoja ya está unida. Cambia los valores y añade una regla para `p`.
+
+<Cuadro
+  titulo="Tu primera hoja"
+  html={`<h1>Café Luna</h1>
+<p>Abrimos a las 8</p>`}
+  css={`/* Mi primera hoja */
+h1 {
+  color: teal;
+  font-family: system-ui;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La página no cambia por más que toques el CSS. Revisa en este orden:
+
+1. **¿Guardaste** los dos archivos?
+2. **¿La ruta es correcta?** `Estilos.css` y `estilos.css` son nombres distintos en muchos servidores.
+3. **¿Escribiste `rel="stylesheet"`?** Sin eso, el navegador no la usa.
+4. **¿Es la versión nueva?** Recarga con Ctrl + F5, o Cmd + Shift + R en Mac, para no usar la copia guardada.
+
+<Compara
+  html={`<h1>Café Luna</h1>`}
+  base={`h1{font-size:26px}`}
+  lados={[
+    { titulo: 'href="estilo.css"', css: `/* El archivo se llama */
+/* estilos.css: no llega */`, describe: 'Título sin color' },
+    { titulo: 'href="estilos.css"', css: `h1 {
+  color: teal;
+}`, describe: 'Título verde azulado' },
+  ]}
+/>
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La página gris del principio tenía su hoja al lado, pero nadie la llamaba. El navegador no busca archivos CSS por su cuenta: solo carga los que el HTML le pide.
+
+<Resumen>
+
+## En resumen
+
+- El HTML llama a la hoja con `<link>` dentro de `<head>`.
+- `rel` dice qué es y `href`, dónde está.
+- Escribe, guarda y recarga.
+- Una hoja sirve para muchas páginas.
+
+<Ficha slot="dibujo" ancha html="<h3>Café Luna</h3>" base="h3{font-size:24px}" valores={[{ v: 'sin link', css: '' }, { v: 'con link', css: 'h3{color:teal}' }]} />
+
+</Resumen>

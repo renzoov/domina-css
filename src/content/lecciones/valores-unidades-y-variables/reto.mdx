@@ -1,0 +1,136 @@
+---
+minutos: 14
+pregunta: 'Una ficha de restaurante que se adapta a todo y cambia de tema con una sola línea. ¿La armas?'
+resumen: Reto de valores y unidades de CSS. Calcula medidas, elige unidades, usa clamp y variables, y termina una ficha con dos temas.
+ejercicios:
+  - id: em
+    tipo: opciones
+    enunciado: 'La página está en 16 px. ¿Cuánto mide el margen?'
+    codigo: |-
+      .titulo {
+        font-size: 2rem;
+        margin-bottom: 0.5em;
+      }
+    opciones: ['8 px', '16 px', '32 px']
+    correcta: 1
+    bien: 'La letra mide 32, y medio `em` de esa letra son 16.'
+    mal: 'Primero calcula la letra del título. `em` mira esa, no la de la página.'
+  - id: clamp
+    tipo: opciones
+    enunciado: 'El padre mide 1000 px. ¿Cuánto mide la caja?'
+    codigo: |-
+      .caja {
+        width: clamp(200px, 50%, 400px);
+      }
+    opciones: ['200 px', '500 px', '400 px']
+    correcta: 2
+    bien: 'El 50 % serían 500, pero el tope son 400.'
+    mal: 'Calcula el valor del medio y mira si cabe entre los otros dos.'
+  - id: calcula
+    tipo: iguala
+    enunciado: 'Tres columnas iguales con 12 px entre ellas. Calcula el ancho con `calc()`.'
+    html: |-
+      <div class="fila">
+        <div class="col">1</div>
+        <div class="col">2</div>
+        <div class="col">3</div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .fila { display: flex; gap: 12px; }
+      .col { flex: none; padding: 12px 0; background: gold; text-align: center; }
+    inicio: |-
+      .col {
+        width: 33%;
+      }
+    solucion: |-
+      .col {
+        width: calc((100% - 2 * 12px) / 3);
+      }
+    elementos: ['.col:nth-child(1)', '.col:nth-child(2)', '.col:nth-child(3)']
+    alto: 80
+    bien: 'Dos huecos entre tres columnas: se restan y se reparte lo que queda.'
+    mal: 'Entre tres columnas hay dos huecos. Réstalos antes de dividir.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El botón debería ser `teal` con relleno proporcional a su letra. Hay **dos** fallos.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { padding: 0; border: 0; border-radius: 8px; color: white; background: gray; font: 700 24px system-ui; }
+    inicio: |-
+      .boton {
+        --Fondo: teal;
+        background: var(--fondo);
+        padding: calc(0.5em+4px) 1em;
+      }
+    solucion: |-
+      .boton {
+        --fondo: teal;
+        background: var(--fondo);
+        padding: calc(0.5em + 4px) 1em;
+      }
+    elementos: ['.boton']
+    propiedades: [background-color, padding-top, padding-left]
+    alto: 90
+    bien: 'Las variables distinguen mayúsculas, y el `+` necesita sus espacios.'
+    mal: 'Mira cómo se escribe el nombre de la variable y qué rodea al signo `+`.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La ficha: ancho `min(100%, 240px)`, relleno de `1.25rem`, fondo `var(--fondo)` y letra `var(--texto)`. De entrada, `--fondo` es `lightblue` y `--texto`, `navy`. En `.noche`, `midnightblue` y `white`.'
+    html: |-
+      <div class="ficha"><h3>Mesa 4</h3><p>Dos personas</p></div>
+      <div class="ficha noche"><h3>Mesa 9</h3><p>Cuatro personas</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      .ficha { box-sizing: border-box; margin-bottom: 10px; border-radius: 12px; }
+      h3, p { margin: 0; }
+    inicio: |-
+      .ficha {
+
+      }
+
+      .noche {
+
+      }
+    solucion: |-
+      .ficha {
+        --fondo: lightblue;
+        --texto: navy;
+        width: min(100%, 240px);
+        padding: 1.25rem;
+        background: var(--fondo);
+        color: var(--texto);
+      }
+
+      .noche {
+        --fondo: midnightblue;
+        --texto: white;
+      }
+    elementos: ['.ficha:nth-child(1)', '.ficha:nth-child(2)', '.noche h3']
+    propiedades: [background-color, color, padding-left]
+    alto: 220
+    bien: 'El segundo tema son dos líneas: solo cambian los datos.'
+    mal: 'Define las dos variables en `.ficha`, úsalas ahí mismo y cámbialas en `.noche`.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué unidad obedece a quien agranda la letra del navegador?', opciones: ['`px`', '`rem`', '`vw`'], correcta: 1, repasa: 'valores-unidades-y-variables/px-em-y-rem' },
+  { t: '¿Qué mira `padding-top: 10%`?', opciones: ['El alto del padre', 'El ancho del padre', 'La pantalla'], correcta: 1, repasa: 'valores-unidades-y-variables/porcentajes' },
+  { t: 'Para una portada en el teléfono, ¿qué alto no falla?', opciones: ['`100svh`', '`100vh`', '`100lvh`'], correcta: 0, repasa: 'valores-unidades-y-variables/pantalla' },
+  { t: '¿Cómo se lee la variable `--color`?', opciones: ['`$color`', '`var(--color)`', '`--color()`'], correcta: 1, repasa: 'valores-unidades-y-variables/variables' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una ficha con tema de día y de noche.
+
+## Lo que viene
+
+Ya sabes decir cuánto. En la sección 5 verás dónde se aplica esa medida: la caja.

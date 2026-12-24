@@ -1,0 +1,133 @@
+---
+minutos: 12
+pregunta: 'Una hoja con fallos, un menú con puntos y un cartel por vestir. ¿Lo dejas como el modelo?'
+resumen: Pon a prueba lo básico de CSS. Une la hoja, arregla errores callados y viste un cartel desde cero.
+ejercicios:
+  - id: une
+    tipo: opciones
+    enunciado: 'La página no toma los estilos. ¿Qué le falta a esta línea? `<link href="estilos.css">`'
+    opciones: ['`rel="stylesheet"`', '`type="css"`', 'Una etiqueta `</link>`']
+    correcta: 0
+    bien: 'Sin `rel`, el navegador no sabe para qué quiere ese archivo.'
+    mal: 'Falta decir qué relación tiene ese archivo con la página.'
+  - id: quien
+    tipo: cascada
+    enunciado: 'El fondo está pedido en dos sitios. ¿Quién decide?'
+    html: |-
+      <p class="cartel" style="background-color: gold">Abierto</p>
+    css: |-
+      p.cartel { background-color: teal; }
+    elemento: .cartel
+    propiedad: background-color
+    reglas: ['p.cartel { background-color: teal; }', 'style="" { background-color: gold; }']
+    gana: 1
+    porque: en-linea
+    bien: 'El atributo `style` va antes que cualquier selector.'
+    mal: 'No importa cuánto pese el selector si el otro está en el propio elemento.'
+  - id: caza
+    tipo: caza
+    enunciado: 'Enciende el título **y** el precio con un solo selector.'
+    html: |-
+      <h2>Menú del día</h2>
+      <p>Sopa y ensalada</p>
+      <p class="precio">12 €</p>
+    css: |-
+      body { margin: 0; padding: 18px; font: 16px system-ui; }
+      h2, p { margin: 0 0 14px; width: fit-content; }
+    solucion: 'h2, .precio'
+    alto: 160
+    bien: 'Una etiqueta y una clase, separadas por una coma.'
+    mal: 'Son dos selectores. ¿Qué signo los une?'
+  - id: detective
+    tipo: detective
+    enunciado: 'Cuatro líneas y tres fallos callados. Déjalo como el modelo.'
+    html: |-
+      <p class="aviso">Hoy cerramos a las 6</p>
+    base: |-
+      body { margin: 0; padding: 14px; font: 17px system-ui; }
+      .aviso { margin: 0; }
+    inicio: |-
+      .aviso {
+        background: teal
+        color: white;
+        padding: 14;
+        font-wieght: 700;
+      }
+    solucion: |-
+      .aviso {
+        background: teal;
+        color: white;
+        padding: 14px;
+        font-weight: 700;
+      }
+    elementos: ['.aviso']
+    propiedades: [background-color, color, padding-left, font-weight]
+    alto: 90
+    bien: 'Un punto y coma, una unidad y una propiedad. El navegador no dijo nada de ninguno.'
+    mal: 'Mira el final de cada línea, los números sin unidad y los nombres de las propiedades.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Viste el cartel. Fondo `midnightblue`, letra `white` y 20 px de relleno. El título, `gold`. La lista, sin puntos, sin margen y sin relleno. El precio, en negrita (`700`).'
+    html: |-
+      <div class="cartel">
+        <h2>Menú del día</h2>
+        <ul>
+          <li>Sopa</li>
+          <li>Ensalada</li>
+        </ul>
+        <p class="precio">12 €</p>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      h2 { margin: 0 0 8px; font-size: 24px; }
+      p { margin: 8px 0 0; }
+    inicio: |-
+      .cartel {
+
+      }
+    solucion: |-
+      .cartel {
+        background: midnightblue;
+        color: white;
+        padding: 20px;
+      }
+
+      h2 {
+        color: gold;
+      }
+
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .precio {
+        font-weight: 700;
+      }
+    elementos: ['.cartel', 'h2', 'ul', 'li', '.precio']
+    propiedades: [background-color, color, padding-left, list-style-type, font-weight]
+    alto: 220
+    bien: 'Cuatro reglas y un cartel terminado. Ya escribes CSS.'
+    mal: 'Ve por partes: primero el cartel, después el título, la lista y el precio.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Quién decide el texto de un botón?', opciones: ['El CSS', 'El HTML', 'El navegador'], correcta: 1, repasa: 'antes-de-empezar/que-hace-css-y-que-no' },
+  { t: 'En el HTML, ¿cómo se escribe la clase?', opciones: ['`class=".boton"`', '`class="boton"`', '`.boton`'], correcta: 1, repasa: 'antes-de-empezar/estoy-listo-el-html-que-necesitas' },
+  { t: 'En `color: teal`, ¿qué es `teal`?', opciones: ['La propiedad', 'El valor', 'El selector'], correcta: 1, repasa: 'antes-de-empezar/anatomia-de-una-regla' },
+  { t: 'Una declaración sale tachada en DevTools. ¿Qué pasó?', opciones: ['Perdió o no es válida', 'Está cargando', 'Se borró del archivo'], correcta: 0, repasa: 'antes-de-empezar/devtools' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** Se desbloquean al acertar, y puedes fallar las veces que quieras. La última es un cartel completo.
+
+## Lo que viene
+
+Ya sabes escribir reglas. En la sección 2 aprenderás a señalar justo el elemento que quieres, sin llenar el HTML de clases.

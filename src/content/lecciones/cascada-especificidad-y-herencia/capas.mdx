@@ -1,0 +1,258 @@
+---
+minutos: 11
+pregunta: 'Usas una librería con selectores larguísimos y quieres cambiarle un color. ¿Puedes ganarle con una sola clase?'
+resumen: Las capas de CSS con @layer. Decide qué grupo de reglas manda sin pelear con la especificidad y ordena una hoja de estilos entera.
+baseline: cascade-layers
+ejercicios:
+  - id: ultima
+    tipo: cascada
+    enunciado: '¿Qué color sale?'
+    html: |-
+      <a id="ir" class="boton">Ir</a>
+    css: |-
+      @layer libreria, propio;
+      @layer propio { .boton { color: teal; } }
+      @layer libreria { #ir.boton { color: crimson; } }
+    elemento: .boton
+    propiedad: color
+    reglas:
+      - |-
+        @layer propio {
+          .boton { color: teal; }
+        }
+      - |-
+        @layer libreria {
+          #ir.boton { color: crimson; }
+        }
+    gana: 0
+    porque: capa
+    bien: 'El orden lo fijó la primera línea: `propio` va después. Ni el id ni el sitio cuentan.'
+    mal: 'Mira la primera línea: es la que decide el orden de las capas.'
+  - id: fuera
+    tipo: cascada
+    enunciado: 'Una regla está **fuera** de las capas. ¿Quién gana?'
+    html: |-
+      <p class="aviso">Hola</p>
+    css: |-
+      p { color: teal; }
+      @layer tema { p.aviso { color: crimson; } }
+    elemento: .aviso
+    propiedad: color
+    reglas:
+      - 'p { color: teal; }'
+      - |-
+        @layer tema {
+          p.aviso { color: crimson; }
+        }
+    gana: 0
+    porque: capa
+    bien: 'Lo que no está en ninguna capa gana a todas. Es como si estuviera en una última capa.'
+    mal: '¿Dónde quedan las reglas que no están en ninguna capa?'
+  - id: detective
+    tipo: detective
+    enunciado: 'Tu tema debería ganar a la librería. Cambia **solo el orden** de las capas.'
+    html: |-
+      <div class="lib-caja">
+        <button class="lib-boton">Reservar</button>
+      </div>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      button { padding: 10px 20px; border: 0; border-radius: 8px; font: 700 17px system-ui; }
+    inicio: |-
+      @layer tema, libreria;
+
+      @layer libreria {
+        .lib-caja .lib-boton {
+          background: gray;
+          color: white;
+        }
+      }
+
+      @layer tema {
+        .lib-boton {
+          background: gold;
+          color: black;
+        }
+      }
+    solucion: |-
+      @layer libreria, tema;
+
+      @layer libreria {
+        .lib-caja .lib-boton {
+          background: gray;
+          color: white;
+        }
+      }
+
+      @layer tema {
+        .lib-boton {
+          background: gold;
+          color: black;
+        }
+      }
+    elementos: ['.lib-boton']
+    propiedades: [background-color, color]
+    prohibe: { patron: '!\s*important', mensaje: 'Funciona, pero sin `!important`. Basta con tocar la primera línea.', trampa: '.lib-boton { background: gold !important; color: black !important; }' }
+    alto: 80
+    bien: 'Una línea, y una clase le gana a dos.'
+    mal: 'La última capa de la lista es la que manda.'
+---
+import Ascenso from '../../../components/grafico/Ascenso.astro';
+
+## Míralo
+
+La librería usa un id y dos clases. Tu regla, **una** clase. Y gana.
+
+<Muestra html={`<div id="app"><b class="lib boton">Reservar</b></div>`} css={`div{text-align:center}b{display:inline-block;padding:12px 26px;border-radius:99px;font:700 20px system-ui}@layer libreria,tema;@layer libreria{#app .lib.boton{background:#9fb0c4}}@layer tema{.boton{background:#ffd84d}}`} describe="Un botón amarillo, el color de la regla con una sola clase" />
+
+```css
+@layer libreria, tema;
+
+@layer libreria {
+  #app .lib.boton { background: silver; }
+}
+@layer tema {
+  .boton { background: gold; }
+}
+```
+
+## Pruébalo
+
+Cambia solo la primera línea. Todo lo demás queda igual.
+
+<Prueba
+  titulo="Orden de las capas"
+  html={`<div id="app"><b class="lib boton">Reservar</b></div>`}
+  base={`div{text-align:center}b{display:inline-block;padding:12px 26px;border-radius:99px;font:700 20px system-ui}`}
+  css={`@layer {{v}};
+@layer libreria {
+  #app .lib.boton { background: silver; }
+}
+@layer tema {
+  .boton { background: gold; }
+}`}
+  opciones={[
+    { v: 'libreria, tema', dice: '`tema` va después, así que manda. La especificidad ni se mira.' },
+    { v: 'tema, libreria', dice: 'Ahora manda la librería, aunque su bloque esté escrito antes.' },
+  ]}
+  describe="Un botón que cambia de dorado a gris según el orden de las capas"
+/>
+
+## La idea
+
+Una **capa** es un grupo de reglas con un puesto en la fila. Entre dos capas gana la que va después, y la especificidad solo cuenta **dentro** de cada una.
+
+Mira caer a la burbuja del id en el nivel de las capas:
+
+<Ascenso
+  html={`<a class="boton" id="ir">Reservar</a>`}
+  css={`body{margin:0;padding:18px;text-align:center;font:700 20px system-ui}a{display:inline-block;padding:12px 28px;border-radius:99px}
+@layer base, libreria, tema;
+@layer base { a { background: #c9ced6; } }
+@layer libreria { #ir { background: #ff9ec4; } }
+@layer tema { .boton { background: #ffd84d; } }`}
+  elemento="#ir"
+  propiedad="background-color"
+  reglas={[
+    { selector: 'a', color: '#c9ced6', nota: 'capa base' },
+    { selector: '#ir', color: '#ff9ec4', nota: 'capa libreria' },
+    { selector: '.boton', color: '#ffdc5a', nota: 'capa tema' },
+  ]}
+/>
+
+### Decide el orden una vez
+
+Escríbelo en la primera línea de la hoja y olvídate:
+
+```css
+@layer reinicio, base, libreria, componentes, utilidades;
+```
+
+Después puedes añadir reglas a cada capa en cualquier sitio y en cualquier orden. El puesto ya está fijado.
+
+### Meter una librería en una capa
+
+```css
+@import url("libreria.css") layer(libreria);
+```
+
+Todo lo suyo queda por debajo de lo tuyo, pese lo que pese.
+
+### Dos reglas para no llevarse sustos
+
+- **Lo que no está en ninguna capa gana a todas.** Si empiezas a usar capas, mete en ellas todo lo que puedas.
+- **Con `!important`, el orden se da la vuelta:** gana la **primera** capa. Así, un `!important` del reinicio no lo pisa cualquiera.
+
+### Volver a la capa anterior
+
+`revert-layer` descarta lo que dice esta capa y deja lo que decían las de abajo.
+
+## El código
+
+Saca la regla de `tema` de su capa. Después añade `!important` a la de `base` y busca quién gana.
+
+<Cuadro
+  titulo="Capas"
+  html={`<p class="aviso" id="hoy">Hoy cerramos a las 6</p>`}
+  css={`@layer base, tema;
+
+@layer tema {
+  .aviso {
+    background: gold;
+  }
+}
+@layer base {
+  #hoy {
+    background: lightblue;
+    padding: 16px;
+    font: 700 19px system-ui;
+  }
+}`}
+  rayos={{ elementos: ['.aviso'], propiedades: ['background-color', 'padding-left'] }}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Metes tus componentes en una capa y dejas el reinicio fuera. De pronto, nada tiene margen.
+
+<Compara
+  html={`<p class="tarjeta">Café Luna</p>`}
+  base={`.tarjeta{background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'El reinicio, fuera', css: `* { padding: 0; }
+@layer componentes {
+.tarjeta { padding: 20px; }
+}`, describe: 'La tarjeta no tiene relleno' },
+    { titulo: 'Cada uno en su capa', css: `@layer reinicio, componentes;
+@layer reinicio {
+* { padding: 0; }
+}
+@layer componentes {
+.tarjeta { padding: 20px; }
+}`, describe: 'La tarjeta tiene relleno' },
+  ]}
+/>
+
+El reinicio pesa cero, pero está fuera de las capas, y lo de fuera gana. O todo dentro, o mira bien qué dejas fuera.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La librería podía tener el selector más pesado del mundo. La cascada compara las capas antes que la especificidad, y tu capa iba después. Fin de la discusión.
+
+<Resumen>
+
+## En resumen
+
+- `@layer a, b;`: manda la última.
+- La especificidad solo cuenta dentro de la misma capa.
+- Lo que está fuera de las capas gana a todas.
+- Con `!important`, manda la primera.
+
+<Ficha slot="dibujo" ancha html="<div><b>sin capa</b><b>utilidades</b><b>componentes</b><b>base</b></div>" base="div{display:grid;gap:5px;text-align:center}b{padding:6px;border-radius:9px;color:#04213f;font:700 15px system-ui}" valores={[{ v: 'manda la de arriba', css: 'b:nth-child(1){background:#ff9a80}b:nth-child(2){background:#ffdc5a}b:nth-child(3){background:#6ff5e2}b:nth-child(4){background:#8fb8ff}' }]} />
+
+</Resumen>

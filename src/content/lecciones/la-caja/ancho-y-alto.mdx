@@ -1,0 +1,206 @@
+---
+minutos: 9
+pregunta: '`width: 100%` funciona siempre. `height: 100%`, casi nunca. ¿Qué tiene el alto de especial?'
+resumen: Por qué height 100% no funciona en CSS, cómo calcula el navegador el ancho y el alto, y qué usar en su lugar con min-height, grid y flexbox.
+baseline: min-max-width-height
+ejercicios:
+  - id: porque
+    tipo: opciones
+    enunciado: 'El padre no tiene alto propio. ¿Qué hace `height: 50%` en el hijo?'
+    opciones: ['Mide la mitad de la pantalla', 'Se comporta como `auto`', 'Mide 0']
+    correcta: 1
+    bien: 'No hay un alto del que calcular la mitad, así que mide lo que su contenido.'
+    mal: '¿La mitad de qué, si el padre todavía no sabe cuánto mide?'
+  - id: detective
+    tipo: detective
+    enunciado: 'El texto se sale de la caja. Haz que la caja mida **como poco** 60 px, pero crezca si hace falta.'
+    html: |-
+      <div class="caja">Pan de masa madre hecho cada noche con harina de la zona y horneado a las seis</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.4 system-ui; }
+      .caja { width: 180px; padding: 8px; background: gold; }
+    inicio: |-
+      .caja {
+        height: 60px;
+      }
+    solucion: |-
+      .caja {
+        min-height: 60px;
+      }
+    elementos: ['.caja']
+    alto: 160
+    bien: 'Un mínimo en lugar de una medida fija. El texto manda.'
+    mal: 'Un alto fijo no crece. ¿Qué propiedad pone solo el mínimo?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz que los dos hijos midan **igual de alto** que la fila, sin escribir ningún alto en ellos.'
+    html: |-
+      <div class="fila">
+        <div class="hijo">Pan</div>
+        <div class="hijo">Café de altura tostado aquí</div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .fila { background: lightblue; height: 110px; }
+      .hijo { width: 110px; padding: 8px; background: gold; }
+    inicio: |-
+      .fila {
+
+      }
+    solucion: |-
+      .fila {
+        display: flex;
+      }
+    elementos: ['.hijo:nth-child(1)', '.hijo:nth-child(2)']
+    alto: 140
+    bien: 'En flexbox, los hijos se estiran solos hasta llenar el alto.'
+    mal: '¿Qué `display` pone a los hijos en fila y los estira?'
+---
+
+## Míralo
+
+Los dos hijos piden el 100 % de su padre.
+
+<Compara
+  html={`<div class="padre"><b class="hijo">hijo</b></div>`}
+  base={`.padre{border-radius:10px;background:#cfe6ff;min-height:96px}.hijo{display:block;border-radius:10px;background:#ff9a80;font:700 17px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'width: 100%', css: `.hijo {
+  width: 100%;
+}`, describe: 'El hijo ocupa todo el ancho' },
+    { titulo: 'height: 100%', css: `.hijo {
+  width: 40%;
+  height: 100%;
+}`, describe: 'El hijo no ocupa todo el alto' },
+  ]}
+/>
+
+## Pruébalo
+
+El hijo pide siempre `height: 100%`. Cambia solo el alto del padre.
+
+<Prueba
+  titulo="El padre"
+  html={`<div class="padre"><b class="hijo">hijo</b></div>`}
+  base={`.padre{border-radius:10px;background:#cfe6ff;box-shadow:inset 0 0 0 3px #3d74d6}.hijo{display:block;width:50%;border-radius:10px;background:#ff9a80;font:700 17px/1.6 system-ui;text-align:center}`}
+  css={`.padre {
+  {{v}}
+}
+.hijo {
+  height: 100%;
+}`}
+  opciones={[
+    { v: 'height: auto;', dice: 'El padre mide lo que su hijo. ¿Y el hijo, el 100 % de qué? Nadie lo sabe: mide su contenido.' },
+    { v: 'min-height: 130px;', dice: 'Tiene un mínimo, pero su alto sigue sin estar definido. Tampoco funciona.' },
+    { v: 'height: 130px;', dice: 'Ahora hay un alto claro, y el 100 % son 130 px.' },
+    { v: 'display: grid; min-height: 130px;', t: 'grid + min-height', dice: 'En grid, los hijos se estiran solos. Es la salida más cómoda.' },
+  ]}
+  describe="Un padre y un hijo que pide todo su alto"
+/>
+
+## La idea
+
+El navegador calcula los dos sentidos al revés.
+
+- **El ancho baja.** La ventana le dice a la página cuánto mide, la página se lo dice a sus hijos, y así hasta el final. Cada uno conoce el ancho de su padre **antes** de colocarse.
+- **El alto sube.** Primero se coloca el texto, se ve cuánto ocupa, y con eso se calcula el alto del padre.
+
+Un `width: 100%` pregunta algo que ya se sabe. Un `height: 100%` pregunta algo que todavía **depende de la respuesta**: el padre espera al hijo y el hijo, al padre. El navegador corta ese círculo tratándolo como `auto`.
+
+### Cuándo sí funciona
+
+Cuando el padre tiene un alto que no depende del contenido: `height: 300px`, `height: 50vh`, o porque su padre lo estira.
+
+### Lo que casi siempre quieres
+
+**Que la página llene la pantalla:**
+
+```css
+body {
+  min-height: 100svh;
+}
+```
+
+**Que dos columnas midan lo mismo:** ponlas en `flex` o `grid`. Se estiran sin pedirlo.
+
+**Que una caja tenga un tamaño decente aunque esté vacía:** `min-height`, no `height`.
+
+### Mínimos y máximos
+
+`min-width`, `max-width`, `min-height` y `max-height` ponen límites. Si chocan, gana el **mínimo**.
+
+<Ficha
+  html="<div class='c'>Pan de masa madre hecho cada noche</div>"
+  base=".c{width:130px;margin:0 auto 16px;padding:8px;border-radius:8px;background:#ffd84d;font:15px/1.35 system-ui}"
+  valores={[
+    { v: 'height: 40px', css: '.c{height:40px;box-sizing:border-box}', nota: 'el texto se sale' },
+    { v: 'min-height: 40px', css: '.c{min-height:40px;box-sizing:border-box}', nota: 'la caja crece' },
+  ]}
+/>
+
+No pongas un alto fijo a nada que lleve texto. La letra puede ser más grande en el navegador de otra persona, o la traducción, más larga.
+
+## El código
+
+Consigue que `.menu` llegue hasta abajo. Hay varias formas; prueba con `display` en `.pagina`.
+
+<Cuadro
+  titulo="Llenar el alto"
+  html={`<div class="pagina">
+  <nav class="menu">Menú</nav>
+  <main>Pan, café y tarta. Abrimos todos los días de ocho a seis.</main>
+</div>`}
+  css={`.pagina {
+  min-height: 180px;
+  background: lightblue;
+}
+.menu {
+  height: 100%;
+  background: gold;
+}
+.menu, main {
+  padding: 12px;
+  font: 700 17px system-ui;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das un alto en porcentaje a toda la cadena, y falta un eslabón.
+
+<Compara
+  html={`<div class="a"><div class="b"><b class="c">c</b></div></div>`}
+  base={`.a{height:110px;border-radius:10px;background:#cfe6ff}.b{width:80%;background:#8fb8ff}.c{display:block;width:60%;background:#ff9a80;text-align:center}`}
+  lados={[
+    { titulo: 'Se rompe en .b', css: `.a { height: 110px; }
+.b { /* sin alto */ }
+.c { height: 100%; }`, describe: 'La caja c mide lo que su letra' },
+    { titulo: 'Cadena completa', css: `.a { height: 110px; }
+.b { height: 100%; }
+.c { height: 100%; }`, describe: 'La caja c llega hasta abajo' },
+  ]}
+/>
+
+El porcentaje mira a su padre directo. Si uno de la cadena no tiene alto, ahí se corta.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El ancho lo manda el padre; el alto, el contenido. `height: 100%` va contra corriente. Cuando quieras llenar un alto, no se lo pidas al hijo: haz que el padre lo estire, con flex o con grid.
+
+<Resumen>
+
+## En resumen
+
+- El ancho baja del padre; el alto sube del contenido.
+- `height: 100%` necesita un padre con alto definido, y `min-height` no cuenta.
+- Para igualar columnas, `flex` o `grid`.
+- Con texto, `min-height` y nunca `height`.
+
+<Ficha slot="dibujo" html="<div class='p'><i></i></div>" base=".p{position:relative;height:60px;border:3px solid #04213f;border-radius:8px}i{position:absolute;background:#ff5a36}" valores={[{ v: 'ancho ↓', css: 'i{left:0;right:0;top:0;height:16px}', nota: 'lo da el padre' }, { v: 'alto ↑', css: 'i{left:0;width:16px;bottom:0;height:30px;background:#0f8f7e}', nota: 'lo da el contenido' }]} />
+
+</Resumen>

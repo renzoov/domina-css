@@ -100,13 +100,14 @@
         return { error: true, caminos: [] };
       }
     },
-    /** Cajas y estilos calculados de los elementos pedidos, relativos al borde de la página. */
+    /** Cajas y estilos calculados de los elementos pedidos, relativos al borde de la página. Con «li::marker», los estilos son los de esa pieza. */
     medir({ elementos, propiedades }) {
       return elementos.map((que) => {
-        const el = buscar(que);
+        const [quien, pieza] = que.split(/(?=::)/);
+        const el = buscar(quien);
         if (!el) return null;
         const { x, y, width, height } = el.getBoundingClientRect();
-        const estilo = getComputedStyle(el);
+        const estilo = getComputedStyle(el, pieza);
         return {
           caja: [x + scrollX, y + scrollY, width, height],
           estilos: propiedades.map((p) => {

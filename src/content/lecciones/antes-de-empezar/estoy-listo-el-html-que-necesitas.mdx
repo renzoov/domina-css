@@ -1,0 +1,166 @@
+---
+minutos: 8
+pregunta: 'CSS le da estilo a algo que ya existe. ¿Reconoces las piezas de HTML a las que vas a apuntar?'
+resumen: El HTML mínimo que necesitas para aprender CSS. Elementos, atributos, clases y el árbol del documento, con una prueba rápida.
+ejercicios:
+  - id: padre
+    tipo: opciones
+    enunciado: 'En este HTML, ¿quién es el **padre** de `<b>`?'
+    codigo: |-
+      <article>
+        <p>Pan <b>fresco</b></p>
+      </article>
+    opciones: ['`<article>`', '`<p>`', 'No tiene']
+    correcta: 1
+    bien: 'El padre es el que lo contiene directamente. `<article>` también lo contiene, pero es su abuelo.'
+    mal: 'Busca la etiqueta que se abrió justo antes y que todavía no se ha cerrado.'
+  - id: clases
+    tipo: opciones
+    enunciado: '¿Cuántas clases tiene `<a class="boton grande" id="ir">`?'
+    opciones: ['Una', 'Dos', 'Tres']
+    correcta: 1
+    bien: 'Son `boton` y `grande`. El espacio las separa, y el `id` es otra cosa.'
+    mal: 'Dentro de `class`, el espacio separa una clase de la siguiente.'
+  - id: semantica
+    tipo: opciones
+    enunciado: 'Necesitas algo que se pulse para enviar un pedido. ¿Qué etiqueta usas?'
+    opciones: ['`<div class="boton">`', '`<button>`', '`<b>`']
+    correcta: 1
+    bien: 'Funciona con el teclado y los lectores de pantalla lo anuncian como botón. Su aspecto lo cambias con CSS.'
+    mal: 'No elijas por el aspecto, sino por lo que es.'
+---
+
+## Míralo
+
+Este es el árbol de una tarjeta. Elige un selector y mira qué enciende: eso es justo lo que harás en CSS.
+
+<Arbol
+  html={`<article class="tarjeta"><h2>Café Luna</h2><p>Pan <b>recién hecho</b></p><a class="boton" href="/carta">Ver la carta</a></article>`}
+  selectores={[
+    { s: 'article', dice: 'La tarjeta entera, que contiene a todos los demás.' },
+    { s: 'p', dice: 'El párrafo. El `<b>` está dentro de él.' },
+    { s: '.boton', dice: 'El que lleva la clase `boton`.' },
+    { s: '.tarjeta *', dice: 'Todo lo que hay dentro de la tarjeta.' },
+  ]}
+/>
+
+## Pruébalo
+
+La clase es solo un nombre. Por sí sola no cambia nada: hace falta una regla que la busque.
+
+<Prueba
+  titulo="La regla que busca el nombre"
+  html={`<p class="oferta">Hoy, 2 por 1</p><p>Abrimos a las 8</p>`}
+  base={`p{padding:10px 14px;font-weight:600;border-radius:10px}`}
+  css={`{{v}} {
+  background: gold;
+}`}
+  opciones={[
+    { v: '.promo', dice: 'Ningún elemento lleva la clase `promo`: no pasa nada, y tampoco sale un error.' },
+    { v: '.oferta', dice: 'Encuentra el primer párrafo.' },
+    { v: 'p', dice: 'Sin punto busca la etiqueta: alcanza a los dos.' },
+  ]}
+  describe="Dos párrafos: se pinta el que encuentra la regla"
+/>
+
+## La idea
+
+Para seguir este curso necesitas cinco cosas de HTML. Si alguna no te suena, date antes una vuelta por domina-html.
+
+### 1. Un elemento
+
+Casi siempre tiene una etiqueta que abre, un contenido y otra que cierra.
+
+```html
+<p>Pan recién hecho</p>
+```
+
+### 2. Los atributos
+
+Van en la etiqueta que abre, con un nombre y un valor.
+
+```html
+<a href="/carta" class="boton">Ver la carta</a>
+```
+
+### 3. `class` e `id`
+
+- **`class`** pone uno o varios nombres, separados por espacios. Se puede repetir en muchos elementos.
+- **`id`** pone un nombre único en toda la página.
+
+En este curso usarás clases casi siempre.
+
+### 4. La familia
+
+Los elementos van unos dentro de otros y forman un **árbol**. Por eso se habla de familia:
+
+- **Padre:** el que contiene directamente a otro.
+- **Hijo:** el que está directamente dentro.
+- **Hermanos:** los que comparten padre.
+- **Descendiente:** el que está dentro, a cualquier profundidad.
+
+### 5. Etiquetas con significado
+
+`<header>`, `<nav>`, `<main>`, `<button>` o `<h1>` dicen qué es cada cosa. `<div>` y `<span>` no dicen nada: sirven para agrupar cuando ninguna otra encaja.
+
+## El código
+
+Abre la pestaña **HTML** y añade la clase `oferta` al segundo párrafo. Después inventa una clase nueva y dale estilo.
+
+<Cuadro
+  titulo="Clases y familia"
+  html={`<article class="tarjeta">
+  <h2>Café Luna</h2>
+  <p class="oferta">Hoy, 2 por 1</p>
+  <p>Abrimos a las 8</p>
+</article>`}
+  css={`.tarjeta {
+  padding: 16px;
+  border: 3px solid teal;
+  font-family: system-ui;
+}
+.oferta {
+  background: gold;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes la clase con punto también en el HTML. El punto es del CSS: significa «busca esta clase».
+
+<Compara
+  html={`<p class=".oferta">Hoy, 2 por 1</p>`}
+  base={`p{padding:10px;font-weight:600}`}
+  lados={[
+    { titulo: 'class=".oferta"', css: `.oferta {
+  background: gold;
+}`, describe: 'El párrafo sale sin fondo' },
+    { titulo: 'class="oferta"', html: `<p class="oferta">Hoy, 2 por 1</p>`, css: `.oferta {
+  background: gold;
+}`, describe: 'El párrafo sale con fondo dorado' },
+  ]}
+/>
+
+En el HTML va el nombre solo. En el CSS, el nombre con su signo: `.` para las clases y `#` para los id.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El árbol del principio es lo que ve el navegador cuando lee tu HTML. Un selector es una pregunta a ese árbol: «¿quién lleva esta clase?», «¿quién está dentro de este?». Si sabes leer el árbol, sabes a quién apuntar.
+
+<Resumen>
+
+## En resumen
+
+- Los elementos forman un árbol: padres, hijos y hermanos.
+- `class` se repite; `id` es único.
+- En el HTML, el nombre va sin punto.
+- Elige la etiqueta por lo que es, no por cómo se ve.
+
+<Ficha slot="dibujo" ancha html="<div class='p'>padre<div class='h'>hijo</div><div class='h'>hermano</div></div>" base=".p{padding:8px;border-radius:10px;font-weight:700}.h{margin-top:6px;padding:6px 10px;border-radius:8px}" valores={[{ v: 'La familia', css: '.p{background:#8fb8ff}.h{background:#ffdc5a}' }]} />
+
+</Resumen>

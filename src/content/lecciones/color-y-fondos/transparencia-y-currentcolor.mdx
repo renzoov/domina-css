@@ -1,0 +1,215 @@
+---
+minutos: 8
+pregunta: 'Bajas la opacidad del fondo de una tarjeta y el texto también se vuelve pálido. ¿Cómo se aclara solo el fondo?'
+resumen: Transparencia en CSS con canal alfa y con opacity, en qué se diferencian, y currentColor para que iconos y bordes sigan al texto.
+baseline: currentcolor
+ejercicios:
+  - id: hex
+    tipo: opciones
+    enunciado: '¿Qué hace el `80` del final en `#00000080`?'
+    opciones: ['Lo deja a la mitad de transparente', 'Le suma azul', 'Nada: es un error']
+    correcta: 0
+    bien: '`80` es la mitad de `ff`, así que es un 50 %.'
+    mal: 'Las cifras 7 y 8 son la transparencia.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Oscurece la foto con una capa **negra al 60 %**, sin apagar el texto: cambia `opacity` por un fondo transparente.'
+    html: |-
+      <div class="foto"><div class="capa">Café Luna</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .foto { background: linear-gradient(135deg, gold, tomato); }
+      .capa { padding: 34px 16px; color: white; font: 700 24px system-ui; }
+    inicio: |-
+      .capa {
+        background: black;
+        opacity: 0.6;
+      }
+    solucion: |-
+      .capa {
+        background: rgb(0 0 0 / 60%);
+      }
+    elementos: ['.capa']
+    propiedades: [background-color, opacity]
+    alto: 130
+    bien: 'Solo el fondo es transparente. El texto sigue blanco del todo.'
+    mal: 'Quita `opacity` y escribe el negro con su transparencia: `rgb(0 0 0 / …)`.'
+  - id: current
+    tipo: opciones
+    enunciado: '¿De qué color es el borde?'
+    codigo: |-
+      .aviso {
+        color: crimson;
+        border: 2px solid;
+      }
+    opciones: ['Negro', '`crimson`', 'Transparente']
+    correcta: 1
+    bien: 'Un borde sin color usa `currentColor`: el del texto.'
+    mal: 'Si no le das color, el borde toma uno prestado.'
+---
+
+## Míralo
+
+La misma tarjeta sobre rayas, aclarada de dos maneras.
+
+<Compara
+  html={`<div class="r"><p class="caja">Café Luna</p></div>`}
+  base={`.r{padding:16px;border-radius:10px;background:repeating-linear-gradient(45deg,#ff9a80 0 12px,#ffd84d 12px 24px)}.caja{padding:18px;border-radius:9px;color:#04213f;font:700 22px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'opacity', css: `.caja {
+  background: white;
+  opacity: 0.5;
+}`, describe: 'La tarjeta entera se vuelve transparente, también el texto' },
+    { titulo: 'alfa', css: `.caja {
+  background: rgb(255 255 255 / 50%);
+}`, describe: 'Solo el fondo es transparente; el texto se lee bien' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia solo la transparencia del fondo.
+
+<Prueba
+  titulo="Alfa"
+  html={`<div class="r"><p class="caja">Café Luna</p></div>`}
+  base={`.r{padding:20px;border-radius:12px;background:repeating-linear-gradient(45deg,#ff9a80 0 12px,#ffd84d 12px 24px)}.caja{padding:22px;border-radius:10px;color:#fff;font:700 24px system-ui;text-align:center}`}
+  css={`.caja {
+  background: rgb(4 33 63 / {{v}});
+}`}
+  rango={{ min: 0, max: 100, paso: 5, unidad: '%', dice: '0 % es invisible y 100 %, sólido.' }}
+  inicial="70"
+  describe="Una caja azul oscura cada vez más transparente"
+/>
+
+## La idea
+
+### Transparente el color: alfa
+
+Todos los formatos aceptan una cuarta parte, detrás de una barra:
+
+```css
+.caja {
+  background: rgb(4 33 63 / 70%);
+  background: hsl(210 88% 13% / 70%);
+  background: oklch(0.25 0.07 250 / 70%);
+  background: #04213fb3;
+}
+```
+
+En hexadecimal son dos cifras más, de `00` a `ff`. La palabra `transparent` es un color invisible del todo.
+
+### Transparente el elemento: `opacity`
+
+`opacity` va al elemento **entero**, con todo lo que tiene dentro: fondo, texto, fotos e hijos. Un hijo no puede ser más opaco que su padre.
+
+- Quieres aclarar un fondo → **alfa**.
+- Quieres que algo entero se desvanezca → **`opacity`**.
+
+### Se mezcla con lo de detrás
+
+Un color transparente no tiene un aspecto propio: depende de lo que haya debajo.
+
+<Ficha
+  html="<div class='d'><i></i></div>"
+  base=".d{padding:14px;border-radius:9px}i{display:block;height:34px;border-radius:6px;background:rgb(255 90 54/50%)}"
+  valores={[
+    { v: 'sobre blanco', css: '.d{background:#fff;box-shadow:inset 0 0 0 2px #d3dce8}' },
+    { v: 'sobre azul', css: '.d{background:#3d74d6}' },
+    { v: 'sobre negro', css: '.d{background:#111}' },
+  ]}
+/>
+
+Por eso conviene **medir el contraste con el fondo real** y no con el color escrito.
+
+### `currentColor`
+
+Es una palabra que significa «el color del texto de este elemento». Bordes y sombras ya lo usan si no les das color. Va muy bien en los iconos:
+
+```css
+.icono {
+  fill: currentColor;
+}
+```
+
+El icono sigue al texto, también al pasar el ratón, sin una regla más.
+
+<Ficha
+  html="<b><svg viewBox='0 0 24 24'><path d='M12 21 3 12a5.500 5.500 0 0 1 9-7 5.500 5.500 0 0 1 9 7z'/></svg>Guardar</b>"
+  base="b{display:flex;gap:7px;align-items:center;justify-content:center;padding:9px;border:3px solid;border-radius:9px;font:700 16px system-ui}svg{width:22px;fill:currentColor}"
+  valores={[
+    { v: 'color: teal', css: 'b{color:teal}' },
+    { v: 'color: crimson', css: 'b{color:crimson}' },
+  ]}
+/>
+
+## El código
+
+Cambia solo `color` en `.boton`. Lo siguen el borde, la línea y el icono.
+
+<Cuadro
+  titulo="currentColor"
+  html={`<button class="boton">
+  <svg class="icono" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+  Guardar
+</button>`}
+  css={`.boton {
+  color: teal;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 3px solid;
+  border-radius: 10px;
+  background: white;
+  font: 700 20px system-ui;
+}
+.icono {
+  width: 24px;
+  fill: currentColor;
+}`}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El padre tiene `opacity` y quieres que el botón de dentro se vea sólido.
+
+<Compara
+  html={`<div class="p"><b class="h">Reservar</b></div>`}
+  base={`.p{padding:18px;border-radius:10px;text-align:center}.h{display:inline-block;padding:9px 18px;border-radius:8px;background:#c81e3a;color:#fff}`}
+  lados={[
+    { titulo: 'Se apaga', css: `.p {
+  background: teal;
+  opacity: 0.4;
+}
+.h {
+  opacity: 1;
+}`, describe: 'El botón sale pálido, como su padre' },
+    { titulo: 'Sigue vivo', css: `.p {
+  background: rgb(0 128 128 / 40%);
+}`, describe: 'El botón sale con su color; solo el fondo es pálido' },
+  ]}
+/>
+
+`opacity: 1` en el hijo significa «todo lo opaco que permita mi padre». No puede salirse.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`opacity` trata a la tarjeta como una foto ya hecha y la aclara entera. El alfa aclara un solo color, antes de pintar. Para el fondo, alfa.
+
+<Resumen>
+
+## En resumen
+
+- `rgb(0 0 0 / 60%)`: transparente solo ese color.
+- `opacity`: transparente todo el elemento.
+- `currentColor`: el color del texto, para bordes e iconos.
+
+<Ficha slot="dibujo" html="<div class='r'><b class='c'>Aa</b></div>" base=".r{padding:9px;border-radius:8px;background:repeating-linear-gradient(45deg,#ff9a80 0 8px,#ffd84d 8px 16px)}.c{display:block;padding:9px;border-radius:6px;text-align:center;font:700 22px system-ui}" valores={[{ v: 'opacity', css: '.c{background:#fff;opacity:.45}' }, { v: 'alfa', css: '.c{background:rgb(255 255 255/45%)}' }]} />
+
+</Resumen>

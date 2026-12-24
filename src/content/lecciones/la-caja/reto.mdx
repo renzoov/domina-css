@@ -1,0 +1,155 @@
+---
+minutos: 14
+pregunta: 'Una tarjeta que se sale, un botón mal centrado y un texto cortado. ¿La dejas perfecta en cualquier ancho?'
+resumen: Reto del modelo de caja de CSS. Calcula medidas, domina márgenes y desbordes, y termina una tarjeta de producto que no se rompe.
+ejercicios:
+  - id: suma
+    tipo: opciones
+    enunciado: 'Dos cajas iguales, una debajo de otra. ¿Cuánto mide el conjunto, de borde a borde?'
+    codigo: |-
+      .caja {
+        box-sizing: border-box;
+        height: 100px;
+        padding: 10px;
+        margin: 20px 0;
+      }
+    opciones: ['200 px', '220 px', '240 px', '260 px']
+    correcta: 1
+    bien: 'Dos de 100 y un solo margen de 20 entre ellas: se juntan.'
+    mal: 'Con `border-box`, el relleno va por dentro. Y los márgenes que se tocan no se suman.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El campo se sale del formulario y su texto está pegado al borde. Con la letra y el borde como están, déjalo como el modelo: **todo el ancho** y 12 px de relleno.'
+    html: |-
+      <div class="formulario">
+        <input class="campo" value="Tu nombre">
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .formulario { width: 210px; padding: 12px; background: lightblue; }
+      .campo { margin: 0; border: 3px solid navy; font: 17px system-ui; box-sizing: content-box; padding: 0; }
+    inicio: |-
+      .campo {
+        width: 100%;
+      }
+    solucion: |-
+      .campo {
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+      }
+    elementos: ['.campo', '.formulario']
+    propiedades: [padding-left]
+    alto: 100
+    bien: 'El relleno y el borde, dentro del 100 %.'
+    mal: 'Añade el relleno y haz que `width` cuente de borde a borde.'
+  - id: esconde
+    tipo: opciones
+    enunciado: 'Un menú cerrado no se debe ver ni recibir el foco, y tiene que **desvanecerse** al cerrarse. ¿Qué usas?'
+    opciones: ['Solo `opacity: 0`', '`opacity: 0` y `visibility: hidden`', 'Solo `visibility: hidden`']
+    correcta: 1
+    bien: 'Una se desvanece y la otra lo apaga de verdad.'
+    mal: 'Una sola no alcanza: o deja el foco vivo, o no se desvanece.'
+  - id: centra
+    tipo: iguala
+    enunciado: 'Un sello **cuadrado** de 90 px de ancho, centrado, sin escribir su alto ni tocar los márgenes de arriba y abajo.'
+    html: |-
+      <div class="sello"></div>
+      <p class="pie">Desde 1994</p>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; text-align: center; }
+      .sello { margin-block: 10px 20px; border-radius: 14px; background: crimson; }
+      .pie { margin: 0; }
+    inicio: |-
+      .sello {
+
+      }
+    solucion: |-
+      .sello {
+        width: 90px;
+        aspect-ratio: 1;
+        margin-inline: auto;
+      }
+    elementos: ['.sello', '.pie']
+    alto: 180
+    bien: 'Una proporción y un margen lógico. Los de arriba y abajo siguen en su sitio.'
+    mal: 'Tres cosas: el ancho, la proporción y el margen de los lados.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La tarjeta mide como mucho `240px`, con `border-box`, 16 px de relleno y borde `3px solid teal`. La foto, todo el ancho y proporción `16 / 9`. El título, en una línea con puntos suspensivos. La etiqueta, `fit-content` con relleno de 4 px arriba y abajo y 12 a los lados.'
+    html: |-
+      <article class="tarjeta">
+        <div class="foto"></div>
+        <h3 class="titulo">Pan de masa madre con nueces</h3>
+        <span class="etiqueta">Nuevo</span>
+      </article>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      .tarjeta { background: white; }
+      .foto { background: coral; }
+      .titulo { margin: 12px 0; font-size: 18px; line-height: 1.3; }
+      .etiqueta { display: block; background: gold; font-weight: 700; }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .foto {
+
+      }
+
+      .titulo {
+
+      }
+
+      .etiqueta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        max-width: 240px;
+        box-sizing: border-box;
+        padding: 16px;
+        border: 3px solid teal;
+      }
+
+      .foto {
+        aspect-ratio: 16 / 9;
+      }
+
+      .titulo {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .etiqueta {
+        width: fit-content;
+        padding: 4px 12px;
+      }
+    elementos: ['.tarjeta', '.foto', '.titulo', '.etiqueta']
+    propiedades: [border-left-color, padding-left, text-overflow]
+    alto: 270
+    bien: 'Caja, proporción, desborde y tamaño según el contenido, en una sola tarjeta.'
+    mal: 'Ve de fuera hacia dentro: tarjeta, foto, título y etiqueta.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'Con `border-box`, ¿qué mide `width`?', opciones: ['Solo el contenido', 'De borde a borde', 'Con el margen incluido'], correcta: 1, repasa: 'la-caja/el-modelo-de-caja-y-box-sizing' },
+  { t: 'Márgenes de 30 y 20 que se tocan. ¿Cuánto queda?', opciones: ['50', '30', '10'], correcta: 1, repasa: 'la-caja/margenes-que-colapsan' },
+  { t: '¿Qué necesita `height: 100%`?', opciones: ['Un padre con alto definido', 'Que el hijo tenga texto', 'Un `min-height` en el padre'], correcta: 0, repasa: 'la-caja/ancho-y-alto' },
+  { t: '¿Cuál se puede pulsar aunque no se vea?', opciones: ['`display: none`', '`visibility: hidden`', '`opacity: 0`'], correcta: 2, repasa: 'la-caja/desaparecer' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una tarjeta de producto completa.
+
+## Lo que viene
+
+Ya dominas el tamaño y el espacio. En la sección 6 les pones color.

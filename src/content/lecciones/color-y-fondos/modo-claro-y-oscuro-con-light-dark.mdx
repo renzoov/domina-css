@@ -1,0 +1,222 @@
+---
+minutos: 10
+pregunta: 'La persona usa el modo oscuro y tu página la deslumbra a medianoche. ¿Tienes que escribir dos hojas de estilo?'
+resumen: Modo claro y oscuro en CSS con color-scheme y light-dark. Respeta la preferencia del sistema y deja cambiarla con un botón.
+baseline: light-dark
+ejercicios:
+  - id: falta
+    tipo: opciones
+    enunciado: 'El sistema está en oscuro y aun así sale siempre el blanco. ¿Qué falta?'
+    codigo: |-
+      body { background: light-dark(white, black); }
+    opciones: ['`color-scheme: light dark`', '`!important`', 'Una media query']
+    correcta: 0
+    bien: 'Sin eso, la página dice que solo sabe estar en claro.'
+    mal: '`light-dark()` mira una propiedad que nadie ha escrito.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pon la tarjeta **siempre en oscuro**, pase lo que pase en el resto de la página. No toques los colores.'
+    html: |-
+      <div class="tarjeta">Café Luna</div>
+    base: |-
+      :root { color-scheme: light; }
+      body { margin: 0; padding: 14px; }
+      .tarjeta { padding: 22px; border-radius: 12px; background: light-dark(lightyellow, midnightblue); color: light-dark(black, white); font: 700 20px system-ui; }
+    inicio: |-
+      .tarjeta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        color-scheme: dark;
+      }
+    elementos: ['.tarjeta']
+    propiedades: [background-color, color]
+    alto: 110
+    bien: 'Los dos colores cambian a la vez, porque miran el esquema de su propio elemento.'
+    mal: 'La propiedad que decide el esquema se puede escribir en cualquier elemento.'
+  - id: orden
+    tipo: opciones
+    enunciado: 'En `light-dark(a, b)`, ¿cuál se usa en modo oscuro?'
+    opciones: ['`a`', '`b`', 'El más oscuro de los dos']
+    correcta: 1
+    bien: 'El orden es el del nombre: claro y después oscuro.'
+    mal: 'Lee el nombre de la función en orden.'
+---
+
+## Míralo
+
+La misma tarjeta y las mismas reglas. Solo cambia una palabra.
+
+<Compara
+  html={`<div class="t"><h4>Café Luna</h4><p>Abierto hasta las seis</p><b>Reservar</b></div>`}
+  base={`.t{padding:18px;border-radius:14px;background:light-dark(#fff6e3,#0b2038);color:light-dark(#3a2410,#e9f1fb);font-family:system-ui}h4{font-size:21px}p{margin:6px 0 14px}b{display:inline-block;padding:9px 16px;border-radius:9px;background:light-dark(#b5401b,#ffb38a);color:light-dark(#fff,#2a1002)}`}
+  lados={[
+    { titulo: 'Claro', css: `.t {
+  color-scheme: light;
+}`, describe: 'Tarjeta crema con texto marrón y botón rojizo' },
+    { titulo: 'Oscuro', css: `.t {
+  color-scheme: dark;
+}`, describe: 'Tarjeta azul noche con texto claro y botón melocotón' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el esquema. Los campos también se adaptan, y nadie les ha dado estilo.
+
+<Prueba
+  titulo="color-scheme"
+  html={`<div class="caja"><p>Tu nombre</p><input value="Ana"> <button>Enviar</button></div>`}
+  base={`.caja{padding:20px;border-radius:14px;background:Canvas;color:CanvasText;border:3px solid GrayText;font:700 18px system-ui}p{margin-bottom:8px}input,button{font-size:17px;padding:6px;max-width:55%}`}
+  css={`.caja {
+  color-scheme: {{v}};
+}`}
+  opciones={[
+    { v: 'light', dice: 'Siempre en claro.' },
+    { v: 'dark', dice: 'Siempre en oscuro: fondo, texto, campo y botón.' },
+    { v: 'light dark', dice: 'Los dos valen: decide el sistema de cada persona.' },
+  ]}
+  describe="Un formulario que pasa de claro a oscuro"
+/>
+
+## La idea
+
+### 1. Di que sabes estar en los dos
+
+```css
+:root {
+  color-scheme: light dark;
+}
+```
+
+Solo con eso, el navegador ya adapta el fondo, los campos y las barras de desplazamiento.
+
+### 2. Escribe los colores de dos en dos
+
+```css
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(white, #0b2038);
+  --texto: light-dark(#1b1b1f, #e9f1fb);
+}
+body {
+  background: var(--fondo);
+  color: var(--texto);
+}
+```
+
+`light-dark(claro, oscuro)` da uno u otro según el esquema **de ese elemento**. Por eso puedes tener una zona siempre oscura dentro de una página clara.
+
+### 3. Deja elegir
+
+Un botón solo tiene que cambiar `color-scheme`. Se puede hacer sin JavaScript:
+
+```css
+:root:has(#oscuro:checked) {
+  color-scheme: dark;
+}
+```
+
+### Cuando no es un color
+
+`light-dark()` es para colores. Para lo demás, la media query:
+
+```css
+@media (prefers-color-scheme: dark) {
+  img { filter: brightness(0.85); }
+}
+```
+
+Ojo: la media query mira **el sistema**, no tu botón.
+
+### Oscuro no es invertir
+
+- Negro puro con blanco puro cansa. Usa un gris azulado y un blanco suave.
+- Los colores muy vivos vibran sobre oscuro: bájales el croma y súbeles la claridad.
+- Las sombras no se ven. Lo que está más cerca se hace **más claro**.
+
+<Ficha
+  html="<div class='p'><i>Carta</i></div>"
+  base=".p{padding:16px;border-radius:9px}i{display:block;padding:14px;border-radius:8px;font:700 16px system-ui;text-align:center}"
+  valores={[
+    { v: 'invertido', css: '.p{background:#000}i{background:#000;color:#fff;border:1px solid #333}', nota: 'duro y plano' },
+    { v: 'pensado', css: '.p{background:#0b1a2c}i{background:#1a304a;color:#e3ecf7}', nota: 'la carta destaca' },
+  ]}
+/>
+
+## El código
+
+Marca la casilla. Después cambia los colores de cada pareja.
+
+<Cuadro
+  titulo="Con interruptor"
+  html={`<label><input type="checkbox" id="oscuro"> Modo oscuro</label>
+<div class="tarjeta">
+  <h3>Café Luna</h3>
+  <button>Reservar</button>
+</div>`}
+  css={`:root {
+  color-scheme: light;
+}
+:root:has(#oscuro:checked) {
+  color-scheme: dark;
+}
+body {
+  background: light-dark(white, #0b1a2c);
+  color: light-dark(#1b1b1f, #e3ecf7);
+  font: 18px system-ui;
+}
+.tarjeta {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: light-dark(#fff1d6, #1a304a);
+}
+h3 {
+  margin: 0 0 12px;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cambias el fondo en oscuro y se te olvida el texto.
+
+<Compara
+  html={`<div class="t"><p class="x">Café Luna</p></div>`}
+  base={`.t{color-scheme:dark}.x{padding:18px;border-radius:10px;font:700 20px system-ui}`}
+  lados={[
+    { titulo: 'A medias', css: `.x {
+  background: light-dark(white, #0b2038);
+  color: #1b1b1f;
+}`, describe: 'Texto casi negro sobre fondo azul noche: no se lee' },
+    { titulo: 'En pareja', css: `.x {
+  background: light-dark(white, #0b2038);
+  color: light-dark(#1b1b1f, #e9f1fb);
+}`, describe: 'Texto claro sobre fondo azul noche' },
+  ]}
+/>
+
+Un fondo y su texto se cambian **siempre juntos**. Y comprueba el contraste en los dos modos: son dos diseños.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No hacen falta dos hojas. Hay una, con los colores escritos de dos en dos, y una propiedad que decide cuál de los dos toca.
+
+<Resumen>
+
+## En resumen
+
+- `color-scheme: light dark` en `:root`.
+- `light-dark(claro, oscuro)` para cada color.
+- Un botón solo cambia `color-scheme`.
+- Fondo y texto, siempre en pareja.
+
+<Ficha slot="dibujo" html="<b>Aa</b>" base="b{display:block;padding:12px;border-radius:8px;background:light-dark(#fff1d6,#0b2038);color:light-dark(#3a2410,#e9f1fb);font:700 26px system-ui;text-align:center}" valores={[{ v: 'light', css: 'b{color-scheme:light}' }, { v: 'dark', css: 'b{color-scheme:dark}' }]} />
+
+</Resumen>

@@ -1,0 +1,177 @@
+---
+minutos: 8
+pregunta: 'Fina, normal, media, seminegra y negra: cinco archivos. ¿Y si uno solo trajera esas cinco y todas las de en medio?'
+resumen: Qué es una fuente variable en CSS, qué son sus ejes de peso y anchura, y cómo usarlos sin tocar font-variation-settings.
+baseline: font-variation-settings
+ejercicios:
+  - id: rango
+    tipo: opciones
+    enunciado: 'Un archivo variable va de 100 a 900. ¿Cómo lo dices en `@font-face`?'
+    opciones: ['`font-weight: 100 900`', '`font-weight: 100, 900`', '`font-weight: variable`']
+    correcta: 0
+    bien: 'Dos números separados por un espacio: desde y hasta.'
+    mal: 'Es un rango: dos valores sin coma.'
+  - id: propiedad
+    tipo: opciones
+    enunciado: 'Quieres un peso de 550. ¿Qué escribes?'
+    opciones: ['`font-weight: 550`', '`font-variation-settings: 550`', '`font-size: 550`']
+    correcta: 0
+    bien: 'La propiedad de siempre, ahora con cualquier número.'
+    mal: 'Para el peso ya existe una propiedad normal.'
+  - id: pisa
+    tipo: opciones
+    enunciado: '¿Qué valor tiene el eje `GRAD` en `.boton`?'
+    codigo: |-
+      p { font-variation-settings: "GRAD" 80; }
+      p.boton { font-variation-settings: "ROND" 100; }
+    opciones: ['80', 'El inicial de la fuente', '100']
+    correcta: 1
+    bien: 'La segunda regla reemplaza la lista entera, no la suma.'
+    mal: 'La cascada elige una declaración completa. ¿Menciona `GRAD`?'
+---
+
+## Míralo
+
+Todos estos grosores salen de **un** archivo.
+
+<Muestra
+  html={`<p>${[...'Panadería'].map((l, i) => `<span style="font-weight:${100 + i * 100}">${l}</span>`).join('')}</p>`}
+  css={`p{font-family:"Lexend Variable";font-size:clamp(38px,10vw,66px);line-height:1.2;text-align:center}`}
+  describe="La palabra Panadería: cada letra es más gruesa que la anterior"
+/>
+
+## Pruébalo
+
+Mueve el peso. No salta de fina a negrita: pasa por todos.
+
+<Prueba
+  titulo="font-weight"
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{font-family:"Lexend Variable";font-size:44px;width:max-content;margin:auto}`}
+  css={`.x {
+  font-weight: {{v}};
+}`}
+  rango={{ min: 100, max: 900, paso: 10, unidad: '', dice: 'Cualquier número entre 100 y 900 vale, también 437.' }}
+  inicial="400"
+  mide=".x"
+  describe="Un texto que engorda poco a poco"
+/>
+
+## La idea
+
+Una fuente normal es un archivo por cada grosor. Una **variable** guarda los dos extremos y las instrucciones para ir de uno a otro. Cada camino es un **eje**.
+
+### Los ejes con nombre propio
+
+Cinco son tan comunes que se manejan con propiedades normales:
+
+- Peso (`wght`) → **`font-weight: 550`**
+- Anchura (`wdth`) → **`font-stretch: 80%`**
+- Inclinación (`slnt`) → **`font-style: oblique 8deg`**
+- Cursiva (`ital`) → **`font-style: italic`**
+- Tamaño óptico (`opsz`) → **`font-optical-sizing: auto`**, que ya viene puesto
+
+No todas las fuentes los traen. Mira su ficha antes de contar con ellos.
+
+### Los ejes particulares
+
+Algunas añaden los suyos: redondez, altura de los remates… Se escriben en mayúsculas y con una propiedad de bajo nivel:
+
+```css
+.titulo {
+  font-variation-settings: "ROND" 100;
+}
+```
+
+Deja esta propiedad **solo** para esos. Para el peso, usa siempre `font-weight`.
+
+### Declararla
+
+```css
+@font-face {
+  font-family: "Lexend";
+  src: url("lexend-variable.woff2") format("woff2");
+  font-weight: 100 900;
+}
+```
+
+El rango es importante: sin él, el navegador cree que solo hay peso 400 y se inventa la negrita.
+
+### ¿Cuándo compensa?
+
+El archivo pesa más que uno normal. Con uno o dos grosores, quizá no compensa. Desde tres, casi siempre. Y permite algo nuevo: **animar** el peso, o afinar la letra en modo oscuro, donde el texto claro parece más grueso.
+
+<Ficha
+  html="<p>Se lee</p>"
+  base="p{padding:16px 0;border-radius:9px;background:#04213f;color:#fff;font:27px 'Lexend Variable';text-align:center}"
+  valores={[
+    { v: '400', css: 'p{font-weight:400}', nota: 'sobre oscuro parece más gruesa' },
+    { v: '330', css: 'p{font-weight:330}', nota: 'un poco más fina' },
+  ]}
+/>
+
+## El código
+
+`system-ui` es variable en muchos equipos. Pasa el ratón por las letras y prueba otros números.
+
+<Cuadro
+  titulo="Pesos intermedios"
+  html={`<p class="a">Pan</p>
+<p class="b">Pan</p>
+<p class="c">Pan</p>`}
+  css={`p {
+  margin: 0;
+  font-family: system-ui;
+  font-size: 44px;
+  transition: font-weight 0.4s;
+}
+.a { font-weight: 300; }
+.b { font-weight: 600; }
+.c { font-weight: 900; }
+p:hover {
+  font-weight: 100;
+}`}
+  alto={200}
+/>
+
+Si solo ves dos grosores, la fuente de tu equipo no trae los de en medio.
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Usas `font-variation-settings` para el peso, y la negrita deja de funcionar dentro.
+
+<Compara
+  html={`<p class="x">Pan <b>de hoy</b></p>`}
+  base={`.x{font:26px "Lexend Variable"}b{font-weight:800}`}
+  lados={[
+    { titulo: 'Tapa la negrita', css: `.x {
+  font-variation-settings: "wght" 300;
+}`, describe: 'Todo el texto sale fino, también lo que debía ir en negrita' },
+    { titulo: 'La normal', css: `.x {
+  font-weight: 300;
+}`, describe: 'El texto sale fino y la parte marcada, en negrita' },
+  ]}
+/>
+
+`font-variation-settings` se hereda y manda sobre `font-weight`. El `b` pide 800, pero hereda el 300 del eje.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los cinco archivos eran cinco fotos del mismo camino. La fuente variable te da el camino entero, y tú eliges en qué punto te paras.
+
+<Resumen>
+
+## En resumen
+
+- Un archivo, muchos grosores.
+- `font-weight` acepta cualquier número del rango.
+- En `@font-face`: `font-weight: 100 900`.
+- `font-variation-settings`, solo para ejes sin propiedad.
+
+<Ficha slot="dibujo" ancha html="<p><span>a</span><span>a</span><span>a</span><span>a</span><span>a</span></p>" base="p{display:flex;justify-content:space-around;font:44px/1.1 'Lexend Variable'}span:nth-child(1){font-weight:100}span:nth-child(2){font-weight:300}span:nth-child(3){font-weight:500}span:nth-child(4){font-weight:700}span:nth-child(5){font-weight:900}" valores={[{ v: '100 → 900', css: '' }]} />
+
+</Resumen>

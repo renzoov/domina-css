@@ -91,7 +91,7 @@ ejercicios:
       }
     elementos: ['.aviso']
     propiedades: [background-color, color]
-    prohibe: { patron: '!\s*important', mensaje: 'Se ve bien, pero sin `!important`. Busca otra forma de que gane.' }
+    prohibe: { patron: '!\s*important', mensaje: 'Se ve bien, pero sin `!important`. Busca otra forma de que gane.', trampa: '.exito{background:#0b6b3a !important;color:white !important}' }
     alto: 100
     bien: 'Ahora los dos selectores pesan lo mismo y gana el que va después. También valía bajar el otro a `.aviso`.'
     mal: '`.panel .aviso` lleva dos clases y `.exito`, una. Igualas el peso o lo bajas.'

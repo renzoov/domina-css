@@ -1,0 +1,198 @@
+---
+minutos: 11
+pregunta: 'Durante más de veinte años, CSS no podía elegir a un padre por lo que llevaba dentro. ¿Qué cambió?'
+resumen: El selector has explicado con ejemplos. Elegir un elemento por sus hijos, por su hermano siguiente o por el estado de un campo, sin JavaScript.
+baseline: has
+ejercicios:
+  - id: caza-foto
+    tipo: caza
+    enunciado: 'Enciende las **tarjetas** que tienen foto.'
+    html: |-
+      <article><img alt="Pan"><p>Pan</p></article>
+      <article><p>Café</p></article>
+      <article><img alt="Fruta"><p>Fruta</p></article>
+    css: |-
+      body { margin: 0; padding: 20px 14px; display: flex; gap: 20px; font: 15px system-ui; }
+      article { width: 74px; padding: 8px; border-radius: 10px; background: #e6eef7; }
+      img { display: block; width: 100%; height: 36px; background: #0f8f7e; color: #ffffff; }
+      p { margin: 6px 0 0; }
+    solucion: 'article:has(img)'
+    alto: 140
+    bien: 'Eliges la tarjeta y preguntas por lo que lleva dentro.'
+    mal: 'Con `article img` eliges la foto. Aquí quieres la tarjeta que la contiene.'
+  - id: caza-antes
+    tipo: caza
+    enunciado: 'Enciende solo el título que va **justo antes** de una lista.'
+    html: |-
+      <h3>Historia</h3>
+      <p>Desde 1994</p>
+      <h3>Carta</h3>
+      <ul><li>Pan</li></ul>
+    css: |-
+      body { margin: 0; padding: 14px; font: 16px system-ui; }
+      h3, p, ul { margin: 0 0 12px; }
+      h3 { width: fit-content; }
+    solucion: 'h3:has(+ ul)'
+    alto: 190
+    bien: 'Dentro de `:has()` puedes empezar por un signo. `+ ul` mira al hermano siguiente.'
+    mal: 'La lista no está dentro del título: es su hermana. Usa `+` dentro de `:has()`.'
+  - id: quien
+    tipo: opciones
+    enunciado: 'En `form:has(:user-invalid)`, ¿quién recibe los estilos?'
+    opciones: ['El campo con el error', 'El formulario', 'Los dos']
+    correcta: 1
+    bien: 'Lo que va dentro de `:has()` es solo la condición.'
+    mal: 'Lee lo que está fuera del paréntesis.'
+---
+
+## Míralo
+
+La misma clase en las tres tarjetas. La que tiene foto se organiza de otra manera **sola**.
+
+<Muestra
+  html={`<div class="t"><div class="tarjeta"><p>Café</p></div><div class="tarjeta"><i class="foto"></i><p>Pan de la casa</p></div><div class="tarjeta"><p>Té</p></div></div>`}
+  css={`.t{display:grid;gap:10px}.tarjeta{padding:12px;border-radius:12px;background:#e6eef7;font:700 17px system-ui}.foto{display:block;width:60px;height:44px;border-radius:8px;background:#0f8f7e}.tarjeta:has(.foto){display:flex;align-items:center;gap:14px;background:#ffd84d}`}
+  describe="Tres tarjetas. La del medio, que lleva una foto, tiene otro color y la foto al lado del texto"
+/>
+
+```css
+.tarjeta:has(.foto) {
+  display: flex;
+  background: gold;
+}
+```
+
+## Pruébalo
+
+Se elige siempre una **caja**. Cambia solo la pregunta.
+
+<Prueba
+  titulo="Selector"
+  html={`<div class="t"><div class="caja"><b>b</b></div><div class="caja"><i>i</i><b>b</b></div><div class="caja"><i>i</i></div><div class="caja"></div></div>`}
+  base={`.t{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.caja{min-height:62px;padding:7px;border-radius:10px;background:#e6eef7;box-sizing:border-box}b,i{display:block;margin-bottom:5px;border-radius:6px;background:#0f8f7e;color:#fff;text-align:center;font:700 14px/22px system-ui}i{background:#7a2bbf}`}
+  css={`{{v}} {
+  background: gold;
+}`}
+  opciones={[
+    { v: '.caja:has(b)', dice: 'Las que tienen un `<b>` dentro.' },
+    { v: '.caja:has(b, i)', dice: 'Las que tienen un `<b>` **o** un `<i>`.' },
+    { v: '.caja:has(b):has(i)', dice: 'Las que tienen los dos.' },
+    { v: '.caja:not(:has(i))', dice: 'Las que **no** tienen ningún `<i>`.' },
+    { v: '.caja:has(+ .caja b)', dice: 'Las que van justo antes de una caja con un `<b>`.' },
+  ]}
+  describe="Cuatro cajas con distinto contenido. Se pintan las que cumplen la condición"
+/>
+
+## La idea
+
+Hasta ahora, los selectores iban hacia abajo y hacia delante. `:has()` permite mirar dentro y volver.
+
+- `.tarjeta .foto` elige **la foto**.
+- `.tarjeta:has(.foto)` elige **la tarjeta**.
+
+Se lee «una tarjeta que tenga una foto». Lo del paréntesis es una condición: no recibe estilos.
+
+### También mira a los hermanos
+
+El paréntesis puede empezar por un signo:
+
+```css
+/* un título seguido de una lista */
+h2:has(+ ul) { margin-bottom: 4px; }
+
+/* un formulario con una casilla hija marcada */
+form:has(> :checked) { background: gold; }
+```
+
+### Reacciona al momento
+
+Con un estado dentro, el padre cambia cuando cambia el hijo:
+
+```css
+/* la etiqueta entera se resalta si su casilla está marcada */
+label:has(:checked) { background: gold; }
+
+/* la página no se desplaza si hay una ventana abierta */
+body:has(dialog[open]) { overflow: hidden; }
+```
+
+Antes, todo esto pedía JavaScript.
+
+### Tres detalles
+
+- Pesa lo que su argumento más fuerte, igual que `:is()`.
+- No se puede meter un `:has()` dentro de otro.
+- Si un navegador antiguo no lo entiende, pierde la regla entera. No lo mezcles con comas junto a otros selectores.
+
+## El código
+
+Marca las opciones. Cuando haya alguna elegida, también cambia el botón.
+
+<Cuadro
+  titulo="El padre reacciona"
+  html={`<form>
+  <label><input type="checkbox"> Pan</label>
+  <label><input type="checkbox"> Café</label>
+  <button>Elige algo</button>
+</form>`}
+  css={`label:has(:checked) {
+  background: gold;
+}
+form:has(:checked) button {
+  background: seagreen;
+  color: white;
+}
+label {
+  display: block;
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 2px solid gray;
+}
+button {
+  padding: 10px 16px;
+}
+body {
+  font: 17px system-ui;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Dejas un espacio antes de `:has()` y el selector busca otra cosa.
+
+<Compara
+  html={`<div class="tarjeta"><p><i>★</i> Pan</p></div>`}
+  base={`.tarjeta{padding:12px;border-radius:10px;background:#e6eef7}p{padding:6px}`}
+  lados={[
+    { titulo: 'Con espacio', css: `.tarjeta :has(i) {
+  background: gold;
+}`, describe: 'Se pinta el párrafo de dentro' },
+    { titulo: 'Pegado', css: `.tarjeta:has(i) {
+  background: gold;
+}`, describe: 'Se pinta la tarjeta' },
+  ]}
+/>
+
+Con espacio dice «algo dentro de la tarjeta que tenga un `<i>`», y ese algo es el párrafo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La tarjeta con foto no necesitó una clase especial. Preguntó por su contenido, y si mañana le quitas la foto, vuelve a verse como las demás.
+
+<Resumen>
+
+## En resumen
+
+- `a:has(b)` elige **a** si tiene **b** dentro.
+- `a:has(+ b)` elige **a** si **b** va justo después.
+- Con `:not(:has(...))`, los que no lo tienen.
+- Pegado al elemento: el espacio cambia el sentido.
+
+<Ficha slot="dibujo" html="<div class='c'><i></i></div>" base=".c{padding:14px;border-radius:10px;background:#d3dce8}i{display:block;height:20px;border-radius:6px;background:#0f8f7e}" valores={[{ v: '.c i', css: '.c i{background:#ff5a36}' }, { v: '.c:has(i)', css: '.c:has(i){background:#ff5a36}' }]} />
+
+</Resumen>

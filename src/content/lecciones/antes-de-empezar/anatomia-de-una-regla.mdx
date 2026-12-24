@@ -1,0 +1,209 @@
+---
+minutos: 9
+pregunta: 'Todo CSS se escribe con la misma forma, de la regla más corta a la hoja más larga. ¿Sabes nombrar cada parte?'
+resumen: Las partes de una regla de CSS. Selector, declaración, propiedad y valor, cómo se agrupan y qué nombres conviene usar en las clases.
+ejercicios:
+  - id: partes
+    tipo: opciones
+    enunciado: 'En esta regla, ¿qué es `padding`?'
+    codigo: |-
+      .tarjeta {
+        padding: 12px;
+      }
+    opciones: ['El selector', 'La propiedad', 'El valor', 'La declaración']
+    correcta: 1
+    bien: 'Es lo que cambias. `12px` es el valor, y las dos cosas juntas son la declaración.'
+    mal: 'Está a la izquierda de los dos puntos.'
+  - id: grupo
+    tipo: caza
+    enunciado: 'Enciende los **dos títulos**, el `h1` y el `h2`, con un solo selector.'
+    html: |-
+      <h1>Carta</h1>
+      <p>De temporada</p>
+      <h2>Postres</h2>
+      <p>Caseros</p>
+    css: |-
+      body { margin: 0; padding: 18px; font: 15px system-ui; }
+      h1, h2, p { margin: 0 0 12px; width: fit-content; }
+    solucion: 'h1, h2'
+    alto: 190
+    bien: 'La coma significa «y también». Las mismas declaraciones sirven para los dos.'
+    mal: 'Separa los dos selectores con una coma.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El botón debería tener fondo dorado **y** 14 px de relleno. Falta un solo signo. Encuéntralo.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; font: 17px system-ui; }
+      .boton { padding: 0; border: 0; border-radius: 8px; font: inherit; background: #dddddd; }
+    inicio: |-
+      .boton {
+        background: gold
+        padding: 14px;
+      }
+    solucion: |-
+      .boton {
+        background: gold;
+        padding: 14px;
+      }
+    elementos: ['.boton']
+    propiedades: [background-color, padding-top, padding-left]
+    alto: 90
+    bien: 'Sin el punto y coma, el navegador leía las dos líneas como un solo valor sin sentido, y perdía las dos.'
+    mal: 'Mira cómo termina cada línea.'
+---
+
+## Míralo
+
+Tres declaraciones, una por línea. Cada una cambia una cosa y se suma a las anteriores.
+
+<Ficha
+  html={`<b class="b">Reservar</b>`}
+  base={`:host{text-align:center}.b{display:inline-block;font:700 19px system-ui}`}
+  valores={[
+    { v: 'color: teal;', css: '.b{color:teal}', nota: 'una' },
+    { v: '+ background: gold;', css: '.b{color:teal;background:gold}', nota: 'dos' },
+    { v: '+ padding: 12px;', css: '.b{color:teal;background:gold;padding:12px}', nota: 'tres' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia solo el **selector**. Las declaraciones son las mismas; cambia quién las recibe.
+
+<Prueba
+  titulo="Selector"
+  html={`<h2>Carta</h2><p>Pan y café</p><p class="precio">12 €</p>`}
+  base={`h2,p{margin:0 0 8px;padding:6px 12px;border-radius:8px;font-size:19px}`}
+  css={`{{v}} {
+  background: gold;
+}`}
+  opciones={[
+    { v: 'h2', dice: 'Solo el título.' },
+    { v: 'p', dice: 'Los dos párrafos.' },
+    { v: '.precio', dice: 'Solo el que lleva esa clase.' },
+    { v: 'h2, .precio', dice: 'Con una coma, los dos selectores a la vez.' },
+  ]}
+  describe="Un título y dos párrafos. Se pinta el que elige el selector"
+/>
+
+## La idea
+
+Una **regla** responde dos preguntas: ¿a quién? y ¿qué le cambio?
+
+```css
+.tarjeta {
+  padding: 12px;
+  color: teal;
+}
+```
+
+- **Selector** (`.tarjeta`): a quién.
+- **Bloque** (`{ }`): encierra lo que cambia.
+- **Declaración** (`padding: 12px;`): un cambio.
+- **Propiedad** (`padding`): qué cambia.
+- **Valor** (`12px`): a qué cambia.
+
+### Los signos importan
+
+Los **dos puntos** separan la propiedad de su valor. El **punto y coma** cierra la declaración. En la última podrías omitirlo, pero ponlo siempre: así no se rompe nada cuando añadas otra debajo.
+
+Los espacios y los saltos de línea dan igual. Esto funciona, pero cuesta leerlo:
+
+```css
+.tarjeta{padding:12px;color:teal}
+```
+
+### Los atajos
+
+Algunas propiedades escriben varias a la vez:
+
+```css
+.tarjeta {
+  margin: 10px 20px;
+  /* arriba y abajo 10; a los lados 20 */
+}
+```
+
+`margin`, `padding`, `border`, `background` y `font` son atajos. Ojo: un atajo también pone en su valor inicial lo que no escribes.
+
+### Cómo poner nombres
+
+En este curso los nombres propios van en español, sin tildes ni eñes y con guiones: `.boton-principal`. En muchos equipos van en inglés; lo importante es que todos sigan la misma costumbre.
+
+Pon nombres por **lo que es**, no por cómo se ve. `.aviso` sigue teniendo sentido si mañana deja de ser rojo; `.texto-rojo`, no.
+
+## El código
+
+Añade una declaración a cada regla. Después junta las dos con una coma.
+
+<Cuadro
+  titulo="Partes de una regla"
+  html={`<h2 class="titulo">Carta</h2>
+<p class="plato">Pan y café</p>`}
+  css={`.titulo {
+  color: teal;
+  font-family: system-ui;
+}
+.plato {
+  padding: 12px;
+  background: gold;
+  font-family: system-ui;
+}`}
+  alto={160}
+/>
+
+## Predice
+
+<Predice
+  pregunta="Una regla dice `font-weight: 700` y, después, `font: 20px serif`. ¿Cómo se ve el texto?"
+  html={`<p class="t">Café Luna</p>`}
+  base={`.t{text-align:center;`}
+  opciones={['font:700 20px serif}', 'font:20px serif}', 'font:700 20px system-ui}']}
+  describe={['Texto en negrita con remates', 'Texto normal con remates', 'Texto en negrita sin remates']}
+  correcta={1}
+  explica="Pierde la negrita. `font` es un atajo y pone en su valor inicial todo lo que no nombra, también el grosor."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Olvidas un punto y coma y desaparecen **dos** cambios, no uno.
+
+<Compara
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{font-size:22px}`}
+  lados={[
+    { titulo: 'Sin punto y coma', css: `.x {
+  font-weight: 700
+  color: teal;
+}`, describe: 'Texto normal, de color negro' },
+    { titulo: 'Con punto y coma', css: `.x {
+  font-weight: 700;
+  color: teal;
+}`, describe: 'Texto en negrita y verde azulado' },
+  ]}
+/>
+
+Para el navegador, el valor de `font-weight` era `700 color: teal`. No tiene sentido, así que lo descarta entero.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El botón del principio recibió tres declaraciones de una misma regla. Cada propiedad se decide por separado: por eso se suman sin estorbarse.
+
+<Resumen>
+
+## En resumen
+
+- Regla = selector + bloque de declaraciones.
+- Declaración = propiedad, dos puntos, valor y punto y coma.
+- La coma junta varios selectores.
+- Un atajo también reinicia lo que no escribes.
+
+<Ficha slot="dibujo" ancha html="<p><b class='s'>.caja</b> { <b class='p'>color</b>: <b class='v'>teal</b>; }</p>" base="p{font:700 17px monospace;white-space:nowrap}b{padding:3px 6px;border-radius:6px}" valores={[{ v: 'selector, propiedad y valor', css: '.s{background:#ff9a80}.p{background:#ffdc5a}.v{background:#6ff5e2}' }]} />
+
+</Resumen>

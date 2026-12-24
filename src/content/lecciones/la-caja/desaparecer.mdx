@@ -1,0 +1,202 @@
+---
+minutos: 9
+pregunta: 'Hay tres formas de que algo no se vea, y solo una hace que de verdad no esté. ¿Cuál deja un botón fantasma?'
+resumen: Diferencias entre display none, visibility hidden y opacity 0 en CSS. Quién deja hueco, quién se puede pulsar y qué leen los lectores de pantalla.
+baseline: visibility
+ejercicios:
+  - id: hueco
+    tipo: opciones
+    enunciado: 'Quieres esconder un elemento **sin que los demás se muevan**, y que tampoco se pueda pulsar. ¿Cuál usas?'
+    opciones: ['`display: none`', '`visibility: hidden`', '`opacity: 0`']
+    correcta: 1
+    bien: 'Deja su hueco, no se pulsa y nadie lo lee.'
+    mal: 'Una quita el hueco y otra deja el botón vivo.'
+  - id: fantasma
+    tipo: opciones
+    enunciado: 'Un menú cerrado con `opacity: 0`. Alguien pulsa Tab. ¿Qué pasa?'
+    opciones: ['Salta el menú', 'El foco entra en enlaces que no se ven', 'El menú se abre']
+    correcta: 1
+    bien: 'Es transparente, pero sigue ahí. Hay que añadir `visibility: hidden`.'
+    mal: 'Transparente no es lo mismo que ausente.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Esconde el del medio de forma que el tercero **ocupe su sitio**.'
+    html: |-
+      <div class="fila"><b>1</b><b class="medio">2</b><b>3</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .fila { display: flex; gap: 8px; }
+      b { width: 60px; padding: 14px 0; border-radius: 8px; background: gold; text-align: center; font: 700 18px system-ui; }
+    inicio: |-
+      .medio {
+        visibility: hidden;
+      }
+    solucion: |-
+      .medio {
+        display: none;
+      }
+    elementos: ['b:nth-child(3)', '.medio']
+    alto: 80
+    bien: 'Como si no estuviera en el HTML.'
+    mal: 'Con `visibility` queda el hueco. ¿Cuál lo quita del todo?'
+---
+
+## Míralo
+
+La caja del medio está escondida en las tres.
+
+<Ficha
+  html="<div class='f'><i>1</i><i class='x'>2</i><i>3</i></div>"
+  base=".f{display:flex;gap:6px}i{width:32px;padding:9px 0;border-radius:7px;background:#ff9a80;text-align:center;font:700 16px system-ui}"
+  valores={[
+    { v: 'display: none', css: '.x{display:none}', nota: 'no está: el 3 ocupa su sitio' },
+    { v: 'visibility: hidden', css: '.x{visibility:hidden}', nota: 'deja su hueco' },
+    { v: 'opacity: 0', css: '.x{opacity:0}', nota: 'deja su hueco, y se puede pulsar' },
+  ]}
+/>
+
+Las dos últimas se ven iguales. No lo son.
+
+## Pruébalo
+
+Cambia cómo se esconde.
+
+<Prueba
+  titulo="Botón del medio"
+  html={`<div class="f"><b>Ver</b><b class="medio">Borrar</b><b>Salir</b></div>`}
+  base={`.f{display:flex;gap:8px;padding:10px;border-radius:12px;background:#e6eef7}b{padding:10px 16px;border-radius:9px;background:#ffd84d;font:700 17px system-ui}`}
+  css={`.medio {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'opacity: 1;', dice: 'A la vista.' },
+    { v: 'opacity: 0.3;', dice: 'A medias. `opacity` acepta todos los valores entre 0 y 1.' },
+    { v: 'opacity: 0;', dice: 'No se ve, pero **se puede pulsar**, y el teclado llega a él.' },
+    { v: 'visibility: hidden;', dice: 'No se ve ni se pulsa. El hueco sigue.' },
+    { v: 'display: none;', dice: 'Ni se ve, ni se pulsa, ni deja hueco.' },
+  ]}
+  describe="Tres botones. El del medio se esconde de distintas maneras"
+/>
+
+## La idea
+
+Hay que hacerse tres preguntas: ¿deja hueco?, ¿se puede pulsar?, ¿lo lee un lector de pantalla?
+
+- **`display: none`**: no, no y no. Es como si no estuviera en el HTML.
+- **`visibility: hidden`**: deja hueco; lo demás, no.
+- **`opacity: 0`**: sí a las tres. Solo es transparente.
+
+### Un hijo puede salvarse
+
+Con `visibility: hidden` en el padre, un hijo con `visibility: visible` **se ve**. Con `display: none` u `opacity: 0`, no hay forma: el hijo cae con el padre.
+
+<Ficha
+  html="<div class='p'>padre <b>hijo</b></div>"
+  base=".p{padding:9px;border-radius:8px;background:#8fb8ff;font:700 15px system-ui}b{padding:4px 9px;border-radius:6px;background:#ffd84d}"
+  valores={[
+    { v: 'visibility', css: '.p{visibility:hidden}b{visibility:visible}', nota: 'el hijo se ve' },
+    { v: 'opacity', css: '.p{opacity:.15}b{opacity:1}', nota: 'el hijo se apaga con él' },
+  ]}
+/>
+
+### Aparecer poco a poco
+
+`opacity` se anima con suavidad. `visibility` también se puede poner en una transición: cambia de golpe, pero en el momento justo. Juntas hacen un menú que se desvanece **y** deja de recibir el foco:
+
+```css
+.menu {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.menu.abierto {
+  opacity: 1;
+  visibility: visible;
+}
+```
+
+### Esconder solo a la vista
+
+A veces quieres lo contrario: que **no se vea**, pero que un lector de pantalla lo lea. Por ejemplo, el nombre de un botón que solo tiene un icono:
+
+```css
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+```
+
+### En el HTML
+
+El atributo `hidden` hace lo mismo que `display: none`. Pero es un estilo del navegador: si tu hoja pone `display: flex`, el elemento vuelve a verse.
+
+## El código
+
+Recorre los botones con la tecla Tab en cada caso. Con `opacity: 0`, el foco pasa por un botón que no ves.
+
+<Cuadro
+  titulo="Tres formas de esconder"
+  html={`<button>Ver</button>
+<button class="medio">Borrar</button>
+<button>Salir</button>`}
+  css={`.medio {
+  opacity: 0;
+  /* visibility: hidden; */
+  /* display: none; */
+}
+button {
+  padding: 12px 18px;
+  font: 700 17px system-ui;
+}
+button:focus {
+  outline: 4px solid crimson;
+}`}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El HTML dice `hidden` y el elemento se sigue viendo.
+
+<Compara
+  html={`<div class="aviso" hidden>Oferta terminada</div><p>Café Luna</p>`}
+  base={`.aviso{padding:10px;border-radius:8px;background:#ffd0d0;font-weight:700}p{margin-top:8px}`}
+  lados={[
+    { titulo: 'Tu hoja lo muestra', css: `.aviso {
+  display: flex;
+}`, describe: 'El aviso se ve' },
+    { titulo: 'Hidden manda', css: `.aviso {
+  display: flex;
+}
+[hidden] {
+  display: none !important;
+}`, describe: 'El aviso no se ve' },
+  ]}
+/>
+
+`hidden` es un `display: none` de la hoja del navegador, y cualquier `display` tuyo le gana. Este es uno de los pocos `!important` que se justifican.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El botón fantasma es el de `opacity: 0`. Está donde siempre, recibe los clics y se lleva el foco; solo que nadie lo ve. Transparente no es ausente.
+
+<Resumen>
+
+## En resumen
+
+- `display: none`: como si no estuviera.
+- `visibility: hidden`: deja hueco y no se pulsa.
+- `opacity: 0`: transparente, pero vivo.
+- Para desvanecer un menú, `opacity` y `visibility` juntas.
+
+<Ficha slot="dibujo" ancha html="<div class='f'><i></i><i class='x'></i><i></i></div>" base=".f{display:flex;gap:6px}i{width:40px;height:22px;border-radius:6px;background:#ff9a80}" valores={[{ v: 'display: none', css: '.x{display:none}' }, { v: 'visibility: hidden', css: '.x{visibility:hidden}' }, { v: 'opacity: 0', css: '.x{background:none;outline:2px dashed #c81e3a;outline-offset:-2px}', nota: 'aún se puede pulsar' }]} />
+
+</Resumen>

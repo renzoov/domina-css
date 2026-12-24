@@ -1,0 +1,224 @@
+---
+minutos: 11
+pregunta: 'El color de tu marca está escrito en 47 sitios, y mañana cambia. ¿Cuántas líneas vas a tocar?'
+resumen: Las variables de CSS, o propiedades personalizadas. Cómo se crean, cómo se heredan, qué pasa cuando fallan y cómo cambiar un tema entero.
+baseline: custom-properties
+ejercicios:
+  - id: hereda
+    tipo: opciones
+    enunciado: '¿De qué color sale el botón que está dentro de `.oferta`?'
+    codigo: |-
+      :root { --color: teal; }
+      .oferta { --color: crimson; }
+      .boton { background: var(--color); }
+    opciones: ['`teal`', '`crimson`', 'Sin fondo']
+    correcta: 1
+    bien: 'Las variables se heredan. El botón toma la del padre más cercano que la defina.'
+    mal: 'Sube por el árbol desde el botón. ¿Cuál encuentras primero?'
+  - id: reserva
+    tipo: opciones
+    enunciado: 'Nadie ha definido `--borde`. ¿Qué borde sale?'
+    codigo: |-
+      .caja {
+        border: 2px solid var(--borde, gray);
+      }
+    opciones: ['Ninguno', 'Gris', 'Negro']
+    correcta: 1
+    bien: 'Lo que va después de la coma es la reserva.'
+    mal: 'Mira qué hay después de la coma.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'No toques la regla de `.boton`. Cambia **solo la variable** en `.peligro` para que su botón salga `crimson`.'
+    html: |-
+      <button class="boton">Guardar</button>
+      <button class="boton peligro">Borrar</button>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .boton {
+        --fondo: teal;
+        padding: 10px 18px; border: 3px solid var(--fondo); border-radius: 9px;
+        background: var(--fondo); color: white; font: 700 17px system-ui;
+      }
+    inicio: |-
+      .peligro {
+
+      }
+    solucion: |-
+      .peligro {
+        --fondo: crimson;
+      }
+    elementos: ['.boton', '.peligro']
+    propiedades: [background-color, border-top-color]
+    alto: 90
+    bien: 'Una línea cambia el fondo y el borde a la vez.'
+    mal: 'La variable se llama `--fondo`. Dale otro valor en `.peligro`.'
+---
+
+## Míralo
+
+Las dos tarjetas usan **las mismas reglas**. Solo cambia una variable.
+
+<Muestra
+  html={`<div class="t"><div class="tarjeta"><h4>Pan</h4><b>Pedir</b></div><div class="tarjeta oferta"><h4>Tarta</h4><b>Pedir</b></div></div>`}
+  css={`.t{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tarjeta{--color:#0f7a6c;padding:14px;border:3px solid var(--color);border-radius:14px;font-family:system-ui}.oferta{--color:#c81e3a}h4{margin-bottom:10px;color:var(--color);font-size:20px}b{display:inline-block;padding:7px 16px;border-radius:99px;background:var(--color);color:#fff}`}
+  describe="Dos tarjetas iguales, una verde y otra roja: cambia el borde, el título y el botón"
+/>
+
+```css
+.tarjeta { --color: teal; }
+.oferta { --color: crimson; }
+```
+
+## Pruébalo
+
+Cambia el valor de la variable. Se usa en tres sitios.
+
+<Prueba
+  titulo="--color"
+  html={`<div class="tarjeta"><h4>Café Luna</h4><b>Reservar</b></div>`}
+  base={`.tarjeta{padding:16px;border-radius:14px;font-family:system-ui}h4{margin-bottom:10px;font-size:22px}b{display:inline-block;padding:8px 18px;border-radius:99px;color:#fff}`}
+  css={`.tarjeta {
+  --color: {{v}};
+  border: 4px solid var(--color);
+}
+h4 { color: var(--color); }
+b { background: var(--color); }`}
+  opciones={[
+    { v: 'teal', dice: 'Tres sitios, un solo valor.' },
+    { v: 'crimson', dice: 'Cambian los tres a la vez.' },
+    { v: 'rebeccapurple', dice: 'Y no has tocado las otras reglas.' },
+  ]}
+  describe="Una tarjeta cuyo borde, título y botón cambian de color a la vez"
+/>
+
+## La idea
+
+Una **propiedad personalizada** es una propiedad con el nombre que tú quieras, siempre que empiece por dos guiones. Se lee con `var()`.
+
+```css
+:root {
+  --color-principal: teal;
+  --espacio: 16px;
+}
+.boton {
+  padding: var(--espacio);
+  background: var(--color-principal);
+}
+```
+
+Las mayúsculas cuentan: `--Color` y `--color` son dos.
+
+### Se heredan, y ahí está su fuerza
+
+`:root` es toda la página, así que lo definido ahí llega a todas partes. Si la defines otra vez en una caja, cambia **para ella y lo que tenga dentro**. Un tema es solo eso:
+
+```css
+.oscuro {
+  --fondo: midnightblue;
+  --texto: white;
+}
+```
+
+### Un valor de reserva
+
+`var(--color, gray)` usa `gray` si la variable no existe. La reserva también puede ser otra variable: `var(--a, var(--b, gray))`.
+
+### Viven en la página
+
+Las variables de Sass desaparecen al compilar. Estas siguen vivas: cambian con una media query, con `:hover` o desde JavaScript, y todo lo que las usa se actualiza.
+
+También guardan **trozos** de un valor:
+
+```css
+.caja {
+  --sombra: 0 4px 12px;
+  box-shadow: var(--sombra) teal;
+}
+```
+
+### Datos desde el HTML
+
+```html
+<div class="barra" style="--avance: 70%"></div>
+```
+
+El HTML pone el dato y el CSS decide cómo se ve:
+
+<Muestra
+  html={`<div class="barra" style="--avance:70%"></div><div class="barra" style="--avance:35%"></div>`}
+  css={`.barra{height:22px;margin-bottom:10px;border-radius:99px;background:linear-gradient(90deg,#ff7f66 var(--avance),#d9e2ee 0)}`}
+  describe="Dos barras de avance, una al 70 por ciento y otra al 35"
+/>
+
+## El código
+
+Cambia el color en `:root`. Después define otro solo para `.oferta`.
+
+<Cuadro
+  titulo="Variables"
+  html={`<button class="boton">Guardar</button>
+<div class="oferta">
+  <button class="boton">Comprar</button>
+</div>`}
+  css={`:root {
+  --color: teal;
+  --espacio: 12px;
+}
+.boton {
+  padding: var(--espacio) calc(var(--espacio) * 2);
+  border: 0;
+  background: var(--color);
+  color: white;
+  font: 700 18px system-ui;
+}
+.oferta {
+  margin-top: 12px;
+}`}
+  rayos={{ elementos: ['.oferta .boton', '.boton'], propiedades: ['background-color', 'padding-left'] }}
+  alto={160}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La variable existe, pero su valor no sirve para esa propiedad. **No** se usa la regla anterior.
+
+<Compara
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{padding:12px;font:700 20px system-ui}`}
+  lados={[
+    { titulo: 'Se queda sin fondo', css: `.x {
+  --color: 20px;
+  background: gold;
+  background: var(--color);
+}`, describe: 'El párrafo sale sin fondo' },
+    { titulo: 'Un color de verdad', css: `.x {
+  --color: gold;
+  background: var(--color);
+}`, describe: 'El párrafo sale con fondo dorado' },
+  ]}
+/>
+
+Al leer la hoja, el navegador no puede saber qué valdrá la variable, así que acepta la línea y descarta la anterior. Cuando descubre que `20px` no es un color, ya es tarde: deja el valor inicial o el heredado.
+
+La reserva tampoco ayuda aquí. Solo entra si la variable **no existe**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las tarjetas comparten todas las reglas. `.oferta` solo cambia un dato, y ese dato baja por herencia al título, al borde y al botón. De los 47 sitios, tocas uno.
+
+<Resumen>
+
+## En resumen
+
+- `--nombre: valor;` la crea y `var(--nombre)` la usa.
+- Se heredan: se pueden cambiar por zonas.
+- `var(--x, reserva)` si no existe.
+- Un valor que no sirve no recupera la regla anterior.
+
+<Ficha slot="dibujo" html="<div class='c'><i></i><b>Ir</b></div>" base=".c{padding:9px;border:3px solid var(--c);border-radius:10px;text-align:center}i{display:block;height:8px;border-radius:9px;background:var(--c)}b{display:block;margin-top:7px;border-radius:9px;background:var(--c);color:#fff}" valores={[{ v: '--c: teal', css: '.c{--c:teal}' }, { v: '--c: crimson', css: '.c{--c:crimson}' }]} />
+
+</Resumen>

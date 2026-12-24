@@ -1,0 +1,210 @@
+---
+minutos: 11
+pregunta: 'Una comilla gigante, un punto de color en una lista, un subrayado raro. No están en el HTML. ¿De dónde salen?'
+resumen: Los pseudoelementos de CSS. Before, after, marker, selection, first-letter y placeholder, para qué sirve cada uno y qué no deben hacer.
+baseline: before-after
+ejercicios:
+  - id: falta
+    tipo: opciones
+    enunciado: 'Este adorno no aparece. ¿Qué le falta?'
+    codigo: |-
+      .titulo::before {
+        width: 20px;
+        height: 20px;
+        background: gold;
+      }
+    opciones: ['`content`', '`color`', 'Un `<span>` en el HTML']
+    correcta: 0
+    bien: 'Sin `content`, el pseudoelemento no existe. Vale con `content: ""`. Y, para que obedezca al ancho y al alto, además un `display`.'
+    mal: 'Es la propiedad que crea el pseudoelemento.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pinta de color `crimson` los puntos de la lista, **sin** cambiar el texto.'
+    html: |-
+      <ul class="lista">
+        <li>Pan</li>
+        <li>Café</li>
+      </ul>
+      <p class="copia">El texto sigue negro</p>
+    base: |-
+      body { margin: 0; padding: 12px; font: 19px system-ui; }
+      ul { margin: 0; }
+      li { color: black; }
+    inicio: |-
+      .lista {
+        /* así cambia todo: usa li::marker */
+        padding-left: 60px;
+      }
+    solucion: |-
+      li::marker {
+        color: crimson;
+      }
+    elementos: ['.lista', 'li']
+    propiedades: [color, padding-left]
+    alto: 130
+    bien: '`::marker` es el punto o el número de la lista.'
+    mal: 'Quita la regla de `.lista` y escribe otra para `li::marker`.'
+  - id: texto
+    tipo: opciones
+    enunciado: '¿Qué **no** conviene poner en `content`?'
+    opciones: ['Una flecha de adorno', 'Una comilla decorativa', 'El precio del producto']
+    correcta: 2
+    bien: 'El contenido va en el HTML: ahí se puede copiar, traducir y buscar.'
+    mal: 'Piensa qué se perdería si el CSS no cargara.'
+---
+
+## Míralo
+
+El HTML es solo un párrafo: `<p class="cita">Pan como el de antes</p>`.
+
+<Muestra
+  html={`<p class="cita">Pan como el de antes</p>`}
+  css={`.cita{position:relative;margin:10px 0 0;padding:22px 20px 16px 74px;border-radius:16px;background:#e6eef7;font:600 22px system-ui}.cita::before{content:"“";position:absolute;left:14px;top:4px;font:700 96px/1 Georgia,serif;color:#ff7f66}.cita::after{content:"";display:block;width:70px;height:6px;margin-top:10px;border-radius:9px;background:#0f8f7e}`}
+  describe="Una cita con una comilla grande de color y una raya debajo"
+/>
+
+La comilla y la raya las puso CSS.
+
+## Pruébalo
+
+Cambia lo que escribe `content`.
+
+<Prueba
+  titulo="content"
+  html={`<a class="enlace">Ver la carta</a>`}
+  base={`:host{text-align:center}.enlace{display:inline-block;padding:12px 22px;border-radius:99px;background:#ffd84d;font:700 20px system-ui}`}
+  css={`.enlace::after {
+  content: {{v}};
+  margin-left: 8px;
+  color: crimson;
+}`}
+  opciones={[
+    { v: '"→"', dice: 'Un texto, entre comillas.' },
+    { v: '"NUEVO"', dice: 'También una palabra, si es un adorno.' },
+    { v: '""', dice: 'Vacío: existe, pero solo se nota su margen.' },
+    { v: 'none', dice: 'No se crea.' },
+  ]}
+  describe="Un enlace con distintos añadidos al final"
+/>
+
+## La idea
+
+Los dos puntos **dobles** señalan una parte de un elemento, o un añadido que no está en el HTML.
+
+### `::before` y `::after`
+
+Crean una caja más **dentro** del elemento: una al principio y otra al final. Necesitan `content`, aunque esté vacío. De entrada van en línea; para darles ancho y alto, cambia su `display` o colócalos con `position`.
+
+<Ficha
+  html="<p class='x'>texto</p>"
+  base=".x{display:flex;gap:5px;padding:8px;border:3px solid #04213f;border-radius:10px;font:700 16px/26px system-ui}.x::before,.x::after{content:'';width:26px;border-radius:7px}"
+  valores={[
+    { v: '::before', css: '.x::before{background:#ff7f66}', nota: 'dentro, al principio' },
+    { v: '::after', css: '.x::after{background:#0f8f7e}', nota: 'dentro, al final' },
+  ]}
+/>
+
+### Las partes que ya existen
+
+- **`::marker`**: el punto o el número de una lista.
+- **`::selection`**: el texto que alguien selecciona.
+- **`::placeholder`**: el texto de ejemplo de un campo.
+- **`::first-letter`** y **`::first-line`**: la primera letra y la primera línea de un bloque.
+- **`::backdrop`**: el fondo que queda detrás de una ventana `<dialog>`.
+- **`::file-selector-button`**: el botón de elegir un archivo.
+
+Casi todos aceptan solo algunas propiedades. En `::marker`, por ejemplo, color, letra y `content`.
+
+<Ficha
+  html="<ul><li>Pan</li><li>Té</li></ul>"
+  base=":host{font:18px system-ui}ul{padding-left:26px}p{font-size:16px}"
+  valores={[
+    { v: '::marker', css: 'li::marker{color:#c81e3a;content:"✓ "}' },
+    { v: '::first-letter', html: '<p>Había una vez</p>', css: 'p::first-letter{font-size:40px;color:#c81e3a}' },
+    { v: '::placeholder', html: '<input placeholder="Tu nombre">', css: 'input{box-sizing:border-box;width:100%;padding:8px;font:16px system-ui}input::placeholder{color:#c81e3a}' },
+  ]}
+/>
+
+### Uno o dos puntos
+
+`:` es un estado o una condición; `::`, una parte. Verás `:before` con uno en código antiguo: sigue funcionando.
+
+### Solo para adornar
+
+El texto de `content` no se puede seleccionar, y algunos lectores de pantalla lo leen en voz alta. Nada importante va ahí. Tampoco funciona en `<img>` ni en `<input>`, que no tienen contenido dentro.
+
+## El código
+
+Selecciona el texto con el ratón. Después cambia la comilla por otro signo.
+
+<Cuadro
+  titulo="Pseudoelementos"
+  html={`<p class="cita">Pan como el de antes</p>
+<ul>
+  <li>Tostada</li>
+  <li>Granola</li>
+</ul>`}
+  css={`.cita::before {
+  content: "“";
+  color: crimson;
+  font-size: 40px;
+}
+li::marker {
+  content: "→ ";
+  color: teal;
+}
+::selection {
+  background: gold;
+}
+body {
+  font: 19px system-ui;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El adorno no sale. Casi siempre falta una de estas dos cosas.
+
+<Compara
+  html={`<b class="t">Carta</b>`}
+  base={`.t{font-size:22px}`}
+  lados={[
+    { titulo: 'Sin display', css: `.t::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: crimson;
+}`, describe: 'Solo se ve la palabra Carta' },
+    { titulo: 'Con display', css: `.t::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background: crimson;
+}`, describe: 'Un cuadrado rojo antes de la palabra Carta' },
+  ]}
+/>
+
+La primera es `content`. La segunda es que un elemento en línea **no hace caso** de `width` ni de `height`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La comilla era un `::before` y la raya, un `::after` vacío con fondo. El HTML quedó limpio: solo dice que hay una cita.
+
+<Resumen>
+
+## En resumen
+
+- `::before` y `::after` crean una caja dentro del elemento.
+- Sin `content` no existen.
+- `::marker`, `::selection` y `::placeholder` dan estilo a partes que ya están.
+- Solo adornos: el contenido va en el HTML.
+
+<Ficha slot="dibujo" ancha html="<p class='x'>texto</p>" base=".x{display:flex;justify-content:space-between;gap:6px;padding:8px;border:3px solid #04213f;border-radius:10px;font:700 15px/28px monospace}" valores={[{ v: 'una caja, dos añadidos', css: '.x::before{content:"::before";padding:0 7px;border-radius:7px;background:#ff9a80}.x::after{content:"::after";padding:0 7px;border-radius:7px;background:#6ff5e2}' }]} />
+
+</Resumen>

@@ -1,0 +1,188 @@
+---
+minutos: 9
+pregunta: 'Pones una foto de fondo y se repite como un azulejo, cortada por la mitad. ¿Qué tres propiedades la colocan bien?'
+resumen: Imágenes de fondo en CSS. Repetir, cubrir, contener y elegir qué parte se ve con background-size y background-position.
+baseline: background-image
+ejercicios:
+  - id: cover
+    tipo: opciones
+    enunciado: '¿Qué hace `background-size: cover`?'
+    opciones: ['Muestra la imagen entera, aunque queden huecos', 'Llena la caja, aunque se recorte la imagen', 'Estira la imagen hasta deformarla']
+    correcta: 1
+    bien: 'Llena siempre. Lo que sobra queda fuera.'
+    mal: '*Cover* es cubrir. ¿Cubrir qué?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Que el punto aparezca **una sola vez** y en el **centro** de la caja.'
+    html: |-
+      <div class="caja"></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .caja { height: 130px; border: 3px solid navy; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='11' fill='%23ff7f66'/%3E%3C/svg%3E"); }
+    inicio: |-
+      .caja {
+
+      }
+    solucion: |-
+      .caja {
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+    elementos: ['.caja']
+    propiedades: [background-repeat, background-position]
+    alto: 160
+    bien: 'Una vez y en el centro.'
+    mal: 'Son dos propiedades: una para que no se repita y otra para la posición.'
+  - id: accesible
+    tipo: opciones
+    enunciado: 'La foto de un producto en una tienda. ¿Dónde va?'
+    opciones: ['En `background-image`', 'En un `<img>` con `alt`', 'Da igual']
+    correcta: 1
+    bien: 'Es contenido: tiene que poder leerse, guardarse e imprimirse.'
+    mal: 'Si el fondo no carga, ¿la página sigue teniendo sentido?'
+---
+
+## Míralo
+
+Una imagen de 300 × 150 en una caja más estrecha.
+
+<Ficha
+  html="<i></i>"
+  base={`i{display:block;height:110px;border-radius:9px;background-color:#04213f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect width='300' height='150' fill='%23bfe6ff'/%3E%3Ccircle cx='70' cy='45' r='24' fill='%23ffd84d'/%3E%3Cpath d='M0 150 90 60 160 150z' fill='%233d74d6'/%3E%3Cpath d='M100 150 210 30 300 150z' fill='%230f8f7e'/%3E%3C/svg%3E")}`}
+  valores={[
+    { v: 'sin tocar', css: '', nota: 'a su tamaño: se corta' },
+    { v: 'cover', css: 'i{background-size:cover}', nota: 'llena la caja' },
+    { v: 'contain', css: 'i{background-size:contain;background-repeat:no-repeat}', nota: 'entera, con huecos' },
+    { v: '60px', css: 'i{background-size:60px}', nota: 'pequeña y repetida' },
+  ]}
+/>
+
+## Pruébalo
+
+Con `cover` siempre se pierde algo. Tú eliges qué.
+
+<Prueba
+  titulo="background-position"
+  html={`<div class="caja"></div>`}
+  base={`.caja{width:150px;height:170px;margin:auto;border-radius:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect width='300' height='150' fill='%23bfe6ff'/%3E%3Ccircle cx='70' cy='45' r='24' fill='%23ffd84d'/%3E%3Cpath d='M0 150 90 60 160 150z' fill='%233d74d6'/%3E%3Cpath d='M100 150 210 30 300 150z' fill='%230f8f7e'/%3E%3C/svg%3E")}`}
+  css={`.caja {
+  background-size: cover;
+  background-position: {{v}};
+}`}
+  opciones={[
+    { v: 'left', dice: 'Se queda con el sol.' },
+    { v: 'center', dice: 'El centro: casi siempre lo más seguro.' },
+    { v: 'right', dice: 'Se queda con la montaña verde.' },
+    { v: '35% 50%', dice: 'Un punto exacto: 35 % desde la izquierda.' },
+  ]}
+  describe="Una caja vertical con un trozo distinto de un paisaje"
+/>
+
+## La idea
+
+De entrada, una imagen de fondo sale **a su tamaño**, desde arriba a la izquierda y **repetida**. Tres propiedades lo cambian.
+
+### `background-size`
+
+- `cover`: la más pequeña que **cubre** toda la caja. Se recorta.
+- `contain`: la más grande que **cabe** entera. Quedan huecos.
+- `60px`, `50%`: a medida. El otro lado se calcula solo.
+
+### `background-position`
+
+Qué parte se ve, o dónde se coloca: `center`, `top right`, `20px 10px`. También desde otra esquina: `right 20px bottom 10px`.
+
+Los porcentajes tienen truco: `100%` pega el lado derecho de la imagen al lado derecho de la caja. Por eso con `50%` queda centrada.
+
+### `background-repeat`
+
+`repeat`, `no-repeat`, `repeat-x` y `repeat-y`. Y dos que ajustan los huecos:
+
+<Ficha
+  html="<i></i>"
+  base={`i{display:block;height:110px;border-radius:9px;background:#e6eef7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='11' fill='%23ff7f66'/%3E%3C/svg%3E")}`}
+  valores={[
+    { v: 'repeat', css: 'i{background-repeat:repeat}', nota: 'corta en los bordes' },
+    { v: 'space', css: 'i{background-repeat:space}', nota: 'reparte el hueco' },
+    { v: 'round', css: 'i{background-repeat:round}', nota: 'cambia el tamaño' },
+    { v: 'repeat-x', css: 'i{background-repeat:repeat-x}', nota: 'una fila' },
+  ]}
+/>
+
+### El atajo
+
+```css
+.portada {
+  background: navy url("mar.jpg") center / cover no-repeat;
+}
+```
+
+El tamaño va **después de la posición**, con una barra. Y añade siempre un **color**: se ve mientras carga la foto, o si no llega.
+
+### ¿Fondo o `<img>`?
+
+Si la imagen **dice algo**, va en `<img>` con su `alt`. Un fondo no se lee en voz alta y no suele imprimirse. Para adornar, fondo.
+
+## El código
+
+Cambia `cover` por `contain` y estrecha el resultado.
+
+<Cuadro
+  titulo="Una portada"
+  html={`<div class="portada">Café Luna</div>`}
+  css={`.portada {
+  background-color: midnightblue;
+  background-image: linear-gradient(135deg, gold, tomato 40%, indigo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 60px 20px;
+  color: white;
+  font: 700 30px system-ui;
+}
+/* Prueba: background-size: 80px 80px;
+   y background-repeat: repeat; */`}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones la imagen de fondo y no se ve nada.
+
+<Compara
+  html={`<div class="x"></div>`}
+  base={`.x{border-radius:9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect width='300' height='150' fill='%23bfe6ff'/%3E%3Ccircle cx='70' cy='45' r='24' fill='%23ffd84d'/%3E%3Cpath d='M0 150 90 60 160 150z' fill='%233d74d6'/%3E%3Cpath d='M100 150 210 30 300 150z' fill='%230f8f7e'/%3E%3C/svg%3E");background-size:cover}`}
+  lados={[
+    { titulo: 'Sin alto', css: `.x {
+  /* vacía: mide 0 de alto */
+}`, describe: 'No se ve nada' },
+    { titulo: 'Con alto', css: `.x {
+  aspect-ratio: 2 / 1;
+}`, describe: 'Se ve el paisaje' },
+  ]}
+/>
+
+El fondo no ocupa sitio: **se pinta donde ya hay caja**. Una caja vacía mide cero de alto. Dale contenido, un alto o una proporción.
+
+Si aun así no sale, mira la dirección: dentro de un archivo CSS, `url()` se cuenta desde **ese archivo**, no desde la página.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El azulejo cortado era lo normal: tamaño real y repetición. Con `cover`, `center` y `no-repeat`, la foto llena la caja y enseña su parte buena.
+
+<Resumen>
+
+## En resumen
+
+- `cover` llena y recorta; `contain` cabe entera.
+- `background-position` elige qué parte se ve.
+- El atajo: `color url() posición / tamaño repetición`.
+- Lo que dice algo, en `<img>`.
+
+<Ficha slot="dibujo" html="<i></i>" base={`i{display:block;height:80px;border-radius:7px;background:#04213f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect width='300' height='150' fill='%23bfe6ff'/%3E%3Ccircle cx='70' cy='45' r='24' fill='%23ffd84d'/%3E%3Cpath d='M0 150 90 60 160 150z' fill='%233d74d6'/%3E%3Cpath d='M100 150 210 30 300 150z' fill='%230f8f7e'/%3E%3C/svg%3E") center no-repeat}`} valores={[{ v: 'cover', css: 'i{background-size:cover}' }, { v: 'contain', css: 'i{background-size:contain}' }]} />
+
+</Resumen>

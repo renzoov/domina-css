@@ -1,0 +1,192 @@
+---
+minutos: 8
+pregunta: 'El HTML ya dice `data-avance="70"`. ¿Puede CSS leer ese número y usarlo como ancho?'
+resumen: La función attr() de CSS con tipos. Lee datos de los atributos del HTML y úsalos como medidas, números o colores, no solo como texto.
+baseline: attr
+ejercicios:
+  - id: tipo
+    tipo: opciones
+    enunciado: 'El HTML dice `data-tam="80"`. ¿Cuál da un ancho de 80 px?'
+    opciones: ['`width: attr(data-tam)`', '`width: attr(data-tam px)`', '`width: "80px"`']
+    correcta: 1
+    bien: 'El nombre y, después, la unidad que quieres ponerle.'
+    mal: 'Sin tipo, `attr()` devuelve un texto, y un texto no es un ancho.'
+  - id: reserva
+    tipo: opciones
+    enunciado: 'El elemento **no** tiene `data-tam`. ¿Cuánto mide?'
+    codigo: |-
+      .caja { width: attr(data-tam px, 50px); }
+    opciones: ['0', '50 px', 'Todo el ancho']
+    correcta: 1
+    bien: 'Lo que va después de la coma es la reserva, igual que en `var()`.'
+    mal: 'Mira qué hay después de la coma.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Cada barra lleva su dato en `data-valor`. Úsalo como **porcentaje** del ancho.'
+    html: |-
+      <div class="barra" data-valor="80"></div>
+      <div class="barra" data-valor="45"></div>
+      <div class="barra" data-valor="60"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .barra { height: 24px; margin-bottom: 8px; background: teal; }
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        width: attr(data-valor %);
+      }
+    elementos: ['.barra:nth-child(1)', '.barra:nth-child(2)', '.barra:nth-child(3)']
+    alto: 120
+    bien: 'El HTML pone los datos y una sola regla dibuja el gráfico.'
+    mal: 'Dentro de `attr()`: el nombre del atributo, un espacio y el signo `%`.'
+---
+
+## Míralo
+
+Los números no están en el CSS. Están en el HTML, una sola vez.
+
+<Muestra
+  html={`<ul><li data-ventas="90">Pan</li><li data-ventas="65">Café</li><li data-ventas="35">Tarta</li></ul>`}
+  css={`ul{display:grid;gap:9px;padding:0;list-style:none;font:700 17px system-ui}li{box-sizing:border-box;width:attr(data-ventas %);padding:9px 12px;border-radius:9px;background:#ff9a80;white-space:nowrap}li::after{content:" " attr(data-ventas)}`}
+  describe="Un gráfico de tres barras: pan 90, café 65 y tarta 35"
+/>
+
+```html
+<li data-ventas="90">Pan</li>
+```
+
+```css
+li {
+  width: attr(data-ventas %);
+}
+li::after {
+  content: " " attr(data-ventas);
+}
+```
+
+## Pruébalo
+
+El atributo es siempre `data-n="40"`. Cambia cómo lo lee CSS.
+
+<Prueba
+  titulo="width"
+  html={`<div class="p"><div class="caja" data-n="40">data-n="40"</div></div>`}
+  base={`.p{border-radius:8px;background:#e6eef7}.caja{padding:12px 0;border-radius:8px;background:#ffd84d;font:700 16px system-ui;text-align:center;white-space:nowrap}`}
+  css={`.caja {
+  width: {{v}};
+}`}
+  opciones={[
+    { v: 'attr(data-n %)', dice: 'El 40 % del padre.' },
+    { v: 'attr(data-n em)', dice: '40 veces la letra: se sale.' },
+    { v: 'calc(attr(data-n type(<number>)) * 5px)', t: 'con type()', dice: 'Como número suelto, para hacer cuentas: 40 × 5 = 200 px.' },
+    { v: 'attr(data-n)', t: 'sin tipo', dice: 'Es un texto. No sirve como ancho, y la caja mide lo normal.' },
+  ]}
+  mide=".caja"
+  describe="Una caja cuyo ancho sale de un atributo del HTML"
+/>
+
+## La idea
+
+`attr()` lee un atributo del propio elemento. Durante años solo funcionó dentro de `content` y solo devolvía texto. Desde 2026 sirve en cualquier propiedad, y puedes decir **qué tipo** de dato es.
+
+- **`attr(data-n px)`**: un número al que se le pone unidad. Vale con cualquier unidad y con `%`.
+- **`attr(data-c type(<color>))`**: el atributo ya trae un color entero.
+- **`attr(data-n type(<number>))`**: un número para hacer cuentas.
+- **`attr(data-x)`**: un texto.
+
+Después de una coma va la reserva: `attr(data-n px, 50px)`.
+
+<Ficha
+  html="<b data-c='#ff7f66' data-g='12'>Pan</b>"
+  base=":host{text-align:center}b{display:inline-block;padding:9px 18px;border-radius:9px;background:#e6eef7;font:700 17px system-ui}"
+  valores={[
+    { v: 'type(<color>)', css: 'b{background:attr(data-c type(<color>))}', nota: 'data-c="#ff7f66"' },
+    { v: 'attr(data-g deg)', css: 'b{rotate:attr(data-g deg)}', nota: 'data-g="12"' },
+  ]}
+/>
+
+### ¿`attr()` o una variable en `style`?
+
+Las dos pasan datos del HTML al CSS.
+
+- **Variable:** `style="--n: 40"`. Llega a los hijos.
+- **`attr()`:** lee un atributo que quizá ya estaba, como `data-*`, `width` o `value`. Solo del propio elemento.
+
+Si el dato ya existe por otro motivo, `attr()` evita escribirlo dos veces.
+
+### Dos límites
+
+- No puede formar direcciones: `url(attr(data-foto))` no funciona, por seguridad.
+- Llegó hace muy poco. Escribe antes un valor normal, y quien no lo entienda se queda con él:
+
+```css
+.barra {
+  width: 50%;
+  width: attr(data-valor %);
+}
+```
+
+## El código
+
+Cambia los números en la pestaña HTML. Después añade una barra más.
+
+<Cuadro
+  titulo="Datos del HTML"
+  html={`<p class="barra" data-valor="80" data-color="coral">Pan</p>
+<p class="barra" data-valor="55" data-color="gold">Café</p>
+<p class="barra" data-valor="30">Té</p>`}
+  css={`.barra {
+  width: attr(data-valor %);
+  margin: 0 0 8px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: attr(data-color type(<color>), lightblue);
+  font: 700 17px system-ui;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El atributo ya trae la unidad y tú le pones otra.
+
+<Compara
+  html={`<p class="x" data-n="60px">60px</p>`}
+  base={`.x{padding:10px 0;background:#ffd84d;font:700 17px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'Dos unidades', css: `/* data-n="60px" */
+.x {
+  width: attr(data-n px);
+}`, describe: 'La caja ocupa todo el ancho' },
+    { titulo: 'Con su tipo', css: `/* data-n="60px" */
+.x {
+  width: attr(data-n type(<length>));
+}`, describe: 'La caja mide 60 píxeles' },
+  ]}
+/>
+
+`attr(data-n px)` espera un número pelado, como `60`. Si el atributo dice `60px`, pide una longitud entera con `type(<length>)`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El gráfico del principio es una lista de HTML con un dato en cada línea. El mismo atributo da el ancho y el número escrito. Si cambia, cambian los dos.
+
+<Resumen>
+
+## En resumen
+
+- `attr(nombre unidad)` convierte el atributo en una medida.
+- `type(<color>)`, `type(<number>)`: para otros tipos.
+- Después de la coma, la reserva.
+- No sirve para direcciones.
+
+<Ficha slot="dibujo" ancha html="<i data-n='85'></i><i data-n='50'></i><i data-n='65'></i>" base="i{display:block;height:18px;margin-bottom:6px;border-radius:5px;background:#ff7f66}" valores={[{ v: 'width: attr(data-n %)', css: 'i{width:attr(data-n %)}' }]} />
+
+</Resumen>

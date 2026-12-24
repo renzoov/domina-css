@@ -1,0 +1,218 @@
+---
+minutos: 9
+pregunta: 'Das estilo a los títulos de una tarjeta y cambian también los de la tarjeta que hay dentro. ¿Puedes decirle a CSS dónde parar?'
+resumen: La regla @scope de CSS. Limita unos estilos a una zona de la página, ponles un final y entiende por qué gana el ámbito más cercano.
+baseline: scope
+ejercicios:
+  - id: hasta
+    tipo: opciones
+    enunciado: '¿Qué imágenes reciben el borde?'
+    codigo: |-
+      @scope (.articulo) to (.comentarios) {
+        img { border: 3px solid teal; }
+      }
+    opciones: ['Todas las del artículo', 'Las del artículo, menos las de los comentarios', 'Solo las de los comentarios']
+    correcta: 1
+    bien: 'Empieza en el artículo y se detiene al llegar a los comentarios.'
+    mal: '`to` marca dónde termina.'
+  - id: cerca
+    tipo: opciones
+    enunciado: 'Un enlace está dentro de `.claro`, que a su vez está dentro de `.oscuro`. Las dos zonas dan color a los enlaces con el mismo peso. ¿Cuál gana?'
+    opciones: ['La que se escribió la última', 'La de `.claro`, que está más cerca', 'La de `.oscuro`, que lo contiene todo']
+    correcta: 1
+    bien: 'La cercanía se mira antes que el orden. Es algo que solo hace `@scope`.'
+    mal: 'Con `@scope` hay un paso más, justo antes del orden.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Con `@scope`, pinta de `crimson` los `<b>` de `.tarjeta`, pero **no** los que están en `.cita`.'
+    html: |-
+      <div class="tarjeta">
+        <p>Pan <b>fresco</b></p>
+        <div class="cita">Ana: <b>riquísimo</b></div>
+      </div>
+      <p>Fuera <b>normal</b></p>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      p { margin: 0 0 8px; }
+      .tarjeta { margin-bottom: 10px; padding: 12px; background: #e6eef7; }
+      .cita { padding: 8px; background: #ffffff; }
+    inicio: |-
+      @scope (.tarjeta) {
+        b {
+          color: crimson;
+        }
+      }
+    solucion: |-
+      @scope (.tarjeta) to (.cita) {
+        b {
+          color: crimson;
+        }
+      }
+    elementos: ['.tarjeta p b', '.cita b', 'body > p b']
+    propiedades: [color]
+    alto: 150
+    bien: 'Una zona con principio y con final.'
+    mal: 'Falta decirle dónde termina. Es una palabra inglesa de dos letras.'
+---
+
+## Míralo
+
+Un artículo con un comentario dentro. Solo quieres cambiar los títulos **del artículo**.
+
+<Compara
+  html={`<div class="articulo"><h4>Artículo</h4><div class="comentario"><h4>Comentario</h4></div></div>`}
+  base={`.articulo{padding:12px;border-radius:10px;background:#e6eef7}.comentario{margin-top:8px;padding:10px;border-radius:8px;background:#fff}h4{font-size:19px}`}
+  lados={[
+    { titulo: 'Se cuela', css: `.articulo h4 {
+  color: crimson;
+}`, describe: 'Los dos títulos son rojos' },
+    { titulo: 'Se detiene', css: `@scope (.articulo)
+to (.comentario) {
+h4 {
+color: crimson;
+}
+}`, describe: 'Solo el título del artículo es rojo' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia dónde empieza y dónde termina la zona.
+
+<Prueba
+  titulo="Zona"
+  html={`<div class="fuera"><b>fuera</b><div class="tarjeta"><b>tarjeta</b><div class="hueco"><b>hueco</b></div></div></div>`}
+  base={`b{display:inline-block;padding:6px 14px;border-radius:8px;background:#fff;font:700 16px system-ui}.fuera,.tarjeta,.hueco{padding:12px;border-radius:12px}.fuera{background:#dfe6ee}.tarjeta{margin-top:9px;background:#b9d3f2}.hueco{margin-top:9px;background:#8fb8ff}`}
+  css={`@scope {{v}} {
+  b { background: gold; }
+}`}
+  opciones={[
+    { v: '(.tarjeta)', dice: 'De la tarjeta hacia dentro, sin final.' },
+    { v: '(.tarjeta) to (.hueco)', dice: 'Se detiene al llegar al hueco, que ya no entra.' },
+    { v: '(.fuera) to (.tarjeta)', dice: 'Solo lo que está fuera de la tarjeta.' },
+  ]}
+  describe="Tres cajas, una dentro de otra. Se pintan las etiquetas de la zona elegida"
+/>
+
+## La idea
+
+`@scope` marca una **zona** de la página. Las reglas de dentro solo buscan ahí.
+
+```css
+@scope (.tarjeta) to (.contenido) {
+  :scope { padding: 16px; }
+  h3 { color: navy; }
+  img { border-radius: 12px; }
+}
+```
+
+- **`(.tarjeta)`** es la raíz: dónde empieza.
+- **`to (.contenido)`** es el límite: dónde termina. Es opcional, y el límite queda fuera.
+- **`:scope`** es la propia raíz.
+
+La zona con un agujero en medio, a la que llaman «dónut», es lo que antes no se podía hacer con un selector corto.
+
+### Los selectores siguen pesando poco
+
+`h3` dentro de `@scope (.tarjeta)` pesa solo una etiqueta. Con `.tarjeta h3` pesaría una clase más. La raíz no suma.
+
+### Gana la zona más cercana
+
+Cuando dos reglas pesan igual, `@scope` añade un paso antes del orden: gana la raíz que está a menos pasos del elemento.
+
+<Compara
+  html={`<div class="oscuro"><div class="claro"><a>enlace</a></div></div>`}
+  base={`.oscuro{padding:12px;border-radius:10px;background:#04213f}.claro{padding:12px;border-radius:8px;background:#fff;text-align:center}a{font:700 20px system-ui}`}
+  lados={[
+    { titulo: 'Por orden', css: `.claro a { color: navy; }
+.oscuro a { color: gold; }`, describe: 'Enlace dorado sobre blanco: se lee mal' },
+    { titulo: 'Por cercanía', css: `@scope (.claro) {
+a { color: navy; }
+}
+@scope (.oscuro) {
+a { color: gold; }
+}`, describe: 'Enlace azul marino sobre blanco: se lee bien' },
+  ]}
+/>
+
+Con selectores normales, el resultado dependía de qué regla se escribió la última.
+
+### Cuándo usarlo
+
+Va bien para componentes que llevan contenido ajeno dentro: artículos con comentarios, tarjetas con tarjetas, temas dentro de temas. Para lo demás, una clase sigue siendo lo más simple.
+
+Llegó a todos los navegadores en 2026. En uno antiguo se pierde el bloque entero, así que comprueba que la página se entienda sin él.
+
+## El código
+
+Quita el límite y mira qué pasa con el comentario.
+
+<Cuadro
+  titulo="Una zona con límite"
+  html={`<div class="articulo">
+  <h3>Pan de centeno</h3>
+  <a href="#">Receta</a>
+  <div class="comentario">
+    <h3>Ana</h3>
+    <a href="#">Responder</a>
+  </div>
+</div>`}
+  css={`@scope (.articulo) to (.comentario) {
+  h3 {
+    color: crimson;
+  }
+  a {
+    background: gold;
+  }
+}
+.comentario {
+  margin-top: 10px;
+  padding: 10px;
+  background: lightcyan;
+}
+body {
+  font: 17px system-ui;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El límite corta los selectores, pero **no la herencia**.
+
+<Compara
+  html={`<div class="a">Texto <p class="lim">Límite</p></div>`}
+  base={`.a{padding:10px;font:700 19px system-ui}.lim{margin-top:8px;padding:8px;background:#e6eef7}`}
+  lados={[
+    { titulo: 'El color baja igual', css: `@scope (.a) to (.lim) {
+:scope { color: crimson; }
+}`, describe: 'También el texto del límite es rojo' },
+    { titulo: 'Se corta a mano', css: `@scope (.a) to (.lim) {
+:scope { color: crimson; }
+}
+.lim { color: black; }`, describe: 'El texto del límite es negro' },
+  ]}
+/>
+
+`color` se hereda, y el límite sigue siendo un hijo. `@scope` decide a quién apuntan las reglas, no qué valores bajan.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`.articulo h4` dice «cualquier título de dentro», y el del comentario también está dentro. `@scope` permite decir la frase entera: «los del artículo, **hasta** llegar a un comentario».
+
+<Resumen>
+
+## En resumen
+
+- `@scope (inicio) to (fin)`: una zona con límite.
+- `:scope` es la raíz, y no suma peso a lo de dentro.
+- A igual peso, gana la raíz más cercana.
+- El límite no corta la herencia.
+
+<Ficha slot="dibujo" html="<div class='a'><i></i><div class='b'><i></i></div></div>" base=".a{padding:9px;border-radius:10px;background:#8fb8ff}.b{margin-top:7px;padding:9px;border-radius:8px;background:#d3dce8}i{display:block;height:15px;border-radius:5px;background:#fff}" valores={[{ v: '(.a)', css: '@scope (.a){i{background:#ff5a36}}' }, { v: '(.a) to (.b)', css: '@scope (.a) to (.b){i{background:#ff5a36}}' }]} />
+
+</Resumen>

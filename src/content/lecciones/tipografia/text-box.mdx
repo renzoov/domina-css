@@ -1,0 +1,177 @@
+---
+minutos: 7
+pregunta: 'Pones 12 px arriba y 12 abajo en un botón, y el texto no se ve centrado. Los números están bien. ¿Qué sobra?'
+resumen: Quita el espacio sobrante encima y debajo del texto con text-box en CSS y centra de verdad botones, etiquetas y títulos.
+baseline: text-box
+ejercicios:
+  - id: que
+    tipo: opciones
+    enunciado: '¿Qué recorta `text-box: trim-both cap alphabetic`?'
+    opciones: ['Las letras que bajan, como la «g»', 'El hueco de encima de las mayúsculas y el de debajo de la línea base', 'El `padding`']
+    correcta: 1
+    bien: 'De la mayúscula a la línea base. La «g» sigue entera, solo que sale por debajo.'
+    mal: '*Cap* es la mayúscula y *alphabetic*, la línea donde se apoyan las letras.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Recorta el hueco del título **por los dos lados**, desde la mayúscula hasta la línea base.'
+    html: |-
+      <h2 class="titulo">LUNA</h2>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .titulo { margin: 0; background: gold; font: 800 60px/1.4 system-ui; text-align: center; }
+    inicio: |-
+      .titulo {
+
+      }
+    solucion: |-
+      .titulo {
+        text-box: trim-both cap alphabetic;
+      }
+    elementos: ['.titulo']
+    alto: 120
+    bien: 'El fondo mide justo lo que las letras.'
+    mal: 'Tres palabras: qué recortar, desde dónde y hasta dónde.'
+  - id: lineas
+    tipo: opciones
+    enunciado: 'Un párrafo de cinco líneas con `text-box: trim-both cap alphabetic`. ¿Qué cambia?'
+    opciones: ['Las cinco se juntan', 'Solo el hueco de encima de la primera y el de debajo de la última', 'Nada']
+    correcta: 1
+    bien: 'El interlineado de en medio no se toca.'
+    mal: 'Recorta la caja del texto por fuera, no línea por línea.'
+---
+
+## Míralo
+
+El mismo relleno, 16 px, arriba y abajo.
+
+<Compara
+  html={`<b class="x">RESERVAR</b>`}
+  base={`:host{text-align:center}.x{display:inline-block;padding:16px 22px;border-radius:12px;background:#ffd84d;font:800 34px/1.5 system-ui}`}
+  lados={[
+    { titulo: 'Sin recortar', css: `.x {
+  text-box: normal;
+}`, describe: 'Hay mucho más aire arriba y abajo que los 16 píxeles' },
+    { titulo: 'Recortado', css: `.x {
+  text-box: trim-both cap alphabetic;
+}`, describe: 'El aire es de 16 píxeles exactos por los dos lados' },
+  ]}
+/>
+
+## Pruébalo
+
+El fondo enseña lo que mide la caja del texto.
+
+<Prueba
+  titulo="text-box"
+  html={`<p class="x">Hágalo</p>`}
+  base={`:host{padding:34px 18px}.x{width:max-content;margin:auto;background:#6ff5e2;font:700 70px/1.3 system-ui}`}
+  css={`.x {
+  text-box: {{v}};
+}`}
+  opciones={[
+    { v: 'normal', dice: 'Con todo el hueco que pide la línea.' },
+    { v: 'trim-start cap alphabetic', dice: 'Solo por arriba, hasta la mayúscula.' },
+    { v: 'trim-both cap alphabetic', dice: 'De la mayúscula a la línea base. La «g» baja por fuera, y está bien.' },
+    { v: 'trim-both ex alphabetic', dice: 'Hasta la altura de la «x»: lo más ajustado.' },
+  ]}
+  mide=".x"
+  describe="La palabra Hágalo con un fondo que se ajusta cada vez más"
+/>
+
+## La idea
+
+Una línea de texto es más alta que sus letras. Lleva sitio para los acentos, para los rabos y la mitad del interlineado sobrante. Ese aire **se suma** a tu relleno, y además suele ser distinto arriba y abajo.
+
+`text-box` lo recorta:
+
+```css
+.boton {
+  padding: 16px 22px;
+  text-box: trim-both cap alphabetic;
+}
+```
+
+- **Qué lados**: `trim-start`, `trim-end` o `trim-both`.
+- **Desde dónde**: `cap` (mayúsculas), `ex` (altura de la x) o `text`.
+- **Hasta dónde**: `alphabetic` (línea base) o `text`.
+
+### Dónde se nota
+
+- **Botones y etiquetas**: centrados de verdad, con cualquier fuente.
+- **Un título junto a una foto**: la parte alta de la letra queda a la altura de la foto.
+- **Tarjetas**: el margen de arriba es igual al de los lados.
+
+<Ficha
+  html="<div class='t'><i></i><p>Pan</p></div>"
+  base=".t{display:flex;gap:10px;align-items:start}i{flex:none;width:44px;height:52px;border-radius:5px;background:#ff7f66}p{font:800 34px/1.4 system-ui}"
+  valores={[
+    { v: 'sin recortar', css: '', nota: 'el texto empieza más abajo' },
+    { v: 'recortado', css: 'p{text-box:trim-both cap alphabetic}', nota: 'a la misma altura' },
+  ]}
+/>
+
+### No corta letras
+
+Solo cambia lo que **mide** la caja. Lo que sale por debajo se sigue viendo, salvo que haya un `overflow: hidden`.
+
+Llegó a todos los navegadores en 2026. En uno anterior queda el hueco de siempre: nada se rompe.
+
+## El código
+
+Quita la línea de `text-box`. Después cambia la fuente: el centro no se mueve.
+
+<Cuadro
+  titulo="Un botón centrado"
+  html={`<button class="boton">RESERVAR</button>`}
+  css={`.boton {
+  padding: 18px 26px;
+  border: 0;
+  border-radius: 12px;
+  background: teal;
+  color: white;
+  font: 800 30px/1.5 Georgia, serif;
+  text-box: trim-both cap alphabetic;
+}`}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Recortas la caja y la «g» y la «p» salen cortadas por abajo.
+
+<Compara
+  html={`<p class="x">Página</p>`}
+  base={`.x{width:max-content;margin:auto;background:#ffd84d;font:800 46px/1.4 system-ui;text-box:trim-both cap alphabetic}`}
+  lados={[
+    { titulo: 'Se cortan', css: `.x {
+  overflow: hidden;
+}`, describe: 'La palabra Página sin los rabos de la g y la tilde' },
+    { titulo: 'Con su sitio', css: `.x {
+  overflow: hidden;
+  padding-block: 0.3em;
+}`, describe: 'La palabra Página entera' },
+  ]}
+/>
+
+`text-box` no corta nada, pero deja los rabos y los acentos **fuera** de la caja. Si además hay un `overflow: hidden`, ese sí los corta. Quítalo o devuélveles su sitio con un poco de relleno.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los 12 píxeles estaban bien. Lo que sobraba era el aire que cada fuente guarda encima y debajo de sus letras. Quítalo, y tus medidas dicen la verdad.
+
+<Resumen>
+
+## En resumen
+
+- La línea trae aire extra; `text-box` lo recorta.
+- `trim-both cap alphabetic`: de la mayúscula a la línea base.
+- Solo afecta a la primera y a la última línea.
+- No corta las letras que bajan.
+
+<Ficha slot="dibujo" html="<b>PAN</b>" base=":host{text-align:center}b{display:inline-block;background:#ffd84d;font:800 38px/1.5 system-ui}" valores={[{ v: 'normal', css: '' }, { v: 'trim-both', css: 'b{text-box:trim-both cap alphabetic}' }]} />
+
+</Resumen>

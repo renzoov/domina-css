@@ -1,0 +1,176 @@
+---
+minutos: 9
+pregunta: 'Pones `top: 50%`, `padding: 50%` y `translate: 50%`. Los tres dicen «la mitad», y los tres mueven cosas distintas. ¿La mitad de qué?'
+resumen: A qué se refiere cada porcentaje en CSS. Ancho, alto, relleno, posición, letra y transformaciones, con un dibujo para cada caso.
+ejercicios:
+  - id: relleno
+    tipo: opciones
+    enunciado: 'El padre mide 400 px de ancho y 100 de alto. ¿Cuánto es `padding-top: 10%` en el hijo?'
+    opciones: ['10 px', '40 px', '20 px']
+    correcta: 1
+    bien: 'El relleno mira el **ancho** del padre, también arriba y abajo.'
+    mal: 'Parece que debería mirar el alto, pero no lo hace.'
+  - id: mueve
+    tipo: opciones
+    enunciado: '¿Qué mira `translate: 50% 0`?'
+    opciones: ['El ancho del padre', 'El ancho del propio elemento', 'El ancho de la pantalla']
+    correcta: 1
+    bien: 'Por eso `translate` sirve para centrar algo sin saber cuánto mide.'
+    mal: 'Las transformaciones no miran a nadie más.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz que la barra ocupe el **75 %** del ancho de su carril y **todo** su alto.'
+    html: |-
+      <div class="carril">
+        <div class="barra"></div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 18px; }
+      .carril { height: 26px; border-radius: 8px; background: #cfd8e3; overflow: hidden; }
+      .barra { background: teal; }
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        width: 75%;
+        height: 100%;
+      }
+    elementos: ['.barra']
+    alto: 70
+    bien: 'El alto en porcentaje funciona porque el carril tiene un alto fijo.'
+    mal: 'Son dos porcentajes: el del ancho y el del alto.'
+---
+
+## Míralo
+
+El mismo `50%` en tres propiedades. La caja punteada es el padre.
+
+<Ficha
+  html="<div class='p'><i></i></div>"
+  base=".p{position:relative;height:90px;border:3px dashed #7a8aa0;border-radius:8px}i{display:block;width:36px;height:36px;background:#ff7f66;border-radius:7px}"
+  valores={[
+    { v: 'width: 50%', css: 'i{width:50%}', nota: 'del ancho del padre' },
+    { v: 'top: 50%', css: 'i{position:absolute;top:50%}', nota: 'del alto del padre' },
+    { v: 'translate: 50%', css: 'i{translate:50% 0}', nota: 'de su propio ancho' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el ancho **del padre**. El hijo dice siempre `width: 50%`.
+
+<Prueba
+  titulo="width del padre"
+  html={`<div class="padre"><div class="hijo">50%</div></div>`}
+  base={`.padre{padding:8px 0;border-radius:8px;background:#cfe6ff}.hijo{background:#ff9a80;font:700 17px/40px system-ui;text-align:center}`}
+  css={`.padre {
+  width: {{v}};
+}
+.hijo {
+  width: 50%;
+}`}
+  rango={{ min: 120, max: 300, unidad: 'px', dice: 'El hijo mide siempre la mitad de su padre, no de la pantalla.' }}
+  inicial="260"
+  mide=".padre,.hijo"
+  describe="Un hijo que mide siempre la mitad que su padre"
+/>
+
+## La idea
+
+Un porcentaje no es una medida: es una **relación**. La pregunta es siempre la misma: ¿porcentaje de qué?
+
+- **`width`**, **`left`**: del ancho del padre.
+- **`height`**, **`top`**: del alto del padre.
+- **`padding`** y **`margin`**: del **ancho** del padre, en los cuatro lados.
+- **`font-size`**: de la letra del padre.
+- **`line-height`**: de la letra del propio elemento.
+- **`translate`**, **`border-radius`**: del propio elemento.
+
+### El alto casi nunca funciona solo
+
+`height: 50%` necesita que el padre tenga un alto **definido**. Si el padre mide lo que su contenido, no hay nada de lo que calcular la mitad, y el navegador lo trata como `auto`. Lo verás a fondo en la lección 5.4.
+
+### Relleno arriba, según el ancho
+
+Suena raro, pero evita un círculo sin fin: si el relleno dependiera del alto, al crecer el relleno crecería el alto, y con él el relleno otra vez.
+
+<Ficha
+  html="<div class='p'><i>10%</i></div>"
+  base="i{display:block;padding:10%;background:#ffd84d;border-radius:7px;font:700 14px system-ui;text-align:center}.p{background:#cfe6ff;border-radius:8px}"
+  valores={[
+    { v: 'padre ancho', css: '' },
+    { v: 'padre estrecho', css: '.p{width:60px}', nota: 'también hay menos arriba' },
+  ]}
+/>
+
+### Se hereda el resultado, no el porcentaje
+
+Con `line-height: 150%`, los hijos reciben los píxeles ya calculados. Con `line-height: 1.5`, cada uno calcula el suyo. Por eso en `line-height` se usa el número sin unidad.
+
+## El código
+
+Quita el `height` de `.padre` y mira qué le pasa a la barra. Después cambia el ancho del resultado.
+
+<Cuadro
+  titulo="¿Porcentaje de qué?"
+  html={`<div class="padre">
+  <div class="hijo">Hijo</div>
+</div>`}
+  css={`.padre {
+  height: 160px;
+  background: lightblue;
+}
+.hijo {
+  width: 50%;
+  height: 50%;
+  padding: 5%;
+  box-sizing: border-box;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  ver="cajas"
+  que={['.hijo']}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tres columnas de `33%` con 10 px de separación. La última se cae a la fila de abajo.
+
+<Compara
+  html={`<div class="f"><i>1</i><i>2</i><i>3</i></div>`}
+  base={`.f{display:flex;flex-wrap:wrap;gap:10px}i{box-sizing:border-box;padding:10px 0;border-radius:7px;background:#ff9a80;text-align:center;font:700 16px system-ui}`}
+  lados={[
+    { titulo: 'No caben', css: `i {
+  width: 33.33%;
+}`, describe: 'Dos columnas arriba y una debajo' },
+    { titulo: 'Se descuenta', css: `i {
+  width: calc((100% - 20px) / 3);
+}`, describe: 'Tres columnas en una fila' },
+  ]}
+/>
+
+El 100 % ya es todo el ancho, y la separación se suma aparte. Con grid y `fr` no tendrás que hacer esta resta.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`width` miró el ancho del padre, `top` su alto, y `translate`, la propia caja. El número era el mismo; cambiaba la referencia.
+
+<Resumen>
+
+## En resumen
+
+- Un porcentaje siempre es **de algo**.
+- Ancho y relleno: del ancho del padre. Alto: de su alto, si está definido.
+- `translate` mira al propio elemento.
+- En `line-height`, mejor un número sin unidad.
+
+<Ficha slot="dibujo" html="<div class='p'><i></i></div>" base=".p{position:relative;height:56px;border:2px dashed #7a8aa0;border-radius:7px}i{display:block;width:22px;height:22px;background:#ff5a36;border-radius:5px}" valores={[{ v: 'left: 50%', css: 'i{position:absolute;left:50%}', nota: 'del padre' }, { v: 'translate: 50%', css: 'i{translate:50%}', nota: 'de él mismo' }]} />
+
+</Resumen>

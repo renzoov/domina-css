@@ -1,0 +1,128 @@
+---
+minutos: 14
+pregunta: 'Una carta de restaurante sin una sola clase de más. ¿Eres capaz de señalar cada pieza?'
+resumen: Reto de selectores CSS. Encuentra elementos por atributo, posición, estado y contenido, y termina una carta sin tocar el HTML.
+ejercicios:
+  - id: hijos
+    tipo: caza
+    enunciado: 'Enciende los enlaces que son **hijos directos** del menú.'
+    html: |-
+      <nav class="menu">
+        <a>Inicio</a>
+        <a>Carta</a>
+        <span><a>Ayuda</a></span>
+      </nav>
+      <a>Contacto</a>
+    css: |-
+      body { margin: 0; padding: 20px; font: 17px system-ui; }
+      .menu { display: flex; gap: 24px; margin-bottom: 24px; }
+    solucion: '.menu > a'
+    alto: 120
+    bien: 'Un nivel, y nada más.'
+    mal: 'Uno está metido en un `<span>`, y otro, fuera del menú.'
+  - id: externos
+    tipo: caza
+    enunciado: 'Enciende los enlaces **externos**, menos el de ayuda.'
+    html: |-
+      <a href="https://uno.org">Uno</a>
+      <a href="/carta">Carta</a>
+      <a href="https://dos.org" class="ayuda">Ayuda</a>
+      <a href="https://tres.org">Tres</a>
+    css: |-
+      body { margin: 0; padding: 22px; display: flex; flex-wrap: wrap; gap: 26px; font: 17px system-ui; }
+    solucion: '[href^="https"]:not(.ayuda)'
+    alto: 100
+    bien: 'Un atributo que empieza así, y una excepción.'
+    mal: 'Combina dos cosas: cómo empieza `href` y a quién dejas fuera.'
+  - id: gana
+    tipo: cascada
+    enunciado: 'Una regla usa `:where()`. ¿Quién decide el color?'
+    html: |-
+      <ul class="carta">
+        <li class="plato">Pan</li>
+      </ul>
+    css: |-
+      .plato { color: teal; }
+      :where(.carta .plato) { color: crimson; }
+    elemento: .plato
+    propiedad: color
+    reglas: ['.plato { color: teal; }', ':where(.carta .plato) { color: crimson; }']
+    gana: 0
+    porque: especificidad
+    bien: '`:where()` pesa cero: cualquier clase le gana, aunque vaya antes.'
+    mal: '¿Cuánto pesa lo que está dentro de `:where()`?'
+  - id: agotados
+    tipo: caza
+    enunciado: 'Enciende las **filas** que tienen algo agotado.'
+    html: |-
+      <ul>
+        <li>Pan</li>
+        <li>Tarta <b class="agotado">agotado</b></li>
+        <li>Café</li>
+        <li>Zumo <b class="agotado">agotado</b></li>
+      </ul>
+    css: |-
+      body { margin: 0; padding: 14px; font: 17px system-ui; }
+      ul { margin: 0; padding: 0; list-style: none; }
+      li { margin-bottom: 14px; padding: 3px 8px; }
+      b { color: #c81e3a; font-size: 14px; }
+    solucion: 'li:has(.agotado)'
+    alto: 190
+    bien: 'La fila entera, por lo que lleva dentro.'
+    mal: 'No quieres la palabra, sino la fila que la contiene.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Sin tocar el HTML: las filas **impares**, con fondo `lightblue`. El **último** precio, de color `crimson`. Y las filas con un `<i>` dentro, en negrita (`700`).'
+    html: |-
+      <ul class="carta">
+        <li>Pan <span>2 €</span></li>
+        <li>Tarta <i>nueva</i> <span>4 €</span></li>
+        <li>Café <span>2 €</span></li>
+        <li>Zumo <span>3 €</span></li>
+      </ul>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      ul { margin: 0; padding: 0; list-style: none; }
+      li { padding: 8px 12px; }
+    inicio: |-
+      li {
+
+      }
+    solucion: |-
+      li:nth-child(odd) {
+        background: lightblue;
+      }
+
+      li:last-child span {
+        color: crimson;
+      }
+
+      li:has(i) {
+        font-weight: 700;
+      }
+    elementos: ['li:nth-child(1)', 'li:nth-child(2)', 'li:nth-child(3)', 'li:nth-child(4)', 'li:nth-child(2) span', 'li:nth-child(4) span']
+    propiedades: [background-color, color, font-weight]
+    alto: 180
+    bien: 'Posición, descendientes y `:has()`. Ni una clase nueva.'
+    mal: 'Son tres reglas: una con `:nth-child()`, otra con `:last-child` y otra con `:has()`.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué elige `p.nota`?', opciones: ['Una nota dentro de un párrafo', 'Un párrafo con la clase `nota`', 'Párrafos y notas'], correcta: 1, repasa: 'selectores/tipo-clase-e-id' },
+  { t: '¿Qué signo elige al hermano que va justo después?', opciones: ['`>`', '`~`', '`+`'], correcta: 2, repasa: 'selectores/combinar' },
+  { t: '¿Qué enciende `:nth-child(2n)`?', opciones: ['Los pares', 'Los impares', 'El segundo'], correcta: 0, repasa: 'selectores/por-posicion' },
+  { t: '¿Qué necesita `::before` para existir?', opciones: ['`display`', '`content`', '`position`'], correcta: 1, repasa: 'selectores/pseudo-elementos' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** En ninguna puedes cambiar el HTML: todo se resuelve con selectores.
+
+## Lo que viene
+
+Ya sabes señalar. En la sección 3 verás qué pasa cuando varias reglas señalan al mismo elemento.

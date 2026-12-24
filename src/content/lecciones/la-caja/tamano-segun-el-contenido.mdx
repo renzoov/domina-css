@@ -1,0 +1,180 @@
+---
+minutos: 9
+pregunta: 'Un título con fondo de color ocupa toda la fila, y tú querías que el fondo terminara donde termina el texto. ¿Cómo se lo dices?'
+resumen: Los tamaños min-content, max-content y fit-content de CSS explicados con texto que se dobla. Cuándo usar cada uno y qué hace auto.
+baseline: min-max-content
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz que la etiqueta mida **lo que su texto** y quede centrada.'
+    html: |-
+      <h3 class="etiqueta">Novedad</h3>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .etiqueta { margin: 0; padding: 8px 16px; border-radius: 99px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .etiqueta {
+
+      }
+    solucion: |-
+      .etiqueta {
+        width: fit-content;
+        margin-inline: auto;
+      }
+    elementos: ['.etiqueta']
+    alto: 70
+    bien: 'Sigue siendo un bloque, así que `margin: auto` la puede centrar.'
+    mal: 'Son dos cosas: el ancho según su contenido y los márgenes automáticos.'
+  - id: min
+    tipo: opciones
+    enunciado: '¿Cuánto mide de ancho «Pan de molde» con `min-content`?'
+    opciones: ['Lo que todo el texto en una línea', 'Lo que su palabra más larga', 'Una letra']
+    correcta: 1
+    bien: 'Se dobla en cada espacio, y la palabra más larga ya no se puede doblar.'
+    mal: 'Dobla el texto todo lo posible, sin partir palabras. ¿Qué queda?'
+  - id: cual
+    tipo: opciones
+    enunciado: 'Una frase larga con `width: max-content` en un teléfono. ¿Qué pasa?'
+    opciones: ['Se dobla al llegar al borde', 'Se sale de la pantalla', 'La letra se encoge']
+    correcta: 1
+    bien: '`max-content` no dobla nunca. Para que respete el sitio que hay, `fit-content`.'
+    mal: '¿Cuál de los tres tamaños no dobla el texto nunca?'
+---
+
+## Míralo
+
+El mismo texto con cuatro anchos. Ninguno lleva píxeles.
+
+<Muestra
+  html={`<div><p class="a">Pan de masa madre</p><p class="b">Pan de masa madre</p><p class="c">Pan de masa madre</p><p class="d">Pan de masa madre</p></div>`}
+  css={`p{margin-bottom:10px;padding:7px 12px;border-radius:8px;background:#ffd84d;font:700 17px system-ui}.b{width:min-content;background:#ff9a80}.c{width:max-content;background:#6fc3ff}.d{width:fit-content;background:#6ff5e2;margin:0}`}
+  mide="p"
+  describe="Cuatro párrafos: a todo el ancho, muy estrecho, justo como su texto en una línea y ajustado"
+/>
+
+```css
+.a { width: auto; }
+.b { width: min-content; }
+.c { width: max-content; }
+.d { width: fit-content; }
+```
+
+## Pruébalo
+
+Cambia el ancho del **padre** y compara `max-content` con `fit-content`.
+
+<Prueba
+  titulo="width del padre"
+  html={`<div class="padre"><p class="max">Pan de masa madre recién hecho</p><p class="fit">Pan de masa madre recién hecho</p></div>`}
+  base={`.padre{padding:10px 0;border-radius:9px;background:#cfe6ff}p{padding:7px 0;border-radius:7px;font:700 16px system-ui}.max{margin-bottom:10px;background:#6fc3ff}.fit{background:#6ff5e2}`}
+  css={`.padre {
+  width: {{v}};
+}
+.max { width: max-content; }
+.fit { width: fit-content; }`}
+  rango={{ min: 90, max: 400, unidad: 'px', dice: 'Si hay sitio, los dos miden igual. Si falta, `max-content` se sale y `fit-content` se dobla.' }}
+  inicial="170"
+  describe="Dos párrafos dentro de un padre que se estrecha"
+/>
+
+## La idea
+
+Un texto puede ocupar muchos anchos distintos. Los dos extremos tienen nombre:
+
+- **`min-content`**: doblado todo lo posible. Mide lo que su palabra más larga.
+- **`max-content`**: sin doblar. Mide lo que el texto en una sola línea.
+
+Y entre los dos está el más útil:
+
+- **`fit-content`**: quiere ser `max-content`, pero **nunca pasa del sitio que hay**. Si no cabe, se dobla.
+
+### ¿Y `auto`?
+
+`auto` no es «según el contenido». En un bloque normal significa **todo el ancho disponible**. En un elemento flotante, en posición absoluta o `inline-block`, se comporta como `fit-content`. Por eso cambia tanto de un sitio a otro.
+
+### Para qué sirve cada uno
+
+- **`fit-content`**: títulos con fondo, etiquetas, botones que son bloques. Se centran con `margin: auto`.
+- **`min-content`**: que el pie de una foto no sea más ancho que la foto.
+- **`max-content`**: algo que no debe doblarse, como una fecha o un precio.
+
+<Ficha
+  html="<figure><i></i><figcaption>Pan de centeno con nueces y pasas</figcaption></figure>"
+  base="figure{border-radius:8px;background:#e6eef7;font:14px/1.3 system-ui}i{display:block;width:96px;height:56px;border-radius:7px;background:#0f8f7e}figcaption{padding:5px}"
+  valores={[
+    { v: 'auto', css: '', nota: 'el pie va más allá de la foto' },
+    { v: 'min-content', css: 'figure{width:min-content}', nota: 'el pie sigue a la foto' },
+  ]}
+/>
+
+### También como mínimo y máximo
+
+```css
+.columna {
+  width: 30%;
+  min-width: min-content;
+}
+```
+
+Ocupa el 30 %, pero nunca se hace tan estrecha que se le salga una palabra.
+
+## El código
+
+Cambia `fit-content` por los otros dos y estrecha el resultado.
+
+<Cuadro
+  titulo="Según el contenido"
+  html={`<h2 class="titulo">Pan de la semana</h2>
+<p class="titulo">Centeno con nueces, solo hasta el domingo</p>`}
+  css={`.titulo {
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 8px 16px;
+  background: gold;
+  font-family: system-ui;
+}`}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `inline-block` para que el fondo se ajuste al texto y ya no puedes centrarlo con `margin: auto`.
+
+<Compara
+  html={`<b class="x">Novedad</b>`}
+  base={`.x{padding:8px 16px;border-radius:99px;background:#ffd84d;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'No se centra', css: `.x {
+  display: inline-block;
+  margin: 0 auto;
+}`, describe: 'La etiqueta queda a la izquierda' },
+    { titulo: 'Se centra', css: `.x {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+}`, describe: 'La etiqueta queda en el centro' },
+  ]}
+/>
+
+`margin: auto` reparte espacio en los **bloques**. Un `inline-block` va dentro de una línea de texto y se coloca con el `text-align` de su padre.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El título llenaba la fila porque `auto`, en un bloque, es todo el ancho. `fit-content` cambia la pregunta: en vez de «¿cuánto sitio hay?», «¿cuánto necesitas?».
+
+<Resumen>
+
+## En resumen
+
+- `min-content`: la palabra más larga.
+- `max-content`: todo en una línea, aunque se salga.
+- `fit-content`: lo que necesita, sin pasar del sitio que hay.
+- En un bloque, `auto` es todo el ancho.
+
+<Ficha slot="dibujo" ancha html="<div><p>Pan de molde</p></div>" base="p{padding:4px 0;border-radius:6px;background:#ffd84d;font:700 15px/1.25 system-ui}" valores={[{ v: 'min-content', css: 'p{width:min-content}' }, { v: 'max-content', css: 'p{width:max-content;background:#6fc3ff}' }, { v: 'auto', css: 'p{background:#d3dce8}' }]} />
+
+</Resumen>

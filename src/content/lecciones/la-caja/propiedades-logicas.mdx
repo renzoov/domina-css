@@ -1,0 +1,195 @@
+---
+minutos: 8
+pregunta: 'Tu página se traduce al árabe, que se lee de derecha a izquierda. Todos los iconos quedan al lado equivocado. ¿Qué palabra sobraba en tu CSS?'
+resumen: Las propiedades lógicas de CSS. Cambia left y right por inicio y fin para que tu diseño funcione en cualquier idioma y escribe menos.
+baseline: logical-properties
+ejercicios:
+  - id: equivale
+    tipo: opciones
+    enunciado: 'En español, ¿a qué equivale `margin-inline-start`?'
+    opciones: ['`margin-top`', '`margin-left`', '`margin-right`']
+    correcta: 1
+    bien: 'Es el lado por donde empieza la línea. En árabe sería el derecho.'
+    mal: '¿Por qué lado empieza a leerse una línea en español?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El borde y el hueco deben ir al lado por donde **empieza** la lectura, en los dos párrafos. Usa propiedades lógicas.'
+    html: |-
+      <p class="nota">Abierto hoy</p>
+      <p class="nota" dir="rtl">مفتوح اليوم</p>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      .nota { margin: 0 0 10px; padding: 8px; background: gold; }
+    inicio: |-
+      .nota {
+        border-left: 8px solid teal;
+        padding-left: 24px;
+      }
+    solucion: |-
+      .nota {
+        border-inline-start: 8px solid teal;
+        padding-inline-start: 24px;
+      }
+    elementos: ['.nota:nth-child(1)', '.nota:nth-child(2)']
+    propiedades: [border-left-width, border-right-width, padding-left, padding-right]
+    alto: 130
+    bien: 'Una regla, y cada idioma pone el borde en su lado.'
+    mal: 'Cambia `left` por `inline-start`.'
+  - id: atajo
+    tipo: opciones
+    enunciado: '¿Qué hace `margin-inline: auto`?'
+    opciones: ['Centra en horizontal, sin tocar arriba ni abajo', 'Quita todos los márgenes', 'Centra en vertical']
+    correcta: 0
+    bien: '`margin: 0 auto` también centra, pero borra el margen de arriba y el de abajo.'
+    mal: '`inline` es la dirección en la que se escribe la línea.'
+---
+
+## Míralo
+
+El mismo CSS en español y en árabe. A la izquierda, con `left`; a la derecha, con `inline-start`.
+
+<Compara
+  html={`<p class="nota">Abierto hoy</p><p class="nota" dir="rtl">مفتوح اليوم</p>`}
+  base={`.nota{margin-bottom:9px;padding:9px 12px;border-radius:5px;background:#e6eef7;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'left', css: `.nota {
+  border-left: 8px solid teal;
+}`, describe: 'La raya está a la izquierda en los dos, también en árabe' },
+    { titulo: 'inline-start', css: `.nota {
+  border-inline-start: 8px solid teal;
+}`, describe: 'En árabe la raya está a la derecha, donde empieza el texto' },
+  ]}
+/>
+
+## Pruébalo
+
+La regla no cambia. Cambia solo la dirección del texto.
+
+<Prueba
+  titulo="direction"
+  html={`<div class="tarjeta"><i></i><p>Café Luna</p></div>`}
+  base={`.tarjeta{display:flex;align-items:center;padding:12px;border-radius:12px;background:#e6eef7;font:700 20px system-ui}i{width:46px;height:46px;border-radius:50%;background:#0f8f7e}`}
+  css={`.tarjeta {
+  direction: {{v}};
+}
+i {
+  margin-inline-end: 30px;
+}`}
+  opciones={[
+    { v: 'ltr', dice: 'De izquierda a derecha: el hueco queda a la derecha del círculo.' },
+    { v: 'rtl', dice: 'De derecha a izquierda: el hueco se ha mudado al otro lado, solo.' },
+  ]}
+  describe="Un círculo y un texto que cambian de lado con la dirección"
+/>
+
+En una página real, la dirección se pone en el HTML con `dir="rtl"`, no en el CSS.
+
+## La idea
+
+`left` y `right` hablan de la **pantalla**. Las propiedades lógicas hablan de la **lectura**.
+
+- **`inline`**: la dirección en la que se escribe una línea. En español, horizontal.
+- **`block`**: la dirección en la que se apilan los párrafos. En español, vertical.
+- **`start`** y **`end`**: donde empieza y donde termina.
+
+<Ficha
+  html="<div class='t'><u></u><u></u><u></u></div>"
+  base=".t{position:relative;display:grid;gap:7px;padding:20px 22px;border-radius:8px;background:#e6eef7}u{height:9px;border-radius:9px;background:#9fb0c4}u:last-child{width:60%}"
+  valores={[
+    { v: 'inline', css: '.t{box-shadow:inset 9px 0 #ff7f66,inset -9px 0 #ff7f66}', nota: 'a los lados de la línea' },
+    { v: 'block', css: '.t{box-shadow:inset 0 9px #0f8f7e,inset 0 -9px #0f8f7e}', nota: 'antes y después' },
+  ]}
+/>
+
+### La traducción
+
+- `margin-left` → **`margin-inline-start`**
+- `padding-top` → **`padding-block-start`**
+- `border-bottom` → **`border-block-end`**
+- `width` → **`inline-size`**
+- `left` → **`inset-inline-start`**
+- `text-align: left` → **`text-align: start`**
+
+### Los atajos que echabas de menos
+
+Aunque tu página nunca se traduzca, esto ahorra líneas:
+
+```css
+.caja {
+  margin-inline: auto;    /* izquierda y derecha */
+  padding-block: 20px;    /* arriba y abajo */
+  inset: 0;               /* los cuatro lados */
+}
+```
+
+`margin-inline: auto` centra **sin tocar** los márgenes de arriba y abajo. `margin: 0 auto` los borra.
+
+### ¿Siempre lógicas?
+
+Para el texto y lo que lo acompaña, sí. Para algo que depende de la pantalla y no de la lectura, como una sombra hacia la derecha, deja la física. Lo importante es no mezclar las dos en el mismo elemento.
+
+## El código
+
+Cambia `dir="ltr"` por `dir="rtl"` en la pestaña HTML.
+
+<Cuadro
+  titulo="Inicio y fin"
+  html={`<div dir="ltr">
+  <p class="cita">Pan como el de antes</p>
+  <button class="boton">Leer más</button>
+</div>`}
+  css={`.cita {
+  margin-block: 0 16px;
+  border-inline-start: 6px solid teal;
+  padding-inline-start: 16px;
+}
+.boton {
+  padding-block: 10px;
+  padding-inline: 24px;
+}
+body {
+  font: 700 18px system-ui;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tienes `margin-left` y añades `margin-inline-start` esperando que se sumen.
+
+<Compara
+  html={`<p class="a">Café Luna</p>`}
+  base={`.a{padding:9px;border-radius:7px;background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'Gana la última', css: `.a {
+  margin-left: 50px;
+  margin-inline-start: 10px;
+}`, describe: 'La caja tiene 10 píxeles de margen' },
+    { titulo: 'Una sola', css: `.a {
+  margin-inline-start: 50px;
+}`, describe: 'La caja tiene 50 píxeles de margen' },
+  ]}
+/>
+
+En español, las dos hablan **del mismo lado**. La cascada las trata como la misma propiedad, y gana la que va después.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La palabra que sobraba era `left`. Tú no querías «a la izquierda»: querías «al principio». En español coinciden, y por eso no se nota hasta que cambia el idioma.
+
+<Resumen>
+
+## En resumen
+
+- `inline` es la línea; `block`, el apilado.
+- `start` y `end` siguen a la lectura.
+- `margin-inline: auto` centra sin borrar lo demás.
+- No mezcles físicas y lógicas en el mismo lado.
+
+<Ficha slot="dibujo" html="<p>abc</p>" base="p{padding:9px;border-radius:4px;background:#e6eef7;border-inline-start:9px solid #ff5a36;font-weight:700}" valores={[{ v: 'ltr', css: 'p{direction:ltr}' }, { v: 'rtl', css: 'p{direction:rtl}' }]} />
+
+</Resumen>

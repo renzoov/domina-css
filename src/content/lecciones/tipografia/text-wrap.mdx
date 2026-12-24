@@ -1,0 +1,177 @@
+---
+minutos: 7
+pregunta: 'El título ocupa dos líneas y en la segunda hay una sola palabra, abandonada. ¿Vas a poner un `<br>` a mano para cada pantalla?'
+resumen: Usa text-wrap balance para repartir los títulos y text-wrap pretty para evitar palabras solas al final de un párrafo en CSS.
+baseline: text-wrap-balance
+ejercicios:
+  - id: donde
+    tipo: opciones
+    enunciado: '¿Para qué texto es `text-wrap: balance`?'
+    opciones: ['Un título de dos líneas', 'Un artículo de diez párrafos', 'Un número de teléfono']
+    correcta: 0
+    bien: 'Reparte pocas líneas. En textos largos el navegador ni lo intenta.'
+    mal: 'Piensa dónde se nota más una línea casi vacía.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Reparte el título para que las dos líneas queden **parecidas**, sin tocar el ancho.'
+    html: |-
+      <h2 class="titulo">El mejor pan de masa madre del barrio</h2>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .titulo { width: 330px; margin: 0; background: gold; font: 700 26px/1.25 system-ui; text-align: center; }
+    inicio: |-
+      .titulo {
+
+      }
+    solucion: |-
+      .titulo {
+        text-wrap: balance;
+      }
+    elementos: ['.titulo']
+    propiedades: [text-wrap-style]
+    alto: 100
+    bien: 'Una palabra de CSS y ningún `<br>`.'
+    mal: 'Equilibrar, en inglés, es *balance*.'
+  - id: pretty
+    tipo: opciones
+    enunciado: 'Un navegador no entiende `text-wrap: pretty`. ¿Qué ve la persona?'
+    opciones: ['El texto en una sola línea', 'El párrafo normal', 'Un error']
+    correcta: 1
+    bien: 'Se descarta la línea y el texto se dobla como siempre. Se puede usar sin miedo.'
+    mal: '¿Qué hace CSS con un valor que no conoce?'
+---
+
+## Míralo
+
+El mismo título y el mismo ancho.
+
+<Compara
+  html={`<h3 class="x">El mejor pan de masa madre del barrio</h3>`}
+  base={`.x{max-width:188px;margin:auto;padding:8px 0;border-radius:9px;background:#fff1d6;font:700 20px/1.3 system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'Normal', css: `.x {
+  text-wrap: wrap;
+}`, describe: 'La última línea es una sola palabra' },
+    { titulo: 'balance', css: `.x {
+  text-wrap: balance;
+}`, describe: 'Las líneas tienen un largo parecido' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el ancho. Con `balance`, el reparto se rehace solo.
+
+<Prueba
+  titulo="max-width"
+  html={`<h3 class="x">El mejor pan de masa madre del barrio</h3><h3 class="x b">El mejor pan de masa madre del barrio</h3>`}
+  base={`.x{margin:0 auto 12px;padding:8px 0;border-radius:9px;background:#e6eef7;font:700 23px/1.25 system-ui;text-align:center}.b{margin-bottom:0;background:#d5f7f0}`}
+  css={`.x {
+  max-width: {{v}};
+}
+.b {
+  text-wrap: balance;
+}`}
+  rango={{ min: 180, max: 460, paso: 10, unidad: 'px', dice: 'Arriba, normal. Abajo, con `balance`: ninguna línea se queda corta.' }}
+  inicial="330"
+  describe="Dos títulos iguales; el segundo reparte mejor sus líneas"
+/>
+
+## La idea
+
+De entrada, el navegador llena cada línea todo lo que puede y pasa a la siguiente. Es rápido, pero no mira cómo queda la última.
+
+### `balance`: para títulos
+
+Busca el reparto en el que todas las líneas miden **casi lo mismo**.
+
+- Es para textos **cortos**: a partir de unas pocas líneas (6 en Chrome, 10 en Firefox) no actúa, porque sería lento.
+- No cambia el ancho de la caja. Si la caja tiene fondo, sobrará sitio a los lados.
+
+### `pretty`: para párrafos
+
+Se ocupa del **final**: evita que la última línea sea una palabra suelta. Todavía no está en todos los navegadores, y no importa: donde no llega, el texto sale como siempre.
+
+<Muestra
+  html={`<p class="a">A las seis abrimos la puerta, y los primeros vecinos ya esperan fuera con su bolsa vacía.</p><p class="b">A las seis abrimos la puerta, y los primeros vecinos ya esperan fuera con su bolsa vacía.</p>`}
+  css={`p{width:300px;margin:0 auto 14px;padding:8px;font:18px/1.45 Georgia,serif;background:#e6eef7}.b{margin-bottom:0;background:#d5f7f0;text-wrap:pretty}`}
+  describe="Dos párrafos iguales. En los navegadores que entienden pretty, el final del segundo está mejor repartido"
+/>
+
+### Una base para toda la página
+
+```css
+h1, h2, h3, figcaption {
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+```
+
+### Y dos más
+
+- `nowrap`: no se dobla nunca.
+- `stable`: al escribir en un texto editable, las líneas de arriba no se mueven.
+
+## El código
+
+Estrecha el resultado y mira los dos títulos.
+
+<Cuadro
+  titulo="Títulos repartidos"
+  html={`<h2>Pan recién hecho todas las mañanas del año</h2>
+<h2 class="b">Pan recién hecho todas las mañanas del año</h2>`}
+  css={`h2 {
+  max-width: 330px;
+  margin: 0 0 16px;
+  background: gold;
+  font: 700 26px/1.25 system-ui;
+}
+.b {
+  text-wrap: balance;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `balance` y el fondo del título queda con un hueco a la derecha.
+
+<Compara
+  html={`<h3 class="x">El mejor pan de masa madre del barrio</h3>`}
+  base={`:host{padding:8px}.x{padding:8px 0;background:#ffd84d;font:700 20px/1.25 system-ui;text-wrap:balance}`}
+  lados={[
+    { titulo: 'La caja no encoge', css: `.x {
+  width: auto;
+  text-align: start;
+}`, describe: 'El texto está a la izquierda y sobra fondo a la derecha' },
+    { titulo: 'Se centra', css: `.x {
+  width: auto;
+  text-align: center;
+}`, describe: 'El texto está centrado y el hueco se reparte' },
+  ]}
+/>
+
+`balance` reparte el texto, no estrecha la caja, y `fit-content` tampoco lo consigue: mide antes de repartir. Con el texto centrado, el hueco se reparte a los dos lados y deja de molestar.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El `<br>` a mano arregla una pantalla y estropea las demás. `balance` hace el reparto en cada una, con el ancho que tenga.
+
+<Resumen>
+
+## En resumen
+
+- `balance`: títulos y textos cortos.
+- `pretty`: el final de los párrafos.
+- Si no se entiende, el texto sale normal.
+- No cambia el ancho de la caja.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:grid;gap:7px;justify-items:center;padding:8px 0}i{height:13px;border-radius:9px;background:#04213f}" valores={[{ v: 'wrap', css: 'i{width:100%}i+i{width:22%;background:#ff5a36}' }, { v: 'balance', css: 'i{width:62%}i+i{width:60%}' }]} />
+
+</Resumen>

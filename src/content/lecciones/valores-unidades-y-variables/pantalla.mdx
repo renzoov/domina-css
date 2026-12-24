@@ -1,0 +1,155 @@
+---
+minutos: 9
+pregunta: 'Una portada con `height: 100vh` queda perfecta en tu computadora. En el teléfono, el botón de abajo no se ve. ¿Quién se comió ese trozo?'
+resumen: Las unidades de pantalla de CSS, vw, vh, svh, lvh y dvh. Por qué 100vh falla en el teléfono y cuál usar en cada caso.
+baseline: viewport-unit-variants
+ejercicios:
+  - id: vw
+    tipo: opciones
+    enunciado: 'La ventana mide 1200 px de ancho. ¿Cuánto son `25vw`?'
+    opciones: ['25 px', '300 px', '120 px']
+    correcta: 1
+    bien: '`1vw` es la centésima parte del ancho: 12 px. Por 25, 300.'
+    mal: 'Divide el ancho entre 100 y multiplica.'
+  - id: cual
+    tipo: opciones
+    enunciado: 'Una portada tiene un botón pegado abajo que debe verse **siempre**, desde el primer momento y sin saltos. ¿Qué alto le pones?'
+    opciones: ['`100lvh`', '`100svh`', '`100vh`']
+    correcta: 1
+    bien: 'Es el alto con las barras a la vista. Cabe siempre, y no cambia al bajar.'
+    mal: 'Piensa en el momento en que hay menos sitio.'
+  - id: sobra
+    tipo: opciones
+    enunciado: 'Pones `width: 100vw` en una franja y aparece una barra de desplazamiento horizontal. ¿Por qué?'
+    opciones: ['`100vw` incluye el ancho de la barra vertical', 'La franja tiene un margen oculto', '`vw` no funciona en anchos']
+    correcta: 0
+    bien: 'Con `width: 100%`, o sin nada si es un bloque, no pasa.'
+    mal: 'Piensa en qué ocupa sitio a la derecha de la ventana.'
+---
+import Regla from '../../../components/grafico/Regla.astro';
+
+## Míralo
+
+El mismo teléfono y la misma portada. La línea roja es donde termina lo que se ve.
+
+<Ficha
+  html="<div class='t'><div class='barra'></div><div class='p'><b>Café Luna</b><i>Reservar</i></div></div>"
+  base=".t{position:relative;height:210px;width:122px;margin:auto;border:5px solid #04213f;border-radius:18px;overflow:hidden;background:#cfd8e3;font-family:system-ui}.barra{height:34px;background:#9fb0c4}.p{display:flex;flex-direction:column;justify-content:space-between;align-items:center;box-sizing:border-box;padding:12px 0;background:#bfe9ff}i{padding:5px 12px;border-radius:99px;background:#ff7f66;font:700 13px system-ui}"
+  valores={[
+    { v: '100vh', css: '.p{height:210px}', nota: 'el botón queda fuera', describe: 'La portada es más alta que el hueco y el botón no se ve' },
+    { v: '100svh', css: '.p{height:176px}', nota: 'cabe entero', describe: 'La portada ocupa el hueco y el botón se ve' },
+  ]}
+/>
+
+La barra de direcciones ocupa sitio, y `100vh` no la descuenta.
+
+## Pruébalo
+
+Estira la pantalla y mira a quién le importa.
+
+<Regla medidas={['20vw', '200px', '12rem']} mueve={['ancho', 'raiz']} />
+
+## La idea
+
+La **ventana** es la parte del navegador donde se ve la página. Sus unidades dividen esa ventana en cien partes.
+
+- **`1vw`**: la centésima parte del ancho.
+- **`1vh`**: la centésima parte del alto.
+- **`1vmin`** y **`1vmax`**: la del lado más corto y la del más largo.
+
+### El problema del teléfono
+
+En el teléfono, la barra de direcciones se esconde al bajar y vuelve al subir. El alto de la ventana **cambia mientras lees**. Para eso hay tres versiones:
+
+- **`svh`**, la pequeña (*small*): con las barras a la vista.
+- **`lvh`**, la grande (*large*): con las barras escondidas.
+- **`dvh`**, la que cambia (*dynamic*): el alto de este momento.
+
+`vh` se comporta como `lvh`. Por eso el botón quedaba tapado al abrir la página.
+
+### Cuál usar
+
+- **Portadas y pantallas completas:** `100svh`. No salta.
+- **Paneles que deben llenar siempre lo visible**, como un menú abierto: `100dvh`.
+- **Letra:** nunca `vw` solo. No crece al ampliar la página, y hay quien lo necesita. Combínalo con `rem`, como verás en la lección 6.
+
+Pon `min-height` en lugar de `height`: si el contenido no cabe, la caja crece.
+
+```css
+.portada {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+```
+
+La primera línea es para navegadores antiguos.
+
+## El código
+
+Mueve el **ancho** del resultado. El título crece con la ventana del ejemplo.
+
+<Cuadro
+  titulo="Unidades de pantalla"
+  html={`<header class="portada">
+  <h1>Café Luna</h1>
+  <button>Reservar</button>
+</header>`}
+  css={`.portada {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: lightblue;
+}
+h1 {
+  margin: 0;
+  font: 700 8vw system-ui;
+}
+body {
+  margin: 0;
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Una franja con `100vw` se sale por la derecha.
+
+<Compara
+  html={`<div class="v"><div class="franja">Franja completa</div></div><i></i>`}
+  base={`:host{position:relative;padding:0;height:84px}.v{position:absolute;inset:0 16px 0 0;padding:16px 0}i{position:absolute;right:0;top:0;bottom:0;width:16px;background:#9fb0c4}.franja{padding:14px 0;border:4px solid #ff5a36;box-sizing:border-box;background:#ffd84d;font:700 17px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'Se sale', css: `.franja {
+  width: 100vw;
+}`, describe: 'La franja se sale por la derecha y el texto no se ve' },
+    { titulo: 'Cabe', css: `.franja {
+  width: 100%;
+}`, describe: 'La franja termina justo donde empieza la barra' },
+  ]}
+/>
+
+En muchos sistemas, la barra de desplazamiento ocupa sitio, y `100vw` lo cuenta como si estuviera libre. Un bloque ya ocupa todo el ancho sin pedírselo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`100vh` mide la ventana **más grande** posible. Al abrir la página, la barra está ahí y sobra justo su alto. `svh` mide la más pequeña, y lo que cabe en la pequeña cabe en todas.
+
+<Resumen>
+
+## En resumen
+
+- `vw` y `vh`: centésimas de la ventana.
+- `svh`, con barras; `lvh`, sin ellas; `dvh`, la de ahora.
+- Para portadas, `min-height: 100svh`.
+- `100vw` puede sobrar: usa `100%`.
+
+<Ficha slot="dibujo" html="<div class='t'><i></i><b></b></div>" base=".t{height:104px;width:62px;margin:auto;border:4px solid #04213f;border-radius:11px;overflow:hidden;background:#fff}i{display:block;height:18px;background:#9fb0c4}b{display:block}" valores={[{ v: 'svh', css: 'b{height:86px;background:#6ff5e2}' }, { v: 'lvh', css: 'i{display:none}b{height:104px;background:#ff9a80}' }]} />
+
+</Resumen>

@@ -1,0 +1,224 @@
+---
+minutos: 10
+pregunta: 'Hace falta aire alrededor de un texto. `padding` y `margin` lo dan los dos. ¿Cuál de los dos es?'
+resumen: Diferencias entre padding, border y margin en CSS. Cuándo usar cada uno, cómo se escriben sus atajos y para qué sirve margin auto.
+baseline: margin
+ejercicios:
+  - id: atajo
+    tipo: opciones
+    enunciado: '¿Cuánto relleno hay a la **izquierda**?'
+    codigo: |-
+      .caja {
+        padding: 5px 10px 15px 20px;
+      }
+    opciones: ['5 px', '10 px', '20 px']
+    correcta: 2
+    bien: 'Arriba, derecha, abajo, izquierda: como las agujas del reloj.'
+    mal: 'Empieza arriba y gira como un reloj.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Dale a la tarjeta 20 px de aire **por dentro**, un borde `solid` de 3 px `teal`, y sepárala 30 px **de la de abajo**.'
+    html: |-
+      <div class="tarjeta">Pan</div>
+      <div class="otra">Café</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 17px system-ui; }
+      .tarjeta { background: gold; }
+      .otra { padding: 10px; background: lightblue; }
+    inicio: |-
+      .tarjeta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        padding: 20px;
+        border: 3px solid teal;
+        margin-bottom: 30px;
+      }
+    elementos: ['.tarjeta', '.otra']
+    propiedades: [padding-left, padding-top, border-top-width, border-left-color]
+    alto: 180
+    bien: 'Dentro, relleno. El límite, borde. Hacia fuera, margen.'
+    mal: '¿El aire lleva el color de la tarjeta? Entonces es relleno. ¿Separa de la vecina? Margen.'
+  - id: detective
+    tipo: detective
+    enunciado: 'La caja debería estar **centrada** en la página. Falta una declaración.'
+    html: |-
+      <div class="caja">Café Luna</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 17px system-ui; }
+      .caja { padding: 12px; background: gold; text-align: center; }
+    inicio: |-
+      .caja {
+        width: 160px;
+      }
+    solucion: |-
+      .caja {
+        width: 160px;
+        margin-inline: auto;
+      }
+    elementos: ['.caja']
+    alto: 80
+    bien: '`auto` reparte lo que sobra a los dos lados. También valía `margin: 0 auto`.'
+    mal: '¿Qué valor de `margin` reparte el espacio que sobra?'
+---
+
+## Míralo
+
+El mismo número, 24 px, en dos propiedades.
+
+<Compara
+  html={`<div class="p"><b class="caja">Pan</b><b>Café</b></div>`}
+  base={`.p{display:flex;align-items:flex-start;border-radius:10px;background:#e6eef7}b{background:#ffd84d;font:700 18px system-ui}b+b{background:#6fc3ff}`}
+  lados={[
+    { titulo: 'Relleno', css: `.caja {
+  padding: 24px;
+}`, describe: 'La caja amarilla es más grande' },
+    { titulo: 'Margen', css: `.caja {
+  margin: 24px;
+}`, describe: 'La caja amarilla es pequeña y tiene hueco alrededor' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia qué recibe los 20 píxeles.
+
+<Prueba
+  titulo="Declaración"
+  html={`<div class="p"><b class="caja">Reservar</b><b class="v">vecina</b></div>`}
+  base={`.p{display:flex;align-items:flex-start;padding:4px;border-radius:10px;background:#e6eef7}b{font:700 18px system-ui}.caja{background:#ffd84d}.v{background:#6fc3ff}`}
+  css={`.caja {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'padding: 20px;', dice: 'Aire **dentro**: lleva el fondo de la caja y se puede pulsar.' },
+    { v: 'border: 20px solid teal;', dice: 'Un límite que se ve, con su propio color.' },
+    { v: 'margin: 20px;', dice: 'Aire **fuera**: transparente, y empuja a la vecina.' },
+    { v: 'padding: 0 20px;', dice: 'Solo a los lados. Arriba y abajo, nada.' },
+  ]}
+  describe="Una caja amarilla y su vecina azul"
+/>
+
+## La idea
+
+Las tres capas dan espacio, pero sirven para cosas distintas:
+
+- **Relleno** (`padding`): entre el contenido y su borde. Lleva el fondo de la caja. No puede ser negativo.
+- **Borde** (`border`): la línea que la limita.
+- **Margen** (`margin`): entre la caja y sus vecinas. Siempre transparente. Puede ser negativo.
+
+### Cómo decidir
+
+Pregúntate: **si la caja tuviera un fondo, ¿ese aire iría pintado?** Si la respuesta es sí, relleno. Si no, margen.
+
+En un botón, además, el relleno se puede pulsar y el margen no. Un enlace con más relleno es más fácil de tocar en el teléfono.
+
+### Los atajos
+
+```css
+.caja {
+  padding: 10px;               /* los cuatro */
+  padding: 10px 20px;          /* arriba y abajo, lados */
+  padding: 10px 20px 30px;     /* arriba, lados, abajo */
+  padding: 10px 20px 30px 40px; /* arriba, derecha, abajo, izquierda */
+}
+```
+
+El último gira como un reloj desde arriba. Para un solo lado: `padding-left`, `margin-top`.
+
+### El borde necesita tres cosas
+
+`border: 3px solid teal`: grosor, estilo y color. Sin **estilo** no se ve, porque de entrada vale `none`.
+
+<Ficha
+  html="<b class='b'>borde</b>"
+  base=":host{text-align:center}.b{display:block;padding:10px 4px;font:700 15px system-ui}"
+  valores={[
+    { v: 'solid', css: '.b{border:5px solid #0f8f7e}' },
+    { v: 'dashed', css: '.b{border:5px dashed #0f8f7e}' },
+    { v: 'dotted', css: '.b{border:5px dotted #0f8f7e}' },
+    { v: 'double', css: '.b{border:6px double #0f8f7e}' },
+  ]}
+/>
+
+### `margin: auto`
+
+En horizontal, `auto` se queda con lo que sobra. A los dos lados, centra. Solo a la izquierda, empuja la caja a la derecha.
+
+<Ficha
+  html="<div class='p'><i></i></div>"
+  base=".p{padding:7px 0;border-radius:7px;background:#cfe6ff}i{display:block;width:50px;height:26px;border-radius:6px;background:#ff7f66}"
+  valores={[
+    { v: 'margin: 0 auto', css: 'i{margin:0 auto}' },
+    { v: 'margin-left: auto', css: 'i{margin-left:auto}' },
+  ]}
+/>
+
+Solo funciona si la caja es más estrecha que su padre.
+
+### ¿Y `outline`?
+
+Se dibuja por fuera del borde y **no ocupa sitio**. Por eso sirve para marcar el foco sin mover nada.
+
+## El código
+
+Pulsa «Ver las cajas» y cambia los tres valores.
+
+<Cuadro
+  titulo="Relleno, borde y margen"
+  html={`<div class="tarjeta">Pan recién hecho</div>
+<div class="tarjeta">Café de altura</div>`}
+  css={`.tarjeta {
+  padding: 16px 24px;
+  border: 4px solid teal;
+  margin: 0 auto 20px;
+  width: 180px;
+  background: gold;
+  font: 700 17px system-ui;
+}`}
+  ver="cajas"
+  que={['.tarjeta']}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones `margin-top` a un enlace y no baja.
+
+<Compara
+  html={`<p>Lee <a class="e">la carta</a></p>`}
+  base={`p{padding:4px 8px;border-radius:9px;background:#e6eef7;font:700 18px system-ui}.e{background:#ffd84d}`}
+  lados={[
+    { titulo: 'En línea', css: `.e {
+  margin-top: 24px;
+}`, describe: 'El enlace no se mueve' },
+    { titulo: 'inline-block', css: `.e {
+  display: inline-block;
+  margin-top: 24px;
+}`, describe: 'El enlace baja y la línea crece' },
+  ]}
+/>
+
+En los elementos en línea, el margen de arriba y el de abajo **no hacen nada**, y el relleno se pinta pero no aparta a las otras líneas. Con `inline-block` se comporta como una caja.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los 24 píxeles de relleno eran de la caja, y por eso salieron amarillos. Los de margen eran del espacio entre las dos, y por eso salieron del color del fondo.
+
+<Resumen>
+
+## En resumen
+
+- ¿Se pinta con la caja? Relleno. ¿Separa de otras? Margen.
+- Cuatro valores: arriba, derecha, abajo, izquierda.
+- El borde necesita un estilo.
+- `margin: 0 auto` centra lo que es más estrecho que su padre.
+
+<Ficha slot="dibujo" ancha html="<div class='m'><div class='b'><div class='r'>contenido</div></div></div>" base=".m{padding:14px;border-radius:12px;background:#8fb8ff}.b{padding:9px;border-radius:8px;background:#6ff5e2}.r{padding:14px;border-radius:5px;background:#ff9a80;box-shadow:inset 0 0 0 12px #ffdc5a;text-align:center;font-weight:700}" valores={[{ v: 'margen, borde, relleno', css: '' }]} />
+
+</Resumen>

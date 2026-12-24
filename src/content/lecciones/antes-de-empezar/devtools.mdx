@@ -1,0 +1,156 @@
+---
+minutos: 10
+pregunta: 'Un texto sale rojo y no sabes por qué. ¿Y si pudieras señalarlo y que el navegador te lo contara?'
+resumen: Aprende a usar las herramientas de desarrollo del navegador para inspeccionar elementos, ver qué regla gana, medir cajas y probar cambios.
+ejercicios:
+  - id: tachada
+    tipo: opciones
+    enunciado: 'En el panel de estilos, una declaración sale **tachada**. ¿Qué suele significar?'
+    opciones: ['El navegador la borró del archivo', 'Otra regla le ganó, o no es válida', 'Está esperando a cargarse']
+    correcta: 1
+    bien: 'Si lleva un aviso al lado, no es válida. Si no, busca quién le ganó.'
+    mal: 'La declaración sigue escrita en tu hoja, pero no decide nada.'
+  - id: recarga
+    tipo: opciones
+    enunciado: 'Cambias un color en DevTools, te gusta y recargas la página. ¿Qué pasa?'
+    opciones: ['El cambio se pierde', 'El cambio queda en tu archivo', 'El navegador pregunta si guardar']
+    correcta: 0
+    bien: 'DevTools cambia la página abierta, no tu archivo. Copia el valor antes de recargar.'
+    mal: 'Lo que tocas ahí es la página que tienes abierta.'
+  - id: panel
+    tipo: opciones
+    enunciado: 'Quieres saber cuánto mide de verdad una caja y cuánto es relleno. ¿Dónde miras?'
+    opciones: ['En la consola', 'En «Calculado», con el dibujo de la caja', 'En «Red»']
+    correcta: 1
+    bien: 'Ahí está el valor final de cada propiedad, y las cuatro capas con sus medidas.'
+    mal: 'La consola es para mensajes y JavaScript; «Red», para las descargas.'
+---
+
+## Míralo
+
+El texto sale rojo. Hay tres reglas que hablan de su color. ¿Cuál lo decidió?
+
+<Muestra html={`<div class="panel"><p class="nota aviso">Quedan 2 mesas</p></div>`} css={`p{font-size:24px;font-weight:700}.nota{color:gray}.panel .aviso{color:crimson}p{color:teal}`} describe="Un texto rojo" />
+
+Leer la hoja entera para averiguarlo cansa. El navegador ya lo sabe, y te lo dice.
+
+## Pruébalo
+
+Este cuadro es una versión pequeña de lo que verás en el navegador. Elige un elemento y una propiedad.
+
+<Cuadro
+  titulo="Inspecciona"
+  html={`<div class="panel">
+  <p class="nota aviso">Quedan 2 mesas</p>
+</div>`}
+  css={`.nota {
+  color: gray;
+}
+.panel .aviso {
+  color: crimson;
+}
+p {
+  color: teal;
+  font: 700 22px system-ui;
+}
+.panel {
+  padding: 14px;
+}`}
+  ver="cajas"
+  que={['.panel', '.nota']}
+  rayos={{ elementos: ['.nota', '.panel'], propiedades: ['color', 'font-size', 'padding-top'] }}
+  alto={130}
+/>
+
+Arriba queda la regla que gana. Las demás salen tachadas, con el motivo.
+
+## La idea
+
+Todos los navegadores traen esta herramienta. Se llama **herramientas de desarrollo**, o DevTools.
+
+### Cómo se abre
+
+- Clic derecho sobre un elemento y **Inspeccionar**.
+- O con el teclado: F12, o Ctrl + Mayús + I. En Mac, Cmd + Opción + I.
+- En Safari, primero actívala en Ajustes, Avanzado.
+
+### Lo que vas a usar siempre
+
+1. **El árbol del HTML.** Pasa el ratón por un elemento y se ilumina en la página, con sus medidas.
+2. **Estilos.** Todas las reglas que alcanzan al elemento, con la que gana arriba. Lo tachado perdió o no es válido.
+3. **Calculado.** El valor final de cada propiedad y el dibujo de la caja.
+
+### Probar sin miedo
+
+En Estilos puedes desmarcar una declaración, cambiar un valor o escribir una nueva. La página cambia al momento, y al recargar vuelve a estar como antes. Con las flechas arriba y abajo, los números suben y bajan de uno en uno.
+
+<Prueba
+  titulo="Desmarca una declaración"
+  html={`<p class="aviso">Quedan 2 mesas</p>`}
+  base={`p{font-size:20px}`}
+  css={`.aviso {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'padding: 14px;\n  background: gold;', t: 'Las dos marcadas', dice: 'Así llega de la hoja.' },
+    { v: '/* padding: 14px; */\n  background: gold;', t: 'Sin padding', dice: 'Desmarcar una declaración es como ponerla en un comentario. Ya sabes qué hacía.' },
+    { v: 'padding: 14px;\n  /* background: gold; */', t: 'Sin background', dice: 'El aire sigue ahí, aunque no se vea.' },
+  ]}
+  describe="Un aviso al que se le quitan declaraciones"
+/>
+
+### Otras tres que ahorran tiempo
+
+- **`:hov`**, o el menú de estados: deja fijo un `:hover` o un `:focus` para mirarlo con calma.
+- **El modo de dispositivo:** muestra la página con el tamaño de un teléfono.
+- **Las etiquetas `flex` y `grid`** junto a los elementos del árbol: dibujan los ejes y las líneas.
+
+## El código
+
+Abre ahora las herramientas de **esta** página. Señala el título de la lección, busca su `font-size` y cámbialo. Nadie más lo verá.
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Una declaración sale tachada. Hay dos motivos, y se arreglan distinto.
+
+<Compara
+  html={`<p class="a">Quedan 2 mesas</p>`}
+  base={`p{font-size:20px;font-weight:700}`}
+  lados={[
+    { titulo: 'Perdió', css: `.a {
+  color: gray;
+}
+p.a {
+  color: crimson;
+}`, describe: 'Texto rojo' },
+    { titulo: 'Era la única', css: `.a {
+  color: gray;
+}`, describe: 'Texto gris' },
+  ]}
+/>
+
+- **Perdió:** más arriba en el panel está la regla que le ganó.
+- **No es válida:** lleva un triángulo de aviso al lado. Revisa cómo está escrita.
+
+Y si tu regla **ni siquiera aparece**, el problema es otro: el selector no encuentra al elemento, o la hoja no se cargó.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El texto era rojo por `.panel .aviso`, que lleva dos clases. La última regla de la hoja pedía otro color, pero perdió. Inspeccionar tarda cinco segundos; adivinar, toda la tarde.
+
+<Resumen>
+
+## En resumen
+
+- Clic derecho, **Inspeccionar**.
+- **Estilos** dice qué regla gana; **Calculado**, el valor final.
+- Tachado: perdió o no es válida. Si no aparece, el selector no llega.
+- Los cambios se pierden al recargar.
+
+<Ficha slot="dibujo" ancha html="<p><s>color: teal</s></p><p>color: crimson</p>" base="p{font:700 17px monospace}s{color:#6b7280}" valores={[{ v: 'tachada: no decide', css: 'p+p{color:#c81e3a}' }]} />
+
+</Resumen>

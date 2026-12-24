@@ -1,0 +1,190 @@
+---
+minutos: 8
+pregunta: 'Justificas un texto para que quede como en un libro y salen huecos enormes entre palabras. ¿Qué tienen los libros que a ti te falta?'
+resumen: Alinear texto en CSS, justificar sin huecos, separar con guiones con hyphens y controlar dónde se corta una línea.
+baseline: hyphens
+ejercicios:
+  - id: idioma
+    tipo: opciones
+    enunciado: 'Pones `hyphens: auto` y no aparece ningún guion. ¿Qué revisas primero?'
+    opciones: ['El `lang` del HTML', 'El `font-size`', 'El `z-index`']
+    correcta: 0
+    bien: 'Cada idioma parte las palabras a su manera. Sin `lang`, el navegador no sabe cuál es.'
+    mal: '¿Cómo sabe el navegador en qué idioma está el texto?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El teléfono no se debe partir en dos líneas. Arréglalo en `.tel`.'
+    html: |-
+      <p>Reserva tu mesa en el <span class="tel">555 01 23 45</span> cualquier día.</p>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      p { width: 230px; margin: 0; font: 20px/1.4 system-ui; }
+      .tel { background: gold; }
+    inicio: |-
+      .tel {
+
+      }
+    solucion: |-
+      .tel {
+        white-space: nowrap;
+      }
+    elementos: ['.tel']
+    alto: 130
+    bien: 'Pasa entero a la línea siguiente.'
+    mal: 'Hay una propiedad que controla los espacios y si se puede cortar en ellos.'
+  - id: start
+    tipo: opciones
+    enunciado: '¿Cuál alinea el texto al principio en cualquier idioma?'
+    opciones: ['`text-align: left`', '`text-align: start`', '`text-align: justify`']
+    correcta: 1
+    bien: 'En español es la izquierda; en árabe, la derecha.'
+    mal: 'Recuerda las propiedades lógicas: inicio y fin.'
+---
+
+## Míralo
+
+El mismo texto justificado en una columna estrecha.
+
+<Compara
+  html={`<p class="x">Hornea&shy;mos diaria&shy;mente panes arte&shy;sana&shy;les elabo&shy;rados con ingre&shy;dien&shy;tes cuida&shy;dosa&shy;mente selec&shy;cio&shy;nados.</p>`}
+  base={`.x{width:190px;margin:auto;font:18px/1.45 Georgia,serif}`}
+  lados={[
+    { titulo: 'Sin guiones', css: `.x {
+  text-align: justify;
+  hyphens: none;
+}`, describe: 'Hay huecos muy grandes entre las palabras' },
+    { titulo: 'Con guiones', css: `.x {
+  text-align: justify;
+  hyphens: auto;
+}`, describe: 'Las palabras largas se parten y los huecos son pequeños' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia la alineación y fíjate en el borde derecho.
+
+<Prueba
+  titulo="text-align"
+  html={`<p class="x">Horneamos cada noche con harina de la zona, y a las seis abrimos la puerta.</p>`}
+  base={`.x{width:250px;margin:auto;padding:10px;background:#e6eef7;font:18px/1.45 Georgia,serif}`}
+  css={`.x {
+  text-align: {{v}};
+}`}
+  opciones={[
+    { v: 'start', dice: 'Al principio. Es lo normal y lo más fácil de leer.' },
+    { v: 'center', dice: 'Para títulos y frases cortas. En un párrafo, el ojo no encuentra dónde empieza cada línea.' },
+    { v: 'end', dice: 'Al final. Para cifras y poco más.' },
+    { v: 'justify', dice: 'Los dos bordes rectos, a cambio de estirar los espacios.' },
+  ]}
+  describe="Un párrafo con distintas alineaciones"
+/>
+
+## La idea
+
+### Alinear
+
+`text-align` mueve el texto **dentro** de su caja. No mueve la caja. `start` y `end` siguen al idioma.
+
+### Partir palabras
+
+`hyphens: auto` parte las palabras largas **por sus sílabas** y pone el guion. Necesita saber el idioma:
+
+```html
+<html lang="es">
+```
+
+Para que no abuse:
+
+```css
+p {
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 3;
+}
+```
+
+Solo palabras de 8 letras o más, con al menos 4 antes del guion y 3 después.
+
+No todos los navegadores traen el diccionario de cada idioma. Si quieres decidir tú, escribe `&shy;` en el HTML: un guion que solo aparece si hace falta. Así están hechos los dibujos de esta lección.
+
+### Tres que se confunden
+
+- **`hyphens: auto`**: corta por sílabas, con guion.
+- **`overflow-wrap: anywhere`**: corta por cualquier letra, solo si la palabra no cabe entera.
+- **`word-break: break-all`**: corta por cualquier letra siempre. Casi nunca es lo que quieres.
+
+<Ficha
+  html="<p>Una extra&shy;ordina&shy;ria&shy;mente larga</p>"
+  base="p{width:106px;margin:auto;background:#fff1d6;font:17px/1.4 Georgia,serif}"
+  valores={[
+    { v: 'hyphens', css: 'p{hyphens:auto}', nota: 'por sílabas' },
+    { v: 'overflow-wrap', css: 'p{overflow-wrap:anywhere;hyphens:none}', nota: 'solo si no cabe' },
+    { v: 'word-break', css: 'p{word-break:break-all;hyphens:none}', nota: 'donde sea' },
+  ]}
+/>
+
+### Los espacios
+
+`white-space` decide qué pasa con espacios y saltos de línea:
+
+- `nowrap`: no se dobla.
+- `pre`: respeta todo, tal como está escrito.
+- `pre-line`: respeta los saltos de línea. Va bien para lo que escribe la gente en un formulario.
+
+Para juntar solo dos palabras, `&nbsp;` entre ellas: `10&nbsp;km` no se parte.
+
+## El código
+
+Quita `hyphens` y mira los huecos. Después cambia el ancho.
+
+<Cuadro
+  titulo="Justificar con guiones"
+  html={`<p lang="es">Hornea&shy;mos diaria&shy;mente panes arte&shy;sana&shy;les elabo&shy;rados con ingre&shy;dien&shy;tes cuida&shy;dosa&shy;mente selec&shy;cio&shy;nados.</p>`}
+  css={`p {
+  width: 200px;
+  text-align: justify;
+  hyphens: auto;
+  font: 19px/1.45 Georgia, serif;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `text-align: center` en un botón o una foto y no se centra.
+
+<Compara
+  html={`<div class="p"><div class="c">Pan</div></div>`}
+  base={`.p{padding:10px 0;border-radius:9px;background:#e6eef7}.c{width:90px;padding:9px 0;border-radius:7px;background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'Centra el texto', css: `.p {
+  text-align: center;
+}`, describe: 'La caja sigue a la izquierda y su texto está centrado' },
+    { titulo: 'Centra la caja', css: `.c {
+  margin-inline: auto;
+}`, describe: 'La caja está en el centro' },
+  ]}
+/>
+
+`text-align` coloca lo que va **dentro de una línea**: texto, imágenes, elementos `inline-block`. A un bloque se le centra con márgenes.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+A los libros no les sobra nada: les faltan huecos porque parten palabras. Si no vas a usar guiones, no justifiques. En la web, alineado al principio casi siempre se lee mejor.
+
+<Resumen>
+
+## En resumen
+
+- `start` para leer; `center`, para poco texto.
+- Justificar pide `hyphens: auto` y el `lang` correcto.
+- `nowrap` o `&nbsp;` para lo que no se debe partir.
+- `text-align` mueve el texto, no la caja.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;gap:6px}i{height:8px;border-radius:9px;background:#04213f}i:nth-child(2){width:70%}i:nth-child(3){width:85%}" valores={[{ v: 'start', css: '' }, { v: 'center', css: 'div{justify-items:center}' }]} />
+
+</Resumen>

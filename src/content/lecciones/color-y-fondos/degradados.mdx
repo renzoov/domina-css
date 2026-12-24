@@ -1,0 +1,207 @@
+---
+minutos: 10
+pregunta: 'Unas rayas, un gráfico circular y un amanecer. Tres dibujos sin una sola imagen. ¿Qué tienen en común?'
+resumen: Los degradados de CSS. Lineal, radial y cónico, cortes secos para hacer rayas y gráficos, repeticiones y mezclas sin zonas grises.
+baseline: conic-gradients
+ejercicios:
+  - id: corte
+    tipo: opciones
+    enunciado: '¿Qué dibuja `linear-gradient(teal 50%, gold 50%)`?'
+    opciones: ['Un paso suave de verde a dorado', 'Dos franjas con un corte seco', 'Solo dorado']
+    correcta: 1
+    bien: 'Los dos colores llegan al mismo punto, así que no queda sitio para mezclarlos.'
+    mal: '¿Cuánto espacio hay entre el 50 % y el 50 %?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Un gráfico circular: `teal` hasta el **70%** y `lightgray` en el resto, con corte seco.'
+    html: |-
+      <div class="grafico"></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .grafico { width: 130px; aspect-ratio: 1; border-radius: 50%; background: lightgray; }
+    inicio: |-
+      .grafico {
+        background: conic-gradient(teal, lightgray);
+      }
+    solucion: |-
+      .grafico {
+        background: conic-gradient(teal 70%, lightgray 70%);
+      }
+    elementos: ['.grafico']
+    propiedades: [background-image]
+    alto: 160
+    bien: 'Dos colores que se cortan en el mismo punto.'
+    mal: 'Pon el mismo porcentaje al final de un color y al principio del otro.'
+  - id: angulo
+    tipo: opciones
+    enunciado: '¿Hacia dónde va `linear-gradient(90deg, red, blue)`?'
+    opciones: ['De arriba abajo', 'De izquierda a derecha', 'De abajo arriba']
+    correcta: 1
+    bien: '`0deg` apunta hacia arriba y se gira como un reloj: 90 es la derecha.'
+    mal: 'Cero grados es hacia arriba, y gira como las agujas del reloj.'
+---
+
+## Míralo
+
+Tres funciones y tres formas de repartir los mismos colores.
+
+<Ficha
+  html="<i></i>"
+  base="i{display:block;height:120px;border-radius:10px}"
+  valores={[
+    { v: 'linear-gradient', css: 'i{background:linear-gradient(#ff7f66,#ffd84d,#0f8f7e)}', nota: 'en línea recta' },
+    { v: 'radial-gradient', css: 'i{background:radial-gradient(#ff7f66,#ffd84d,#0f8f7e)}', nota: 'desde el centro hacia fuera' },
+    { v: 'conic-gradient', css: 'i{background:conic-gradient(#ff7f66,#ffd84d,#0f8f7e)}', nota: 'girando, como un reloj' },
+  ]}
+/>
+
+## Pruébalo
+
+Gira la línea del degradado.
+
+<Prueba
+  titulo="Ángulo"
+  html={`<div class="c"></div>`}
+  base={`.c{height:150px;border-radius:14px}`}
+  css={`.c {
+  background: linear-gradient({{v}}, coral, gold 50%, teal);
+}`}
+  rango={{ min: 0, max: 360, paso: 15, unidad: 'deg', dice: '0 va hacia arriba, 90 hacia la derecha y 180 hacia abajo, que es lo normal.' }}
+  inicial="90"
+  describe="Un degradado de coral a verde cuya dirección gira"
+/>
+
+## La idea
+
+Un degradado es una **imagen** que dibuja el navegador. Por eso va en `background-image` o en `background`, y nunca en `background-color`.
+
+### Las paradas
+
+Cada color puede llevar un punto: `gold 30%`. Entre dos paradas se mezclan. Si dos coinciden, el corte es **seco**:
+
+<Ficha
+  html="<i></i>"
+  base="i{display:block;height:64px;border-radius:9px}"
+  valores={[
+    { v: 'teal, gold', css: 'i{background:linear-gradient(90deg,teal,gold)}', nota: 'suave' },
+    { v: 'teal 40%, gold 60%', css: 'i{background:linear-gradient(90deg,teal 40%,gold 60%)}', nota: 'se mezcla solo en el medio' },
+    { v: 'teal 50%, gold 50%', css: 'i{background:linear-gradient(90deg,teal 50%,gold 50%)}', nota: 'corte seco' },
+  ]}
+/>
+
+### Lineal
+
+La dirección puede ser un ángulo o unas palabras: `to right`, `to bottom left`.
+
+### Radial
+
+Sale de un punto. `circle at 30% 20%` dice la forma y el centro:
+
+```css
+background: radial-gradient(circle at 30% 20%, white, steelblue);
+```
+
+### Cónico
+
+Gira alrededor de un centro. Con cortes secos es un gráfico circular; con un tono que da la vuelta, una rueda de color.
+
+### Repetir
+
+`repeating-linear-gradient()` y sus hermanas repiten el tramo. Así salen las rayas:
+
+<Ficha
+  html="<i></i>"
+  base="i{display:block;height:100px;border-radius:9px}"
+  valores={[
+    { v: 'rayas', css: 'i{background:repeating-linear-gradient(45deg,#ffd84d 0 14px,#04213f 14px 28px)}' },
+    { v: 'cuadros', css: 'i{background:conic-gradient(#0f8f7e 25%,#d9f3ef 0 50%,#0f8f7e 0 75%,#d9f3ef 0) 0 0/36px 36px}' },
+    { v: 'puntos', css: 'i{background:radial-gradient(circle,#ff7f66 6px,#fff0ea 7px) 0 0/28px 28px}' },
+  ]}
+/>
+
+Un `0` como parada significa «justo donde terminó el anterior».
+
+### Mezclas sin gris
+
+Entre dos colores muy distintos, el centro suele quedar apagado. Elige otro espacio con `in`:
+
+<Ficha
+  html="<i></i>"
+  base="i{display:block;height:56px;border-radius:9px}"
+  valores={[
+    { v: 'normal', css: 'i{background:linear-gradient(90deg,blue,yellow)}', nota: 'centro gris' },
+    { v: 'in oklab', css: 'i{background:linear-gradient(90deg in oklab,blue,yellow)}', nota: 'más limpio' },
+    { v: 'in oklch', css: 'i{background:linear-gradient(90deg in oklch,blue,yellow)}', nota: 'pasa por otros tonos' },
+  ]}
+/>
+
+## El código
+
+Mueve los porcentajes del gráfico. Después cambia el ancho de las rayas.
+
+<Cuadro
+  titulo="Sin imágenes"
+  html={`<div class="grafico"></div>
+<div class="rayas"></div>`}
+  css={`.grafico {
+  width: 130px;
+  aspect-ratio: 1;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: conic-gradient(
+    coral 45%,
+    gold 0 75%,
+    teal 0
+  );
+}
+.rayas {
+  height: 50px;
+  background: repeating-linear-gradient(
+    45deg,
+    gold 0 12px,
+    black 12px 24px
+  );
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El degradado de `body` se repite a mitad de la página, o la propiedad no lo acepta.
+
+<Compara
+  html={`<div class="x"></div>`}
+  base={`.x{height:70px;border-radius:9px}`}
+  lados={[
+    { titulo: 'No es un color', css: `.x {
+  /* background-color: linear-gradient(…) */
+  background-color: transparent;
+}`, describe: 'No se ve nada' },
+    { titulo: 'Es una imagen', css: `.x {
+  background-image: linear-gradient(gold, tomato);
+}`, describe: 'Se ve el degradado' },
+  ]}
+/>
+
+`background-color` solo acepta colores. Y para que un degradado llene la página entera, dale a `body` un `min-height: 100svh`: si mide menos que la pantalla, el dibujo se repite.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las rayas son un degradado con cortes que se repite. El gráfico circular, uno cónico con cortes. El amanecer, uno suave. Los tres son imágenes que nadie ha tenido que descargar.
+
+<Resumen>
+
+## En resumen
+
+- Lineal, radial y cónico: en línea, desde un centro, girando.
+- Dos paradas en el mismo punto: corte seco.
+- `repeating-…` para rayas.
+- Es una imagen: va en `background`.
+
+<Ficha slot="dibujo" html="<i></i>" base="i{display:block;height:64px;border-radius:7px}" valores={[{ v: 'suave', css: 'i{background:linear-gradient(90deg,#ff7f66,#0f8f7e)}' }, { v: 'corte seco', css: 'i{background:linear-gradient(90deg,#ff7f66 50%,#0f8f7e 0)}' }]} />
+
+</Resumen>

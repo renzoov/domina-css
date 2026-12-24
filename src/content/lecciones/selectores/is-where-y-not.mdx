@@ -1,0 +1,207 @@
+---
+minutos: 10
+pregunta: 'Escribes doce selectores casi iguales para una sola regla. ¿Y si pudieras decir «cualquiera de estos» y «todos menos este»?'
+resumen: Cómo acortar selectores con is y where, excluir elementos con not, y por qué la diferencia entre is y where está en la especificidad.
+baseline: is
+ejercicios:
+  - id: caza-menos
+    tipo: caza
+    enunciado: 'Enciende todos los botones **menos** el apagado.'
+    html: |-
+      <button>Ver</button>
+      <button disabled>Pagar</button>
+      <button>Guardar</button>
+      <p>3 acciones</p>
+    css: |-
+      body { margin: 0; padding: 22px 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 20px; font: 16px system-ui; }
+      button { padding: 8px 14px; font: inherit; }
+      p { margin: 0; }
+    solucion: 'button:not(:disabled)'
+    alto: 120
+    bien: 'Primero dices de quién hablas, `button`, y después a quién dejas fuera.'
+    mal: 'Si escribes solo `:not(...)`, entra también el párrafo.'
+  - id: gana-is
+    tipo: cascada
+    enunciado: '`:is()` lleva un id dentro, aunque el botón no lo tiene. ¿Quién gana?'
+    html: |-
+      <nav class="menu">
+        <a class="enlace">Carta</a>
+      </nav>
+    css: |-
+      :is(#cabecera, .menu) .enlace { color: teal; }
+      nav.menu a.enlace { color: crimson; }
+    elemento: .enlace
+    propiedad: color
+    reglas: [':is(#cabecera, .menu) .enlace { color: teal; }', 'nav.menu a.enlace { color: crimson; }']
+    gana: 0
+    porque: especificidad
+    bien: '`:is()` pesa lo que su parte más fuerte, un id, aunque la que coincida sea otra.'
+    mal: 'Mira la parte más pesada que hay dentro de `:is()`.'
+  - id: cero
+    tipo: opciones
+    enunciado: '¿Cuánto pesa `:where(#menu .enlace)`?'
+    opciones: ['Un id y una clase', 'Una clase', 'Cero']
+    correcta: 2
+    bien: 'Por eso va bien en estilos de base: cualquiera los cambia sin pelear.'
+    mal: 'Es justo lo que distingue a `:where()` de `:is()`.'
+---
+
+## Míralo
+
+Las dos hojas hacen lo mismo.
+
+<Compara
+  html={`<article><h3>Café Luna</h3><p>Lee <a>la historia</a></p></article><footer><h3>Pie</h3><p><a>Contacto</a></p></footer>`}
+  base={`h3,p{font-size:16px;margin-bottom:4px}`}
+  lados={[
+    { titulo: 'Repetido', css: `article h3,
+article a,
+footer h3,
+footer a {
+  color: teal;
+}`, describe: 'Títulos y enlaces de color verde azulado' },
+    { titulo: 'Con :is()', css: `:is(article, footer)
+:is(h3, a) {
+  color: teal;
+  text-decoration: none;
+}`, describe: 'Títulos y enlaces de color verde azulado' },
+  ]}
+/>
+
+## Pruébalo
+
+Son cinco etiquetas. Cambia a quién se elige.
+
+<Prueba
+  titulo="Selector"
+  html={`<div class="t"><b class="pan">pan</b><b class="cafe">café</b><b class="te">té</b><b class="cafe frio">café frío</b><b>agua</b></div>`}
+  base={`.t{display:flex;flex-wrap:wrap;gap:8px}b{padding:8px 14px;border-radius:99px;background:#e6eef7;font:700 17px system-ui}`}
+  css={`{{v}} {
+  background: gold;
+}`}
+  opciones={[
+    { v: 'b:is(.cafe, .te)', dice: 'Cualquiera de los dos.' },
+    { v: 'b:not(.cafe)', dice: 'Todos menos los cafés.' },
+    { v: 'b:not(.cafe, .te)', dice: 'Ni café ni té.' },
+    { v: '.cafe:not(.frio)', dice: 'Los cafés, menos el frío.' },
+  ]}
+  describe="Cinco etiquetas de bebidas y pan. Se pintan las que elige el selector"
+/>
+
+## La idea
+
+### `:is()`, cualquiera de estos
+
+Acepta una lista y se cumple si coincide **alguno**. Sirve para no repetir:
+
+```css
+/* antes */
+.menu a:hover, .menu a:focus-visible { color: teal; }
+
+/* ahora */
+.menu a:is(:hover, :focus-visible) { color: teal; }
+```
+
+### `:not()`, todos menos estos
+
+También acepta una lista. Va bien con «todos menos el último» o «todos menos los apagados»:
+
+```css
+.fila:not(:last-child) { border-bottom: 1px solid gray; }
+```
+
+### `:where()`, igual pero sin peso
+
+Elige lo mismo que `:is()`. La diferencia está en la especificidad:
+
+- **`:is()`** y **`:not()`** pesan lo que su argumento **más fuerte**.
+- **`:where()`** pesa siempre **cero**.
+
+<Prueba
+  titulo="La primera regla"
+  html={`<nav class="menu"><a class="enlace">Carta</a></nav>`}
+  base={`.menu{text-align:center;font:700 24px system-ui}`}
+  css={`{{v}} a {
+  color: crimson;
+}
+.enlace {
+  color: teal;
+}`}
+  opciones={[
+    { v: ':is(.menu)', dice: 'Pesa una clase y una etiqueta. Gana a `.enlace`: sale rojo.' },
+    { v: ':where(.menu)', dice: 'Pesa solo la etiqueta. Gana `.enlace`: sale verde azulado.' },
+  ]}
+  describe="Un enlace que cambia de rojo a verde azulado"
+/>
+
+Usa `:where()` para los estilos de base, los que quieres que cualquiera pueda cambiar después. Usa `:is()` en lo demás.
+
+### Perdonan los errores
+
+Si una parte de la lista de `:is()` o `:where()` no es válida, se ignora esa parte y el resto sigue. En una lista normal con comas, un error se lleva la regla entera. `:not()` no perdona.
+
+## El código
+
+Cambia `:is` por `:where` y mira quién gana.
+
+<Cuadro
+  titulo="Peso de :is() y :where()"
+  html={`<nav class="menu">
+  <a class="enlace">Inicio</a>
+  <a class="enlace actual">Carta</a>
+</nav>`}
+  css={`:is(.menu, footer) a {
+  color: crimson;
+}
+.enlace {
+  color: teal;
+}
+.enlace:not(.actual) {
+  text-decoration: underline;
+}
+.menu {
+  font: 700 22px system-ui;
+}`}
+  rayos={{ elementos: ['.enlace', '.actual'], propiedades: ['color', 'text-decoration-line'] }}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+`:not()` solo, sin decir de quién hablas, elige muchísimo más de lo que crees.
+
+<Compara
+  html={`<div class="lista"><b>Uno</b> <b class="x">Dos</b></div>`}
+  base={`.lista{padding:12px;border-radius:10px;font-size:18px}b{padding:4px 8px}`}
+  lados={[
+    { titulo: 'También el contenedor', css: `:not(.x) {
+  background: gold;
+}`, describe: 'Se pinta también la caja que contiene a los dos' },
+    { titulo: 'Solo los b', css: `b:not(.x) {
+  background: gold;
+}`, describe: 'Solo se pinta el primero' },
+  ]}
+/>
+
+La lista tampoco lleva la clase `x`, y `<body>` y `<html>` tampoco. Empieza siempre por decir de quién hablas.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`:is(article, footer) :is(h3, a)` son cuatro selectores en uno: cada parte de la izquierda, con cada parte de la derecha. Es más corto y, sobre todo, se cambia en un solo sitio.
+
+<Resumen>
+
+## En resumen
+
+- `:is(a, b)`: cualquiera. `:not(a, b)`: ninguno de estos.
+- `:is()` y `:not()` pesan como su parte más fuerte.
+- `:where()` pesa cero: ideal para estilos de base.
+- Antes de `:not()`, di de quién hablas.
+
+<Ficha slot="dibujo" html="<div><i class='a'></i><i class='b'></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}i{height:26px;border-radius:6px;background:#d3dce8}.a,.b{border-radius:50%}" valores={[{ v: ':is(.a, .b)', css: 'i:is(.a,.b){background:#ff5a36}' }, { v: ':not(.a, .b)', css: 'i:not(.a,.b){background:#ff5a36}' }]} />
+
+</Resumen>

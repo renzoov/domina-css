@@ -1,0 +1,200 @@
+---
+minutos: 8
+pregunta: 'El subrayado de los enlaces corta las letras y parece de 1998. ¿Se puede diseñar sin quitarlo?'
+resumen: Diseña subrayados con text-underline-offset y grosor, añade sombras de texto que ayudan a leer y crea letras capitales en CSS.
+baseline: text-underline-offset
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El subrayado: grosor de `3px`, color `coral` y separado `6px` de la letra. El texto no cambia de color.'
+    html: |-
+      <a class="enlace" href="#carta">Ver la carta</a>
+    base: |-
+      body { margin: 0; padding: 18px; }
+      .enlace { color: navy; font: 700 26px system-ui; }
+    inicio: |-
+      .enlace {
+
+      }
+    solucion: |-
+      .enlace {
+        text-decoration-thickness: 3px;
+        text-decoration-color: coral;
+        text-underline-offset: 6px;
+      }
+    elementos: ['.enlace']
+    propiedades: [text-decoration-thickness, text-decoration-color, text-underline-offset]
+    alto: 90
+    bien: 'Se sigue viendo que es un enlace, y ya es tuyo.'
+    mal: 'Dos propiedades empiezan por `text-decoration-` y la otra, por `text-underline-`.'
+  - id: sombra
+    tipo: opciones
+    enunciado: 'En `text-shadow: 2px 4px 6px black`, ¿qué es `6px`?'
+    opciones: ['Lo que baja', 'Lo borrosa que es', 'El grosor de la letra']
+    correcta: 1
+    bien: 'A la derecha, hacia abajo y desenfoque.'
+    mal: 'Los dos primeros mueven la sombra. El tercero…'
+  - id: quitar
+    tipo: opciones
+    enunciado: 'Quieres quitar el subrayado de los enlaces dentro de un párrafo. ¿Qué pasa?'
+    opciones: ['Nada: el color basta', 'Quien no distingue ese color no los encuentra', 'Dejan de funcionar']
+    correcta: 1
+    bien: 'Dentro de un texto, el subrayado es la señal que ve todo el mundo.'
+    mal: 'Piensa en alguien que no distingue bien los colores.'
+---
+
+## Míralo
+
+El mismo enlace, sin quitarle nunca el subrayado.
+
+<Ficha
+  html="<a href='#x'>página</a>"
+  base=":host{text-align:center}a{color:#04213f;font:700 30px/1.6 system-ui;text-decoration:underline}"
+  valores={[
+    { v: 'sin tocar', css: '' },
+    { v: 'separado', css: 'a{text-decoration-thickness:2px;text-underline-offset:7px}' },
+    { v: 'con color', css: 'a{text-decoration:underline 5px #ff7f66;text-underline-offset:5px}' },
+    { v: 'ondulado', css: 'a{text-decoration:underline wavy 2px #0f8f7e;text-underline-offset:6px}' },
+  ]}
+/>
+
+## Pruébalo
+
+Separa la línea de la letra.
+
+<Prueba
+  titulo="text-underline-offset"
+  html={`<a class="x" href="#x">Página de reservas</a>`}
+  base={`:host{text-align:center}.x{color:#04213f;font:700 32px/1.8 system-ui}`}
+  css={`.x {
+  text-decoration: underline 3px coral;
+  text-underline-offset: {{v}};
+}`}
+  rango={{ min: -10, max: 16, unidad: 'px', dice: 'Con números negativos se mete en la letra, como un tachado.' }}
+  inicial="4"
+  describe="Un enlace cuyo subrayado baja y sube"
+/>
+
+## La idea
+
+### El subrayado
+
+El atajo junta línea, grosor, estilo y color:
+
+```css
+a {
+  text-decoration: underline 2px coral;
+  text-underline-offset: 0.2em;
+}
+```
+
+La separación va **aparte** y no entra en el atajo. En `em` crece con la letra.
+
+La línea esquiva los rabos de la «g» y la «p». Con `text-decoration-skip-ink: none` pasa por encima.
+
+También hay `line-through` para tachar y `overline` para la línea de arriba.
+
+### Sombras de texto
+
+`text-shadow` lleva cuánto a la derecha, cuánto hacia abajo, desenfoque y color. Se pueden poner varias con comas.
+
+<Ficha
+  html="<p>Luna</p>"
+  base="p{padding:12px 0;border-radius:9px;font:800 40px/1.2 system-ui;text-align:center}"
+  valores={[
+    { v: 'para leer sobre una foto', css: 'p{color:#fff;background:linear-gradient(120deg,#ffd84d,#6fc3ff);text-shadow:0 1px 8px rgb(0 0 0/75%)}' },
+    { v: 'de adorno', css: 'p{color:#ff5a36;text-shadow:3px 3px 0 #ffd84d}' },
+  ]}
+/>
+
+En un texto largo, nunca: cansa.
+
+### Contorno
+
+`-webkit-text-stroke: 2px navy` dibuja el borde de las letras. A pesar del nombre, funciona en todos. Añade `paint-order: stroke fill` para que no se coma la letra.
+
+### Letra capital
+
+La primera letra, grande y metida en el texto. La forma que funciona en todas partes usa `::first-letter` y `float`:
+
+<Muestra
+  html={`<p>Cada noche encendemos el horno a las dos. A las seis, la calle entera huele a pan, y los primeros vecinos esperan en la puerta con la bolsa en la mano.</p>`}
+  css={`p{max-width:420px;margin:auto;font:18px/1.55 Georgia,serif}p::first-letter{float:left;margin:4px 9px 0 0;color:#d9431f;font-size:66px;font-weight:700;line-height:.8}`}
+  describe="Un párrafo que empieza con una C grande de color, de tres líneas de alto"
+/>
+
+```css
+p::first-letter {
+  float: left;
+  margin-right: 8px;
+  font-size: 66px;
+  line-height: 0.8;
+}
+```
+
+La forma nueva es `initial-letter: 3`, que calcula sola el tamaño para tres líneas. Todavía no está en Firefox, así que úsala como mejora con `@supports`.
+
+## El código
+
+Pasa el ratón por el enlace. Después cambia el grosor y la separación.
+
+<Cuadro
+  titulo="Un subrayado que responde"
+  html={`<p>Mira la <a href="#carta">página de reservas</a> antes de venir.</p>`}
+  css={`p {
+  font: 24px/1.6 system-ui;
+}
+a {
+  color: navy;
+  text-decoration: underline 2px coral;
+  text-underline-offset: 5px;
+  transition: text-underline-offset 0.2s;
+}
+a:hover {
+  text-decoration-thickness: 4px;
+  text-underline-offset: 8px;
+}`}
+  alto={140}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones el grosor y desaparece al escribir el atajo.
+
+<Compara
+  html={`<a class="x" href="#x">Ver la carta</a>`}
+  base={`:host{text-align:center}.x{color:#04213f;font:700 25px/1.6 system-ui}`}
+  lados={[
+    { titulo: 'El atajo lo borra', css: `.x {
+  text-decoration-thickness: 6px;
+  text-decoration: underline coral;
+}`, describe: 'Subrayado fino' },
+    { titulo: 'Primero el atajo', css: `.x {
+  text-decoration: underline coral;
+  text-decoration-thickness: 6px;
+}`, describe: 'Subrayado grueso' },
+  ]}
+/>
+
+Igual que con `background`: el atajo devuelve a su valor inicial lo que no nombra.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No hay que elegir entre feo y nada. El subrayado tiene grosor, color, estilo y distancia, como un borde. Diséñalo y deja que siga avisando de que ahí se puede pulsar.
+
+<Resumen>
+
+## En resumen
+
+- `text-decoration: underline 2px color`.
+- `text-underline-offset` lo separa.
+- `text-shadow`: derecha, abajo, desenfoque, color.
+- Letra capital: `::first-letter` con `float`.
+
+<Ficha slot="dibujo" html="<a href='#x'>pág</a>" base=":host{text-align:center}a{color:#04213f;font:700 38px/1.5 system-ui}" valores={[{ v: 'de fábrica', css: '' }, { v: 'diseñado', css: 'a{text-decoration:underline 5px #ff7f66;text-underline-offset:6px}' }]} />
+
+</Resumen>

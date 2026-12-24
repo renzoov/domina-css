@@ -1,0 +1,215 @@
+---
+minutos: 11
+pregunta: 'Una tabla larga se lee mejor con una fila clara y otra oscura. ¿Hay que ponerle una clase a cada fila?'
+resumen: Elegir elementos por su posición con nth-child, first-child, last-child y nth-of-type. La fórmula an+b explicada con casillas que se encienden.
+ejercicios:
+  - id: caza-pares
+    tipo: caza
+    enunciado: 'Enciende las filas **pares**.'
+    html: |-
+      <ol>
+        <li>Pan</li>
+        <li>Café</li>
+        <li>Fruta</li>
+        <li>Té</li>
+        <li>Zumo</li>
+      </ol>
+    css: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      ol { margin: 0; }
+      li { margin-bottom: 14px; }
+    solucion: 'li:nth-child(even)'
+    alto: 210
+    bien: '`even` es lo mismo que `2n`.'
+    mal: 'Hay una palabra inglesa para los pares, y también una fórmula.'
+  - id: formula
+    tipo: opciones
+    enunciado: '¿Qué casillas enciende `:nth-child(3n + 1)`?'
+    opciones: ['3, 6 y 9', '1, 4 y 7', '1, 2 y 3', '4, 5 y 6']
+    correcta: 1
+    bien: 'Con n = 0, 1 y 2 salen 1, 4 y 7. Es la primera de cada fila de tres.'
+    mal: 'Cambia n por 0, después por 1 y después por 2.'
+  - id: caza-primeros
+    tipo: caza
+    enunciado: 'Enciende solo los **tres primeros** de la clasificación.'
+    html: |-
+      <ol>
+        <li>Ana</li>
+        <li>Luis</li>
+        <li>Noa</li>
+        <li>Iván</li>
+        <li>Sara</li>
+      </ol>
+    css: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      ol { margin: 0; }
+      li { margin-bottom: 14px; }
+    solucion: 'li:nth-child(-n + 3)'
+    alto: 210
+    bien: 'Con n = 0, 1 y 2 salen 3, 2 y 1. Después da cero o menos, y no hay más.'
+    mal: 'Necesitas una fórmula que baje: empieza en 3 y resta.'
+---
+
+## Míralo
+
+Ninguna fila lleva clase.
+
+<Muestra
+  html={`<table><tr><td>Tostada</td><td>3 €</td></tr><tr><td>Granola</td><td>5 €</td></tr><tr><td>Café</td><td>2 €</td></tr><tr><td>Zumo</td><td>3 €</td></tr><tr><td>Té</td><td>2 €</td></tr></table>`}
+  css={`table{width:100%;border-collapse:collapse;font-size:17px}td{padding:8px 14px}td:last-child{text-align:right;font-weight:700}tr:nth-child(odd){background:#cfe6ff}`}
+  describe="Una tabla de precios con filas alternas de color y los precios en negrita a la derecha"
+/>
+
+```css
+tr:nth-child(odd) { background: lightblue; }
+td:last-child { text-align: right; }
+```
+
+## Pruébalo
+
+Son doce casillas numeradas. Cambia solo la fórmula.
+
+<Prueba
+  titulo="Fórmula"
+  html={`<div class="t"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i></div>`}
+  base={`.t{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}i{padding:10px 0;border-radius:9px;background:#e6eef7;text-align:center;font:700 17px system-ui}`}
+  css={`i:nth-child({{v}}) {
+  background: gold;
+}`}
+  opciones={[
+    { v: '3', dice: 'Un número solo: esa casilla.' },
+    { v: 'even', dice: 'Los pares. Con `odd`, los impares.' },
+    { v: '3n', dice: 'De tres en tres: 3, 6, 9 y 12.' },
+    { v: '3n + 1', dice: 'De tres en tres, empezando en la 1.' },
+    { v: 'n + 8', dice: 'De la 8 en adelante.' },
+    { v: '-n + 4', dice: 'Las cuatro primeras.' },
+  ]}
+  describe="Doce casillas. Se encienden las que cumplen la fórmula"
+/>
+
+## La idea
+
+`:nth-child()` cuenta a los hermanos desde 1 y elige los que cumplen la fórmula.
+
+### La fórmula `an + b`
+
+`n` vale 0, 1, 2, 3… y el navegador va calculando. En `3n + 1`:
+
+- n = 0 → 3 × 0 + 1 = **1**
+- n = 1 → 3 × 1 + 1 = **4**
+- n = 2 → 3 × 2 + 1 = **7**
+
+La `a` es **cada cuántos** y la `b`, **desde dónde**. Con `-n`, la cuenta baja: por eso `-n + 4` da 4, 3, 2 y 1, y ahí se acaba.
+
+### Los atajos
+
+- `:first-child` es el primero y `:last-child`, el último.
+- `:only-child` es el que no tiene hermanos.
+- `:nth-last-child(2)` cuenta desde el final.
+
+### `child` cuenta a todos; `of-type`, solo a los suyos
+
+<Ficha
+  html="<div class='t'><b>h2</b><p>p</p><p>p</p><p>p</p></div>"
+  base=".t{display:grid;gap:5px;text-align:center}b,p{margin:0;padding:5px;border-radius:7px;background:#e6eef7;font:700 15px system-ui}b{background:#8fb8ff}"
+  valores={[
+    { v: 'p:nth-child(2)', css: 'p:nth-child(2){background:gold}', nota: 'el segundo de todos, si es un p' },
+    { v: 'p:nth-of-type(2)', css: 'p:nth-of-type(2){background:gold}', nota: 'el segundo entre los p' },
+  ]}
+/>
+
+### Contar solo a algunos: `of`
+
+Si hay elementos escondidos o de otra clase, puedes decir a quién contar:
+
+```css
+li:nth-child(odd of .visible) {
+  background: lightblue;
+}
+```
+
+Primero se queda con los `.visible` y después cuenta. Es justo lo que hace falta en una lista con filtro.
+
+## El código
+
+Cambia la fórmula para resaltar una fila de cada tres. Después, solo las dos últimas.
+
+<Cuadro
+  titulo="Por posición"
+  html={`<ul>
+  <li>Pan</li>
+  <li>Café</li>
+  <li>Fruta</li>
+  <li>Té</li>
+  <li>Zumo</li>
+  <li>Bollo</li>
+</ul>`}
+  css={`li:nth-child(even) {
+  background: lightblue;
+}
+li:last-child {
+  font-weight: 700;
+}
+li {
+  padding: 6px 10px;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 17px system-ui;
+}`}
+  alto={220}
+/>
+
+## Predice
+
+<Predice
+  pregunta="`.nota:nth-child(1)`, y el primer hijo es un título. ¿Qué se pinta?"
+  html={`<div><h4>Título</h4><p class="nota">Nota 1</p><p class="nota">Nota 2</p></div>`}
+  base={`h4,p{padding:6px 10px;font-size:16px}`}
+  opciones={['h4{background:gold}', 'h4+.nota{background:gold}', '.nota:nth-child(1){background:gold}']}
+  describe={['Se pinta el título', 'Se pinta la primera nota', 'No se pinta nada']}
+  correcta={2}
+  explica="Nada. Pide un elemento que sea el primer hijo **y** que lleve la clase. El primero es el título, que no la lleva."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+`p:first-child` no elige «el primer párrafo».
+
+<Compara
+  html={`<div><h4>Café Luna</h4><p>Desde 1994</p><p>Abierto a diario</p></div>`}
+  base={`p,h4{padding:5px 8px;font-size:16px}`}
+  lados={[
+    { titulo: 'No hay ninguno', css: `p:first-child {
+  background: gold;
+}`, describe: 'Ningún párrafo se pinta' },
+    { titulo: 'El primero de su tipo', css: `p:first-of-type {
+  background: gold;
+}`, describe: 'Se pinta el primer párrafo' },
+  ]}
+/>
+
+Significa «un párrafo que sea el primer hijo». Aquí el primer hijo es el título, así que ningún párrafo cumple.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`tr:nth-child(odd)` pinta las filas impares, y `td:last-child`, la última celda de **cada** fila. Si mañana añades un plato en medio, los colores se vuelven a repartir solos.
+
+<Resumen>
+
+## En resumen
+
+- Se cuenta desde 1, entre hermanos.
+- `an + b`: cada cuántos y desde dónde.
+- `child` cuenta a todos; `of-type`, a los de su etiqueta.
+- `:nth-child(odd of .clase)` cuenta solo a esos.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}i{height:24px;border-radius:5px;background:#d3dce8}" valores={[{ v: 'odd', css: 'i:nth-child(odd){background:#ff5a36}' }, { v: '3n', css: 'i:nth-child(3n){background:#ff5a36}' }, { v: 'n + 4', css: 'i:nth-child(n + 4){background:#ff5a36}' }, { v: '-n + 2', css: 'i:nth-child(-n + 2){background:#ff5a36}' }]} />
+
+</Resumen>

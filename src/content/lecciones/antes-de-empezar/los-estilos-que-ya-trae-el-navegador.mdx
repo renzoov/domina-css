@@ -1,0 +1,183 @@
+---
+minutos: 9
+pregunta: 'Todavía no has escrito CSS, y aun así el título sale grande, el enlace azul y la lista con puntos. ¿Quién lo decidió?'
+resumen: Los estilos que trae cada navegador antes de que escribas nada, por qué existen y cómo ajustarlos sin perder lo bueno.
+ejercicios:
+  - id: quien
+    tipo: opciones
+    enunciado: 'Una página sin CSS muestra un espacio blanco alrededor de todo el texto. ¿De dónde sale?'
+    opciones: ['Del `margin` de `<body>`', 'Del `padding` de `<html>`', 'De la ventana del navegador']
+    correcta: 0
+    bien: 'Son 8 píxeles que pone el navegador, y muchas hojas empiezan por quitarlos.'
+    mal: 'Es uno de los estilos del navegador, y está en el elemento que contiene todo lo visible.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Convierte la lista en un menú limpio: **sin puntos**, sin margen y sin relleno.'
+    html: |-
+      <ul class="menu">
+        <li>Inicio</li>
+        <li>Carta</li>
+      </ul>
+    base: |-
+      body { margin: 0; padding: 14px; font: 17px system-ui; }
+      .menu { background: #cfe6ff; }
+    inicio: |-
+      .menu {
+
+      }
+    solucion: |-
+      .menu {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+    elementos: ['.menu', 'li']
+    propiedades: [list-style-type]
+    alto: 110
+    bien: 'Los puntos, el margen y el relleno venían de tres declaraciones del navegador. Ya no están.'
+    mal: 'El navegador pone tres cosas en una lista: el punto, el margen y el relleno de la izquierda.'
+  - id: hoja
+    tipo: opciones
+    enunciado: 'El navegador dice `h1 { font-size: 2em }` y tú, `h1 { font-size: 20px }`. ¿Quién gana?'
+    opciones: ['El navegador, porque llegó antes', 'Tu hoja', 'El valor más grande']
+    correcta: 1
+    bien: 'Tus reglas normales ganan siempre a las del navegador.'
+    mal: 'Los estilos del navegador son solo un punto de partida.'
+---
+
+## Míralo
+
+Este ejemplo no tiene ni una línea de CSS propio.
+
+<Muestra
+  html={`<h1>Café Luna</h1><p>Abrimos <strong>todos los días</strong>.</p><ul><li>Pan</li><li>Café</li></ul><p><a href="#">Ver la carta</a></p>`}
+  css={`:host{font:16px serif}h1{font-size:2em;margin:.67em 0}p,ul{margin:1em 0}`}
+  describe="Una página sin estilos propios: título grande, negrita, lista con puntos y enlace azul subrayado"
+/>
+
+El título es grande, el enlace azul y la lista lleva puntos y sangría. Son decisiones de CSS, pero no tuyas.
+
+## Pruébalo
+
+Quita un estilo del navegador cada vez.
+
+<Prueba
+  titulo="Qué le quitas a la lista"
+  html={`<ul class="lista"><li>Pan</li><li>Café</li><li>Fruta</li></ul>`}
+  base={`.lista{margin:16px 0;padding-left:40px;background:#cfe6ff;font-size:19px}`}
+  css={`.lista {
+  {{v}}
+}`}
+  opciones={[
+    { v: '', t: 'nada', dice: 'Como llega: puntos, 16 px arriba y abajo, y 40 px a la izquierda.' },
+    { v: 'list-style: none;', dice: 'Se van los puntos, pero queda el hueco donde estaban.' },
+    { v: 'padding: 0;', dice: 'El texto llega al borde, y los puntos se salen de la caja.' },
+    { v: 'margin: 0;', dice: 'La lista se pega a lo que tiene arriba y abajo.' },
+  ]}
+  describe="Una lista a la que se le quitan los puntos, el relleno o el margen"
+/>
+
+## La idea
+
+Cada navegador trae su propia hoja de estilos. Se aplica a todas las páginas, antes que la tuya. Sin ella, un título, un párrafo y un enlace se verían exactamente iguales.
+
+Estas son algunas de sus reglas, casi iguales en todos:
+
+```css
+body { margin: 8px; }
+h1 { font-size: 2em; margin: 0.67em 0; }
+p { margin: 1em 0; }
+ul { padding-left: 40px; list-style-type: disc; }
+strong { font-weight: bolder; }
+```
+
+<Ficha
+  html="<b>x</b>"
+  base=":host{font:16px serif}"
+  valores={[
+    { v: '`<h1>`', html: '<h1>Título</h1>', css: 'h1{font-size:2em}', nota: 'el doble de letra' },
+    { v: '`<a>`', html: '<a href="#">Enlace</a>', css: '', nota: 'azul y subrayado' },
+    { v: '`<button>`', html: '<button>Botón</button>', css: '', nota: 'gris y con borde' },
+    { v: '`<strong>`', html: '<strong>Fuerte</strong>', css: '', nota: 'en negrita' },
+  ]}
+/>
+
+### Cambian de un navegador a otro
+
+Casi todo coincide, pero no todo. Botones, campos y listas desplegables son los que más varían, también según el sistema. Si algo tiene que verse igual en todas partes, decláralo tú.
+
+### ¿Los borro todos?
+
+Hay quien empieza con un **reinicio**: unas líneas que quitan lo que estorba.
+
+```css
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button, input, select, textarea {
+  font: inherit;
+}
+```
+
+No hace falta borrarlo todo. El borde que marca dónde está el teclado, por ejemplo, también es un estilo del navegador, y sin él mucha gente no puede usar tu página. En la sección 21 armarás tu propio reinicio.
+
+## El código
+
+Elige `h1` y `font-size` en «¿Quién gana?»: verás que el valor viene del navegador. Después escribe tu propia regla.
+
+<Cuadro
+  titulo="Estilos del navegador"
+  html={`<h1>Café Luna</h1>
+<p>Abrimos todos los días.</p>
+<button>Reservar</button>`}
+  css={`body {
+  font-family: system-ui;
+}`}
+  rayos={{ elementos: ['h1', 'p', 'button', 'body'], propiedades: ['font-size', 'margin-top', 'font-weight', 'font-family'] }}
+  alto={200}
+/>
+
+Prueba también con `button` y `font-family`: no usa la letra de la página.
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones la letra en `body` y todo cambia menos los botones y los campos.
+
+<Compara
+  html={`<p>Reserva tu mesa</p><button>Reservar</button>`}
+  base={`:host{font:700 19px system-ui}button{margin-top:8px}`}
+  lados={[
+    { titulo: 'El botón va por libre', css: `button {
+  /* usa la del navegador */
+}`, describe: 'El botón usa una letra más pequeña que el párrafo' },
+    { titulo: 'Usa la de la página', css: `button {
+  font: inherit;
+}`, describe: 'El botón usa la misma letra que el párrafo' },
+  ]}
+/>
+
+El navegador les pone su propia letra. `font: inherit` les dice que tomen la de su padre.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La página del principio sí tenía estilos: los del navegador. Son la capa más baja. Tu hoja se escribe encima, y todo lo que declares le gana.
+
+<Resumen>
+
+## En resumen
+
+- Cada navegador trae una hoja de estilos básica.
+- Tus reglas normales le ganan siempre.
+- Botones y campos no usan la letra de la página si no se lo pides.
+- Quita lo que estorba, no lo que ayuda.
+
+<Ficha slot="dibujo" html="<ul><li>Pan</li><li>Café</li></ul>" base="ul{background:#cfe6ff;font-size:17px}" valores={[{ v: 'navegador', css: 'ul{padding-left:28px}' }, { v: 'tu hoja', css: 'ul{list-style:none;padding:0}' }]} />
+
+</Resumen>

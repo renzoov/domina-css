@@ -1,0 +1,177 @@
+---
+minutos: 8
+pregunta: 'Un párrafo de lado a lado de la pantalla cansa. ¿Cómo le dices «unas sesenta letras por línea» sin contarlas?'
+resumen: Las unidades ch y lh de CSS. Limita el ancho de un texto por letras y alinea iconos y espacios con la altura de una línea.
+baseline: lh
+ejercicios:
+  - id: ch
+    tipo: opciones
+    enunciado: '¿Qué mide `1ch`?'
+    opciones: ['El ancho del cero en esa letra', 'El ancho medio de todas las letras', 'Siempre 8 px']
+    correcta: 0
+    bien: 'Por eso `60ch` son **unas** sesenta letras, no sesenta exactas.'
+    mal: 'Es un carácter concreto, el mismo en todas las fuentes.'
+  - id: lh
+    tipo: opciones
+    enunciado: 'Con `font-size: 20px` y `line-height: 1.5`, ¿cuánto es `2lh`?'
+    opciones: ['40 px', '60 px', '30 px']
+    correcta: 1
+    bien: 'Una línea mide 30, así que dos miden 60.'
+    mal: 'Primero calcula cuánto mide una línea.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Un código de **6 cifras** en letra monoespaciada. Dale al campo justo ese ancho con `ch`.'
+    html: |-
+      <div class="codigo">402913</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .codigo { padding: 8px; background: gold; font: 700 28px monospace; }
+    inicio: |-
+      .codigo {
+
+      }
+    solucion: |-
+      .codigo {
+        width: 6ch;
+      }
+    elementos: ['.codigo']
+    alto: 80
+    bien: 'En una letra monoespaciada todos los caracteres miden igual, y `ch` es exacto.'
+    mal: 'Son seis caracteres. ¿Qué unidad mide un carácter?'
+---
+
+## Míralo
+
+El mismo texto. ¿En cuál encuentras antes el principio de la línea siguiente?
+
+<Muestra
+  html={`<div class="a"><p>El pan se hace cada noche con harina de la zona, y sale del horno a las seis, cuando la plaza todavía está vacía y solo se oye al repartidor.</p></div><div class="b"><p>El pan se hace cada noche con harina de la zona, y sale del horno a las seis, cuando la plaza todavía está vacía y solo se oye al repartidor.</p></div>`}
+  css={`p{font:16px/1.5 system-ui}.b{margin-top:16px}.b p{max-width:36ch;padding-left:14px;border-left:5px solid #0f8f7e}`}
+  describe="Un párrafo a todo el ancho y el mismo párrafo limitado a 36 caracteres"
+/>
+
+## Pruébalo
+
+Mueve el ancho máximo.
+
+<Prueba
+  titulo="max-width"
+  html={`<p class="texto">El pan se hace cada noche con harina de la zona, y sale del horno a las seis, cuando la plaza todavía está vacía.</p>`}
+  base={`.texto{padding:12px;border-radius:10px;background:#e6eef7;font:17px/1.5 system-ui}`}
+  css={`.texto {
+  max-width: {{v}};
+}`}
+  rango={{ min: 14, max: 60, unidad: 'ch', dice: 'Entre 45 y 75 se lee cómodo. En un teléfono, el límite lo pone la pantalla.' }}
+  inicial="32"
+  describe="Un párrafo que se estrecha o se ensancha"
+/>
+
+## La idea
+
+### `ch`: el ancho de un carácter
+
+`1ch` es lo que mide el **cero** en la letra del elemento. En una fuente normal, las letras miden distinto, así que es una aproximación. En una monoespaciada es exacto.
+
+Sirve para:
+
+- El ancho de un texto: `max-width: 65ch`.
+- Campos con un número fijo de cifras: `width: 6ch`.
+
+### `lh`: la altura de una línea
+
+`1lh` es el `line-height` del elemento, ya calculado. Sirve para lo que tiene que medir **un número de líneas**.
+
+<Ficha
+  html="<p class='x'><i></i>Pan recién hecho cada mañana</p>"
+  base=".x{display:flex;gap:9px;align-items:flex-start;font:19px/1.5 system-ui}i{flex:none;width:20px;background:#ff7f66;border-radius:5px}"
+  valores={[
+    { v: 'height: 1em', css: 'i{height:1em}', nota: 'no llega' },
+    { v: 'height: 1lh', css: 'i{height:1lh}', nota: 'justo una línea' },
+  ]}
+/>
+
+Un icono con `height: 1lh` queda siempre centrado con la **primera** línea, tenga el texto una o cinco.
+
+### Las hermanas
+
+- **`rlh`**: la línea de la página, como `rem` con `em`.
+- **`ex`**: la altura de una equis minúscula.
+- **`cap`**: la altura de las mayúsculas.
+- **`ic`**: el ancho de un ideograma, para chino, japonés y coreano.
+
+### Un espacio que respeta el texto
+
+```css
+.articulo p + p {
+  margin-top: 1lh;
+}
+```
+
+Entre párrafos queda justo una línea vacía. Si cambias la letra, cambia el hueco.
+
+## El código
+
+Cambia el `line-height` y mira cómo lo siguen el hueco y la raya.
+
+<Cuadro
+  titulo="ch y lh"
+  html={`<p class="texto">El pan se hace cada noche con harina de la zona.</p>
+<p class="texto">Sale del horno a las seis.</p>`}
+  css={`.texto {
+  max-width: 30ch;
+  margin: 0;
+  font: 18px/1.6 system-ui;
+}
+.texto + .texto {
+  margin-top: 1lh;
+}
+.texto::before {
+  content: "";
+  float: left;
+  width: 8px;
+  height: 2lh;
+  margin-right: 10px;
+  background: teal;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `65ch` en la caja, pero el título es enorme y se corta antes de tiempo.
+
+<Compara
+  html={`<h4 class="x">Pan de masa madre</h4><p class="x">Hecho cada noche en casa</p>`}
+  base={`h4{font:700 30px/1.1 system-ui}p{font:16px system-ui}.x{margin-bottom:6px;background:#ffd84d}`}
+  lados={[
+    { titulo: 'Cada uno, el suyo', css: `.x {
+  max-width: 9ch;
+}`, describe: 'El título y el párrafo tienen anchos distintos' },
+    { titulo: 'El mismo ancho', css: `.x {
+  max-width: 9rem;
+}`, describe: 'El título y el párrafo miden lo mismo' },
+  ]}
+/>
+
+`ch` depende de la letra de **cada** elemento. Si quieres que varios midan igual, pon el límite en su padre o usa `rem`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El ojo salta de una línea a otra. Si la línea es muy larga, se pierde al volver. `max-width: 65ch` pone ese límite en la medida que importa: letras, no píxeles.
+
+<Resumen>
+
+## En resumen
+
+- `ch`: el ancho del cero. `65ch` son unas 65 letras.
+- `lh`: la altura de una línea.
+- Un icono de `1lh` se alinea solo con la primera línea.
+- Los dos dependen de la letra del elemento.
+
+<Ficha slot="dibujo" html="<p>00000<br>00000</p>" base="p{width:fit-content;margin:auto;font:700 22px/1.4 monospace;background-repeat:no-repeat}" valores={[{ v: '3ch', css: 'p{background-image:linear-gradient(#ffb84d,#ffb84d);background-size:3ch 100%}' }, { v: '1lh', css: 'p{background-image:linear-gradient(#6ff5e2,#6ff5e2);background-size:100% 1lh}' }]} />
+
+</Resumen>

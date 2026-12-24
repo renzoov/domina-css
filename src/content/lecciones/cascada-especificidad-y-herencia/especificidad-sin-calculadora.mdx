@@ -1,0 +1,206 @@
+---
+minutos: 10
+pregunta: 'Once clases contra un solo id. ¿Quién gana?'
+resumen: La especificidad de CSS explicada sin fórmulas raras. Cómo comparar dos selectores de un vistazo y cómo mantenerla baja en tus hojas.
+ejercicios:
+  - id: id-clases
+    tipo: cascada
+    enunciado: 'Tres clases contra un id. ¿Qué color sale?'
+    html: |-
+      <a id="pagar" class="boton grande principal">Pagar</a>
+    css: |-
+      #pagar { color: teal; }
+      .boton.grande.principal { color: crimson; }
+    elemento: '#pagar'
+    propiedad: color
+    reglas: ['#pagar { color: teal; }', '.boton.grande.principal { color: crimson; }']
+    gana: 0
+    porque: especificidad
+    bien: 'Primero se cuentan los ids. Uno contra cero, y ya no hace falta mirar las clases.'
+    mal: 'No se suman puntos. Compara primero solo los ids.'
+  - id: empate
+    tipo: cascada
+    enunciado: '¿Y ahora?'
+    html: |-
+      <nav class="menu">
+        <a class="enlace" href="/">Inicio</a>
+      </nav>
+    css: |-
+      .menu .enlace { color: teal; }
+      .menu [href] { color: crimson; }
+    elemento: .enlace
+    propiedad: color
+    reglas: ['.menu .enlace { color: teal; }', '.menu [href] { color: crimson; }']
+    gana: 1
+    porque: orden
+    bien: 'Un atributo pesa como una clase. Empatan dos a dos, y gana la última.'
+    mal: '¿Cuánto pesa un selector de atributo?'
+  - id: detective
+    tipo: detective
+    enunciado: 'El botón de peligro debería ser rojo con letra blanca. **Baja** el peso de la primera regla en lugar de subir el de la segunda.'
+    html: |-
+      <main class="pagina">
+        <button class="boton peligro">Borrar</button>
+      </main>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .boton { padding: 10px 20px; border: 0; border-radius: 8px; font: 700 17px system-ui; }
+    inicio: |-
+      main.pagina button.boton {
+        background: lightblue;
+        color: black;
+      }
+
+      .peligro {
+        background: crimson;
+        color: white;
+      }
+    solucion: |-
+      .boton {
+        background: lightblue;
+        color: black;
+      }
+
+      .peligro {
+        background: crimson;
+        color: white;
+      }
+    elementos: ['.boton']
+    propiedades: [background-color, color]
+    prohibe: { patron: '!\s*important', mensaje: 'Se ve bien, pero sin `!important`. Prueba a acortar el primer selector.', trampa: '.peligro { background: crimson !important; color: white !important; }' }
+    alto: 80
+    bien: 'Con una clase cada una empatan, y decide el orden. La próxima variante tampoco tendrá que pelear.'
+    mal: 'El primer selector lleva dos clases y dos etiquetas. ¿Hace falta todo eso?'
+---
+import Peso from '../../../components/grafico/Peso.astro';
+
+## Míralo
+
+La segunda regla lleva **once** clases. La primera, un id.
+
+<Muestra
+  html={`<p id="aviso" class="a b c d e f g h i j k">¿Quién gana?</p>`}
+  css={`p{padding:14px;border-radius:12px;text-align:center;font:700 22px system-ui}#aviso{background:#ffd84d}.a.b.c.d.e.f.g.h.i.j.k{background:#ff9ec4}`}
+  describe="Un párrafo de fondo amarillo, el color de la regla con id"
+/>
+
+```css
+#aviso { background: gold; }
+.a.b.c.d.e.f.g.h.i.j.k { background: pink; }
+```
+
+Gana el id. Y con cien clases, también.
+
+## Pruébalo
+
+Escribe el selector que quieras, o usa los ejemplos.
+
+<Peso selectores={['.menu .enlace', '#pagar', 'nav ul li a', 'a.boton:hover', ':where(#menu) a', '::before']} />
+
+## La idea
+
+La especificidad no es un número: son **tres casillas**.
+
+1. **Ids:** `#pagar`.
+2. **Clases**, atributos y pseudoclases: `.boton`, `[href]`, `:hover`.
+3. **Etiquetas** y pseudoelementos: `a`, `::before`.
+
+Se comparan de izquierda a derecha, como en un medallero olímpico. Primero se miran los oros. Un país con un oro va por delante de otro con once platas, y solo si empatan en oros se miran las platas.
+
+<Ficha
+  ancha
+  html="<div class='m'><b>1</b><b>0</b><b>0</b></div>"
+  base=".m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}b{padding:8px 0;border-radius:10px;font:700 24px system-ui;color:#04213f}b:nth-child(1){background:#ff9a80}b:nth-child(2){background:#ffdc5a}b:nth-child(3){background:#6ff5e2}"
+  valores={[
+    { v: '#aviso', css: 'b:nth-child(n+2){opacity:.35}', nota: 'gana en la primera casilla y ahí termina' },
+    { v: '.a.b.c.d.e.f.g.h.i.j.k', html: "<div class='m'><b>0</b><b>11</b><b>0</b></div>", css: '', nota: 'once en la segunda, pero nadie llega a mirarla' },
+  ]}
+/>
+
+### Lo que no cuenta
+
+- `*` y los signos `>`, `+`, `~` y el espacio pesan **cero**.
+- `:where()` pesa cero, lleve lo que lleve.
+- `:is()`, `:not()` y `:has()` no pesan por sí mismos: pesan lo que su parte más fuerte.
+- La **distancia** no importa. `body p` y `article p` pesan lo mismo, aunque `article` esté más cerca.
+
+### Mantenla baja
+
+Un selector pesado obliga al siguiente a pesar más. Para que no pase:
+
+- Da estilo con **una clase**, casi siempre.
+- No uses ids en la hoja.
+- No escribas `div.tarjeta` si `.tarjeta` alcanza.
+- Si algo tiene que ganar siempre, usa una **capa**, no más peso. Está en la lección 6.
+
+## El código
+
+Haz que gane el dorado de tres maneras distintas: subiendo una regla, bajando la otra y cambiando el orden.
+
+<Cuadro
+  titulo="Pesos"
+  html={`<nav class="menu">
+  <a class="enlace" href="#">Carta</a>
+</nav>`}
+  css={`nav.menu a {
+  background: pink;
+}
+.enlace {
+  background: gold;
+}
+a[href] {
+  background: skyblue;
+}
+.menu {
+  padding: 20px;
+  font: 700 22px system-ui;
+}`}
+  rayos={{ elementos: ['.enlace'], propiedades: ['background-color'] }}
+  alto={90}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tu variante no se ve porque el estilo de base pesa más que ella.
+
+<Compara
+  html={`<ul class="lista"><li class="oferta">Pan 2 €</li></ul>`}
+  base={`.lista{padding:0;list-style:none}li{padding:10px;font-weight:700}`}
+  lados={[
+    { titulo: 'La base pesa de más', css: `.lista li {
+  background: lightblue;
+}
+.oferta {
+  background: gold;
+}`, describe: 'La oferta sale de color celeste' },
+    { titulo: 'La base pesa cero', css: `:where(.lista li) {
+  background: lightblue;
+}
+.oferta {
+  background: gold;
+}`, describe: 'La oferta sale dorada' },
+  ]}
+/>
+
+`.lista li` suma una clase y una etiqueta. `.oferta`, solo una clase. Con `:where()`, cualquiera le gana.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Once clases no llegan a valer un id, porque no se suman: están en otra casilla. Para saber quién gana no hace falta calcular. Mira la primera casilla en la que son distintos.
+
+<Resumen>
+
+## En resumen
+
+- Tres casillas: ids, clases y etiquetas.
+- Se comparan de izquierda a derecha y nunca se suman.
+- Si empatan en todo, gana la última.
+- Cuanto más bajo sea el peso, más fácil es cambiarlo.
+
+<Ficha slot="dibujo" ancha html="<div class='m'><b>0</b><b>2</b><b>1</b></div>" base=".m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}b{padding:6px 0;border-radius:9px;font:700 22px system-ui;color:#04213f}b:nth-child(1){background:#ff9a80}b:nth-child(2){background:#ffdc5a}b:nth-child(3){background:#6ff5e2}" valores={[{ v: 'nav .menu .enlace', css: '', nota: 'ids · clases · etiquetas' }]} />
+
+</Resumen>

@@ -1,0 +1,175 @@
+---
+minutos: 8
+pregunta: '`!important` lo arregla todo hoy y lo estropea todo el mes que viene. ¿Hay algún caso en que sea la respuesta correcta?'
+resumen: Qué hace important en la cascada, por qué complica las hojas de estilos y en qué casos concretos está justificado usarlo.
+ejercicios:
+  - id: dos
+    tipo: cascada
+    enunciado: 'Las dos llevan `!important`. ¿Quién gana?'
+    html: |-
+      <p class="aviso urgente">Cerrado</p>
+    css: |-
+      .aviso.urgente { color: teal !important; }
+      .aviso { color: crimson !important; }
+    elemento: .aviso
+    propiedad: color
+    reglas: ['.aviso.urgente { color: teal !important; }', '.aviso { color: crimson !important; }']
+    gana: 0
+    porque: especificidad
+    bien: 'Entre iguales, la cascada sigue como siempre: gana la más específica.'
+    mal: 'Si las dos lo llevan, el `!important` deja de desempatar.'
+  - id: linea
+    tipo: cascada
+    enunciado: 'El color está en el atributo `style`. ¿Quién decide?'
+    html: |-
+      <p class="nota" style="color: gray">Abierto</p>
+    css: |-
+      .nota { color: teal !important; }
+    elemento: .nota
+    propiedad: color
+    reglas: ['.nota { color: teal !important; }', 'style="" { color: gray; }']
+    gana: 0
+    porque: importancia
+    bien: 'La importancia se mira antes que nada. Es la única forma de ganarle a un `style` desde la hoja.'
+    mal: '¿Qué se compara primero en la cascada?'
+  - id: cuando
+    tipo: opciones
+    enunciado: '¿En cuál de estos casos se justifica `!important`?'
+    opciones: ['Mi regla pierde y no sé por qué', 'Una clase `.oculto` que tiene que esconder siempre', 'Quiero que mi color se note más']
+    correcta: 1
+    bien: 'Hace una sola cosa y nadie debería ganarle. El `!important` dice justo eso.'
+    mal: 'Eso se arregla entendiendo quién gana, no subiendo la voz.'
+---
+
+## Míralo
+
+Cada paso arregló el anterior. Hoy nadie se atreve a tocarlo.
+
+```css
+.boton { background: teal; }
+.oferta .boton { background: gold; }
+.boton { background: teal !important; }
+.oferta .boton { background: gold !important; }
+#portada .oferta .boton { background: crimson !important; }
+```
+
+<Muestra html={`<div id="portada"><p class="oferta"><b class="boton">Reservar</b></p></div>`} css={`.oferta{text-align:center}.boton{display:inline-block;padding:12px 26px;border-radius:99px;color:#fff;font:700 20px system-ui;background:teal}.oferta .boton{background:gold}.boton{background:teal!important}.oferta .boton{background:gold!important}#portada .oferta .boton{background:crimson!important}`} describe="Un botón rojo, el color de la última regla" />
+
+## Pruébalo
+
+La primera regla pesa menos. Mira qué cambia al añadirle la palabra.
+
+<Prueba
+  titulo="La primera regla"
+  html={`<p class="caja"><b class="boton">Reservar</b></p>`}
+  base={`.caja{text-align:center}.boton{display:inline-block;padding:12px 26px;border-radius:99px;font:700 20px system-ui}`}
+  css={`.boton {
+  background: {{v}};
+}
+.caja .boton {
+  background: pink;
+}`}
+  opciones={[
+    { v: 'gold', dice: 'Pierde: la otra lleva dos clases.' },
+    { v: 'gold !important', dice: 'Gana, sin importar cuánto pesen los selectores. También ganaría a un id.' },
+  ]}
+  describe="Un botón rosa que pasa a dorado"
+/>
+
+## La idea
+
+`!important` va al final de una declaración, antes del punto y coma. No sube el peso del selector: saca esa declaración de la comparación normal y la pone en otra, que se mira **antes**.
+
+El problema es lo que viene después. A una declaración importante solo la vence otra importante, y entre ellas vuelve a decidir la especificidad. Estás donde empezaste, pero con menos salidas.
+
+### Casos justificados
+
+**1. Una utilidad que hace una sola cosa.** Si alguien escribe `class="oculto"`, espera que se oculte:
+
+```css
+.oculto { display: none !important; }
+```
+
+**2. Estilos de otros que no puedes tocar.** Un componente externo que escribe `style="..."` en el HTML. Desde la hoja solo le gana `!important`.
+
+**3. Respetar a la persona.** Quien pidió menos movimiento en su sistema:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+**4. Buscar un fallo.** Durante un minuto, para saber si tu regla llega al elemento. Después se borra.
+
+### Antes de usarlo, pregunta
+
+- ¿Quién me está ganando? DevTools te lo dice.
+- ¿Puedo bajar el peso de la otra regla?
+- ¿Puedo ponerla en una capa anterior?
+
+Si dudas, deja un comentario con el motivo. Tu yo de dentro de seis meses lo agradecerá.
+
+## El código
+
+El color está escrito en el HTML. Gánale desde la hoja y mira el motivo.
+
+<Cuadro
+  titulo="Contra style"
+  html={`<p class="nota" style="background: lightgray">
+  Widget de otra empresa
+</p>`}
+  css={`.nota {
+  background: gold;
+  padding: 16px;
+  font: 700 18px system-ui;
+}`}
+  rayos={{ elementos: ['.nota'], propiedades: ['background-color', 'padding-left'] }}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `!important` en el padre y el hijo sigue con su color.
+
+<Compara
+  html={`<p class="padre">Lee <a href="#">la carta</a></p>`}
+  base={`p{font:700 20px system-ui}`}
+  lados={[
+    { titulo: 'No obliga al hijo', css: `.padre {
+  color: crimson !important;
+}`, describe: 'El texto es rojo y el enlace, azul' },
+    { titulo: 'Apunta al hijo', css: `.padre {
+  color: crimson;
+}
+.padre a {
+  color: inherit;
+}`, describe: 'El texto y el enlace son rojos' },
+  ]}
+/>
+
+`!important` manda en el elemento al que apunta. A los hijos les llega **heredado**, y lo heredado pierde contra cualquier regla suya, también la del navegador.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El botón del principio tenía cinco reglas para decidir un color. Bastaban dos, con el mismo peso y en el orden correcto. Cada `!important` tapó el problema y dejó otro para el siguiente.
+
+<Resumen>
+
+## En resumen
+
+- La importancia se compara antes que nada.
+- Entre dos importantes vuelve a decidir la especificidad.
+- Vale para utilidades, código ajeno y las preferencias de la persona.
+- No pasa a los hijos con fuerza: lo heredado sigue perdiendo.
+
+<Ficha slot="dibujo" html="<b>Ir</b>" base=":host{text-align:center}b{display:inline-block;padding:7px 20px;border-radius:99px;font:700 17px system-ui}#x{}" valores={[{ v: 'gold', css: 'b{background:gold}b:nth-of-type(1){background:#ff9ec4}', nota: 'pierde' }, { v: 'gold !important', css: 'b{background:gold!important}b:nth-of-type(1){background:#ff9ec4}', nota: 'gana' }]} />
+
+</Resumen>

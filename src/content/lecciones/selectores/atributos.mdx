@@ -1,0 +1,186 @@
+---
+minutos: 8
+pregunta: 'Quieres un icono en los enlaces que abren un PDF, y no puedes tocar el HTML. ¿Se puede?'
+resumen: Los selectores de atributo de CSS. Elegir elementos por lo que dicen sus atributos, por cómo empiezan, cómo terminan o qué contienen.
+ejercicios:
+  - id: caza-pdf
+    tipo: caza
+    enunciado: 'Enciende los enlaces que llevan a un **PDF**.'
+    html: |-
+      <a href="carta.pdf">Carta</a>
+      <a href="/reservas">Reservas</a>
+      <a href="vinos.pdf">Vinos</a>
+      <a href="/pdf/ayuda">Ayuda</a>
+    css: |-
+      body { margin: 0; padding: 20px 16px; display: flex; flex-wrap: wrap; gap: 22px; font: 17px system-ui; }
+    solucion: '[href$=".pdf"]'
+    alto: 110
+    bien: '`$=` mira cómo termina el valor.'
+    mal: 'Uno contiene «pdf», pero no termina así. ¿Qué signo mira el final?'
+  - id: caza-correo
+    tipo: caza
+    enunciado: 'Enciende solo el campo de **correo**.'
+    html: |-
+      <input type="text" value="Ana">
+      <input type="email" value="ana@luna.es">
+      <input type="tel" value="600 000 000">
+    css: |-
+      body { margin: 0; padding: 18px; display: grid; gap: 18px; justify-items: start; }
+      input { padding: 7px; font: 16px system-ui; }
+    solucion: '[type="email"]'
+    alto: 190
+    bien: 'El atributo ya decía qué era cada campo. No hacía falta una clase.'
+    mal: 'Los tres son `<input>`. ¿Qué atributo los distingue?'
+  - id: signo
+    tipo: opciones
+    enunciado: '¿Qué elige `a[href^="https"]`?'
+    opciones: ['Los enlaces que contienen «https»', 'Los que empiezan por «https»', 'Los que terminan en «https»']
+    correcta: 1
+    bien: '`^` es el principio y `$`, el final.'
+    mal: 'Recuerda qué parte del valor mira cada signo.'
+---
+
+## Míralo
+
+Ninguno de estos enlaces lleva clase. El icono sale de leer su `href`.
+
+<Muestra
+  html={`<p><a href="carta.pdf">La carta</a></p><p><a href="https://ejemplo.org">Nuestro proveedor</a></p><p><a href="/reservas">Reservas</a></p>`}
+  css={`p{padding:5px 0;font-size:19px}[href$=".pdf"]::before{content:"📄 "}[href^="https"]::after{content:" ↗"}`}
+  describe="Tres enlaces: el del PDF lleva un icono de documento y el externo, una flecha"
+/>
+
+```css
+[href$=".pdf"]::before { content: "📄 "; }
+[href^="https"]::after { content: " ↗"; }
+```
+
+## Pruébalo
+
+Cambia cómo se compara el valor.
+
+<Prueba
+  titulo="Selector"
+  html={`<div><a href="/carta">/carta</a><a href="/carta.pdf">/carta.pdf</a><a href="https://luna.es/carta">https://luna.es/carta</a><a>sin href</a></div>`}
+  base={`a{display:block;margin-bottom:7px;padding:7px 14px;border-radius:9px;background:#e6eef7;color:#04213f;font:600 16px monospace;text-decoration:none}`}
+  css={`{{v}} {
+  background: gold;
+}`}
+  opciones={[
+    { v: '[href]', dice: 'Que tenga el atributo, valga lo que valga.' },
+    { v: '[href="/carta"]', dice: 'Que valga exactamente eso.' },
+    { v: '[href^="https"]', dice: 'Que **empiece** así.' },
+    { v: '[href$=".pdf"]', dice: 'Que **termine** así.' },
+    { v: '[href*="carta"]', dice: 'Que lo **contenga** en cualquier parte.' },
+  ]}
+  describe="Cuatro enlaces. Se pintan los que cumplen la condición del atributo"
+/>
+
+## La idea
+
+Los atributos ya dicen mucho: adónde lleva un enlace, qué tipo de campo es, en qué idioma está un texto. Entre corchetes puedes preguntar por ellos.
+
+- **`[href]`**: existe.
+- **`[type="email"]`**: vale justo eso.
+- **`[href^="https"]`**: empieza por.
+- **`[href$=".pdf"]`**: termina en.
+- **`[href*="carta"]`**: contiene.
+- **`[rel~="external"]`**: contiene esa palabra entera, en una lista separada por espacios.
+- **`[lang|="es"]`**: vale `es` o empieza por `es-`.
+
+Pesan lo mismo que una clase.
+
+### Mayúsculas y minúsculas
+
+En muchos atributos, `Carta.PDF` y `carta.pdf` son distintos. Una `i` antes de cerrar le dice que no le importe:
+
+```css
+[href$=".pdf" i] { color: crimson; }
+```
+
+### El estado, en el atributo
+
+Un menú abierto o una pestaña elegida suelen marcarse con atributos que también leen los lectores de pantalla. Si les das estilo desde ahí, lo que se ve y lo que se anuncia van siempre a la par:
+
+```css
+[aria-expanded="true"] { background: gold; }
+[aria-current="page"] { font-weight: 700; }
+```
+
+<Ficha
+  html="<b>x</b>"
+  base="button,a{display:block;padding:8px;border:0;border-radius:8px;background:#e6eef7;color:#04213f;font:600 16px system-ui;text-align:center}[aria-expanded=true]{background:#ffdc5a}[aria-current=page]{box-shadow:inset 0 -4px #ff5a36}[disabled]{opacity:.45}"
+  valores={[
+    { v: 'aria-expanded', html: '<button aria-expanded="true">Menú ▾</button>', css: '', nota: 'abierto' },
+    { v: 'aria-current', html: '<a aria-current="page">Carta</a>', css: '', nota: 'página actual' },
+    { v: 'disabled', html: '<button disabled>Pagar</button>', css: '', nota: 'apagado' },
+  ]}
+/>
+
+## El código
+
+Da un color distinto a los campos obligatorios, los que llevan `required`.
+
+<Cuadro
+  titulo="Atributos"
+  html={`<input type="text" placeholder="Nombre" required>
+<input type="email" placeholder="Correo" required>
+<input type="tel" placeholder="Teléfono">
+<a href="https://ejemplo.org">Ayuda</a>`}
+  css={`body {
+  display: grid;
+  gap: 10px;
+  font: 17px system-ui;
+}
+input {
+  padding: 8px;
+  font: inherit;
+}
+[type="email"] {
+  border: 3px solid teal;
+}
+[href^="https"]::after {
+  content: " ↗";
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Buscas la clase `boton` como si fuera un texto cualquiera.
+
+<Compara
+  html={`<p><b class="boton">Pagar</b></p><p><b class="boton grande">Reservar</b></p>`}
+  base={`b{display:inline-block;margin:3px;padding:7px 14px;background:#e6eef7}`}
+  lados={[
+    { titulo: 'Solo uno', css: `[class="boton"] {
+  background: gold;
+}`, describe: 'Solo se pinta el botón que tiene una única clase' },
+    { titulo: 'Los dos', css: `.boton {
+  background: gold;
+}`, describe: 'Se pintan los dos botones' },
+  ]}
+/>
+
+`[class="boton"]` pide que el atributo valga **exactamente** `boton`. El segundo vale `boton grande`. Para las clases, usa siempre el punto.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El icono del PDF no necesitó tocar el HTML: el dato ya estaba en `href`. Y cuando alguien añada otro PDF, tendrá su icono sin que nadie se acuerde de poner una clase.
+
+<Resumen>
+
+## En resumen
+
+- `[atributo]` pregunta si existe; con `=`, si vale eso.
+- `^=` empieza, `$=` termina, `*=` contiene.
+- Pesan como una clase.
+- Para clases, el punto; para estados, `aria-*` y `disabled`.
+
+<Ficha slot="dibujo" html="<p><b>https</b><i>://luna.es/</i><u>.pdf</u></p>" base="p{font:700 15px monospace}b,i,u{font-style:normal;text-decoration:none;padding:3px 0}" valores={[{ v: '^=', css: 'b{background:#ffdc5a}', nota: 'empieza' }, { v: '$=', css: 'u{background:#ffdc5a}', nota: 'termina' }]} ancha />
+
+</Resumen>

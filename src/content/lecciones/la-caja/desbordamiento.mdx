@@ -1,0 +1,215 @@
+---
+minutos: 9
+pregunta: 'La página se mueve un poco hacia los lados en el teléfono y no sabes por qué. ¿Quién se está saliendo?'
+resumen: Qué pasa cuando el contenido no cabe en su caja. Overflow visible, hidden, clip y auto, palabras largas, puntos suspensivos y cómo encontrar al culpable.
+baseline: overflow
+ejercicios:
+  - id: auto
+    tipo: opciones
+    enunciado: 'Quieres una barra de desplazamiento **solo si hace falta**. ¿Qué valor usas?'
+    opciones: ['`scroll`', '`auto`', '`hidden`']
+    correcta: 1
+    bien: '`scroll` la reserva siempre; `auto`, cuando no cabe.'
+    mal: 'Uno la pone siempre y otro no la pone nunca.'
+  - id: detective
+    tipo: detective
+    enunciado: 'Una palabra muy larga se sale de la tarjeta. Haz que se parta **cuando no quepa**.'
+    html: |-
+      <p class="nota">Hoy: supercalifragilisticoespialidoso</p>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.4 system-ui; }
+      .nota { width: 190px; margin: 0; padding: 10px; background: gold; }
+    inicio: |-
+      .nota {
+        overflow-wrap: normal;
+      }
+    solucion: |-
+      .nota {
+        overflow-wrap: anywhere;
+      }
+    elementos: ['.nota']
+    alto: 150
+    bien: 'Solo parte las palabras que no caben enteras. También valía `break-word`.'
+    mal: 'La propiedad ya está: cambia su valor por uno que permita partir en cualquier sitio.'
+  - id: puntos
+    tipo: iguala
+    enunciado: 'Deja el título en **una línea**, con puntos suspensivos si no cabe. Son tres declaraciones.'
+    html: |-
+      <h3 class="titulo">Pan de masa madre con nueces</h3>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .titulo { width: 180px; margin: 0; padding: 8px; background: gold; font: 700 18px/1.4 system-ui; }
+    inicio: |-
+      .titulo {
+
+      }
+    solucion: |-
+      .titulo {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    elementos: ['.titulo']
+    propiedades: [text-overflow, overflow-x]
+    alto: 80
+    bien: 'No doblar, cortar lo que sobra y poner los puntos. Hacen falta las tres.'
+    mal: 'Una impide que se doble, otra corta y la tercera pone los puntos.'
+---
+
+## Míralo
+
+La misma caja y el mismo texto, con cuatro valores de `overflow`.
+
+<Ficha
+  html="<div class='c'>Pan de masa madre hecho cada noche con harina de la zona, agua y sal</div>"
+  base=":host{height:150px}.c{width:130px;margin:auto;height:74px;padding:7px;border:3px solid #0f8f7e;border-radius:9px;background:#fff6d1;font:700 15px/1.35 system-ui}"
+  valores={[
+    { v: 'visible', css: '.c{overflow:visible}', nota: 'se sale, a la vista' },
+    { v: 'hidden', css: '.c{overflow:hidden}', nota: 'se corta' },
+    { v: 'auto', css: '.c{overflow:auto}', nota: 'barra si hace falta' },
+    { v: 'scroll', html: "<div class='c'>Pan</div>", css: '.c{overflow:scroll}', nota: 'barra siempre' },
+  ]}
+/>
+
+## Pruébalo
+
+Una palabra muy larga en una caja estrecha.
+
+<Prueba
+  titulo="Declaración"
+  html={`<p class="caja">Pide en cafeluna.example/reservas-de-mesa</p>`}
+  base={`.caja{width:170px;padding:10px;border:3px solid #0f8f7e;border-radius:9px;background:#fff6d1;font:700 17px/1.4 system-ui}`}
+  css={`.caja {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'overflow: visible;', dice: 'Lo normal: la palabra no se parte y se sale.' },
+    { v: 'overflow: hidden;', dice: 'Se corta, y nadie puede leer el final.' },
+    { v: 'overflow-wrap: anywhere;', dice: 'La palabra se parte donde haga falta. Es la mejor para textos.' },
+    { v: 'overflow: auto;', dice: 'Sale una barra para desplazarse.' },
+  ]}
+  describe="Una caja estrecha con una dirección web larga"
+/>
+
+## La idea
+
+Que el contenido se salga **no es un fallo del navegador**. Es su forma de no perder nada: prefiere que se vea feo a que desaparezca.
+
+### Los valores
+
+- **`visible`**: se sale. Es el valor inicial.
+- **`hidden`**: se corta. Lo cortado sigue ahí y se puede llegar a él con el teclado.
+- **`clip`**: se corta, y no hay ninguna manera de desplazarse hasta lo que falta.
+- **`auto`**: una barra si hace falta.
+- **`scroll`**: una barra siempre.
+
+Se pueden separar: `overflow-x` para los lados y `overflow-y` para arriba y abajo. Pero si uno deja de ser `visible`, el otro pasa a `auto`. Solo `clip` se puede combinar con `visible`.
+
+### Palabras que no caben
+
+`overflow-wrap: anywhere` parte una palabra **solo si no cabe entera**. Es buena idea ponerlo en cualquier texto que escriban otros.
+
+### Puntos suspensivos
+
+En una línea:
+
+```css
+.titulo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+```
+
+En varias, con unas propiedades antiguas que todos los navegadores mantienen:
+
+```css
+.resumen {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+```
+
+<Ficha
+  html="<p class='x'>Pan de masa madre hecho cada noche con harina de la zona, agua, sal y mucha paciencia</p>"
+  base=".x{font:15px/1.4 system-ui}"
+  valores={[
+    { v: 'una línea', css: '.x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' },
+    { v: 'tres líneas', css: '.x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}' },
+  ]}
+/>
+
+### Si se puede desplazar, que se note
+
+Una caja con `overflow: auto` tiene que poder recibir el teclado. Añádele `tabindex="0"` y un nombre en el HTML.
+
+## El código
+
+Cambia `visible` por los otros valores. Después estrecha el resultado.
+
+<Cuadro
+  titulo="Desbordamiento"
+  html={`<div class="caja">
+  <p>Pan de masa madre hecho cada noche.</p>
+  <p>Café tostado aquí, en tandas pequeñas.</p>
+  <p>Tarta de zanahoria los domingos.</p>
+</div>`}
+  css={`.caja {
+  overflow: visible;
+  width: 200px;
+  height: 110px;
+  padding: 10px;
+  border: 4px solid teal;
+  font: 700 17px/1.4 system-ui;
+}`}
+  alto={270}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La página entera se mueve hacia los lados. Tapas el problema con `overflow-x: hidden` en `body`, y deja de funcionar todo lo que era `sticky`.
+
+<Compara
+  html={`<div class="v"><div class="ancha">Tabla de precios</div></div>`}
+  base={`.v{border-radius:9px;background:#e6eef7;padding:10px 0}.ancha{background:#ff9a80;padding:10px;box-sizing:border-box;text-align:right}`}
+  lados={[
+    { titulo: 'La causa', css: `.ancha {
+  width: 420px;
+}`, describe: 'La caja se sale y su texto no se ve' },
+    { titulo: 'El arreglo', css: `.ancha {
+  max-width: 100%;
+  width: 420px;
+}`, describe: 'La caja cabe en su sitio' },
+  ]}
+/>
+
+Para encontrar al culpable, dibuja el contorno de todo. El que pase del borde es él:
+
+```css
+* { outline: 1px solid red; }
+```
+
+Casi siempre es un ancho fijo, una imagen sin `max-width: 100%`, un `100vw` o una palabra larga.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La página se movía porque algo medía más que la pantalla. Por mucho que lo escondas, sigue ahí. Encuéntralo y dile cuánto puede medir como máximo.
+
+<Resumen>
+
+## En resumen
+
+- De entrada, lo que no cabe se sale y se ve.
+- `auto` pone una barra si hace falta; `hidden` corta.
+- `overflow-wrap: anywhere` para palabras largas.
+- Si la página se mueve de lado, busca al culpable; no lo tapes.
+
+<Ficha slot="dibujo" html="<div class='c'><i></i></div>" base=".c{width:60px;height:40px;border:3px solid #04213f;border-radius:6px}i{display:block;width:84px;height:24px;margin-top:8px;background:#ff5a36}" valores={[{ v: 'visible', css: '' }, { v: 'hidden', css: '.c{overflow:hidden}' }]} />
+
+</Resumen>

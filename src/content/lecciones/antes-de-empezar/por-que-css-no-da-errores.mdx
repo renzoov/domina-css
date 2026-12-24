@@ -1,0 +1,192 @@
+---
+minutos: 9
+pregunta: 'Escribes mal una propiedad y no pasa nada: ni aviso, ni pantalla roja, ni estilo. ¿Por qué CSS se queda callado?'
+resumen: Qué hace el navegador con el CSS que no entiende, cuánto se pierde con cada error y cómo encontrar fallos que nadie avisa.
+ejercicios:
+  - id: cuanto
+    tipo: opciones
+    enunciado: '¿Qué queda de esta regla?'
+    codigo: |-
+      .caja {
+        colr: red;
+        padding: 10px;
+      }
+    opciones: ['Nada: se pierde entera', 'Solo el relleno', 'El color y el relleno']
+    correcta: 1
+    bien: 'Se descarta la declaración que no entiende y sigue con la siguiente.'
+    mal: 'El navegador salta hasta el siguiente punto y coma, no más allá.'
+  - id: selector
+    tipo: opciones
+    enunciado: '¿A quién alcanza esta regla?'
+    codigo: |-
+      h1, p..nota {
+        color: teal;
+      }
+    opciones: ['Solo al `h1`', 'Al `h1` y a la nota', 'A nadie']
+    correcta: 2
+    bien: 'Un selector mal escrito en la lista se lleva la regla entera.'
+    mal: 'Con los selectores, el navegador es más estricto que con las declaraciones.'
+  - id: detective
+    tipo: detective
+    enunciado: 'Hay **tres** errores callados. Encuéntralos hasta que el botón quede igual.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { margin: 0; padding: 0; border: 0; font: 17px system-ui; background: #dddddd; color: black; }
+    inicio: |-
+      .boton {
+        backgroud: teal;
+        color: blanco;
+        padding: 12;
+      }
+    solucion: |-
+      .boton {
+        background: teal;
+        color: white;
+        padding: 12px;
+      }
+    elementos: ['.boton']
+    propiedades: [background-color, color, padding-left]
+    alto: 80
+    bien: 'Una propiedad, un valor y una unidad. Son los tres fallos más comunes.'
+    mal: 'Revisa el nombre de cada propiedad, que el valor exista y que los números lleven unidad.'
+---
+
+## Míralo
+
+Cuatro líneas, y dos están mal. La página no se queja.
+
+<Muestra html={`<p class="nota">Pan recién hecho</p>`} css={`.nota{font-size:22px;colr:red;padding:16px;margin:20;background:gold}`} describe="Un texto negro sobre fondo dorado, con relleno" />
+
+```css
+.nota {
+  colr: red;
+  padding: 16px;
+  margin: 20;
+  background: gold;
+}
+```
+
+El texto no es rojo y no hay margen. Las otras dos líneas funcionan como si nada.
+
+## Pruébalo
+
+Cambia una línea. Las demás son siempre correctas.
+
+<Prueba
+  titulo="La segunda línea"
+  html={`<p class="nota">Pan recién hecho</p>`}
+  base={`p{font-size:21px}`}
+  css={`.nota {
+  background: gold;
+  {{v}}
+  border-radius: 12px;
+}`}
+  opciones={[
+    { v: 'padding: 20px;', dice: 'Bien escrita: se aplica.' },
+    { v: 'pading: 20px;', dice: 'La propiedad no existe. Se descarta esa línea, y la siguiente funciona.' },
+    { v: 'padding: 20;', dice: 'Un número sin unidad no es una medida. También se descarta.' },
+    { v: 'padding: 20px', t: 'sin ;', dice: 'Se traga la línea siguiente: se pierden **las dos**, y también las esquinas redondas.' },
+  ]}
+  describe="Un texto que pierde el relleno cuando su línea está mal escrita"
+/>
+
+## La idea
+
+Cuando el navegador encuentra algo que no entiende, **lo salta y sigue**. No es descuido: así se diseñó desde el principio.
+
+Gracias a eso, una página de hace veinte años se abre hoy sin problemas. Y tú puedes usar una propiedad nueva sabiendo que un navegador antiguo la saltará sin romper el resto.
+
+### Cuánto se pierde
+
+- **Una declaración mal escrita:** solo esa, hasta el siguiente punto y coma.
+- **Falta el punto y coma:** esa y la siguiente.
+- **Un selector no válido:** la regla entera, con todo lo que lleva dentro.
+- **Falta una llave de cierre:** casi siempre, todo lo que viene después.
+
+### Aprovechar el silencio
+
+Escribe primero lo que entienden todos y después lo nuevo. Quien no lo conozca se queda con lo anterior.
+
+```css
+.portada {
+  height: 100vh;
+  height: 100dvh;
+}
+```
+
+### Quién sí avisa
+
+- **DevTools** tacha la declaración y le pone un triángulo.
+- **Tu editor** suele subrayar las propiedades que no existen.
+- **Stylelint** revisa la hoja entera. Está en la sección 22.
+- **Los cuadros de este curso** dicen lo que el navegador descartó.
+
+## El código
+
+Hay cuatro errores escritos a propósito. El cuadro te dice cuáles; arréglalos hasta que el aviso desaparezca.
+
+<Cuadro
+  titulo="Errores callados"
+  html={`<h2 class="titulo">Café Luna</h2>
+<p class="nota">Pan recién hecho</p>`}
+  css={`.titulo {
+  colour: teal;
+  font-size: 30;
+}
+.nota {
+  padding: 12px
+  background: gold;
+}
+.nota {
+  color: marron;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Todo lo que escribes a partir de cierto punto deja de hacer efecto. Busca una **llave sin cerrar**.
+
+<Compara
+  html={`<h3>Café Luna</h3><p>Pan recién hecho</p>`}
+  base={`h3,p{font-size:19px}`}
+  lados={[
+    { titulo: 'Falta una llave', css: `h3 {
+color: teal;
+
+p {
+background: gold;
+}`, describe: 'El título tiene color y el párrafo no tiene fondo' },
+    { titulo: 'Cerrada', css: `h3 {
+color: teal;
+}
+p {
+background: gold;
+}`, describe: 'El título tiene color y el párrafo, fondo dorado' },
+  ]}
+/>
+
+Sin la llave, la regla de `p` queda **dentro** de la de `h3`. Para el navegador significa «los `p` que estén dentro de un `h3`», y no hay ninguno.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`colr` no existe y `20` no tiene unidad. El navegador saltó esas dos líneas y aplicó las otras. Si un estilo no aparece, la primera pregunta es siempre la misma: **¿el navegador lo entendió?**
+
+<Resumen>
+
+## En resumen
+
+- El navegador salta lo que no entiende y sigue.
+- Una declaración mala se pierde sola; un selector malo, con toda su regla.
+- Sin punto y coma se pierden dos.
+- DevTools te dice qué descartó.
+
+<Ficha slot="dibujo" html="<p>Hola</p>" base="p{font-size:18px;background:#ffdc5a}" valores={[{ v: 'padding: 14', css: '', nota: 'se salta' }, { v: 'padding: 14px', css: 'p{padding:14px}', nota: 'se aplica' }]} />
+
+</Resumen>

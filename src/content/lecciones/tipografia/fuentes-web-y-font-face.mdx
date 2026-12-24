@@ -1,0 +1,207 @@
+---
+minutos: 9
+pregunta: 'Quieres que todo el mundo vea tu letra, la tenga instalada o no. ¿Cómo viaja una fuente con la página?'
+resumen: Usa fuentes propias en CSS con @font-face. Formato WOFF2, pesos y estilos, unicode-range y cómo evitar negritas falsas.
+baseline: font-face
+ejercicios:
+  - id: formato
+    tipo: opciones
+    enunciado: '¿Qué formato basta hoy para la web?'
+    opciones: ['TTF', 'WOFF2', 'EOT']
+    correcta: 1
+    bien: 'Es el que más comprime y lo entienden todos los navegadores.'
+    mal: 'Uno es para instalar en el equipo y otro es de hace muchos años.'
+  - id: falta
+    tipo: opciones
+    enunciado: 'El título sale con una negrita borrosa. ¿Por qué?'
+    codigo: |-
+      @font-face {
+        font-family: "Marca";
+        src: url("marca-400.woff2");
+        font-weight: 400;
+      }
+      h1 { font-family: "Marca"; font-weight: 700; }
+    opciones: ['Falta el archivo de la negrita', 'El nombre va sin comillas', '`h1` no acepta fuentes']
+    correcta: 0
+    bien: 'Solo hay peso 400. El navegador engorda la letra y se inventa la negrita.'
+    mal: 'Compara el peso que se pide con el que se ha declarado.'
+  - id: detective
+    tipo: detective
+    enunciado: 'La fuente se llama `Titular`, pero el título no la usa. Corrige la regla del título.'
+    html: |-
+      <h2 class="titulo">Café Luna</h2>
+    base: |-
+      @font-face { font-family: "Titular"; src: local("Courier New"), local("Liberation Mono"), local("Menlo"); }
+      body { margin: 0; padding: 14px; }
+      .titulo { margin: 0; font-size: 34px; }
+    inicio: |-
+      .titulo {
+        font-family: "Titulares", sans-serif;
+      }
+    solucion: |-
+      .titulo {
+        font-family: "Titular", sans-serif;
+      }
+    elementos: ['.titulo']
+    propiedades: [font-family]
+    alto: 90
+    bien: 'El nombre es el que tú le pusiste en `@font-face`, letra por letra.'
+    mal: 'Compara el nombre de la regla con el de la fuente.'
+---
+
+## Míralo
+
+Estas dos letras no están en tu equipo. Han llegado con esta página.
+
+<Compara
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{font-size:34px;font-weight:600;text-align:center}`}
+  lados={[
+    { titulo: 'Fredoka', css: `.x {
+  font-family: "Fredoka Variable";
+}`, describe: 'El texto con una letra redondeada' },
+    { titulo: 'Red Hat Mono', css: `.x {
+  font-family: "Red Hat Mono Variable";
+}`, describe: 'El texto con una letra de ancho fijo' },
+  ]}
+/>
+
+```css
+@font-face {
+  font-family: "Fredoka";
+  src: url("/fuentes/fredoka.woff2") format("woff2");
+}
+```
+
+## Pruébalo
+
+La misma fuente con pesos reales y con uno inventado por el navegador.
+
+<Prueba
+  titulo="font-weight"
+  html={`<p class="x">Pan recién hecho</p>`}
+  base={`.x{font-family:"Fredoka Variable";font-size:32px;text-align:center}`}
+  css={`.x {
+  font-weight: {{v}};
+}`}
+  opciones={[
+    { v: '300', dice: 'Fina.' },
+    { v: '400', dice: 'Normal. También se escribe `normal`.' },
+    { v: '700', dice: 'Negrita. También se escribe `bold`.' },
+    { v: '900', dice: 'Esta fuente llega hasta 700: se queda en el más cercano.' },
+  ]}
+  describe="Una frase con distintos grosores"
+/>
+
+## La idea
+
+`@font-face` presenta una fuente: le das un **nombre** y dices **dónde está** el archivo.
+
+```css
+@font-face {
+  font-family: "Marca";
+  src: url("/fuentes/marca-400.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Marca";
+  src: url("/fuentes/marca-700.woff2") format("woff2");
+  font-weight: 700;
+}
+
+h1 { font-family: "Marca", sans-serif; font-weight: 700; }
+```
+
+Los dos bloques llevan **el mismo nombre**. Así son una sola familia, y el navegador elige el archivo según el peso.
+
+### No se descarga hasta que hace falta
+
+Declararla no cuesta nada. El archivo se pide cuando algún texto de la página la usa. Si nadie pide la negrita, no viaja.
+
+### Negritas y cursivas falsas
+
+Si pides un peso que no has declarado, el navegador **se lo inventa**: engorda la letra o la inclina. Se nota, sobre todo en la cursiva.
+
+<Ficha
+  html="<p>Pan del día</p>"
+  base="p{font:400 25px Georgia,serif;text-align:center}"
+  valores={[
+    { v: 'cursiva de verdad', css: 'p{font-style:italic}', nota: 'dibujada: mira la «a»' },
+    { v: 'inclinada', css: 'p{transform:skewX(-12deg)}', nota: 'la misma letra, torcida' },
+  ]}
+/>
+
+Con `font-synthesis: none` se lo prohíbes.
+
+### Solo los signos que usas
+
+`unicode-range` dice qué caracteres trae cada archivo. Es como los servicios de fuentes reparten los idiomas: quien lee en español no descarga el griego.
+
+### ¿De dónde salen?
+
+Puedes copiar los archivos a tu servidor o enlazar a un servicio. En tu servidor suele ir más rápido y no le cuentas a nadie quién te visita. Mira siempre la **licencia**: poder usarla en un cartel no significa poder ponerla en la web.
+
+## El código
+
+Aquí la fuente sale de tu propio equipo con `local()`. Cambia el nombre en los dos sitios.
+
+<Cuadro
+  titulo="Presentar una fuente"
+  html={`<h2>Café Luna</h2>
+<p>Pan recién hecho</p>`}
+  css={`@font-face {
+  font-family: "Titular";
+  src: local("Georgia"), local("Liberation Serif");
+}
+h2 {
+  font-family: "Titular", monospace;
+  font-size: 36px;
+  margin: 0;
+}
+p {
+  font: 20px system-ui;
+}`}
+  alto={140}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La fuente está bien escrita y no carga. Casi siempre es una de estas tres:
+
+- **La dirección.** En un archivo CSS, `url()` se cuenta desde el propio archivo. Míralo en la pestaña Red: si sale 404, es esto.
+- **Está en otro dominio.** Las fuentes exigen permiso (CORS). La consola lo dice.
+- **El nombre no coincide.** `"Marca"` y `"Marca Sans"` son dos fuentes.
+
+<Compara
+  html={`<p class="x">Café Luna</p>`}
+  base={`.x{font-size:30px;font-weight:600}`}
+  lados={[
+    { titulo: 'Otro nombre', css: `.x {
+  font-family: "Fredoka Bonita", serif;
+}`, describe: 'El texto sale con la letra genérica con remates' },
+    { titulo: 'El declarado', css: `.x {
+  font-family: "Fredoka Variable", serif;
+}`, describe: 'El texto sale con la letra redondeada' },
+  ]}
+/>
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La fuente viaja como una imagen: es un archivo más. `@font-face` le pone nombre y dirección, y desde ese momento puedes pedirla como si estuviera instalada.
+
+<Resumen>
+
+## En resumen
+
+- `@font-face`: nombre, archivo WOFF2 y peso.
+- El mismo nombre para todos los pesos.
+- Un peso sin archivo se inventa, y se nota.
+- Solo se descarga si algún texto la usa.
+
+<Ficha slot="dibujo" ancha html="<p><b>Aa</b><i></i><u>Aa</u></p>" base="p{display:flex;align-items:center;justify-content:center;gap:14px}b{padding:8px 13px;border:3px solid #04213f;border-radius:7px;font:600 26px 'Fredoka Variable'}i{width:44px;height:5px;background:#ff5a36}u{text-decoration:none;font:600 44px 'Fredoka Variable'}" valores={[{ v: 'archivo → nombre → texto', css: '' }]} />
+
+</Resumen>

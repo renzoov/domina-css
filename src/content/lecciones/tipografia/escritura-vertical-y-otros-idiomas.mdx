@@ -1,0 +1,188 @@
+---
+minutos: 8
+pregunta: 'En Japón un libro se lee de arriba abajo y de derecha a izquierda. ¿Puede hacerlo una página web sin girar nada?'
+resumen: Escritura vertical en CSS con writing-mode, dirección del texto para árabe y hebreo, y qué cambia cuando tu página habla otro idioma.
+baseline: writing-mode
+ejercicios:
+  - id: ejes
+    tipo: opciones
+    enunciado: 'Con `writing-mode: vertical-rl`, ¿hacia dónde separa `margin-block-start`?'
+    opciones: ['Hacia arriba', 'A la derecha', 'A la izquierda']
+    correcta: 1
+    bien: 'Las líneas empiezan por la derecha, así que el inicio del bloque es ese lado.'
+    mal: '`rl` es de derecha a izquierda: ¿por qué lado empieza?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pon la etiqueta en **vertical**, leyéndose de arriba abajo.'
+    html: |-
+      <div class="ficha"><b class="etiqueta">Oferta</b><p>Pan de centeno</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .ficha { display: flex; align-items: center; gap: 12px; width: 230px; background: lightblue; font: 18px system-ui; }
+      .etiqueta { padding: 10px 6px; background: gold; }
+      p { margin: 0; }
+    inicio: |-
+      .etiqueta {
+
+      }
+    solucion: |-
+      .etiqueta {
+        writing-mode: vertical-rl;
+      }
+    elementos: ['.etiqueta', '.ficha']
+    alto: 120
+    bien: 'La caja cambia de forma con el texto. Con `rotate` no lo haría.'
+    mal: 'La propiedad es `writing-mode`, y el valor empieza por *vertical*.'
+  - id: rtl
+    tipo: opciones
+    enunciado: 'Una página en árabe. ¿Dónde se pone la dirección?'
+    opciones: ['En CSS, con `direction: rtl`', 'En el HTML, con `dir="rtl"`', 'En cada párrafo, con `text-align: right`']
+    correcta: 1
+    bien: 'Es información del contenido: debe valer aunque el CSS no cargue.'
+    mal: 'La dirección forma parte del idioma, no del diseño.'
+---
+
+## Míralo
+
+Es texto normal, sin girar ni una imagen.
+
+<Muestra
+  html={`<div class="f"><p class="j" lang="ja">春の海<br>終日のたり<br>のたりかな</p><p class="e">Haiku de Buson</p></div>`}
+  css={`.f{display:flex;justify-content:center;gap:30px;align-items:end;padding:6px}.j{writing-mode:vertical-rl;font:32px/1.7 "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif}.e{writing-mode:sideways-lr;padding-left:8px;border-left:4px solid #ff5a36;color:#8a2b12;font:700 17px system-ui}`}
+  describe="Un haiku japonés en tres columnas que se leen de derecha a izquierda, y una firma vertical en español"
+/>
+
+## Pruébalo
+
+Cambia el sentido de la escritura. La caja cambia con él.
+
+<Prueba
+  titulo="writing-mode"
+  html={`<p class="x">Café Luna, pan recién hecho</p>`}
+  base={`.x{max-width:220px;max-height:170px;margin:auto;padding:12px;background:#ffd84d;font:700 21px/1.4 system-ui}`}
+  css={`.x {
+  writing-mode: {{v}};
+}`}
+  opciones={[
+    { v: 'horizontal-tb', dice: 'Lo normal: líneas horizontales, de arriba abajo.' },
+    { v: 'vertical-rl', dice: 'Líneas verticales; la siguiente va a la izquierda. Es la del japonés.' },
+    { v: 'vertical-lr', dice: 'Igual, pero la siguiente va a la derecha. Es la del mongol.' },
+    { v: 'sideways-lr', dice: 'De abajo arriba. Va bien para el eje de un gráfico.' },
+  ]}
+  mide=".x"
+  describe="Un texto que pasa de horizontal a vertical"
+/>
+
+## La idea
+
+`writing-mode` tiene dos partes: cómo van las **líneas** (`horizontal` o `vertical`) y hacia dónde se **apilan** (`tb`, de arriba abajo; `rl`, de derecha a izquierda; `lr`, al revés).
+
+### Todo gira con él
+
+Aquí se entienden las propiedades lógicas. En vertical, `inline` es de arriba abajo y `block`, de lado. Si escribiste `padding-inline`, sigue siendo «al principio y al final de la línea».
+
+### No es lo mismo que girar
+
+`rotate: 90deg` gira el **dibujo**: la caja sigue ocupando lo mismo y pisa a las vecinas. `writing-mode` cambia la **caja**.
+
+<Ficha
+  html="<div class='f'><b>Oferta</b><i></i></div>"
+  base=".f{display:flex;gap:6px;align-items:center;min-height:96px}b{padding:5px;background:#ffd84d;font:700 17px/1.2 system-ui}i{flex:1;height:80px;border-radius:6px;background:#9fb0c4}"
+  valores={[
+    { v: 'rotate', css: 'b{rotate:90deg}', nota: 'el hueco sigue siendo ancho' },
+    { v: 'writing-mode', css: 'b{writing-mode:vertical-rl}', nota: 'la caja se estrecha' },
+  ]}
+/>
+
+### De derecha a izquierda
+
+El árabe y el hebreo son horizontales, pero al revés. Se dice en el HTML:
+
+```html
+<html lang="ar" dir="rtl">
+```
+
+Con eso cambian de lado el texto, las tablas, flexbox y grid, y todo lo que hayas escrito con `inline-start`. Si mezclas idiomas, envuelve el nombre ajeno en `<bdi>` para que no desordene la frase.
+
+### Letras distintas, necesidades distintas
+
+- El japonés y el chino no usan cursiva. Para destacar ponen **puntos** al lado: `text-emphasis: dot`.
+- El árabe une sus letras. `letter-spacing` las rompe: no lo uses ahí.
+- El alemán y el finés tienen palabras larguísimas: `hyphens: auto`.
+- Con `:lang(ja)` das estilo según el idioma.
+
+<Ficha
+  html="<p lang='ja'>大切な日</p>"
+  base="p{font:30px/1.8 'Yu Gothic','Hiragino Sans','Noto Sans JP',sans-serif;text-align:center}"
+  valores={[
+    { v: 'text-emphasis', css: 'p{text-emphasis:dot #ff5a36}', nota: 'como se hace allí' },
+    { v: 'oblique', css: 'p{font-style:oblique}', nota: 'como no se hace' },
+  ]}
+/>
+
+## El código
+
+Cambia `vertical-rl` por `sideways-lr` y mira hacia dónde se lee.
+
+<Cuadro
+  titulo="Una etiqueta vertical"
+  html={`<div class="ficha">
+  <b class="etiqueta">Oferta</b>
+  <p>Pan de centeno con nueces, solo hasta el domingo.</p>
+</div>`}
+  css={`.ficha {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  background: lightyellow;
+  font: 19px/1.5 system-ui;
+}
+.etiqueta {
+  writing-mode: vertical-rl;
+  padding: 14px 8px;
+  background: crimson;
+  color: white;
+  text-align: center;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+En vertical, los números salen tumbados.
+
+<Compara
+  html={`<p class="x" lang="ja">令和<span>8</span>年<span class="n">12</span>月</p>`}
+  base={`.x{writing-mode:vertical-rl;margin:auto;font:30px/1.4 "Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif}span{text-orientation:upright}`}
+  lados={[
+    { titulo: 'Tumbados', css: `.n {
+  text-orientation: mixed;
+}`, describe: 'El número 12 está girado' },
+    { titulo: 'De pie y juntos', css: `.n {
+  text-combine-upright: all;
+}`, describe: 'El número 12 está de pie y ocupa un solo hueco' },
+  ]}
+/>
+
+En vertical, las letras latinas y las cifras se tumban solas. `text-orientation: upright` las pone de pie, una a una; `text-combine-upright: all` mete dos o tres cifras en el sitio de una letra.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La página no gira el libro: **escribe** en la otra dirección. Cambia el eje de las líneas, y las cajas, los márgenes y el orden van detrás.
+
+<Resumen>
+
+## En resumen
+
+- `writing-mode: vertical-rl` escribe de arriba abajo.
+- Cambia la caja; `rotate` solo gira el dibujo.
+- El árabe y el hebreo: `dir="rtl"` en el HTML.
+- Las propiedades lógicas siguen a la escritura.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;gap:7px;height:70px}i{border-radius:9px;background:#04213f}i:first-child{background:#ff5a36}" valores={[{ v: 'horizontal-tb', css: 'div{align-content:center;grid-auto-rows:9px}' }, { v: 'vertical-rl', css: 'div{direction:rtl;grid-auto-flow:column;grid-auto-columns:9px;justify-content:center}' }]} />
+
+</Resumen>

@@ -1,0 +1,230 @@
+---
+minutos: 9
+pregunta: 'Escribes `.tarjeta` ocho veces para dar estilo a una sola tarjeta. ¿Y si bastara con una?'
+resumen: Anidar reglas en CSS sin herramientas. Qué significa el signo &, cuándo es obligatorio, cómo meter media queries dentro y qué evitar.
+baseline: nesting
+ejercicios:
+  - id: espacio
+    tipo: opciones
+    enunciado: '¿A qué equivale la regla de dentro?'
+    codigo: |-
+      .menu {
+        .actual {
+          color: gold;
+        }
+      }
+    opciones: ['`.menu.actual`', '`.menu .actual`', '`.actual`']
+    correcta: 1
+    bien: 'Sin `&`, se entiende un espacio: algo que está dentro.'
+    mal: 'Sin `&`, el navegador pone algo entre los dos. ¿Qué?'
+  - id: hover
+    tipo: opciones
+    enunciado: 'Dentro de `.boton { }`, ¿cómo escribes el estado al pasar el ratón?'
+    opciones: ['`:hover { }`', '`&:hover { }`', '`& :hover { }`']
+    correcta: 1
+    bien: 'Pegado: el propio botón. Con un espacio serían cosas de dentro del botón.'
+    mal: 'Tiene que quedar `.boton:hover`, todo junto.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Escríbelo **anidado**: la tarjeta, con fondo `lightblue`; su `h3`, de color `navy`; y la que además lleva `.nueva`, con fondo `gold`.'
+    html: |-
+      <div class="tarjeta"><h3>Pan</h3></div>
+      <div class="tarjeta nueva"><h3>Tarta</h3></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .tarjeta { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; }
+      h3 { margin: 0; }
+    inicio: |-
+      .tarjeta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        background: lightblue;
+
+        h3 {
+          color: navy;
+        }
+
+        &.nueva {
+          background: gold;
+        }
+      }
+    elementos: ['.tarjeta', '.tarjeta h3', '.nueva', '.nueva h3']
+    propiedades: [background-color, color]
+    alto: 130
+    bien: 'Todo lo de la tarjeta, en un solo bloque.'
+    mal: 'Para el `h3`, sin `&`. Para `.nueva`, con `&` pegado.'
+---
+
+## Míralo
+
+La misma tarjeta, escrita de dos maneras.
+
+<Compara
+  html={`<div class="tarjeta"><h3>Pan</h3><a>Ver más</a></div>`}
+  base={`.tarjeta{padding:14px;border-radius:12px;font-size:17px}`}
+  lados={[
+    { titulo: 'Repitiendo', css: `.tarjeta {
+  background: lightblue;
+}
+.tarjeta h3 {
+  color: navy;
+}
+.tarjeta a {
+  color: crimson;
+}`, describe: 'Tarjeta celeste con título azul y enlace rojo' },
+    { titulo: 'Anidando', css: `.tarjeta {
+  background: lightblue;
+  h3 {
+    color: navy;
+  }
+  a {
+    color: crimson;
+    text-decoration: none;
+  }
+}`, describe: 'Tarjeta celeste con título azul y enlace rojo' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia cómo empieza la regla de dentro.
+
+<Prueba
+  titulo="Regla de dentro"
+  html={`<div class="caja nueva"><b class="nueva">dentro</b></div><p class="tema"><b class="caja">en .tema</b></p>`}
+  base={`.caja{padding:14px;border-radius:12px;background:#e6eef7}b{display:inline-block;padding:7px 14px;border-radius:8px;background:#fff;font:700 17px system-ui}p{margin-top:12px}`}
+  css={`.caja {
+  {{v}} {
+    background: gold;
+  }
+}`}
+  opciones={[
+    { v: '.nueva', dice: 'Es `.caja .nueva`: algo que está **dentro**.' },
+    { v: '&.nueva', dice: 'Es `.caja.nueva`: la caja que **además** lleva la clase.' },
+    { v: '.tema &', dice: 'Es `.tema .caja`: la caja cuando está dentro de un tema.' },
+  ]}
+  describe="Una caja, un elemento dentro y otra caja en un tema. Se pinta el que elige la regla"
+/>
+
+## La idea
+
+Una regla puede ir dentro de otra. El signo **`&`** representa al selector de fuera.
+
+```css
+.boton {
+  background: gold;
+
+  &:hover { background: orange; }   /* .boton:hover */
+  &.grande { padding: 20px; }       /* .boton.grande */
+  .icono { width: 20px; }           /* .boton .icono */
+  > span { color: teal; }           /* .boton > span */
+}
+```
+
+Si no escribes `&`, se entiende **`&` y un espacio**. Por eso lo necesitas siempre que vaya **pegado**: estados, otra clase del mismo elemento o un pseudoelemento.
+
+### También las `@media`
+
+La condición se queda junto a lo que cambia. Ya no hay que buscarla al final del archivo:
+
+```css
+.tarjeta {
+  padding: 12px;
+
+  @media (width > 600px) {
+    padding: 24px;
+  }
+}
+```
+
+Igual con `@supports`, `@container` y `@layer`.
+
+### Lo que se anida pesa como `:is()`
+
+`&` se comporta como `:is(selector de fuera)`. Si fuera hay una lista, pesa lo que su parte más fuerte:
+
+```css
+#portada, .tarjeta {
+  a { color: teal; }
+  /* pesa un id y una etiqueta, también en .tarjeta */
+}
+```
+
+### Si vienes de Sass
+
+`&` no sirve para pegar texto. `&__titulo` no crea `.tarjeta__titulo`: el navegador lo descarta. Escribe la clase entera.
+
+### Un nivel, dos como mucho
+
+Anidar es cómodo y cuesta parar. Cada nivel añade peso y ata la regla a la forma del HTML. Si pasas de dos, lo más probable es que falte una clase.
+
+## El código
+
+Añade un `&:hover` a la tarjeta y una `@media` que cambie el fondo. Después mueve el ancho.
+
+<Cuadro
+  titulo="Anidar"
+  html={`<div class="tarjeta nueva">
+  <h3>Pan de la casa</h3>
+  <a href="#">Ver más</a>
+</div>`}
+  css={`.tarjeta {
+  padding: 16px;
+  background: lightblue;
+  font-family: system-ui;
+
+  h3 {
+    margin: 0;
+    color: navy;
+  }
+  &.nueva {
+    border: 4px solid gold;
+  }
+  @media (width > 600px) {
+    padding: 40px;
+  }
+}`}
+  rayos={{ elementos: ['.tarjeta', 'h3'], propiedades: ['padding-left', 'color', 'background-color'] }}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El efecto al pasar el ratón se aplica a los hijos, pero no al botón.
+
+```css
+/* .boton :hover, algo de dentro */
+.boton {
+  :hover { background: orange; }
+}
+
+/* .boton:hover, el propio botón */
+.boton {
+  &:hover { background: orange; }
+}
+```
+
+Sin `&`, el navegador pone un espacio. Con los estados casi nunca es lo que quieres.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las dos hojas del principio dan el mismo resultado. Anidar no añade poder: junta en un sitio todo lo que habla de la misma pieza.
+
+<Resumen>
+
+## En resumen
+
+- `&` es el selector de fuera.
+- Sin `&`, se entiende un espacio.
+- Pegado, siempre con `&`: `&:hover`, `&.nueva`.
+- Las `@media` también se anidan. Dos niveles, como mucho.
+
+<Ficha slot="dibujo" html="<div class='c x'><b class='x'>b</b></div>" base=".c{padding:12px;border-radius:10px;background:#d3dce8;text-align:center}b{display:inline-block;padding:5px 16px;border-radius:7px;background:#fff}" valores={[{ v: '.x { }', css: '.c .x{background:#ff9a80}', nota: 'dentro' }, { v: '&.x { }', css: '.c.x{background:#ff9a80}', nota: 'la misma' }]} />
+
+</Resumen>

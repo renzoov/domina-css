@@ -9,13 +9,16 @@ import { NAVEGADORES, abrir, contarAtasco, escribir, leer } from './navegadores.
 import { RUTAS, servir } from './servidor.mjs';
 import { repartir } from '../src/util/reparto.ts';
 
-const LECCIONES = RUTAS.filter((r) => r.split('/').length === 4);
+// SECCION=selectores prueba solo esas páginas; A_LA_VEZ, cuántas abre cada navegador
+const TOCAN = RUTAS.filter((r) => r.includes(process.env.SECCION ?? ''));
+const LECCIONES = TOCAN.filter((r) => r.split('/').length === 4);
+const ejerciciosDe = (id) => load(readFileSync(`src/content/lecciones/${id}.mdx`, 'utf8').split(/^---$/m)[1]).ejercicios;
 let web;
 before(async () => { web = await servir(); });
 after(() => web.cerrar());
 
 for (const nombre of NAVEGADORES) {
-  describe(nombre, { concurrency: 3 }, () => {
+  describe(nombre, { concurrency: +(process.env.A_LA_VEZ ?? 3) }, () => {
     let nav;
     before(async () => { nav = await abrir(nombre); });
     after(() => nav.close());
@@ -24,7 +27,7 @@ for (const nombre of NAVEGADORES) {
       const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), errores = [];
       p.on('pageerror', (e) => errores.push(String(e)));
       await p.goto(web.base + ruta);
-      const n = await p.locator('[data-ej]').count();
+      const n = await p.locator('[data-ej]').count(), trampas = ejerciciosDe(ruta.split('/').slice(2).join('/')).map((e) => e.prohibe?.trampa);
       const resuelve = async (i) => {
         const r = p.locator('[data-ej]').nth(i), d = JSON.parse(await r.getAttribute('data-datos')), tipo = await r.getAttribute('data-tipo'), nota = r.locator('.pr-n');
         await r.waitFor();
@@ -45,16 +48,16 @@ for (const nombre of NAVEGADORES) {
           await r.locator(`[data-regla="${d.gana}"]`).click();
           await r.locator(`[data-razon="${d.porque}"]`).click();
         } else if (tipo === 'caza') {
-          for (const [s, t] of [['.boton', 'que no se piden'], ['..', 'no es válido'], [d.solucion, 'Correcto']]) { await r.locator('input').fill(s); await r.locator('form .bt').click(); await dice(t); }
+          for (const [s, t] of [['*', 'que no se pide'], ['..', 'no es válido'], [d.solucion, 'Correcto']]) { await r.locator('input').fill(s); await r.locator('form .bt').click(); await dice(t); }
         } else {
           await p.waitForFunction((k) => document.querySelectorAll('[data-ej]')[k].dataset.listo, i);
           await p.waitForTimeout(150);
           for (let v = 0; v < 2; v++) { await r.locator('[data-comprobar]').click(); await dice('Todavía no'); }
           if (d.prohibe) {
-            await escribir(r.locator('.cm-content'), '.exito{background:#0b6b3a !important;color:white !important}');
+            await escribir(r.locator('.cm-content'), trampas[i]);
             await p.waitForTimeout(150);
             await r.locator('[data-comprobar]').click();
-            await dice('Busca otra forma');
+            await p.waitForFunction(([k, t]) => { const e = document.createElement('p'); e.innerHTML = t; return document.querySelectorAll('[data-ej]')[k].querySelector('.pr-n span')?.textContent === e.textContent; }, [i, d.prohibe.mensaje], { timeout: 6000 });
           }
           await r.locator('[data-solucion]').click();
           await p.waitForTimeout(150);
@@ -123,11 +126,12 @@ for (const nombre of NAVEGADORES) {
       await Promise.all([390, 768, 1440].map(async (width) => {
         const p = await nav.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' }), errores = [];
         p.on('pageerror', (e) => errores.push(String(e)));
-        for (const ruta of RUTAS) {
+        for (const ruta of TOCAN) {
           await p.goto(web.base + ruta);
           await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 800) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });
           assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${ruta} se desborda a ${width}`);
-          for (const h of await p.$$eval('a[href^="/"]', (as) => as.map((a) => a.getAttribute('href')))) enlaces.add(h);
+          // Los de los dibujos de ejemplo van en su propia sombra y no llevan a ningún sitio
+          for (const h of await p.$$eval('a[href^="/"]', (as) => as.filter((a) => a.getRootNode() === document).map((a) => a.getAttribute('href')))) enlaces.add(h);
         }
         assert.deepEqual(errores, [], `a ${width}`);
         await p.close();

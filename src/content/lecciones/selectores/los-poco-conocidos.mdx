@@ -1,0 +1,203 @@
+---
+minutos: 9
+pregunta: 'Pulsas un enlace del índice, la página salta y no sabes a qué párrafo te ha llevado. ¿Puede el párrafo levantar la mano?'
+resumen: Selectores de CSS que casi nadie usa y resuelven problemas reales. Target, empty, lang, root, focus-within, any-link y only-child.
+ejercicios:
+  - id: caza-vacia
+    tipo: caza
+    enunciado: 'Enciende solo la celda **vacía**.'
+    html: |-
+      <div class="fila">
+        <span>Pan</span>
+        <span></span>
+        <span>Café</span>
+      </div>
+    css: |-
+      body { margin: 0; padding: 22px; font: 16px system-ui; }
+      .fila { display: flex; gap: 20px; }
+      span { width: 60px; height: 34px; border-radius: 8px; background: #e6eef7; text-align: center; line-height: 34px; }
+    solucion: 'span:empty'
+    alto: 90
+    bien: 'Ni texto, ni hijos, ni espacios.'
+    mal: 'Hay una pseudoclase con la palabra inglesa para «vacío».'
+  - id: caza-idioma
+    tipo: caza
+    enunciado: 'Enciende lo que está escrito en **inglés**, sea de donde sea.'
+    html: |-
+      <p lang="es">Hola</p>
+      <p lang="en-GB">Good morning</p>
+      <p lang="fr">Bonjour</p>
+      <p lang="en">Hello</p>
+    css: |-
+      body { margin: 0; padding: 14px; font: 16px system-ui; }
+      p { margin: 0 0 14px; width: fit-content; }
+    solucion: ':lang(en)'
+    alto: 180
+    bien: '`:lang(en)` incluye `en-GB`, `en-US` y los demás.'
+    mal: '`[lang="en"]` deja fuera a `en-GB`. Hay una pseudoclase que entiende idiomas.'
+  - id: foco
+    tipo: opciones
+    enunciado: 'Quieres resaltar **toda la caja** de búsqueda mientras alguien escribe en su campo. ¿Qué usas?'
+    opciones: ['`.busqueda:focus`', '`.busqueda:focus-within`', '`.busqueda:target`']
+    correcta: 1
+    bien: 'Se cumple si el foco está en ella o en algo de dentro.'
+    mal: 'El foco lo tiene el campo, no la caja que lo contiene.'
+---
+
+## Míralo
+
+Así se ve una página de preguntas después de pulsar «¿Hay terraza?» en el índice.
+
+<Muestra
+  html={`<div><p><b>¿Abren los lunes?</b><br>Sí, de 8 a 18.</p><p class="destino"><b>¿Hay terraza?</b><br>Sí, con veinte mesas.</p><p><b>¿Se puede ir con perro?</b><br>Claro.</p></div>`}
+  css={`p{padding:9px 14px;border-radius:12px;font-size:16px}.destino{background:#ffe9a3;box-shadow:inset 6px 0 #ff9f1c}`}
+  describe="Tres preguntas. La segunda, a la que llevaba el enlace, está resaltada"
+/>
+
+```css
+p:target {
+  background: moccasin;
+  box-shadow: inset 6px 0 orange;
+}
+```
+
+La dirección terminaba en `#terraza`, y ese es el `id` del párrafo.
+
+## Pruébalo
+
+Cinco cajas y varias preguntas poco habituales.
+
+<Prueba
+  titulo="Selector"
+  html={`<div class="t"><p>Hola</p><p></p><p lang="en">Hello</p><p><b>solo</b></p><p><b>dos</b> <b>más</b></p></div>`}
+  base={`.t{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:9px}p{min-height:24px;padding:10px;border-radius:10px;background:#e6eef7;text-align:center}b{padding:0 5px;border-radius:5px}`}
+  css={`{{v}} {
+  background: gold;
+}`}
+  opciones={[
+    { v: 'p:empty', dice: 'El que no tiene nada dentro.' },
+    { v: ':lang(en)', dice: 'Lo que está en inglés.' },
+    { v: 'b:only-child', dice: 'El `<b>` que no tiene hermanos.' },
+    { v: 'p:not(:empty)', dice: 'Los que tienen algo.' },
+  ]}
+  describe="Cinco cajas con distinto contenido"
+/>
+
+## La idea
+
+### `:target`, el destino del enlace
+
+Se cumple en el elemento cuyo `id` está al final de la dirección, detrás de `#`. Ayuda a no perderse en páginas largas.
+
+Si tienes una cabecera fija, tapará el destino. `scroll-margin-top` le deja sitio:
+
+```css
+:target { scroll-margin-top: 80px; }
+```
+
+### `:empty`, sin nada
+
+Ni hijos ni texto. Sirve para esconder un aviso que todavía no tiene mensaje:
+
+```css
+.aviso:empty { display: none; }
+```
+
+Los comentarios no cuentan, pero **un espacio o un salto de línea sí**.
+
+### `:focus-within`, el foco está dentro
+
+Se cumple en el campo que tiene el foco y en todos los que lo contienen.
+
+### `:lang()`, el idioma
+
+Lee el idioma aunque esté declarado en un padre, y entiende las variantes: `:lang(es)` incluye `es-MX`.
+
+### `:root`, el origen
+
+Es `<html>`, con más especificidad que la etiqueta. Es el sitio habitual de las variables de toda la página.
+
+### Otros dos
+
+- **`:any-link`**: cualquier enlace con `href`, visitado o no.
+- **`:only-child`**: el que no tiene hermanos. Va bien para que una foto sola ocupe todo el ancho.
+
+<Ficha
+  html="<div class='g'><i></i><i></i></div>"
+  base=".g{display:grid;grid-template-columns:1fr 1fr;gap:6px}i{height:44px;border-radius:8px;background:#0f8f7e}"
+  valores={[
+    { v: 'dos fotos', css: 'i:only-child{grid-column:1/-1}' },
+    { v: 'i:only-child', html: "<div class='g'><i></i></div>", css: 'i:only-child{grid-column:1/-1;background:#ff9a80}', nota: 'una sola, a lo ancho' },
+  ]}
+/>
+
+## El código
+
+Haz clic en el campo: cambia la caja entera. Después borra el texto del aviso en el HTML, sin dejar espacios.
+
+<Cuadro
+  titulo="Poco conocidos"
+  html={`<div class="busqueda">
+  <label>Buscar <input value="pan"></label>
+</div>
+<p class="aviso">Sin resultados</p>`}
+  css={`.busqueda:focus-within {
+  background: gold;
+}
+.aviso:empty {
+  display: none;
+}
+.aviso {
+  padding: 12px;
+  background: mistyrose;
+}
+.busqueda {
+  padding: 14px;
+  border: 3px solid teal;
+}
+body {
+  font: 17px system-ui;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El aviso está vacío y aun así ocupa sitio. Mira bien el HTML.
+
+<Compara
+  html={`<p class="aviso">
+</p><b>Pan</b>`}
+  base={`.aviso{margin-bottom:8px;padding:12px;background:#ffd0d0}`}
+  lados={[
+    { titulo: 'Tiene un salto de línea', css: `.aviso:empty {
+  display: none;
+}`, describe: 'Se ve una franja rosa sin texto' },
+    { titulo: 'Vacío de verdad', html: `<p class="aviso"></p><b>Pan</b>`, css: `.aviso:empty {
+  display: none;
+}`, describe: 'La franja no aparece' },
+  ]}
+/>
+
+Un salto de línea también es contenido. Cierra la etiqueta justo después de abrirla.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El párrafo levanta la mano con `:target`. No hay JavaScript: el navegador compara el final de la dirección con los `id` de la página.
+
+<Resumen>
+
+## En resumen
+
+- `:target`: el destino del enlace.
+- `:empty`: vacío de verdad, sin un espacio.
+- `:focus-within`: el foco está en él o dentro de él.
+- `:lang(es)`: también `es-MX`. `:root`: el sitio de las variables.
+
+<Ficha slot="dibujo" html="<div class='c'><i></i></div>" base=".c{padding:12px;border-radius:10px;background:#d3dce8}i{display:block;height:20px;border-radius:6px;background:#fff;border:2px solid #04213f;box-sizing:border-box}" valores={[{ v: ':focus', css: 'i{border-color:#ff5a36;box-shadow:0 0 0 3px #ff5a36}', nota: 'el campo' }, { v: ':focus-within', css: '.c{background:#ffb84d}', nota: 'su caja' }]} />
+
+</Resumen>

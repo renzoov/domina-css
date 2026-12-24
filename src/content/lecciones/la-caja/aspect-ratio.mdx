@@ -1,0 +1,204 @@
+---
+minutos: 7
+pregunta: 'Un vídeo tiene que verse siempre en 16:9, sea cual sea el ancho de la pantalla. ¿Hay que calcular el alto cada vez?'
+resumen: Mantén las proporciones de una caja con aspect-ratio en CSS. Fotos, vídeos y tarjetas que no se deforman y que reservan su sitio antes de cargar.
+baseline: aspect-ratio
+ejercicios:
+  - id: alto
+    tipo: opciones
+    enunciado: '¿Cuánto mide de alto?'
+    codigo: |-
+      .foto {
+        width: 320px;
+        aspect-ratio: 16 / 9;
+      }
+    opciones: ['180 px', '320 px', '160 px']
+    correcta: 0
+    bien: '320 entre 16 son 20. Por 9, 180.'
+    mal: 'Divide el ancho entre 16 y multiplícalo por 9.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz un **cuadrado** que ocupe la mitad del ancho, sin escribir ningún alto.'
+    html: |-
+      <div class="avatar"></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .avatar { background: teal; border-radius: 16px; }
+    inicio: |-
+      .avatar {
+        width: 50%;
+      }
+    solucion: |-
+      .avatar {
+        width: 50%;
+        aspect-ratio: 1;
+      }
+    elementos: ['.avatar']
+    alto: 240
+    bien: 'Un solo número es una proporción de «eso a uno». Uno a uno, cuadrado.'
+    mal: 'Un cuadrado mide lo mismo de ancho que de alto. ¿Qué proporción es esa?'
+  - id: manda
+    tipo: opciones
+    enunciado: 'Una caja con `width: 200px`, `height: 200px` y `aspect-ratio: 16 / 9`. ¿Qué pasa?'
+    opciones: ['Mide 200 × 112', 'Mide 200 × 200', 'El navegador da un error']
+    correcta: 1
+    bien: 'Con las dos medidas fijas no queda nada que calcular.'
+    mal: 'La proporción solo sirve para calcular la medida que falta.'
+---
+
+## Míralo
+
+Tres cajas de anchos distintos. Todas guardan la forma.
+
+<Muestra
+  html={`<div class="f"><i></i><i></i><i></i></div>`}
+  css={`.f{display:flex;align-items:flex-start;gap:12px}i{aspect-ratio:16/9;border-radius:9px;background:#0f8f7e}i:nth-child(1){width:22%}i:nth-child(2){width:30%;background:#ff7f66}i:nth-child(3){width:42%;background:#3d74d6}`}
+  describe="Tres rectángulos de distinto tamaño con la misma proporción"
+/>
+
+```css
+.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+```
+
+## Pruébalo
+
+El ancho es siempre el mismo. Cambia la proporción.
+
+<Prueba
+  titulo="aspect-ratio"
+  html={`<div class="caja">200px de ancho</div>`}
+  base={`.caja{display:grid;place-items:center;margin:auto;border-radius:12px;background:#ffd84d;font:700 16px system-ui}`}
+  css={`.caja {
+  width: 200px;
+  aspect-ratio: {{v}};
+}`}
+  opciones={[
+    { v: '16 / 9', dice: 'Vídeo: por cada 16 de ancho, 9 de alto.' },
+    { v: '4 / 3', dice: 'La foto de siempre.' },
+    { v: '1', dice: 'Cuadrado.' },
+    { v: '3 / 4', dice: 'Vertical: más alto que ancho.' },
+  ]}
+  describe="Una caja cuyo alto cambia con la proporción"
+/>
+
+## La idea
+
+Das una medida, casi siempre el ancho, y `aspect-ratio` calcula la otra. Se escribe **ancho / alto**.
+
+### Es una preferencia, no una orden
+
+- Si das las dos medidas, no hace nada.
+- Si el contenido no cabe, la caja **crece** y pierde la proporción. Es a propósito: así no se corta un texto. Si prefieres cortar, añade `overflow: hidden`.
+
+<Ficha
+  html="<div class='c'>Pan</div>"
+  base=".c{width:130px;margin:auto;aspect-ratio:2;padding:7px;box-sizing:border-box;border-radius:8px;background:#ffd84d;font:700 15px/1.3 system-ui}"
+  valores={[
+    { v: 'texto corto', css: '', nota: 'proporción 2 / 1' },
+    { v: 'texto largo', html: "<div class='c'>Pan de masa madre hecho cada noche con harina de la zona</div>", css: '', nota: 'crece para que quepa' },
+  ]}
+/>
+
+### Fotos que no se deforman
+
+Una imagen con ancho y alto forzados se estira. `object-fit` decide cómo llenar la caja:
+
+<Ficha
+  html={`<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Crect width='200' height='100' fill='%238fd3ff'/%3E%3Ccircle cx='100' cy='50' r='34' fill='%23ff7f66'/%3E%3C/svg%3E">`}
+  base="img{display:block;width:100%;aspect-ratio:1;border-radius:8px;background:#04213f}"
+  valores={[
+    { v: 'fill', css: 'img{object-fit:fill}', nota: 'se deforma' },
+    { v: 'cover', css: 'img{object-fit:cover}', nota: 'llena y recorta' },
+    { v: 'contain', css: 'img{object-fit:contain}', nota: 'entera, con franjas' },
+  ]}
+/>
+
+Casi siempre quieres `cover`.
+
+### Reservar el sitio
+
+Si una foto tarda en llegar y no tiene medidas, el texto de abajo da un salto cuando aparece. Pon siempre `width` y `height` en el HTML: el navegador saca de ahí la proporción y guarda el hueco.
+
+```html
+<img src="pan.jpg" width="800" height="600" alt="Pan">
+```
+
+```css
+img {
+  max-width: 100%;
+  height: auto;
+}
+```
+
+## El código
+
+Cambia la proporción de las tarjetas y estrecha el resultado.
+
+<Cuadro
+  titulo="Proporciones"
+  html={`<div class="galeria">
+  <div class="foto">1</div>
+  <div class="foto">2</div>
+  <div class="foto">3</div>
+</div>`}
+  css={`.galeria {
+  display: flex;
+  gap: 10px;
+}
+.foto {
+  flex: 1;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: coral;
+  font: 700 26px system-ui;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La foto lleva `aspect-ratio`, pero también un alto en el HTML, y sale estirada.
+
+<Compara
+  html={`<img alt="" width="180" height="60" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%238fd3ff'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ff7f66'/%3E%3C/svg%3E">`}
+  base={`img{display:block;border-radius:8px}`}
+  lados={[
+    { titulo: 'Hay dos medidas', css: `img {
+  width: 100px;
+  aspect-ratio: 1;
+}`, describe: 'La imagen sale aplastada' },
+    { titulo: 'Una, libre', css: `img {
+  width: 100px;
+  height: auto;
+  aspect-ratio: 1;
+}`, describe: 'La imagen sale cuadrada' },
+  ]}
+/>
+
+Los atributos `width` y `height` cuentan como medidas. `height: auto` libera el alto para que se pueda calcular.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El vídeo no necesita saber su alto: necesita saber su **forma**. Con el ancho de la pantalla y la proporción, el navegador hace la cuenta en cada tamaño.
+
+<Resumen>
+
+## En resumen
+
+- `aspect-ratio: ancho / alto`.
+- Calcula la medida que falta; con las dos fijas no hace nada.
+- Si el contenido no cabe, la caja crece.
+- En las fotos, `object-fit: cover` y `height: auto`.
+
+<Ficha slot="dibujo" html="<i></i>" base="i{display:block;width:78%;margin:auto;border-radius:7px;background:#ff7f66}" valores={[{ v: '16 / 9', css: 'i{aspect-ratio:16/9}' }, { v: '1', css: 'i{aspect-ratio:1}' }]} />
+
+</Resumen>

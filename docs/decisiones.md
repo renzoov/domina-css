@@ -13,7 +13,7 @@ Acordadas el 2026-12-23 en una sesión de preguntas y respuestas (grill-me, una 
 
 ## Primera versión
 
-- Secciones **0, 1, 2, 3, 5 y 9**: 55 lecciones y 6 retos. Lo demás aparece «en camino» y se publica por secciones, en orden, desde la 4.
+- Secciones **0, 1, 2, 3, 5 y 9**: 55 lecciones y 6 retos (desde el 2026-12-24, también la 4, la 6 y la 7). Lo demás aparece «en camino» y se publica por secciones, en orden, desde la 4.
 - Flexbox sale antes que las secciones 4 y 8: donde haga falta, un recuadro breve explica lo necesario.
 - **Sin proyectos.** La página de Proyectos aparece cuando haya más secciones publicadas.
 - **Después de la v1:** minijuego de flexbox (lo primero), página libre de Rayos CSS, vista de capas en 3D (con la sección 8), simulador de grid y botón «ver cómo está hecho».
@@ -172,6 +172,15 @@ Lo aprendido:
 - Piezas nuevas: `Pestanas`, `Autoevaluacion` y el ejercicio «Ordena los hechos», que sirven para todo el curso; las de `src/components/historia/` son solo de esta sección.
 - Los hechos se tomaron de las fuentes originales (W3C, el borrador de 1994) y cada lección las enlaza. Las fechas de Baseline salen de `web-features` al compilar.
 - La página «vestida» de cada época es una recreación propia, y la lección lo dice.
+
+- [x] **Línea 1 completa, secciones 1 a 7 (2026-12-24):** el usuario pidió terminarla entera, así que las secciones 4, 6 y 7 se adelantan a la 9 y ya no esperan a la versión siguiente. Falta que el usuario la revise.
+- Piezas nuevas para todo el curso: `Ficha` (los valores de una propiedad, dibujados), `Soporte` (se ve solo si el navegador no entiende algo) y `Arbol` (qué enciende cada selector).
+- Gráficos nuevos: `Peso` (especificidad), `Regla` (unidades), `Anillo` (HSL y OKLCH en 3D) y `Linea` (anatomía de una línea de texto).
+- **`pruebas/css.test.mjs`** pregunta a cada navegador si entiende todo el CSS que enseñan las lecciones y comprueba que cada control cambie el dibujo. Los errores a propósito y las novedades sin soporte se anotan en `APOSTA`.
+- Las pruebas no ven si un dibujo **enseña** lo que dice. Hay que mirar cada lección a ojo: así salieron textos que cabían cuando debían salirse y comparaciones iguales.
+- Los márgenes de `Muestra` se ponen a cero con `*`, no con `:host *`, que pesaba más que un selector de etiqueta y borraba los márgenes de los ejemplos.
+- No todos los navegadores traen el diccionario de guiones: los dibujos de `hyphens` llevan `&shy;`.
+- `prohibe` en un ejercicio exige una `trampa`: un CSS que se ve bien pero no cumple. En `elementos` se puede pedir una pieza, como `li::marker`.
 
 ## Pendiente
 

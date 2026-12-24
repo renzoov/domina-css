@@ -1,0 +1,210 @@
+---
+minutos: 11
+pregunta: 'Quieres un título que crezca con la pantalla, pero que no sea diminuto en el teléfono ni gigante en la tele. ¿Cuántas media queries hacen falta?'
+resumen: Las funciones calc, min, max y clamp de CSS. Mezcla unidades, pon límites y crea tamaños fluidos con una sola línea.
+baseline: min-max-clamp
+ejercicios:
+  - id: espacios
+    tipo: opciones
+    enunciado: '¿Cuál funciona?'
+    opciones: ['`calc(100% -20px)`', '`calc(100% - 20px)`', '`calc(100%-20px)`']
+    correcta: 1
+    bien: 'El `+` y el `-` necesitan un espacio a cada lado. Si no, `-20px` se lee como un número negativo.'
+    mal: 'Fíjate en los espacios alrededor del signo.'
+  - id: min
+    tipo: opciones
+    enunciado: 'El padre mide 500 px. ¿Cuánto mide esta caja?'
+    codigo: |-
+      .caja {
+        width: min(100%, 320px);
+      }
+    opciones: ['320 px', '500 px', '820 px']
+    correcta: 0
+    bien: '`min()` se queda con el menor. Es un tope: nunca pasa de 320.'
+    mal: '`min()` elige el valor más pequeño de los dos.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El menú mide 90 px. Haz que el contenido ocupe **el resto**, con `calc()`.'
+    html: |-
+      <div class="fila"><div class="menu">Menú</div><div class="contenido">Contenido</div></div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 16px system-ui; }
+      .fila { white-space: nowrap; font-size: 0; }
+      .menu, .contenido { display: inline-block; box-sizing: border-box; padding: 12px 8px; font-size: 16px; }
+      .menu { width: 90px; background: lightblue; }
+      .contenido { background: gold; }
+    inicio: |-
+      .contenido {
+        width: 100%;
+      }
+    solucion: |-
+      .contenido {
+        width: calc(100% - 90px);
+      }
+    elementos: ['.contenido']
+    alto: 80
+    bien: 'Un porcentaje menos unos píxeles: solo el navegador puede hacer esa cuenta.'
+    mal: 'Al 100 % le sobra lo que ocupa el menú.'
+---
+
+## Míralo
+
+Una sola línea de CSS y tres anchos. El título ni desaparece ni se dispara.
+
+<Ficha
+  html="<div class='p'><b>Café Luna</b></div>"
+  base=".p{margin:auto;padding:10px 6px;border-radius:9px;background:#cfe6ff;text-align:center;font-family:system-ui;white-space:nowrap}"
+  valores={[
+    { v: 'teléfono', css: '.p{width:92px}b{font-size:16px}', nota: 'el mínimo' },
+    { v: 'tableta', css: 'b{font-size:21px}', nota: 'crece' },
+    { v: 'tele', css: 'b{font-size:25px}.p{padding:26px 0}', nota: 'el máximo' },
+  ]}
+/>
+
+```css
+h1 { font-size: clamp(1.5rem, 1rem + 3vw, 3.5rem); }
+```
+
+## Pruébalo
+
+El padre se estira. La caja amarilla es siempre la misma regla.
+
+<Prueba
+  titulo="width del padre"
+  html={`<div class="padre"><div class="caja">caja</div></div>`}
+  base={`.padre{padding:10px 0;border-radius:8px;background:#cfe6ff}.caja{background:#ffd84d;font:700 17px/44px system-ui;text-align:center}`}
+  css={`.padre {
+  width: {{v}};
+}
+.caja {
+  width: clamp(120px, 60%, 220px);
+}`}
+  rango={{ min: 100, max: 420, unidad: 'px', dice: 'Quiere medir el 60 %, pero nunca baja de 120 ni pasa de 220.' }}
+  inicial="300"
+  mide=".padre,.caja"
+  describe="Una caja que crece con su padre entre dos límites"
+/>
+
+## La idea
+
+### `calc()`, para mezclar
+
+Suma, resta, multiplica y divide, y mezcla unidades distintas:
+
+```css
+.contenido { width: calc(100% - 90px); }
+.columna { width: calc((100% - 2 * 16px) / 3); }
+```
+
+Dos normas: `+` y `-` llevan **espacios** a los dos lados, y al multiplicar, uno de los dos tiene que ser un número sin unidad.
+
+### `min()`, un tope
+
+Elige el **menor**. `min(100%, 320px)` se lee «todo el ancho, pero como mucho 320».
+
+### `max()`, un suelo
+
+Elige el **mayor**. `max(16px, 5%)` se lee «el 5 %, pero como poco 16».
+
+Parece al revés: `min()` pone el **máximo** y `max()` pone el **mínimo**. No te fíes del nombre; léelo como «el menor de» y «el mayor de».
+
+<Ficha
+  html="<div class='p'><i></i></div><div class='q'><i></i></div>"
+  base=".p,.q{padding:5px 0;border-radius:6px;background:#cfe6ff}.q{width:60px;margin-top:7px}i{display:block;height:20px;border-radius:4px;background:#ff7f66}"
+  valores={[
+    { v: 'min(100%, 80px)', css: 'i{width:min(100%,80px)}', nota: 'nunca pasa de 80' },
+    { v: 'max(50%, 45px)', css: 'i{width:max(50%,45px)}', nota: 'nunca baja de 45' },
+  ]}
+/>
+
+### `clamp()`, los dos a la vez
+
+`clamp(mínimo, ideal, máximo)`. El del medio es el que manda mientras quepa entre los otros dos.
+
+### Letra fluida
+
+```css
+h1 { font-size: clamp(1.5rem, 1rem + 3vw, 3.5rem); }
+```
+
+- El `3vw` hace que crezca con la ventana.
+- El `1rem` hace que también obedezca a quien agranda la letra. No uses `vw` solo.
+- Los extremos evitan los disparates.
+
+Dentro de estas funciones puedes hacer cuentas sin escribir `calc()`.
+
+## El código
+
+Mueve el ancho del resultado. Después cambia los límites de `clamp()`.
+
+<Cuadro
+  titulo="Con límites"
+  html={`<h1>Café Luna</h1>
+<div class="tarjeta">Pan recién hecho</div>`}
+  css={`h1 {
+  margin: 0 0 12px;
+  font: 700 1rem system-ui;
+  font-size: clamp(1.5rem, 1rem + 5vw, 4rem);
+}
+.tarjeta {
+  width: min(100%, 420px);
+  padding: max(12px, 3vw);
+  box-sizing: border-box;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={210}
+/>
+
+## Predice
+
+<Predice
+  pregunta="`clamp(200px, 50%, 100px)`: el mínimo es mayor que el máximo. En un padre de 160 px, ¿cuánto mide?"
+  html={`<div class="p"><i></i></div>`}
+  base={`.p{width:80px;padding:6px 0;background:#cfe6ff;border-radius:6px}i{display:block;height:30px;background:#ff7f66;border-radius:5px;`}
+  opciones={['width:50px}', 'width:40px}', 'width:100px}']}
+  describe={['La barra ocupa 100 de 160: el máximo', 'La barra ocupa la mitad del padre', 'La barra mide 200, más que el padre: el mínimo']}
+  correcta={2}
+  explica="Gana el **mínimo**, 200 px, aunque se salga. `clamp()` aplica primero el tope y después el suelo. El dibujo está a la mitad de su tamaño."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes la resta sin espacios y se pierde toda la declaración.
+
+<Compara
+  html={`<div class="p"><b class="x">caja</b></div>`}
+  base={`.p{padding:8px 0;background:#cfe6ff;border-radius:8px}.x{display:block;padding:8px;box-sizing:border-box;background:#ffd84d;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Se descarta', css: `.x {
+  /* calc(100%-60px) */
+  width: auto;
+}`, describe: 'La caja ocupa todo el ancho' },
+    { titulo: 'Con espacios', css: `.x {
+  width: calc(100% - 60px);
+}`, describe: 'La caja deja 60 píxeles libres' },
+  ]}
+/>
+
+El navegador no avisa: la caja se queda como si no hubieras escrito nada.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El título no tiene tres tamaños: tiene uno que se calcula siempre. `clamp()` lo deja crecer mientras está entre los límites. Cero media queries.
+
+<Resumen>
+
+## En resumen
+
+- `calc()` mezcla unidades; `+` y `-`, con espacios.
+- `min()` pone un tope; `max()`, un suelo.
+- `clamp(mínimo, ideal, máximo)`.
+- En la letra fluida, suma siempre algo de `rem`.
+
+<Ficha slot="dibujo" ancha html="<div class='p'><i></i><b></b></div>" base=".p{position:relative;height:34px;border-radius:8px;background:#d3dce8}i{position:absolute;inset:0 25% 0 20%;background:#ffdc5a}b{position:absolute;left:55%;top:-4px;bottom:-4px;width:8px;border-radius:9px;background:#ff5a36}" valores={[{ v: 'clamp( suelo, ideal, tope )', css: '' }]} />
+
+</Resumen>

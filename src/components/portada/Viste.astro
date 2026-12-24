@@ -1,6 +1,8 @@
 ---
 // Una página que se viste regla por regla. El CSS que se lee es el mismo que se aplica.
 import { resaltarCss } from '../../util/resaltar';
+/** Con «quieta» no arranca sola: así va dentro de una lección */
+interface Props { quieta?: boolean }
 const REGLAS = [
   '.pagina {\n  background: #d5f7ff;\n  color: #04213f;\n  font-family: "Fredoka Variable";\n}',
   '.pagina {\n  padding: 20px 26px;\n}',
@@ -11,7 +13,7 @@ const REGLAS = [
   '.plato {\n  padding: 12px;\n  background: #ffdc5a;\n  border-radius: 99px;\n}',
 ];
 ---
-<div class="panel viste" data-viste={JSON.stringify(REGLAS.map((c) => ({ css: c, html: resaltarCss(c) })))}>
+<div class="panel viste" data-quieta={Astro.props.quieta ? 1 : undefined} data-viste={JSON.stringify(REGLAS.map((c) => ({ css: c, html: resaltarCss(c) })))}>
   <div class="barra"><span>Una página bajo el agua</span><output>{REGLAS.length} de {REGLAS.length} reglas</output></div>
   <div class="hoja" role="img" aria-label="Página de una cafetería que pasa de no tener estilos a verse terminada, una regla a la vez"></div>
   <pre class="regla"><code set:html={resaltarCss(REGLAS.at(-1)!)} /></pre>
@@ -25,6 +27,7 @@ const REGLAS = [
   const sombra = caja.querySelector('.hoja')!.attachShadow({ mode: 'open' });
   sombra.innerHTML = `<style>:host{all:initial;display:block;height:330px;overflow:hidden;background:#fff;color:#000;font:16px/1.4 "Times New Roman",serif}.pagina{min-height:330px;box-sizing:border-box;padding:8px}.menu,.platos{list-style:none;margin:0;padding:0}.platos{margin-top:14px}${quieto ? '' : '*{transition:padding .5s,margin .5s,font-size .5s,background-color .5s,color .5s,gap .5s}'}</style><style id="r"></style><div class="pagina"><ul class="menu"><li>Inicio</li><li>Carta</li><li>Contacto</li></ul><h1>Café Luna</h1><p style="margin:0 0 12px">Pan recién hecho y café de altura.</p><button class="boton" style="font:inherit" tabindex="-1">Reservar</button><div class="platos"><div class="plato">Medialuna</div><div class="plato">Tostado</div><div class="plato">Cortado</div></div></div>`;
   const hoja = sombra.querySelector('#r')!, codigo = caja.querySelector('.regla code')!, cuenta = caja.querySelector('output')!, alterna = caja.querySelector('[data-v="0"]')!;
+  const espera = quieto || !!caja.dataset.quieta;
   let paso = quieto ? n : 0, reloj = 0, visible = false;
   const pinta = () => {
     hoja.textContent = reglas.slice(0, paso).map((r) => r.css).join('\n');
@@ -44,5 +47,5 @@ const REGLAS = [
   });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(caja);
   pinta();
-  if (!quieto) anda();
+  if (!espera) anda();
 </script>

@@ -1,0 +1,150 @@
+---
+minutos: 14
+pregunta: 'Un solo color, dos modos y un título con degradado. ¿Montas el tema completo?'
+resumen: Reto de color y fondos en CSS. Ordena claridades, arregla contrastes, dibuja con degradados y termina un cartel que cambia a modo oscuro.
+ejercicios:
+  - id: lee
+    tipo: opciones
+    enunciado: '¿Cuál es el más claro?'
+    opciones: ['`oklch(0.4 0.2 90)`', '`oklch(0.9 0.05 260)`', '`oklch(0.6 0.1 150)`']
+    correcta: 1
+    bien: 'Basta con mirar el primer número.'
+    mal: 'La claridad es el primer valor.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El fondo debe ser `teal` transparente al **30 %** y el texto, sólido. Ahora se apaga todo.'
+    html: |-
+      <p class="aviso">Mesa reservada</p>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .aviso { margin: 0; padding: 18px; border-radius: 10px; font: 700 20px system-ui; }
+    inicio: |-
+      .aviso {
+        background: teal;
+        opacity: 0.3;
+      }
+    solucion: |-
+      .aviso {
+        background: rgb(from teal r g b / 30%);
+      }
+    elementos: ['.aviso']
+    propiedades: [opacity]
+    alto: 100
+    bien: 'La transparencia es del color, no del elemento. Hay varias formas de escribirlo.'
+    mal: 'Quita `opacity` y pon la transparencia dentro del color de fondo.'
+  - id: rayas
+    tipo: iguala
+    enunciado: 'Dibuja una bandera de **dos** franjas verticales con corte seco: `crimson` la primera mitad y `gold` la segunda.'
+    html: |-
+      <div class="bandera"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .bandera { height: 90px; border-radius: 8px; }
+    inicio: |-
+      .bandera {
+        background: linear-gradient(crimson, gold);
+      }
+    solucion: |-
+      .bandera {
+        background: linear-gradient(90deg, crimson 50%, gold 50%);
+      }
+    elementos: ['.bandera']
+    propiedades: [background-image]
+    alto: 120
+    bien: 'Dirección y corte seco.'
+    mal: 'Primero la dirección, `90deg`. Después, el mismo `50%` en los dos colores.'
+  - id: paleta
+    tipo: iguala
+    enunciado: 'A partir de `--marca`: `.clara` es la marca al **20%** con `white` y `.media`, al **60%** con `white`. Las dos `in oklab`.'
+    html: |-
+      <div class="fila"><i class="clara"></i><i class="media"></i><i class="marca"></i></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .fila { --marca: indigo; display: flex; gap: 8px; }
+      i { flex: 1; height: 70px; border-radius: 10px; background: lightgray; }
+      .marca { background: var(--marca); }
+    inicio: |-
+      .clara {
+
+      }
+
+      .media {
+
+      }
+    solucion: |-
+      .clara {
+        background: color-mix(in oklab, var(--marca) 20%, white);
+      }
+
+      .media {
+        background: color-mix(in oklab, var(--marca) 60%, white);
+      }
+    elementos: ['.clara', '.media']
+    propiedades: [background-color]
+    alto: 100
+    bien: 'Dos tonos nuevos y ningún color escrito a mano.'
+    mal: '`color-mix(in oklab, var(--marca) …%, white)`.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'El cartel: fondo `light-dark(lightyellow, midnightblue)` y texto `light-dark(navy, white)`. El segundo, `.noche`, en modo oscuro. El título, con un degradado `90deg` de `coral` a `deeppink` recortado al texto.'
+    html: |-
+      <div class="cartel"><h2>Luna</h2><p>Abierto hoy</p></div>
+      <div class="cartel noche"><h2>Luna</h2><p>Abierto hoy</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; color-scheme: light; }
+      .cartel { margin-bottom: 10px; padding: 14px 20px; border-radius: 12px; font: 700 17px system-ui; }
+      h2 { margin: 0; font-size: 44px; line-height: 1.1; }
+      p { margin: 4px 0 0; }
+    inicio: |-
+      .cartel {
+
+      }
+
+      .noche {
+
+      }
+
+      h2 {
+
+      }
+    solucion: |-
+      .cartel {
+        background: light-dark(lightyellow, midnightblue);
+        color: light-dark(navy, white);
+      }
+
+      .noche {
+        color-scheme: dark;
+      }
+
+      h2 {
+        background: linear-gradient(90deg, coral, deeppink);
+        background-clip: text;
+        color: transparent;
+      }
+    elementos: ['.cartel:nth-child(1)', '.cartel:nth-child(2)', '.noche h2']
+    propiedades: [background-color, color, background-image, background-clip]
+    alto: 250
+    bien: 'Dos modos, un título con degradado y ninguna regla repetida.'
+    mal: 'Empieza por los dos `light-dark()`; después `color-scheme` en `.noche`; al final, el título.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'Para que varios colores pesen igual a la vista, ¿qué usas?', opciones: ['`hsl()` con la misma luminosidad', '`oklch()` con la misma claridad', 'Nombres de color'], correcta: 1, repasa: 'color-y-fondos/oklch' },
+  { t: '¿Qué contraste mínimo necesita un texto normal?', opciones: ['3', '4.5', '7'], correcta: 1, repasa: 'color-y-fondos/contraste-y-contrast-color' },
+  { t: '¿Cuál llena la caja aunque recorte la foto?', opciones: ['`cover`', '`contain`', '`auto`'], correcta: 0, repasa: 'color-y-fondos/fondos-e-imagenes' },
+  { t: '¿Qué necesita `light-dark()` para funcionar?', opciones: ['`color-scheme`', 'JavaScript', '`opacity`'], correcta: 0, repasa: 'color-y-fondos/modo-claro-y-oscuro-con-light-dark' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es un cartel que funciona de día y de noche.
+
+## Lo que viene
+
+Ya tienes tamaño, espacio y color. En la sección 7 le toca al texto.

@@ -1,0 +1,190 @@
+---
+minutos: 10
+pregunta: 'Tienes enlaces en el menú, en el texto y en el pie. ¿Cómo cambias solo los del menú sin ponerles una clase a cada uno?'
+resumen: Descendientes, hijos y hermanos en CSS. Qué hacen el espacio y los signos mayor, más y virgulilla, con el árbol del documento a la vista.
+ejercicios:
+  - id: caza-hijos
+    tipo: caza
+    enunciado: 'Enciende solo los platos **principales**, no los que están en la lista de dentro.'
+    html: |-
+      <ul class="carta">
+        <li>Desayunos
+          <ul>
+            <li>Tostada</li>
+            <li>Granola</li>
+          </ul>
+        </li>
+        <li>Postres</li>
+      </ul>
+    css: |-
+      body { margin: 0; padding: 14px; font: 16px system-ui; }
+      ul { margin: 0; padding-left: 22px; }
+      li { padding: 5px; }
+    solucion: '.carta > li'
+    alto: 190
+    bien: 'El signo `>` exige que sea hijo directo.'
+    mal: 'Con un espacio entran también los de dentro. Hay un signo que solo baja un nivel.'
+  - id: caza-hermano
+    tipo: caza
+    enunciado: 'Enciende solo el párrafo que va **justo después** del título.'
+    html: |-
+      <h2>Café Luna</h2>
+      <p>Desde 1994</p>
+      <p>Pan recién hecho</p>
+      <p>Abierto a diario</p>
+    css: |-
+      body { margin: 0; padding: 16px; font: 16px system-ui; }
+      h2, p { margin: 0 0 12px; width: fit-content; }
+    solucion: 'h2 + p'
+    alto: 190
+    bien: 'El `+` mira al hermano pegado, y nada más.'
+    mal: 'No es hijo del título: es su hermano. ¿Qué signo mira al siguiente?'
+  - id: direccion
+    tipo: opciones
+    enunciado: 'En `nav a`, ¿quién recibe los estilos?'
+    opciones: ['`nav`', '`a`', 'Los dos']
+    correcta: 1
+    bien: 'Los recibe siempre el último de la cadena. Lo anterior solo dice dónde buscarlo.'
+    mal: 'Lee el selector de derecha a izquierda.'
+---
+
+## Míralo
+
+El mismo árbol y cinco maneras de moverse por él.
+
+<Arbol
+  html={`<nav><a>Inicio</a><ul><li><a>Carta</a></li><li><a>Reservas</a></li></ul><p>Abierto</p><p>Hasta las 6</p></nav>`}
+  selectores={[
+    { s: 'nav a', dice: 'Con un **espacio**: todos los enlaces que estén dentro, a cualquier profundidad.' },
+    { s: 'nav > a', dice: 'Con `>`: solo los hijos directos.' },
+    { s: 'a + ul', dice: 'Con `+`: el hermano que va justo después.' },
+    { s: 'a ~ p', dice: 'Con `~`: todos los hermanos que van después, aunque no estén pegados.' },
+    { s: 'li > a', dice: 'Los enlaces que son hijos directos de un `<li>`.' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia solo el signo que une `.caja` y `b`.
+
+<Prueba
+  titulo="Signo entre los dos"
+  html={`<div class="todo"><div class="caja">caja <b>hijo</b> <span>grupo <b>nieto</b></span></div><b>hermano 1</b> <b>hermano 2</b></div>`}
+  base={`.caja{margin-bottom:12px;padding:12px;border:3px solid #0f8f7e;border-radius:12px}span{display:inline-block;padding:8px;border:2px dashed #7a8aa0;border-radius:10px}b{display:inline-block;padding:5px 12px;border-radius:8px;background:#e6eef7}`}
+  css={`.caja {{v}} b {
+  background: gold;
+}`}
+  opciones={[
+    { v: '', t: 'espacio', dice: 'Hijo y nieto: todo lo que esté dentro.' },
+    { v: '>', dice: 'Solo el hijo directo.' },
+    { v: '+', dice: 'Solo el hermano que va pegado después.' },
+    { v: '~', dice: 'Todos los hermanos que van después.' },
+  ]}
+  describe="Una caja con un hijo y un nieto, y dos hermanos fuera. Se pintan según el signo"
+/>
+
+## La idea
+
+Un selector se lee **de derecha a izquierda**. En `nav a`, el navegador busca enlaces y pregunta por cada uno: ¿tiene un `nav` por encima?
+
+El último es siempre quien recibe los estilos. Lo de antes es solo la condición.
+
+### Los cuatro signos
+
+- **Espacio**, descendiente: dentro, a cualquier profundidad.
+- **`>`**, hijo: dentro, un solo nivel.
+- **`+`**, hermano siguiente: mismo padre y justo después.
+- **`~`**, hermanos siguientes: mismo padre y en cualquier sitio después.
+
+Los de hermanos solo miran **hacia delante**. Para elegir algo por lo que viene después existe `:has()`, que verás en la lección 8.
+
+### Un uso que verás mucho
+
+Poner espacio entre hermanos sin dejar uno sobrante al principio:
+
+```css
+.lista > * + * {
+  margin-top: 16px;
+}
+```
+
+Se lee así: cualquier hijo de la lista que tenga otro antes. El primero no cumple, así que no recibe margen.
+
+<Ficha
+  html="<div class='lista'><i></i><i></i><i></i></div>"
+  base=".lista{padding:0;background:#cfe6ff}i{display:block;height:20px;background:#ff9a80;border-radius:6px}"
+  valores={[
+    { v: '.lista > *', css: '.lista > *{margin-top:12px}', nota: 'sobra espacio arriba' },
+    { v: '.lista > * + *', css: '.lista > * + *{margin-top:12px}', nota: 'solo entre ellos' },
+  ]}
+/>
+
+### No encadenes de más
+
+`.pagina .menu ul li a` funciona, pero se rompe en cuanto cambia el HTML. Con uno o dos pasos casi siempre alcanza.
+
+## El código
+
+Cambia el espacio por `>` y mira qué enlace deja de ser dorado.
+
+<Cuadro
+  titulo="Combinar selectores"
+  html={`<nav class="menu">
+  <a>Inicio</a>
+  <span>Más: <a>Carta</a></span>
+</nav>
+<p>Lee <a>la historia</a></p>`}
+  css={`.menu a {
+  background: gold;
+}
+a {
+  padding: 4px 10px;
+  text-decoration: underline;
+}
+body {
+  font: 18px system-ui;
+  line-height: 2;
+}`}
+  rayos={{ elementos: ['.menu > a', '.menu span a', 'p a'], propiedades: ['background-color', 'padding-left'] }}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes una lista con comas y olvidas repetir el principio.
+
+<Compara
+  html={`<div class="menu"><b>Menú</b></div><p><i>Texto</i></p><p><b>Más texto</b></p>`}
+  base={`b,i{font-size:18px}`}
+  lados={[
+    { titulo: 'Se escapa', css: `.menu b, i {
+  background: gold;
+}`, describe: 'El texto de fuera del menú también se pinta' },
+    { titulo: 'Se queda dentro', css: `.menu b, .menu i {
+  background: gold;
+}`, describe: 'Solo se pinta el del menú' },
+  ]}
+/>
+
+La coma separa selectores **completos**. En el primero, `i` va solo: busca en toda la página.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Los enlaces del menú se señalan por **dónde están**: `nav a`. No hace falta una clase en cada uno, y los que añadas mañana saldrán iguales sin hacer nada.
+
+<Resumen>
+
+## En resumen
+
+- Espacio: dentro, a cualquier profundidad. `>`: un nivel.
+- `+`: el siguiente. `~`: todos los siguientes.
+- Se lee de derecha a izquierda; el último recibe los estilos.
+- Con comas, repite el principio.
+
+<Ficha slot="dibujo" html="<div class='t'><div class='c'><b></b><i><b></b></i></div><b></b><b></b></div>" base=".t{display:flex;gap:5px;align-items:center}.c{display:flex;gap:4px;padding:5px;border:2px solid #04213f;border-radius:7px}i{padding:4px;border:2px dashed #7a8aa0;border-radius:5px}b{display:block;width:13px;height:13px;border-radius:4px;background:#c5d0de}" valores={[{ v: 'espacio', css: '.c b{background:#ff5a36}' }, { v: '>', css: '.c>b{background:#ff5a36}' }, { v: '+', css: '.c+b{background:#ff5a36}' }, { v: '~', css: '.c~b{background:#ff5a36}' }]} />
+
+</Resumen>
