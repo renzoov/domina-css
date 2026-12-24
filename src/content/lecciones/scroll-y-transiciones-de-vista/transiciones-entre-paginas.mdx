@@ -1,0 +1,207 @@
+---
+minutos: 8
+pregunta: 'Pulsas una foto de una lista y la página siguiente se abre **desde** esa foto. Son dos archivos HTML distintos. ¿Cuánto JavaScript hay?'
+resumen: Transiciones entre páginas distintas con CSS, sin JavaScript. Cómo activar @view-transition, unir la misma foto y elegir la animación.
+baseline: cross-document-view-transitions
+ejercicios:
+  - id: donde
+    tipo: opciones
+    enunciado: '¿En qué página se escribe `@view-transition { navigation: auto; }`?'
+    opciones: ['Solo en la de salida', 'Solo en la de llegada', 'En las dos']
+    correcta: 2
+    bien: 'Las dos tienen que estar de acuerdo.'
+    mal: 'El navegador pregunta a la que se va y a la que llega.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'En la lista, la foto se llama `foto-pan`. Pon el **mismo** nombre a la foto grande de esta página.'
+    html: |-
+      <div class="grande"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .grande { height: 120px; background: coral; }
+    inicio: |-
+      .grande {
+        view-transition-name: grande;
+      }
+    solucion: |-
+      .grande {
+        view-transition-name: foto-pan;
+      }
+    elementos: ['.grande']
+    propiedades: [view-transition-name]
+    alto: 150
+    bien: 'Dos páginas, un nombre: una foto que viaja.'
+    mal: 'Letra por letra, igual que en la otra página.'
+  - id: sitio
+    tipo: opciones
+    enunciado: '¿Funciona al ir a **otra** web?'
+    opciones: ['Sí, si las dos la activan', 'No: solo dentro del mismo sitio', 'Solo con JavaScript']
+    correcta: 1
+    bien: 'Una web no puede fotografiar a otra.'
+    mal: 'Imagina que un anuncio pudiera hacer una foto de la página de tu banco.'
+---
+import Fusion from '../../../components/grafico/Fusion.astro';
+
+## Míralo
+
+La página de la izquierda y la de la derecha son dos archivos distintos.
+
+<Fusion />
+
+Esta web lo usa. Pulsa **Siguiente** al final de la lección y fíjate: no hay parpadeo en blanco.
+
+## Pruébalo
+
+Elige cómo llega la página nueva.
+
+<Prueba
+  titulo="Al llegar"
+  html={`<div class="v"><div class="p a">Carta</div><div class="p b">Pan de centeno</div></div>`}
+  base={`:host{display:grid!important;place-items:center}.v{position:relative;width:230px;height:170px;overflow:clip;border:5px solid #04213f;border-radius:18px;background:#fff}.p{position:absolute;inset:0;display:grid;place-items:center;font:700 24px system-ui}.a{background:#cfe6ff}.b{background:#ffd84d}@keyframes fundir{from{opacity:0}}@keyframes entrar{from{translate:100% 0}}@keyframes irse{to{translate:-30% 0}}@keyframes crecer{from{clip-path:circle(0 at 50% 80%)}to{clip-path:circle(120% at 50% 80%)}}`}
+  css={`{{v}}`}
+  opciones={[
+    { v: '/* sin escribir nada más */\n.b { animation: fundir 0.4s both; }', t: 'fundido', dice: 'Lo que hace el navegador si solo la activas.' },
+    { v: '/* ::view-transition-old(root) */\n.a { animation: irse 0.4s both; }\n/* ::view-transition-new(root) */\n.b { animation: entrar 0.4s both; }', t: 'de lado', dice: 'Como en una aplicación del teléfono: la nueva entra por la derecha.' },
+    { v: '/* ::view-transition-new(root) */\n.b { animation: crecer 0.6s both; }', t: 'un círculo', dice: 'La nueva se abre desde donde has pulsado.' },
+  ]}
+  repite
+  describe="Una página que sustituye a otra de tres maneras"
+/>
+
+## La idea
+
+Es lo mismo de la lección anterior, sin la línea de JavaScript. El «cambio» es **ir a otra página**.
+
+```css
+@view-transition {
+  navigation: auto;
+}
+```
+
+En las **dos** páginas. Con una hoja de estilos común, ya está: fundido en toda la web.
+
+### Que una pieza viaje
+
+El mismo `view-transition-name` en las dos:
+
+```css
+/* lista.html */
+.pan-elegido img { view-transition-name: foto-pan; }
+
+/* pan.html */
+.portada img { view-transition-name: foto-pan; }
+```
+
+Si en la lista hay veinte panes, solo uno puede llevar ese nombre, o cada uno el suyo: `foto-centeno`, `foto-espelta`. Se escribe en el HTML, junto a cada foto.
+
+### Avanzar y volver
+
+Con `types` pones una etiqueta a la transición y eliges:
+
+```css
+@view-transition { navigation: auto; types: adelante; }
+
+:active-view-transition-type(adelante)::view-transition-new(root) {
+  animation: entrar 0.3s ease-out;
+}
+```
+
+### Condiciones
+
+- Las dos páginas son del **mismo sitio**.
+- Se llega con un enlace, un formulario o el botón de atrás. Escribiendo la dirección, no.
+- La nueva debe responder pronto. Si tarda más de unos segundos, el navegador **salta** la transición.
+
+### Hoy
+
+Es muy reciente en algunos navegadores. Donde falta, la página cambia como toda la vida. No hay que preparar nada.
+
+Mismo aviso de siempre: corta, y sin movimiento para quien pide calma.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+```
+
+## El código
+
+La página de llegada. En la lista, la foto pequeña lleva el mismo nombre.
+
+<Cuadro
+  titulo="pan.html"
+  html={`<a href="lista.html">← Todos los panes</a>
+<div class="portada"></div>
+<h1>Pan de centeno</h1>
+<p>Doce horas de reposo y corteza oscura.</p>`}
+  css={`@view-transition {
+  navigation: auto;
+}
+body {
+  font: 20px/1.4 system-ui;
+}
+.portada {
+  height: 110px;
+  margin-top: 10px;
+  border-radius: 16px;
+  background: linear-gradient(coral, gold);
+  view-transition-name: foto-pan;
+}
+h1 {
+  margin: 10px 0 0;
+  view-transition-name: titulo-pan;
+}
+p {
+  margin: 0;
+}`}
+  alto={290}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La foto viaja, pero se ve **aplastada** a mitad de camino.
+
+<Compara
+  html={`<div class="g"><div class="f"></div></div>`}
+  base={`.g{width:130px;height:62px;margin:auto;overflow:clip;border-radius:9px;outline:3px dashed #9fb0c4}.f{width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%230a5c8c'/%3E%3Ccircle cx='50' cy='50' r='32' fill='%23ffd84d'/%3E%3C/svg%3E")}`}
+  lados={[
+    { titulo: 'Se estira', css: `.f {
+  background-size: 100% 100%;
+}`, describe: 'Un sol aplastado en forma de óvalo' },
+    { titulo: 'Recorta', css: `.f {
+  background-size: cover;
+  background-position: center;
+}`, describe: 'Un sol redondo, con los bordes recortados' },
+  ]}
+/>
+
+La foto pequeña es cuadrada y la grande, apaisada. Las capas son como imágenes, y se arregla igual:
+
+```css
+::view-transition-old(foto-pan),
+::view-transition-new(foto-pan) {
+  height: 100%;
+  object-fit: cover;
+}
+```
+
+</Fallo>
+
+## Ahora lo entiendes
+
+**Nada.** Tres líneas de CSS en las dos páginas y el mismo nombre en las dos fotos. El navegador hace de puente.
+
+<Resumen>
+
+## En resumen
+
+- `@view-transition { navigation: auto; }` en las dos páginas.
+- El mismo `view-transition-name` en las dos fotos.
+- Solo dentro del mismo sitio.
+- Donde no se puede, la página cambia como siempre.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><b></b></div>" base="div{position:relative;height:96px}i,b{position:absolute;top:4px;width:41%;height:86px;border:4px solid #04213f;border-radius:11px;box-sizing:border-box}i{left:6%;background:linear-gradient(#ffb400,#ffb400) 9px 28px/26px 26px no-repeat #cfe6ff}b{right:6%;background:linear-gradient(#ffb400,#ffb400) 50% 9px/82% 36px no-repeat #fffffff2;background-color:#ffe1d9}" valores={[{ v: 'dos páginas, un nombre', css: '' }]} />
+
+</Resumen>

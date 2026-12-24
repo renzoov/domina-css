@@ -1,0 +1,192 @@
+---
+minutos: 8
+pregunta: 'Hay personas que se marean con las animaciones. Ya se lo han dicho a su teléfono. ¿Tu página se entera?'
+resumen: Respeta las preferencias de la persona con CSS. Menos movimiento, más contraste, modo oscuro y colores forzados con media queries.
+baseline: prefers-reduced-motion
+ejercicios:
+  - id: movimiento
+    tipo: opciones
+    enunciado: '¿Dónde conviene escribir una animación grande?'
+    opciones: ['Suelta, para todos', 'Dentro de `@media (prefers-reduced-motion: no-preference)`', 'Solo en el teléfono']
+    correcta: 1
+    bien: 'Se mueve solo para quien no ha pedido lo contrario. Si algo falla, falla quieta.'
+    mal: '¿Qué pasa con quien ha pedido menos movimiento?'
+  - id: oscuro
+    tipo: opciones
+    enunciado: '¿Con qué se pregunta por el modo oscuro?'
+    opciones: ['`(prefers-color-scheme: dark)`', '`(theme: dark)`', '`(color: black)`']
+    correcta: 0
+    bien: 'Y con `light-dark()` a menudo ni hace falta preguntarlo.'
+    mal: 'Todas estas preguntas empiezan por *prefers*.'
+  - id: borde
+    tipo: iguala
+    enunciado: 'En modo de colores forzados se borran los fondos, y este botón se queda sin forma. Dale un borde de `2px` **transparente**: en ese modo se verá.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { padding: 10px 20px; border: 0; background: midnightblue; color: white; font: 700 18px system-ui; }
+    inicio: |-
+      .boton {
+
+      }
+    solucion: |-
+      .boton {
+        border: 2px solid transparent;
+      }
+    elementos: ['.boton']
+    alto: 90
+    bien: 'Normalmente no se nota. Con colores forzados, todos los bordes se pintan.'
+    mal: 'Grosor, estilo y color. El color es la palabra que significa «no se ve».'
+---
+
+## Míralo
+
+El mismo aviso para cuatro personas distintas.
+
+<Pestanas
+  titulo="¿Qué ha pedido?"
+  vistas={[
+    { v: 'nada', base2: '', css: '', codigo: `.aviso {\n  background: #fff3d6;\n  color: #5b4a2a;\n}`, dice: 'El diseño normal.' },
+    { v: 'oscuro', css: '.a{background:#0b1c30;color:#e9f1fb}u{background:#ffd84d;color:#04213f}:host{background:#050d18!important}', codigo: `@media (prefers-color-scheme: dark) {\n  .aviso {\n    background: #0b1c30;\n    color: #e9f1fb;\n  }\n}`, dice: 'Pantalla oscura: se invierte la luz, no los colores uno a uno.' },
+    { v: 'más contraste', css: '.a{background:#fff;color:#000;border:3px solid #000}u{background:#000;color:#fff}', codigo: `@media (prefers-contrast: more) {\n  .aviso {\n    background: white;\n    color: black;\n    border: 3px solid;\n  }\n}`, dice: 'Fuera los grises suaves; bordes donde solo había fondos.' },
+    { v: 'colores forzados', css: ':host{background:#000!important}.a{background:#000;color:#fff;border:3px solid #fff;box-shadow:none}u{background:#000;color:#ff0;border:2px solid #ff0}', codigo: `/* El navegador cambia los colores por\n   los de la persona. Tú solo ayudas: */\n@media (forced-colors: active) {\n  .aviso { border: 3px solid; }\n}`, dice: 'La persona impone su paleta. Los fondos y sombras desaparecen; los bordes se ven.' },
+  ].map((x) => ({ ...x, describe: `El aviso con la preferencia ${x.v}`, html: `<div class="a"><b>Mesa lista</b><p>Te esperamos en la barra.</p><u>Ver la mesa</u></div>`, base: `:host{padding:22px}.a{max-width:260px;margin:auto;padding:18px;border:3px solid transparent;border-radius:16px;background:#fff3d6;color:#5b4a2a;box-shadow:0 8px 22px #04213f33;font:17px/1.4 system-ui}b{font-size:22px}p{margin:4px 0 12px}u{display:inline-block;padding:7px 16px;border:2px solid transparent;border-radius:99px;background:#ff9a80;color:#04213f;font-weight:700;text-decoration:none}` }))}
+/>
+
+## Pruébalo
+
+Este cuadrado gira solo si **tú** no has pedido menos movimiento. Cámbialo en los ajustes de tu sistema y vuelve.
+
+<Cuadro
+  titulo="Pregúntale a tu sistema"
+  html={`<div class="cuadro"></div>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.cuadro {
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  background: coral;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cuadro { animation: girar 4s linear infinite; }
+}
+@keyframes girar {
+  to { rotate: 1turn; }
+}`}
+  alto={170}
+/>
+
+## La idea
+
+La persona ya ha elegido, una vez, en los ajustes de su teléfono o de su computadora. El navegador te lo cuenta. Tú solo tienes que preguntar.
+
+### Menos movimiento
+
+`prefers-reduced-motion`. Los desplazamientos grandes, el parallax y los zooms marean a quien tiene problemas del oído interno. Es la preferencia que más daño evita.
+
+La forma segura es al revés de lo que se suele ver: añade el movimiento **para quien no lo ha rechazado**.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .panel { transition: translate 0.4s; }
+}
+```
+
+Menos no es nada: un fundido corto suele estar bien.
+
+### Claro u oscuro
+
+`prefers-color-scheme`. Con `color-scheme: light dark` y `light-dark()`, que viste en la sección 7, muchas veces no escribes ni una media query.
+
+### Más contraste
+
+`prefers-contrast: more`. Quita los grises suaves y pon bordes.
+
+### Colores forzados
+
+`forced-colors: active`. En Windows, mucha gente usa una paleta propia de pocos colores. El navegador sustituye **los tuyos** y borra sombras y fondos. Dos consejos bastan:
+
+- No señales algo **solo** con un fondo. Añade un borde, aunque sea `transparent`: en ese modo se pinta.
+- No quites el contorno del foco con `outline: none`. Si quieres esconderlo, `outline-color: transparent`.
+
+### Pruébalas sin cambiar tu sistema
+
+En las DevTools de Chrome, menú de tres puntos, *More tools*, *Rendering*. Ahí se simulan todas.
+
+## El código
+
+Este botón tiene un `box-shadow` como único contorno. Añádele `border: 2px solid transparent`.
+
+<Cuadro
+  titulo="Preparado para todos"
+  html={`<button class="boton">Reservar mesa</button>`}
+  css={`.boton {
+  padding: 14px 26px;
+  border: 0;
+  border-radius: 99px;
+  background: midnightblue;
+  color: white;
+  font: 700 20px system-ui;
+}
+@media (prefers-contrast: more) {
+  .boton {
+    background: black;
+    outline: 3px solid;
+    outline-offset: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boton { transition: scale 0.2s; }
+  .boton:hover { scale: 1.05; }
+}`}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quitas todas las animaciones con un truco copiado y un menú deja de abrirse.
+
+```css
+/* Corta también lo que alguien espera que termine */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}
+
+/* Lo termina al instante */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+Hay código que espera el aviso de «la animación ha terminado». Si la quitas, el aviso no llega. Si dura casi nada, llega enseguida.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Se entera si **preguntas**. Es una línea: `prefers-reduced-motion`. La persona ya ha hecho su parte.
+
+<Resumen>
+
+## En resumen
+
+- La preferencia ya está en el sistema: solo hay que preguntar.
+- Movimiento, dentro de `no-preference`.
+- `prefers-color-scheme`, `prefers-contrast`, `forced-colors`.
+- Un borde transparente salva los botones con colores forzados.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{height:76px;border-radius:10px;display:grid;place-items:center}i{width:58%;height:26px;border-radius:99px;border:3px solid #0000}" valores={[{ v: 'light', css: 'div{background:#fff3d6}i{background:#ff5a36}' }, { v: 'contrast', css: 'div{background:#fff;box-shadow:inset 0 0 0 4px #000}i{background:#000}' }]} />
+
+</Resumen>

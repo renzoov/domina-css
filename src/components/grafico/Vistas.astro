@@ -1,0 +1,41 @@
+---
+// Una transición de vista de verdad: el mismo cambio de siempre, dentro de document.startViewTransition().
+const MODOS = [['nada', 'Sin transición'], ['fundido', 'Fundido'], ['nombre', 'Con nombres']];
+const CODIGO = {
+  nada: 'cambiar();',
+  fundido: 'document.startViewTransition(() => cambiar());',
+  nombre: 'document.startViewTransition(() => cambiar());\n\n/* y en el CSS */\n.pan-1 { view-transition-name: pan-1; }\n.pan-2 { view-transition-name: pan-2; }\n.pan-3 { view-transition-name: pan-3; }',
+};
+---
+<div class="panel" data-vistas={JSON.stringify(CODIGO)}>
+  <div class="vi-m"><div class="seg" role="group" aria-label="Transición">{MODOS.map(([k, t]) => <button type="button" data-k={k} aria-pressed={k === 'nombre' ? 'true' : 'false'}>{t}</button>)}</div></div>
+  <div class="vi-v"><div class="vi-l" data-orden="lista"><b class="a">Centeno</b><b class="b">Espelta</b><b class="c">Trigo</b></div></div>
+  <div class="vi-m"><button type="button" class="bt" data-va>Cambiar la vista</button></div>
+  <pre class="cod"><code data-codigo></code></pre>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style is:global>
+  .vi-m{padding:16px}.vi-v{padding:18px;background:#fff}.vi-l{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:70px;gap:10px;height:150px;align-content:center}.vi-l b{display:grid;place-items:center;border-radius:14px;color:#04213f;font:700 1.1rem var(--fh)}
+  .vi-l .a{background:#ffd84d}.vi-l .b{background:#ff9a80}.vi-l .c{background:#93efe1}.vi-l[data-orden=grande] .b{order:-1;grid-column:span 2;grid-row:span 2}.vi-l[data-orden=grande]{grid-template-columns:repeat(3,1fr)}
+  [data-vistas] .cod{margin:0 16px 16px}
+  .con-nombres .vi-l .a{view-transition-name:vi-a}.con-nombres .vi-l .b{view-transition-name:vi-b}.con-nombres .vi-l .c{view-transition-name:vi-c}
+  html.vistas-lentas::view-transition-group(*),html.vistas-lentas::view-transition-old(*),html.vistas-lentas::view-transition-new(*){animation-duration:.7s}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-vistas]').forEach((c) => {
+    const codigo = JSON.parse(c.dataset.vistas!) as Record<string, string>, l = uno('.vi-l', c), bs = todos<HTMLButtonElement>('[data-k]', c), dice = uno('[data-dice]', c), doc = document.documentElement;
+    const T: Record<string, string> = { nada: 'De golpe. ¿Qué se ha movido? Hay que volver a mirarlo todo.', fundido: 'Una foto de antes se funde con una de después.', nombre: 'Cada pan viaja a su sitio nuevo y cambia de tamaño. Nadie ha escrito de dónde a dónde.' };
+    let k = 'nombre';
+    const cambia = () => { l.dataset.orden = l.dataset.orden === 'lista' ? 'grande' : 'lista'; };
+    const elige = (n: string) => { k = n; bs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === n))); uno('[data-codigo]', c).textContent = codigo[n]; dice.textContent = T[n]; };
+    bs.forEach((b) => { b.onclick = () => elige(b.dataset.k!); });
+    uno('[data-va]', c).onclick = async () => {
+      if (k === 'nada' || !document.startViewTransition) return cambia();
+      // Los nombres se ponen solo mientras dura: así no se mezclan con el cambio de página de la web
+      doc.classList.add('vistas-lentas'); doc.classList.toggle('con-nombres', k === 'nombre');
+      try { await document.startViewTransition(cambia).finished; } finally { doc.classList.remove('vistas-lentas', 'con-nombres'); }
+    };
+    elige(k);
+  });
+</script>

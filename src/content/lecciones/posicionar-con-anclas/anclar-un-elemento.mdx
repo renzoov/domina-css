@@ -1,0 +1,224 @@
+---
+minutos: 9
+pregunta: 'Pones un nombre a un botón y otro elemento, en la otra punta del HTML, se pega a él. ¿Cómo le dices en qué lado?'
+resumen: Ancla un elemento a otro en CSS con anchor-name, position-anchor y position-area. La rejilla de nueve zonas, anchor() y anchor-size().
+baseline: anchor-positioning
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El botón ya es un ancla, `--pan`. Pega el globo **debajo** de él.'
+    html: |-
+      <button class="boton">Pan</button><b class="globo">Hoy</b>
+    base: |-
+      body { margin: 0; padding: 30px 90px; font: 18px system-ui; }
+      .boton { anchor-name: --pan; padding: 12px 20px; font: inherit; }
+      .globo { position: absolute; padding: 6px 12px; background: gold; }
+    inicio: |-
+      .globo {
+
+      }
+    solucion: |-
+      .globo {
+        position-anchor: --pan;
+        position-area: bottom;
+      }
+    elementos: ['.globo', '.boton']
+    alto: 130
+    bien: 'A quién y dónde. Dos líneas.'
+    mal: 'Una propiedad dice **a quién** sigue y otra, **en qué zona** se pone.'
+  - id: ancho
+    tipo: iguala
+    enunciado: 'La lista debe medir **lo mismo de ancho** que su campo, midan lo que midan. Usa `anchor-size()`.'
+    html: |-
+      <div class="campo">Centeno</div><div class="lista">Trigo</div>
+    base: |-
+      body { margin: 0; padding: 20px; font: 18px system-ui; }
+      .campo { anchor-name: --campo; width: 210px; padding: 8px 0; background: lightblue; }
+      .lista { position: absolute; position-anchor: --campo; position-area: bottom; background: gold; }
+    inicio: |-
+      .lista {
+
+      }
+    solucion: |-
+      .lista {
+        width: anchor-size(width);
+      }
+    elementos: ['.lista', '.campo']
+    alto: 120
+    bien: 'Es la línea que hace que un desplegable parezca parte de su campo.'
+    mal: 'En `width`, la función que mide el ancla: entre paréntesis, qué medida.'
+  - id: guiones
+    tipo: opciones
+    enunciado: '¿Cuál es un nombre de ancla válido?'
+    opciones: ['`anchor-name: boton`', '`anchor-name: --boton`', '`anchor-name: "boton"`']
+    correcta: 1
+    bien: 'Con dos guiones, como todo lo que inventas tú en CSS.'
+    mal: 'Los nombres que inventas en CSS empiezan igual que las variables.'
+---
+
+## Míralo
+
+El botón está en el centro. Cada zona tiene su nombre.
+
+<Pestanas
+  titulo="position-area"
+  vistas={['top', 'top right', 'right', 'bottom', 'bottom left', 'left'].map((v) => ({
+    v, html: `<div class="v"><i>botón</i><b>globo</b></div>`,
+    base: `:host{padding:12px}.v{position:relative;display:grid;place-items:center;height:210px;border-radius:12px;background:linear-gradient(90deg,#0000 calc(50% - 47px),#8fb0d8 0 calc(50% - 45px),#0000 0 calc(50% + 45px),#8fb0d8 0 calc(50% + 47px),#0000 0),linear-gradient(#0000 calc(50% - 25px),#8fb0d8 0 calc(50% - 23px),#0000 0 calc(50% + 23px),#8fb0d8 0 calc(50% + 25px),#0000 0),#e6eef7}i{anchor-name:--b;display:grid;place-items:center;width:90px;height:46px;border-radius:9px;background:#0a3a68;color:#fff;font:700 16px system-ui}b{position:absolute;position-anchor:--b;margin:6px;padding:8px 14px;border-radius:9px;background:#ffd84d;font:700 16px system-ui}`,
+    css: `b{position-area:${v}}`, codigo: `.globo {\n  position: absolute;\n  position-anchor: --boton;\n  position-area: ${v};\n}`,
+    dice: { top: 'Arriba, centrado.', 'top right': 'La esquina: ni encima ni al lado.', right: 'A la derecha, centrado a lo alto.', bottom: 'Debajo.', 'bottom left': 'La esquina de abajo a la izquierda.', left: 'A la izquierda.' }[v],
+    describe: `El globo está en la zona ${v} del botón`,
+  }))}
+/>
+
+## Pruébalo
+
+Las zonas se pueden **unir** con `span-`. Es lo que hace un menú que sale debajo y crece hacia un lado.
+
+<Prueba
+  titulo="position-area"
+  html={`<div class="v"><i class="boton">Menú</i><b class="lista">Pan de centeno<br>Café con leche</b></div>`}
+  base={`.v{position:relative;display:grid;place-items:center;height:190px}.boton{anchor-name:--menu;padding:10px 16px;border-radius:9px;background:#0a3a68;color:#fff;font:700 17px system-ui}.lista{position:absolute;position-anchor:--menu;margin:6px 0;padding:9px 14px;border-radius:9px;background:#ffd84d;font:700 15px/1.5 system-ui;white-space:nowrap}`}
+  css={`.boton { anchor-name: --menu; }
+.lista {
+  position-anchor: --menu;
+  position-area: {{v}};
+}`}
+  opciones={[
+    { v: 'bottom', dice: 'Debajo y centrada.' },
+    { v: 'bottom span-right', dice: 'Debajo, alineada con el borde izquierdo del botón y creciendo a la derecha.' },
+    { v: 'bottom span-left', dice: 'Debajo, creciendo a la izquierda. Para un menú en la esquina derecha.' },
+    { v: 'top span-right', dice: 'Lo mismo, hacia arriba.' },
+  ]}
+  describe="Una lista pegada a un botón en distinta zona"
+/>
+
+## La idea
+
+Tres propiedades:
+
+```css
+.boton {
+  anchor-name: --duda;         /* me llamo así */
+}
+.globo {
+  position: absolute;          /* o fixed */
+  position-anchor: --duda;     /* sigo a este */
+  position-area: top;          /* y me pongo aquí */
+}
+```
+
+No importa quién va dentro de quién. Pueden estar en puntas distintas del HTML.
+
+### Nueve zonas
+
+Imagina una cuadrícula de 3 × 3 con el ancla en el centro. `position-area` elige la casilla: `top`, `bottom right`, `left`… Con **`span-`** coge el centro y un lado más: `bottom span-right`.
+
+El hueco se pone con `margin`.
+
+### Más fino: `anchor()`
+
+Cuando necesitas un borde concreto, `anchor()` devuelve dónde está:
+
+```css
+.globo {
+  position: absolute;
+  position-anchor: --duda;
+  bottom: calc(anchor(top) + 8px);
+  left: anchor(center);
+}
+```
+
+«Mi borde de abajo, donde esté el de **arriba** del ancla, y 8 px más». Solo vale en `top`, `right`, `bottom`, `left` e `inset`.
+
+### Del mismo tamaño: `anchor-size()`
+
+`width: anchor-size(width)` mide lo que el ancla. O al menos eso: `min-width: anchor-size(width)`.
+
+### Un nombre, un elemento
+
+Si dos elementos se llaman igual, gana **el último**. En una lista, limita cada nombre a su fila con `anchor-scope`:
+
+```css
+.fila { anchor-scope: --boton; }
+```
+
+### Siguen siendo `absolute`
+
+Está fuera del flujo, y se coloca dentro de su contenedor de siempre. Las anclas cambian **desde dónde se mide**, no quién lo contiene.
+
+## El código
+
+El campo y la lista no se conocen en el HTML. Cambia el `width` del campo.
+
+<Cuadro
+  titulo="Un desplegable"
+  html={`<div class="campo">Elige un pan ▾</div>
+<ul class="lista">
+  <li>Centeno</li>
+  <li>Espelta</li>
+</ul>`}
+  css={`body {
+  font: 18px system-ui;
+}
+.campo {
+  anchor-name: --campo;
+  width: 220px;
+  padding: 10px;
+  background: lightblue;
+}
+.lista {
+  position: absolute;
+  position-anchor: --campo;
+  position-area: bottom;
+  width: anchor-size(width);
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  background: gold;
+}
+li {
+  padding: 8px 10px;
+}`}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tres botones con su globo, y los tres globos se van al último.
+
+<Compara
+  html={`<div class="p"><div class="fila"><i>1</i><b>uno</b></div><div class="fila"><i>2</i><b>dos</b></div><div class="fila"><i>3</i><b>tres</b></div></div>`}
+  base={`.p{position:relative;display:grid;gap:8px;padding:4px}i{anchor-name:--b;display:grid;place-items:center;width:44px;height:32px;border-radius:7px;background:#0a3a68;color:#fff;font:700 15px system-ui}b{position:absolute;position-anchor:--b;position-area:right;margin:0 8px;padding:4px 10px;border-radius:7px;background:#ffd84dcc;font-size:15px}`}
+  lados={[
+    { titulo: 'El mismo nombre', css: `i {
+  anchor-name: --b;
+}`, describe: 'Los tres globos están amontonados junto al tercer botón' },
+    { titulo: 'Cada uno en su fila', css: `.fila {
+  anchor-scope: --b;
+}`, describe: 'Cada globo está junto a su botón' },
+  ]}
+/>
+
+Hay tres `--b`, y manda el último. `anchor-scope` encierra el nombre: cada globo busca solo dentro de **su** fila.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Con `position-area` y el nombre de una zona. Imagina la cuadrícula de nueve casillas con el botón en medio y elige una.
+
+<Resumen>
+
+## En resumen
+
+- `anchor-name` en uno; `position-anchor` en el otro.
+- `position-area`: nueve zonas, y `span-` para unirlas.
+- `anchor()` da un borde; `anchor-size()`, una medida.
+- En listas, `anchor-scope`.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i class='x'></i><i></i><i></i><i class='c'></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}i{height:26px;border-radius:5px;background:#dfe7f0}.c{background:#ff5a36}.x{background:#ffb400}" valores={[{ v: 'position-area: top', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,235 @@
+---
+minutos: 8
+pregunta: 'Un carrusel con flechas y puntos que se encienden solos. Las bibliotecas que lo hacen pesan más que esta lección. ¿Puede dibujarlos el navegador?'
+resumen: Carruseles solo con CSS usando scroll-button y scroll-marker. Flechas y puntos que crea el navegador, y la base que ya funciona en todos.
+baseline: scroll-buttons
+ejercicios:
+  - id: base
+    tipo: iguala
+    enunciado: 'La base que va en **todos** los navegadores: en fila, que se desplace a lo ancho, con paradas obligatorias, y cada foto alineada al **centro**.'
+    html: |-
+      <div class="carrusel"><b class="foto">1</b><b class="foto">2</b><b class="foto">3</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .carrusel { gap: 10px; width: 240px; }
+      .foto { flex: 0 0 180px; height: 80px; background: gold; font: 700 26px system-ui; }
+    inicio: |-
+      .carrusel {
+
+      }
+
+      .foto {
+
+      }
+    solucion: |-
+      .carrusel {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+      }
+
+      .foto {
+        scroll-snap-align: center;
+      }
+    elementos: ['.carrusel', '.foto']
+    propiedades: [overflow-x, scroll-snap-type, scroll-snap-align]
+    alto: 130
+    bien: 'Con esto ya hay carrusel. Lo demás son adornos.'
+    mal: 'Tres cosas en el carrusel: `display`, `overflow-x` y las paradas. Una en la foto.'
+  - id: crea
+    tipo: opciones
+    enunciado: '¿Qué hace falta para que aparezca `::scroll-button(right)`?'
+    opciones: ['`content`, como en cualquier pieza creada por CSS', 'Un `<button>` en el HTML', 'JavaScript']
+    correcta: 0
+    bien: 'Sin `content` no existe.'
+    mal: 'Es un pseudo-elemento. ¿Qué necesitan `::before` y `::after`?'
+  - id: necesita
+    tipo: opciones
+    enunciado: '¿Cuándo **no** conviene un carrusel?'
+    opciones: ['Cuando lo importante está en la foto 4', 'Cuando son fotos de un producto', 'Cuando hay pantalla táctil']
+    correcta: 0
+    bien: 'Casi nadie pasa de la primera.'
+    mal: '¿Cuánta gente llega hasta el final de un carrusel?'
+---
+
+## Míralo
+
+Pulsa las flechas y los puntos. En el HTML solo hay cuatro fotos.
+
+<Cuadro
+  titulo="Flechas y puntos del navegador"
+  html={`<ul class="carrusel">
+  <li>1</li><li>2</li><li>3</li><li>4</li>
+</ul>`}
+  css={`.carrusel {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scroll-marker-group: after;
+}
+li {
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  border-radius: 16px;
+  background: gold;
+  font: 700 50px system-ui;
+  scroll-snap-align: center;
+}
+.carrusel::scroll-button(left) {
+  content: "◀" / "Anterior";
+}
+.carrusel::scroll-button(right) {
+  content: "▶" / "Siguiente";
+}
+.carrusel::scroll-marker-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+}
+li::scroll-marker {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: lightgray;
+}
+li::scroll-marker:target-current {
+  background: crimson;
+}`}
+  alto={270}
+/>
+
+<Soporte si="scroll-marker-group: after" />
+
+Si no ves flechas ni puntos, tu navegador aún no los crea. La tira se desliza igual.
+
+## Pruébalo
+
+Cada línea añade una pieza.
+
+<Pestanas
+  titulo="Por capas"
+  vistas={[
+    { v: '1 · se desliza', css: '.fl,.pu{display:none}.p{translate:-46px}', codigo: `.carrusel {\n  display: flex;\n  overflow-x: auto;\n}`, dice: 'En todos los navegadores. Se para donde la sueltes.' },
+    { v: '2 · se para', css: '.fl,.pu{display:none}.p{translate:0}', codigo: `.carrusel { scroll-snap-type: x mandatory; }\nli { scroll-snap-align: center; }`, dice: 'En todos los navegadores. Siempre queda una foto entera.' },
+    { v: '3 · flechas', css: '.pu{display:none}', codigo: `.carrusel::scroll-button(left)  { content: "◀" / "Anterior"; }\n.carrusel::scroll-button(right) { content: "▶" / "Siguiente"; }`, dice: 'Botones de verdad: con teclado, y se apagan al llegar al final.' },
+    { v: '4 · puntos', css: '', codigo: `.carrusel { scroll-marker-group: after; }\nli::scroll-marker { content: ""; }\nli::scroll-marker:target-current { background: crimson; }`, dice: 'Un punto por foto. El navegador sabe cuál está a la vista.' },
+  ].map((a) => ({ ...a, describe: `Carrusel, paso ${a.v}`, html: `<div class="v"><div class="p"><b>1</b><b>2</b></div></div><div class="fl"><i>◀</i><i>▶</i></div><div class="pu"><u class="x"></u><u></u><u></u><u></u></div>`, base: `:host{display:grid!important;justify-items:center;align-content:start;gap:10px;padding:20px;min-height:220px;font:700 20px system-ui}.v{width:230px;height:110px;overflow:clip;border-radius:14px}.p{display:flex;gap:10px;transition:translate .4s}b{flex:0 0 230px;height:110px;display:grid;place-items:center;border-radius:14px;background:#ffd84d;font-size:40px}b+b{background:#ff9a80}.fl{display:flex;gap:12px}i{width:44px;height:38px;display:grid;place-items:center;border-radius:9px;background:#0a3a68;color:#fff;font:16px system-ui}.pu{display:flex;gap:9px}u{width:14px;height:14px;border-radius:50%;background:#cfd8e2}.x{background:#d9431f}` }))}
+/>
+
+## La idea
+
+Un carrusel es una **caja que se desplaza**. Eso ya lo sabes hacer. Lo nuevo es que el navegador pueda poner los mandos:
+
+- **`::scroll-button(left)`** y **`::scroll-button(right)`**: flechas en la caja que se desplaza.
+- **`::scroll-marker`**: un punto en cada pieza.
+- **`::scroll-marker-group`**: la caja que reúne los puntos. Aparece con `scroll-marker-group: before` o `after`.
+- **`:target-current`**: el punto de la pieza que se está viendo.
+
+Son controles de verdad. Reciben el foco, se pueden pulsar con el teclado y la flecha se desactiva en los extremos.
+
+### `content` con dos partes
+
+`content: "▶" / "Siguiente"`. Lo de antes de la barra se ve; lo de después lo dice el lector de pantalla.
+
+### Colocarlos
+
+Las flechas nacen junto a la caja. Con anclas van donde quieras:
+
+```css
+.carrusel { anchor-name: --carrusel; }
+.carrusel::scroll-button(right) {
+  position: absolute;
+  position-anchor: --carrusel;
+  position-area: right;
+}
+```
+
+### En camino
+
+Hoy funciona en Chrome y Edge. Es una **mejora**: la base, con `overflow` y `scroll-snap`, va en todos. Si las flechas son imprescindibles para tu página, todavía toca escribirlas en HTML.
+
+### ¿De verdad un carrusel?
+
+La mayoría de la gente solo ve la primera pieza. Sirve para fotos de una misma cosa. Para mensajes importantes, no: ponlos a la vista.
+
+Y que **no pase solo**. Si lo hace, con un botón de pausa.
+
+## El código
+
+La base, para todos. Cambia `80%` por `45%` y verás dos a la vez.
+
+<Cuadro
+  titulo="La base"
+  html={`<ul class="carrusel" tabindex="0" aria-label="Panes">
+  <li>Centeno</li><li>Espelta</li><li>Trigo</li><li>Avena</li>
+</ul>`}
+  css={`.carrusel {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 12px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+li {
+  flex: 0 0 80%;
+  display: grid;
+  place-items: center;
+  height: 140px;
+  border-radius: 16px;
+  background: coral;
+  font: 700 28px system-ui;
+  scroll-snap-align: start;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Todas las fotos se ven a la vez, diminutas, y no hay nada que desplazar.
+
+<Compara
+  html={`<div class="c"><b>1</b><b>2</b><b>3</b><b>4</b></div>`}
+  base={`.c{display:flex;gap:7px;width:150px;overflow:hidden;padding:7px;border-radius:9px;background:#cfe6ff}b{width:104px;height:56px;display:grid;place-items:center;border-radius:7px;background:#ff9a80;font-size:20px}`}
+  lados={[
+    { titulo: 'Se encogen', css: `b {
+  flex-shrink: 1;
+}`, describe: 'Cuatro fotos estrechas caben en la fila' },
+    { titulo: 'No ceden', css: `b {
+  flex-shrink: 0;
+}`, describe: 'Se ve una foto entera y parte de la siguiente' },
+  ]}
+/>
+
+En flexbox los hijos **ceden** antes de salirse. `flex: 0 0 80%` les prohíbe encogerse y entonces sí sobra contenido.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Sí, en Chrome y Edge: `::scroll-button()` y `::scroll-marker`. En los demás queda una tira que se desliza y se para. Que es lo que hace falta.
+
+<Resumen>
+
+## En resumen
+
+- La base: `overflow-x`, `scroll-snap` y `flex: 0 0 …`.
+- `::scroll-button()` son las flechas; `::scroll-marker`, los puntos.
+- `:target-current` es el punto encendido.
+- En camino: úsalo como mejora.
+
+<Ficha slot="dibujo" ancha html="<div><i></i></div><p><u class='x'></u><u></u><u></u></p>" base="div{display:grid;grid-template-columns:30px 1fr 30px;gap:9px;align-items:center}div::before,div::after{content:'◀';display:grid;place-items:center;height:32px;border-radius:7px;background:#0a3a68;color:#fff;font:13px system-ui}div::after{content:'▶'}i{height:62px;border-radius:9px;background:#ffb400}p{display:flex;gap:8px;justify-content:center;margin-top:10px}u{width:13px;height:13px;border-radius:50%;background:#cfd8e2}.x{background:#ff5a36}" valores={[{ v: 'flechas y puntos', css: '' }]} />
+
+</Resumen>

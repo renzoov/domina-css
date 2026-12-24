@@ -1,0 +1,194 @@
+---
+minutos: 8
+pregunta: 'Una foto que se va **desvaneciendo** hacia abajo hasta desaparecer. Las tijeras cortan en seco. ¿Qué usas?'
+resumen: Máscaras en CSS con mask-image. Desvanece los bordes de una foto o una lista, recorta con un dibujo y pinta iconos de cualquier color.
+baseline: masks
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Que la foto se desvanezca hacia **abajo**: negra arriba, transparente al final.'
+    html: |-
+      <div class="foto"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .foto { width: 150px; height: 110px; background: teal; }
+    inicio: |-
+      .foto {
+        mask-image: linear-gradient(to right, black, transparent);
+      }
+    solucion: |-
+      .foto {
+        mask-image: linear-gradient(to bottom, black, transparent);
+      }
+    elementos: ['.foto']
+    propiedades: [mask-image]
+    alto: 140
+    bien: 'Donde la máscara es transparente, la foto no se ve.'
+    mal: 'Los colores están bien. Cambia hacia dónde va el degradado.'
+  - id: color
+    tipo: opciones
+    enunciado: 'En una máscara, ¿qué diferencia hay entre `black` y `red`?'
+    opciones: ['La foto se ve roja', 'Ninguna: solo cuenta lo opaco que es', 'El rojo se ve a medias']
+    correcta: 1
+    bien: 'La máscara es una plantilla, no una pintura.'
+    mal: 'Se mira la **transparencia**, no el color.'
+  - id: icono
+    tipo: opciones
+    enunciado: 'Un icono que debe tomar el color del texto. ¿Qué pintas?'
+    opciones: ['El fondo con `currentColor`, y el icono como máscara', 'El icono con `color`', 'Un `filter`']
+    correcta: 0
+    bien: 'El color sale del fondo y la forma, de la máscara.'
+    mal: 'Una imagen no hace caso a `color`. ¿Y si solo prestara su forma?'
+---
+
+export const estrella = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 63 36 97 39 71 61 79 94 50 76 21 94 29 61 3 39 37 36Z'/%3E%3C/svg%3E")`;
+
+## Míralo
+
+Foto, máscara y resultado. Donde la máscara es opaca, la foto se ve.
+
+<Ficha
+  html="<div></div>"
+  base="div{height:96px;border-radius:8px}"
+  valores={[
+    { v: 'la foto', css: 'div{background:radial-gradient(circle at 50% 44%,#ffd84d 0 26%,#0000 27%),linear-gradient(#0a5c8c,#0f8f7e)}' },
+    { v: 'la máscara', css: 'div{background:linear-gradient(#000,#0000),repeating-conic-gradient(#dfe7f0 0 25%,#fff 0 50%) 0 0/16px 16px}', nota: 'de negro a transparente' },
+    { v: 'el resultado', css: 'div{background:radial-gradient(circle at 50% 44%,#ffd84d 0 26%,#0000 27%),linear-gradient(#0a5c8c,#0f8f7e);mask-image:linear-gradient(#000,#0000)}' },
+  ]}
+/>
+
+## Pruébalo
+
+<Prueba
+  titulo="mask-image"
+  html={`<div class="foto"></div>`}
+  base={`.foto{width:260px;height:180px;margin:auto;background:radial-gradient(circle at 50% 44%,#ffd84d 0 24%,#0000 24.5%),radial-gradient(ellipse 85% 46% at 50% 100%,#0f8f7e 0 99%,#0000),linear-gradient(#0a5c8c,#8fd3f0)}`}
+  css={`.foto {
+  mask-image: {{v}};
+}`}
+  opciones={[
+    { v: 'linear-gradient(black 50%, transparent)', t: 'por abajo', dice: 'Opaca hasta la mitad y luego se va.' },
+    { v: 'radial-gradient(black 40%, transparent 70%)', t: 'por los bordes', dice: 'Una viñeta: el centro se ve y los bordes se pierden.' },
+    { v: 'linear-gradient(to right, transparent, black 25% 75%, transparent)', t: 'por los lados', dice: 'La que se usa en listas que se desplazan: avisa de que hay más.' },
+    { v: 'repeating-linear-gradient(90deg, black 0 20px, transparent 20px 28px)', t: 'a tiras', dice: 'Cualquier degradado vale, también los que cortan en seco.' },
+  ]}
+  describe="Una foto con distintas máscaras"
+/>
+
+## La idea
+
+`clip-path` decide **sí o no**. Una máscara decide **cuánto**: cada punto puede verse entero, a medias o nada.
+
+La máscara es una imagen. Lo que cuenta es su **opacidad**:
+
+- Opaco → se ve.
+- Transparente → no se ve.
+- A medias → se ve a medias.
+
+El color da igual. Se escribe `black` por costumbre.
+
+### Funciona como los fondos
+
+`mask-size`, `mask-position` y `mask-repeat` son iguales que las de `background`, y el atajo también:
+
+```css
+mask: url(estrella.svg) center / contain no-repeat;
+```
+
+### Iconos de cualquier color
+
+El icono da la **forma** y el fondo da el **color**:
+
+<Prueba
+  titulo="color"
+  html={`<span class="boton"><i class="icono"></i>Guardar</span>`}
+  base={`:host{display:grid!important;place-items:center}.boton{display:flex;align-items:center;gap:12px;font:800 28px system-ui}.icono{width:42px;height:42px;mask:${estrella} center/contain no-repeat}`}
+  css={`.boton { color: {{v}}; }
+.icono { background: currentColor; }`}
+  opciones={[
+    { v: '#d9431f', dice: 'Un archivo de icono y todos los colores.' },
+    { v: '#0a5c8c', dice: 'El icono sigue al texto.' },
+    { v: '#0b6f62', dice: 'Y en modo oscuro, también.' },
+  ]}
+  describe="Un icono de estrella del mismo color que su texto"
+/>
+
+### Varias máscaras
+
+Separadas por comas, se suman. Con `mask-composite` se cruzan o se restan: `intersect` deja solo lo que está en las dos; `exclude`, lo que está en una sola.
+
+### Lo que no se ve
+
+Como con las tijeras, el texto escondido sigue para el lector de pantalla. En cambio, lo que una máscara oculta **se puede pulsar** igual.
+
+## El código
+
+Una lista que avisa de que hay más a la derecha. Desplázala y después borra la máscara.
+
+<Cuadro
+  titulo="Hay más"
+  html={`<div class="lista" tabindex="0" role="region" aria-label="Panes">
+  <b>Centeno</b><b>Espelta</b><b>Trigo</b><b>Avena</b>
+  <b>Maíz</b><b>Integral</b><b>Semillas</b><b>Pasas</b>
+</div>`}
+  css={`.lista {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 40px 10px 10px;
+  mask-image: linear-gradient(
+    to right,
+    black calc(100% - 80px),
+    transparent
+  );
+}
+b {
+  flex: none;
+  padding: 16px 22px;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={120}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Haces la máscara de negro a **blanco** y no se desvanece nada.
+
+<Compara
+  html={`<div class="f"></div>`}
+  base={`.f{height:84px;border-radius:8px;background:linear-gradient(90deg,#0a5c8c,#0f8f7e)}`}
+  lados={[
+    { titulo: 'Negro y blanco', css: `.f {
+  mask-image: linear-gradient(
+    black, white);
+}`, describe: 'La foto se ve entera' },
+    { titulo: 'Negro y nada', css: `.f {
+  mask-image: linear-gradient(
+    black, transparent);
+}`, describe: 'La foto se desvanece hacia abajo' },
+  ]}
+/>
+
+El blanco también es **opaco**. En otros programas, el blanco y el negro son «se ve» y «no se ve». En CSS, para eso, hay que pedirlo con `mask-mode: luminance`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Una **máscara**: un degradado de opaco a transparente. Las tijeras contestan sí o no; la máscara admite «un poco».
+
+<Resumen>
+
+## En resumen
+
+- `mask-image`: opaco se ve, transparente no.
+- El color de la máscara da igual.
+- Se escribe como un fondo: tamaño, posición, repetición.
+- Icono de máscara y `background: currentColor`: cualquier color.
+
+<Ficha slot="dibujo" html="<div></div>" base="div{height:86px;border-radius:8px;background:linear-gradient(135deg,#ffb400,#ff5a36)}" valores={[{ v: 'clip-path', css: 'div{clip-path:inset(0 0 45% 0)}' }, { v: 'mask', css: 'div{mask-image:linear-gradient(#000 25%,#0000)}' }]} />
+
+</Resumen>

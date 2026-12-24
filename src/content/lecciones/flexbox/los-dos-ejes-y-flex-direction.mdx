@@ -1,0 +1,179 @@
+---
+minutos: 9
+pregunta: '`justify-content` centra a lo ancho. Cambias a columna y ahora centra a lo alto. ¿Se ha vuelto loco?'
+resumen: Los dos ejes de flexbox, el principal y el cruzado, y cómo giran con flex-direction. La clave para no confundir justify y align en CSS.
+baseline: flexbox
+ejercicios:
+  - id: eje
+    tipo: opciones
+    enunciado: 'Con `flex-direction: column`, ¿hacia dónde va el eje **cruzado**?'
+    opciones: ['De arriba abajo', 'De lado a lado', 'No hay eje cruzado']
+    correcta: 1
+    bien: 'El principal baja; el cruzado siempre lo corta.'
+    mal: 'El cruzado es el que **no** siguen los hijos.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Apila la foto y el texto en **columna**, separados `8px`, sin quitar `display: flex`.'
+    html: |-
+      <div class="ficha"><div class="foto"></div><div class="texto">Tarta</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .foto { width: 90px; height: 60px; background: teal; }
+      .texto { padding: 6px; background: gold; }
+    inicio: |-
+      .ficha {
+        display: flex;
+      }
+    solucion: |-
+      .ficha {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+    elementos: ['.foto', '.texto']
+    alto: 140
+    bien: 'El eje principal ahora baja, y el `gap` lo sigue.'
+    mal: 'Hay que girar el eje principal.'
+  - id: reverse
+    tipo: opciones
+    enunciado: 'Con `row-reverse` el botón 3 se ve primero. ¿A cuál llega antes la tecla Tab?'
+    opciones: ['Al 1, como en el HTML', 'Al 3, como se ve', 'A ninguno']
+    correcta: 0
+    bien: 'El foco sigue el HTML. Por eso conviene no invertir cosas que se pulsan.'
+    mal: 'CSS cambia lo que se ve, no el orden del documento.'
+---
+import Ejes from '../../../components/grafico/Ejes.astro';
+
+## Míralo
+
+Pulsa cada valor y sigue la flecha amarilla. Los hijos van detrás de ella.
+
+<Ejes />
+
+## Pruébalo
+
+`justify-content: center` no cambia. Cambia solo la dirección.
+
+<Prueba
+  titulo="flex-direction"
+  html={`<div class="p"><i>1</i><i>2</i><i>3</i></div>`}
+  base={`.p{height:190px;max-width:330px;margin:auto;gap:6px;border-radius:12px;background:#cfe6ff}i{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:#ff9a80;font:700 18px system-ui}`}
+  css={`.p {
+  display: flex;
+  justify-content: center;
+  flex-direction: {{v}};
+}`}
+  opciones={[
+    { v: 'row', dice: 'El eje principal es horizontal: centra **a lo ancho**.' },
+    { v: 'column', dice: 'El eje principal es vertical: la misma línea centra **a lo alto**.' },
+    { v: 'row-reverse', dice: 'A lo ancho, y con los hijos en orden inverso.' },
+  ]}
+  describe="Tres cajas centradas a lo ancho o a lo alto según la dirección"
+/>
+
+## La idea
+
+Un contenedor flex tiene dos ejes:
+
+- El **principal**: la línea en la que se ponen los hijos.
+- El **cruzado**: el que la corta.
+
+`flex-direction` elige hacia dónde apunta el principal. El cruzado lo sigue.
+
+### Aprende los ejes, no «horizontal y vertical»
+
+Todas las propiedades de flexbox hablan de ejes:
+
+- **`justify-…`** trabaja en el **principal**.
+- **`align-…`** trabaja en el **cruzado**.
+
+Con `row`, `justify` es horizontal. Con `column`, es vertical. No han cambiado ellas: ha girado el eje.
+
+<Ficha
+  html="<div class='p'><i></i><i></i></div>"
+  base=".p{display:flex;gap:5px;height:104px;border-radius:9px;background:#cfe6ff}i{width:26px;height:26px;border-radius:5px;background:#ff7f66}"
+  valores={[
+    { v: 'row + justify: end', css: '.p{justify-content:end}', nota: 'a la derecha' },
+    { v: 'column + justify: end', css: '.p{flex-direction:column;justify-content:end}', nota: 'abajo' },
+    { v: 'row + align: end', css: '.p{align-items:end}', nota: 'abajo' },
+    { v: 'column + align: end', css: '.p{flex-direction:column;align-items:end}', nota: 'a la derecha' },
+  ]}
+/>
+
+### El eje sigue al idioma
+
+`row` significa «como se lee». En árabe, la fila empieza por la derecha sin tocar nada.
+
+### Los `reverse`
+
+Cambian **solo lo que se ve**. El teclado y los lectores de pantalla siguen el orden del HTML. Si el orden importa, cámbialo en el HTML.
+
+## El código
+
+Cambia `row` por `column`. La fila de tarjetas pasa a ser una pila.
+
+<Cuadro
+  titulo="Gira el eje"
+  html={`<div class="caja">
+  <div class="hijo">1</div>
+  <div class="hijo">2</div>
+  <div class="hijo">3</div>
+</div>`}
+  css={`.caja {
+  display: flex;
+  flex-direction: row;
+  justify-content: end;
+  gap: 8px;
+  height: 200px;
+  background: lightblue;
+}
+.hijo {
+  padding: 14px 20px;
+  background: coral;
+  font: 700 20px system-ui;
+}`}
+  ver="ejes"
+  que={['.caja']}
+  alto={225}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+En columna, `justify-content: center` no hace nada.
+
+<Compara
+  html={`<div class="p"><i>1</i><i>2</i></div>`}
+  base={`:host{min-height:150px}.p{display:flex;flex-direction:column;gap:5px;border-radius:9px;background:#cfe6ff}i{width:60px;padding:6px 0;border-radius:6px;background:#ff9a80;font-weight:700;text-align:center}`}
+  lados={[
+    { titulo: 'No sobra alto', css: `.p {
+  justify-content: center;
+}`, describe: 'Los hijos llenan el contenedor a lo alto: no hay nada que centrar' },
+    { titulo: 'Sobra alto', css: `.p {
+  justify-content: center;
+  min-height: 140px;
+}`, describe: 'Los hijos están centrados a lo alto' },
+  ]}
+/>
+
+El contenedor mide lo que sus hijos, así que no queda espacio que repartir. En una fila casi siempre sobra ancho; en una columna, **el alto hay que dárselo**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No se ha vuelto loco. `justify-content` hace siempre lo mismo: repartir en el eje principal. Lo que has girado es el eje.
+
+<Resumen>
+
+## En resumen
+
+- Principal: por donde van los hijos. Cruzado: el que lo corta.
+- `flex-direction` gira los dos.
+- `justify` va con el principal; `align`, con el cruzado.
+- En columna, da un alto si quieres repartir.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b></div>" base="div{position:relative;height:84px}i,b{position:absolute;border-radius:9px}" valores={[{ v: 'row', css: 'i{left:0;right:0;top:36px;height:9px;background:#ffb400}b{top:0;bottom:0;left:calc(50% - 4px);width:9px;background:#0f8f7e}' }, { v: 'column', css: 'i{top:0;bottom:0;left:calc(50% - 4px);width:9px;background:#ffb400}b{left:0;right:0;top:36px;height:9px;background:#0f8f7e}' }]} />
+
+</Resumen>

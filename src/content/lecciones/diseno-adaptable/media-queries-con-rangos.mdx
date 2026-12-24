@@ -1,0 +1,202 @@
+---
+minutos: 9
+pregunta: '`min-width: 600px` y `max-width: 600px` en la misma hoja. A 600 justos se aplican las dos. ¿Hay una forma más clara de decirlo?'
+resumen: Media queries en CSS con la sintaxis de rangos. Cómo se escriben, cómo se combinan y qué se puede preguntar además del ancho.
+baseline: media-query-range-syntax
+ejercicios:
+  - id: lee
+    tipo: opciones
+    enunciado: '¿Cuándo se cumple `(400px <= width < 800px)`?'
+    opciones: ['De 400 a 799,9', 'De 401 a 800', 'Solo en 400 y 800']
+    correcta: 0
+    bien: 'El 400 entra; el 800, no.'
+    mal: 'Uno de los signos lleva «igual» y el otro no.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Corrige la condición: la lista debe ir en fila cuando el ancho sea **de 200px o más**.'
+    html: |-
+      <div class="lista"><b>Pan</b><b>Café</b><b>Té</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      b { display: block; padding: 10px 14px; background: gold; }
+    inicio: |-
+      @media (width <= 200px) {
+        .lista {
+          display: flex;
+          gap: 8px;
+        }
+      }
+    solucion: |-
+      @media (width >= 200px) {
+        .lista {
+          display: flex;
+          gap: 8px;
+        }
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(3)']
+    alto: 150
+    bien: '«Ancho mayor o igual que 200».'
+    mal: 'El signo dice «200 o menos». ¿Hacia dónde debe abrirse?'
+  - id: raton
+    tipo: opciones
+    enunciado: 'Quieres un efecto al pasar por encima solo donde se pueda pasar por encima. ¿Qué preguntas?'
+    opciones: ['`(width >= 1024px)`', '`(hover: hover)`', '`(orientation: landscape)`']
+    correcta: 1
+    bien: 'Hay tabletas grandes sin ratón y portátiles pequeños con él.'
+    mal: 'El tamaño no dice si hay ratón.'
+---
+
+## Míralo
+
+Lo mismo escrito de dos formas.
+
+```css
+/* Antes */
+@media (min-width: 400px) and (max-width: 799.98px) { … }
+
+/* Ahora */
+@media (400px <= width < 800px) { … }
+```
+
+Se lee como en matemáticas: el ancho, entre 400 y 800.
+
+<Prueba
+  titulo="Ancho de la pantalla"
+  html={`<div class="v"><b class="a">width &lt; 400px</b><b class="b">400px &lt;= width &lt; 800px</b><b class="c">width &gt;= 800px</b></div>`}
+  base={`.v{container-type:inline-size;margin:auto;padding:9px;border:4px solid #04213f;border-radius:12px;display:grid;gap:6px;box-sizing:border-box;max-width:100%}b{padding:8px 10px;border-radius:7px;background:#dfe7f0;color:#6b7f95;font:700 13px 'Red Hat Mono Variable',monospace;overflow-wrap:anywhere}@container (width < 173px){.a{background:#ffd84d;color:#04213f}}@container (173px <= width < 373px){.b{background:#ffd84d;color:#04213f}}@container (width >= 373px){.c{background:#ffd84d;color:#04213f}}`}
+  css={`/* la mitad de su tamaño real */
+.v { width: calc({{v}} / 2); }`}
+  ancho={516}
+  rango={{ min: 280, max: 960, paso: 20, unidad: 'px', dice: 'Siempre hay una encendida, y solo una.' }}
+  inicial="560"
+  describe="Tres condiciones; se ilumina la que se cumple con ese ancho"
+/>
+
+## Pruébalo
+
+Mueve el **Ancho** del resultado y mira cuándo cambia el color.
+
+<Cuadro
+  titulo="Tres tramos"
+  html={`<p class="caja">Mueve el ancho</p>`}
+  css={`.caja {
+  padding: 40px;
+  background: gold;
+  font: 700 24px system-ui;
+}
+@media (400px <= width < 800px) {
+  .caja { background: lightblue; }
+}
+@media (width >= 800px) {
+  .caja { background: coral; }
+}`}
+  alto={170}
+/>
+
+## La idea
+
+Una **media query** es una pregunta sobre la pantalla o sobre la persona. Si la respuesta es sí, sus reglas cuentan. Si es no, como si no existieran.
+
+### Los rangos
+
+Con `width` y `height` puedes usar `<`, `<=`, `>` y `>=`. La forma antigua, `min-width` y `max-width`, sigue valiendo y la verás en todas partes: `min-width: 600px` es `width >= 600px`.
+
+La ventaja del signo es que decides si el **límite** entra. Con la forma antigua, los dos lados entran, y de ahí salían los `599.98px`.
+
+### Combinar
+
+- **`and`**: las dos.
+- **`or`** o una **coma**: cualquiera.
+- **`not`**: lo contrario.
+
+```css
+@media (width >= 40rem) and (orientation: landscape) { … }
+@media (width < 30rem) or (height < 20rem) { … }
+@media not (hover: hover) { … }
+```
+
+### No solo el ancho
+
+- **`orientation`**: `portrait` (de pie) o `landscape` (tumbada).
+- **`hover`** y **`pointer`**: si hay un ratón o un dedo. `pointer: coarse` es un dedo.
+- **`height`**: para pantallas bajas. Un teléfono tumbado tiene menos de 400 px de alto.
+- **`print`**: al imprimir. Quita menús y fondos.
+- Las **preferencias** de la persona, en la lección siguiente.
+
+### `rem` o `px`
+
+En `rem`, el punto de corte respeta la letra que la persona haya elegido en su navegador: con letra más grande cambia antes, que es justo lo que hace falta. Cuenta siempre con 16 px, aunque cambies el tamaño en `html`.
+
+### Dentro de la regla
+
+Con el anidado, cada componente lleva sus condiciones consigo:
+
+```css
+.lista {
+  display: grid;
+  @media (width >= 40rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+```
+
+## El código
+
+Cambia `>=` por `<`. Después prueba con `(orientation: portrait)`.
+
+<Cuadro
+  titulo="Anidada en su regla"
+  html={`<div class="lista">
+  <b>Pan</b><b>Café</b><b>Tarta</b>
+</div>`}
+  css={`.lista {
+  display: grid;
+  gap: 10px;
+  font: 20px system-ui;
+
+  @media (width >= 30rem) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+b {
+  padding: 18px;
+  background: gold;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Guardas el punto de corte en una variable y la media query no se cumple nunca.
+
+```css
+/* No se cumple nunca */
+:root { --corte: 600px; }
+@media (width >= var(--corte)) { … }
+
+/* Sí */
+@media (width >= 600px) { … }
+```
+
+Una media query se decide **fuera** de cualquier elemento, y las variables viven en los elementos. No hay de dónde leerla. Hoy por hoy, el número se escribe.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`(width < 600px)` y `(width >= 600px)`. El 600 está en uno de los dos, no en ambos. Se lee como se piensa.
+
+<Resumen>
+
+## En resumen
+
+- `(width >= 40rem)`, `(400px <= width < 800px)`.
+- `and`, `or` y `not` para combinar.
+- También se pregunta por el ratón, la orientación y la impresora.
+- `var()` no funciona en la condición.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><b></b><i></i></div>" base="div{display:grid;grid-template-columns:1fr 1.6fr 1fr;height:34px}i{background:#cfe0f3}b{background:#ffb400;border-inline:4px solid #04213f}i:first-child{border-radius:9px 0 0 9px}i:last-child{border-radius:0 9px 9px 0}" valores={[{ v: '400px <= width < 800px', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,39 @@
+---
+// Los dos ejes de flexbox. Al cambiar flex-direction giran las flechas y los hijos van detrás.
+const D = [['row', 0, 'El eje principal va hacia la derecha: los hijos hacen una fila.'], ['row-reverse', 180, 'La misma fila, contada desde el otro lado.'], ['column', 90, 'El eje principal gira y apunta hacia abajo: los hijos hacen una columna.'], ['column-reverse', 270, 'La misma columna, de abajo arriba.']] as const;
+---
+<div class="panel" data-ejes>
+  <div class="ej-v" role="img" aria-label="Un contenedor con tres hijos y dos flechas: la del eje principal gira con flex-direction">
+    <div class="ej-c"><i>1</i><i>2</i><i>3</i>
+      <u class="ej-p"><b>eje principal</b></u><u class="ej-x"><b>eje cruzado</b></u>
+    </div>
+  </div>
+  <div class="ej-m">
+    <p class="pu-t">flex-direction</p>
+    <div class="seg" role="group" aria-label="flex-direction">{D.map(([v, g, t], i) => <button type="button" data-v={v} data-g={g} data-t={t} aria-pressed={i ? 'false' : 'true'}><code>{v}</code></button>)}</div>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice>{D[0][2]}</p>
+</div>
+<style>
+  .ej-v{display:grid;place-items:center;padding:26px 14px}
+  .ej-c{--g:0deg;position:relative;isolation:isolate;box-sizing:border-box;width:min(100%,300px);aspect-ratio:1;display:flex;gap:8px;padding:12px;border:3px solid var(--a4);border-radius:18px;background:color-mix(in oklab,var(--a4) 14%,transparent)}
+  .ej-c i{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:var(--a1);color:var(--tinta);font:700 1.4rem var(--fh)}
+  .ej-c u{position:absolute;left:50%;top:50%;z-index:-1;width:246px;height:6px;margin:-3px 0 0 -123px;border-radius:9px;text-decoration:none;transition:rotate .6s}
+  .ej-c u::after{content:"";position:absolute;right:-6px;top:-7px;border:10px solid transparent;border-left:16px solid;border-right:0}
+  .ej-p{background:var(--a2);color:var(--a2);rotate:var(--g)}.ej-x{background:var(--a3);color:var(--a3);width:210px!important;margin-left:-105px!important;rotate:var(--x,90deg)}
+  .ej-c b{position:absolute;left:54%;bottom:9px;font:700 .8rem var(--fh);white-space:nowrap}.ej-c.rev .ej-p b{rotate:180deg}
+  .ej-m{display:grid;gap:10px;padding:0 16px 16px}.ej-m .pu-t{margin:0}.ej-m .seg button{flex:1 1 130px}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-ejes]').forEach((c) => {
+    const bs = todos<HTMLButtonElement>('button', c), caja = uno('.ej-c', c), hijos = todos('i', caja), quieto = matchMedia('(prefers-reduced-motion:reduce)');
+    bs.forEach((b) => { b.onclick = () => {
+      const antes = hijos.map((h) => h.getBoundingClientRect());
+      caja.style.flexDirection = b.dataset.v!; caja.style.setProperty('--g', `${b.dataset.g}deg`); caja.classList.toggle('rev', b.dataset.v === 'row-reverse'); caja.style.setProperty('--x', b.dataset.v!.startsWith('row') ? '90deg' : '0deg');
+      // Cada hijo viaja desde donde estaba
+      if (!quieto.matches) hijos.forEach((h, i) => { const r = h.getBoundingClientRect(); h.animate([{ translate: `${antes[i].x - r.x}px ${antes[i].y - r.y}px` }, { translate: '0 0' }], { duration: 600, easing: 'cubic-bezier(.3,1.2,.5,1)' }); });
+      bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); uno('[data-dice]', c).textContent = b.dataset.t!;
+    }; });
+  });
+</script>

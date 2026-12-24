@@ -1,0 +1,175 @@
+---
+minutos: 7
+pregunta: 'Cinco enlaces en una barra y el último, «Salir», en la otra punta. `space-between` los separa a todos. ¿Cómo empujas a uno solo?'
+resumen: Separa hijos de flexbox con gap y empuja uno solo con margin auto en CSS. Por qué gap es mejor que los márgenes y cuándo usar cada uno.
+baseline: flexbox-gap
+ejercicios:
+  - id: empuja
+    tipo: iguala
+    enunciado: 'Lleva **solo** «Salir» al final de la barra.'
+    html: |-
+      <nav class="barra"><a>Carta</a><a>Mesas</a><a class="salir">Salir</a></nav>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .barra { display: flex; gap: 8px; padding: 8px; background: lightblue; }
+      a { padding: 8px 10px; background: gold; }
+    inicio: |-
+      .salir {
+
+      }
+    solucion: |-
+      .salir {
+        margin-left: auto;
+      }
+    elementos: ['a:nth-child(1)', 'a:nth-child(2)', '.salir']
+    alto: 80
+    bien: 'Se queda con todo lo que sobra a su izquierda. `margin-inline-start: auto` también vale.'
+    mal: 'Un margen que se coma lo que sobra. ¿De qué lado?'
+  - id: extremos
+    tipo: opciones
+    enunciado: '¿Pone `gap` espacio antes del primero o después del último?'
+    opciones: ['Sí, en los dos', 'No: solo entre hijos', 'Solo después del último']
+    correcta: 1
+    bien: 'Por eso ya no hacen falta trucos para quitar el margen del último.'
+    mal: '*Gap* es el hueco **entre** dos cosas.'
+  - id: pie
+    tipo: opciones
+    enunciado: 'Una tarjeta en columna. ¿Cómo llevas el botón **al fondo**?'
+    opciones: ['`margin-top: auto` en el botón', '`gap: auto` en la tarjeta', '`align-self: end` en el botón']
+    correcta: 0
+    bien: 'En columna sobra alto, y el margen de arriba se lo queda.'
+    mal: 'El eje principal es vertical. ¿Qué margen lo empuja hacia abajo?'
+---
+
+## Míralo
+
+La misma tarjeta con textos de distinto largo. Mira los botones.
+
+<Compara
+  html={`<div class="f"><div class="t"><p>Pan</p><b class="b">Pedir</b></div><div class="t"><p>Tarta de queso con frutos rojos</p><b class="b">Pedir</b></div></div>`}
+  base={`.f{display:flex;gap:9px}.t{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px;padding:9px;border-radius:10px;background:#cfe6ff;font:14px/1.35 system-ui}.b{padding:6px;border-radius:7px;background:#ff9a80;text-align:center}`}
+  lados={[
+    { titulo: 'Sin empujar', css: `.b {
+  margin-top: 0;
+}`, describe: 'Los botones están a distinta altura' },
+    { titulo: 'Al fondo', css: `.b {
+  margin-top: auto;
+}`, describe: 'Los dos botones están abajo, a la misma altura' },
+  ]}
+/>
+
+## Pruébalo
+
+Elige quién lleva el margen automático.
+
+<Prueba
+  titulo="¿Quién lleva margin-left: auto?"
+  html={`<div class="p"><b class="a">Luna</b><b class="b">Carta</b><b class="c">Mesas</b><b class="d">Salir</b></div>`}
+  base={`.p{display:flex;gap:8px;padding:8px;border-radius:10px;background:#cfe6ff}b{padding:9px 11px;border-radius:7px;background:#ff9a80;font:700 15px system-ui}`}
+  css={`{{v}} {
+  margin-left: auto;
+}`}
+  opciones={[
+    { v: '.nadie', t: 'nadie', dice: 'Todos juntos al principio.' },
+    { v: '.b', dice: 'Todo lo que sobra se queda a su izquierda: él y los siguientes van al final.' },
+    { v: '.d', dice: 'Solo el último se separa.' },
+    { v: '.b, .d', dice: 'Dos márgenes automáticos: lo que sobra se parte entre los dos.' },
+  ]}
+  describe="Una barra con cuatro elementos y el espacio libre en distintos sitios"
+/>
+
+## La idea
+
+### `gap`: el hueco entre hijos
+
+Va en el **padre** y solo pone espacio **entre** ellos. Con dos valores, primero entre filas y después entre columnas: `gap: 20px 10px`.
+
+Antes se hacía con márgenes, y sobraba uno al final:
+
+<Ficha
+  html="<div class='p'><i></i><i></i><i></i></div>"
+  base=".p{display:flex;width:fit-content;border-radius:7px;background:#ffd3e2}i{width:32px;height:40px;border-radius:6px;background:#3d74d6}"
+  valores={[
+    { v: 'margin-right', css: 'i{margin-right:12px}', nota: 'sobra uno al final' },
+    { v: 'gap', css: '.p{gap:12px}', nota: 'solo entre ellos' },
+  ]}
+/>
+
+### `auto`: el que se queda con todo
+
+Un margen `auto` en un hijo flex **absorbe el espacio libre** de ese lado. Se reparte antes que `justify-content`, así que si hay uno, `justify-content` ya no tiene nada que hacer.
+
+Lo que más usarás:
+
+- **`margin-left: auto`** en una fila: empuja a él y a los siguientes al final.
+- **`margin-top: auto`** en una columna: manda el botón al fondo de la tarjeta.
+- **`margin: auto`** en un hijo único: lo centra en los dos ejes.
+
+### ¿Cuál uso?
+
+Para separar a **todos** por igual, `gap`. Para apartar a **uno**, margen automático. Y funcionan juntos: `gap` sigue siendo el mínimo.
+
+## El código
+
+Mueve el `margin-left: auto` a otra clase.
+
+<Cuadro
+  titulo="Empujar a uno"
+  html={`<nav class="barra">
+  <b class="logo">Luna</b>
+  <a class="carta">Carta</a>
+  <a class="mesas">Mesas</a>
+  <a class="salir">Salir</a>
+</nav>`}
+  css={`.barra {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: lightblue;
+  font: 18px system-ui;
+}
+.salir {
+  margin-left: auto;
+}`}
+  ver="cajas"
+  que={['.barra > *']}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El margen automático no empuja nada.
+
+<Compara
+  html={`<div class="p"><b class="a">Buscar</b><b class="s">Salir</b></div>`}
+  base={`.p{display:flex;gap:8px;padding:7px;border-radius:9px;background:#cfe6ff}b{padding:8px;border-radius:7px;background:#ffd84d;font-size:15px}.s{background:#ff9a80}`}
+  lados={[
+    { titulo: 'Otro se lo llevó', css: `.a { flex-grow: 1; }
+.s { margin-left: auto; }`, describe: 'La búsqueda ocupa todo y Salir está a su lado' },
+    { titulo: 'Queda sitio', css: `.a { flex-grow: 0; }
+.s { margin-left: auto; }`, describe: 'Salir está al final, separado' },
+  ]}
+/>
+
+El orden es este: primero crecen los `flex-grow`, después los márgenes automáticos y, al final, `justify-content`. Cada uno se queda con lo que dejó el anterior.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`space-between` reparte entre todos. Un `margin-left: auto` en «Salir» se queda con **todo** el hueco a su izquierda, y los demás ni se mueven.
+
+<Resumen>
+
+## En resumen
+
+- `gap`: el mismo hueco entre todos, sin sobrantes.
+- Un margen `auto` se queda con el espacio libre de su lado.
+- `margin-top: auto` manda un botón al fondo.
+- Primero crece `flex-grow`; después, los márgenes; después, `justify-content`.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i class='s'></i></div>" base="div{display:flex;gap:8px;padding:8px;border-radius:8px;background:#ffd3e2}i{width:44px;height:28px;border-radius:5px;background:#3d74d6}.s{margin-left:auto;background:#ff5a36}" valores={[{ v: 'margin-left: auto', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,226 @@
+---
+minutos: 9
+pregunta: 'Cabecera, menú, contenido y pie. Con poco texto, el pie flota a media pantalla. ¿Cómo haces que se quede siempre abajo?'
+resumen: El esqueleto de una página con CSS grid. Cabecera, menú, contenido y pie siempre abajo, que pasa solo a una columna en el teléfono.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El pie, siempre **abajo**: el contenido se queda con lo que sobre.'
+    html: |-
+      <div class="pagina"><header>Luna</header><main>Carta</main><footer>Plaza Mayor</footer></div>
+    base: |-
+      body { margin: 0; font: 700 17px system-ui; }
+      .pagina { display: grid; min-height: 220px; align-content: start; }
+      .pagina > * { padding: 10px; background: gold; }
+      main { background: lightblue; }
+    inicio: |-
+      .pagina {
+
+      }
+    solucion: |-
+      .pagina {
+        grid-template-rows: auto 1fr auto;
+      }
+    elementos: ['header', 'main', 'footer']
+    alto: 220
+    bien: 'Lo suyo, lo que sobre, lo suyo.'
+    mal: 'Tres filas: ¿cuál de las tres debe llenar?'
+  - id: dvh
+    tipo: opciones
+    enunciado: '¿Por qué `min-height: 100dvh` y no `height: 100dvh`?'
+    opciones: ['Para que la página pueda crecer con el contenido', 'Porque `height` no admite `dvh`', 'Es lo mismo']
+    correcta: 0
+    bien: 'Al menos la pantalla; más, si hace falta.'
+    mal: '¿Qué pasa si el contenido mide tres pantallas?'
+  - id: main
+    tipo: opciones
+    enunciado: '¿Dónde pones el menú en el **HTML** si en el teléfono debe ir después del contenido?'
+    opciones: ['Donde se lea con sentido: el HTML es el orden del teclado', 'Da igual, se mueve con `order`', 'Dos veces, una para cada pantalla']
+    correcta: 0
+    bien: 'Primero el orden que tiene sentido; después, el dibujo.'
+    mal: 'Uno descoloca el teclado y el otro repite el contenido.'
+---
+
+## Míralo
+
+Un contenido corto y uno largo. Fíjate en el pie.
+
+<Compara
+  html={`<div class="p"><b>Cabecera</b><p>Hola</p><b class="z">Pie</b></div>`}
+  base={`.p{height:170px;border:4px solid #04213f;border-radius:11px;overflow:hidden;background:#fff}b{padding:7px;background:#ffd84d;font:700 15px system-ui}.z{background:#ff9a80}p{padding:9px;font:15px system-ui;background:#cfe6ff}`}
+  lados={[
+    { titulo: 'Flota', css: `.p {
+  display: grid;
+  align-content: start;
+}`, describe: 'El pie está a media pantalla' },
+    { titulo: 'Abajo', css: `.p {
+  display: grid;
+  grid-template-rows:
+    auto 1fr auto;
+}`, describe: 'El pie está pegado abajo' },
+  ]}
+/>
+
+## Pruébalo
+
+Elige el esqueleto. El HTML es el mismo en los tres.
+
+<Prueba
+  titulo="Esqueleto"
+  html={`<div class="p"><b class="a">cabeza</b><b class="m">menu</b><b class="c">carta</b><b class="e">pie</b></div>`}
+  base={`.p{display:grid;gap:6px;height:230px;max-width:420px;margin:auto}b{display:grid;place-items:center;border-radius:8px;padding:8px;font:700 16px system-ui}.a{grid-area:cabeza;background:#ffd84d}.m{grid-area:menu;background:#8fb8ff}.c{grid-area:carta;background:#ff9a80}.e{grid-area:pie;background:#93efe1}`}
+  css={`.p {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'grid-template:\n    "cabeza cabeza" auto\n    "menu   carta"  1fr\n    "pie    pie"    auto\n    / 110px 1fr;', t: 'menú al lado', dice: 'El clásico. Las medidas de las filas van al final de cada una y las columnas, tras la barra.' },
+    { v: 'grid-template:\n    "cabeza" auto\n    "menu"   auto\n    "carta"  1fr\n    "pie"    auto;', t: 'una columna', dice: 'Para el teléfono.' },
+    { v: 'grid-template:\n    "menu cabeza" auto\n    "menu carta"  1fr\n    "menu pie"    auto\n    / 110px 1fr;', t: 'menú entero', dice: 'Como una aplicación: el menú ocupa todo el alto.' },
+  ]}
+  describe="Una página con cabecera, menú, carta y pie en distinta disposición"
+/>
+
+## La idea
+
+### El pie abajo
+
+```css
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  margin: 0;
+}
+```
+
+La cabecera y el pie miden lo suyo. El contenido se queda con el resto. Con `min-height`, si hay mucho texto, la página crece.
+
+### Con menú lateral
+
+El teléfono primero, y las columnas cuando caben:
+
+```css
+.pagina {
+  display: grid;
+  grid-template:
+    "cabeza" auto
+    "menu"   auto
+    "carta"  1fr
+    "pie"    auto;
+  min-height: 100dvh;
+}
+@media (width >= 50rem) {
+  .pagina {
+    grid-template:
+      "cabeza cabeza" auto
+      "menu   carta"  1fr
+      "pie    pie"    auto
+      / 15rem minmax(0, 1fr);
+  }
+}
+```
+
+Fíjate en `minmax(0, 1fr)`: aquí irá contenido que no controlas, como tablas o código.
+
+### El texto, con un tope
+
+El contenido no debe llenar una pantalla enorme. Con tres columnas, las partes normales van en el centro y las que tú elijas llegan a los bordes:
+
+```css
+.articulo {
+  display: grid;
+  grid-template-columns: 1fr min(65ch, 100%) 1fr;
+}
+.articulo > * { grid-column: 2; }
+.articulo > .ancho { grid-column: 1 / -1; }
+```
+
+<Ficha
+  html="<div class='p'><i></i><i class='x'></i><i></i></div>"
+  base=".p{display:grid;gap:6px;padding:7px 0;border-radius:8px;background:#e6eef7}i{height:20px;border-radius:4px;background:#9fb0c4}.x{height:34px;background:#ff7f66}"
+  ancha
+  valores={[
+    { v: '1fr min(65ch, 100%) 1fr', css: '.p{grid-template-columns:1fr 46% 1fr}i{grid-column:2}.x{grid-column:1/-1}', nota: 'texto en el centro, foto de borde a borde' },
+  ]}
+/>
+
+### Etiquetas que ya existen
+
+`<header>`, `<nav>`, `<main>` y `<footer>`. Un lector de pantalla salta de una a otra. Un `<div class="footer">` no se puede encontrar.
+
+## El código
+
+Quita el `1fr` de las filas y mira adónde va el pie.
+
+<Cuadro
+  titulo="Una página entera"
+  html={`<div class="pagina">
+  <header>Café Luna</header>
+  <nav>Menú</nav>
+  <main>Hoy, tarta de queso.</main>
+  <footer>Plaza Mayor, 4</footer>
+</div>`}
+  css={`body {
+  margin: 0;
+}
+.pagina {
+  display: grid;
+  grid-template:
+    "cabeza cabeza" auto
+    "menu   carta"  1fr
+    "pie    pie"    auto
+    / 110px minmax(0, 1fr);
+  min-height: 100dvh;
+  font: 700 18px system-ui;
+}
+header { grid-area: cabeza; background: gold; }
+nav { grid-area: menu; background: lightblue; }
+main { grid-area: carta; }
+footer { grid-area: pie; background: coral; }
+.pagina > * { padding: 12px; }`}
+  alto={280}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El pie está abajo, pero tapa el final del texto.
+
+<Compara
+  html={`<div class="p"><p>Uno</p><p>Dos</p><p>Tres</p><p>Cuatro</p><b class="z">Pie</b></div>`}
+  base={`.p{position:relative;height:auto;border:4px solid #04213f;border-radius:11px;overflow:hidden}p{padding:4px 9px;font:15px system-ui}.z{padding:7px;background:#ff9a80;font:700 15px system-ui}`}
+  lados={[
+    { titulo: 'absolute', css: `.z {
+  position: absolute;
+  inset: auto 0 0;
+}`, describe: 'El pie tapa la última línea' },
+    { titulo: 'En la cuadrícula', css: `.p {
+  display: grid;
+  grid-template-rows:
+    repeat(4, auto) auto;
+}`, describe: 'El pie va después de la última línea' },
+  ]}
+/>
+
+Con `absolute` el pie sale del flujo, y nadie le guarda sitio. En la cuadrícula es una fila más.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No lo empujas: haces que el contenido **llene**. `auto 1fr auto` y una página que mide al menos la pantalla.
+
+<Resumen>
+
+## En resumen
+
+- `auto 1fr auto` con `min-height: 100dvh`.
+- En el teléfono, una columna; el menú al lado cuando cabe.
+- `minmax(0, 1fr)` para el contenido.
+- `header`, `nav`, `main` y `footer`, no `div`.
+
+<Ficha slot="dibujo" ancha html="<div><i class='a'></i><i class='b'></i><i class='c'></i><i class='d'></i></div>" base="div{display:grid;grid-template:'a a' 16px 'b c' 1fr 'd d' 14px/50px 1fr;gap:5px;height:100px;padding:6px;border:4px solid #04213f;border-radius:10px}i{border-radius:4px}.a{grid-area:a;background:#ffb400}.b{grid-area:b;background:#3d74d6}.c{grid-area:c;background:#cfe6ff}.d{grid-area:d;background:#ff5a36}" valores={[{ v: 'auto 1fr auto', css: '' }]} />
+
+</Resumen>

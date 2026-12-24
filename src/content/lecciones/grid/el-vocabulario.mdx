@@ -1,0 +1,159 @@
+---
+minutos: 7
+pregunta: 'Tienes tres columnas y las DevTools numeran hasta el 4. ¿Quién ha contado mal?'
+resumen: Las palabras de CSS grid con dibujos. Línea, pista, celda, área y hueco, y por qué tres columnas tienen cuatro líneas.
+baseline: grid
+ejercicios:
+  - id: lineas
+    tipo: opciones
+    enunciado: '¿Cuántas líneas verticales hay en una cuadrícula de 5 columnas?'
+    opciones: ['5', '6', '4']
+    correcta: 1
+    bien: 'Siempre una más que columnas: hace falta la que cierra.'
+    mal: 'Dibuja cinco casillas seguidas y cuenta las rayas.'
+  - id: pista
+    tipo: opciones
+    enunciado: '¿Qué es una **pista**?'
+    opciones: ['Una fila o una columna entera', 'El cruce de una fila y una columna', 'El hueco entre dos hijos']
+    correcta: 0
+    bien: 'El espacio entre dos líneas seguidas, de punta a punta.'
+    mal: 'El cruce es una celda. La pista es más larga.'
+  - id: ultima
+    tipo: opciones
+    enunciado: '¿Qué línea es la `-1`?'
+    opciones: ['La primera', 'La última', 'Una que no existe']
+    correcta: 1
+    bien: 'Los números negativos cuentan desde el final. Sirve para llegar al borde sin saber cuántas columnas hay.'
+    mal: 'El signo menos significa «desde el otro lado».'
+---
+
+## Míralo
+
+Cinco palabras. Con ellas se entiende todo lo demás.
+
+<Ficha
+  html="<div class='p'><i></i><i></i><i></i><i></i><i></i><i></i></div>"
+  base=".p{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:88px}i{border-radius:4px;background:#cfe0f3}"
+  valores={[
+    { v: 'línea', css: '.p::before,.p::after{content:"";position:absolute;top:-6px;bottom:-6px;width:4px;background:#ff5a36}.p::before{left:-3px}.p::after{left:calc(33.33% - 1px)}', nota: 'separa dos pistas' },
+    { v: 'pista', css: 'i:nth-child(3n+2){background:#ff7f66}', nota: 'una fila o una columna' },
+    { v: 'celda', css: 'i:nth-child(2){background:#ff7f66}', nota: 'el cruce de dos pistas' },
+    { v: 'área', css: 'i:nth-child(2){grid-area:1/2/3/4;background:#ff7f66}i:nth-child(5),i:nth-child(6),i:nth-child(4){display:none}i:nth-child(3){grid-area:2/1}', nota: 'varias celdas en rectángulo' },
+  ]}
+/>
+
+## Pruébalo
+
+Añade columnas y cuenta las líneas.
+
+<Prueba
+  titulo="Columnas"
+  html={`<div class="p">${[1, 2, 3, 4, 5, 6].map((n) => `<b style="--n:'${n}';--m:'${n + 1}'"></b>`).join('')}</div>`}
+  base={`:host{padding:44px 24px 20px}.p{grid-template-rows:90px;grid-auto-rows:0}b{position:relative;container-type:size;box-sizing:border-box;border:solid #0f8f7e;border-width:0 2px;margin:0 -1px;background:#cfe6ff}b::before,b::after{position:absolute;top:-30%;width:40px;text-align:center;color:#0b6f62;font:700 20cqh 'Red Hat Mono Variable',monospace;content:var(--n);left:-21px}b::after{content:var(--m);left:auto;right:-21px}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: repeat({{v}}, 1fr);
+}`}
+  rango={{ min: 1, max: 6, paso: 1, unidad: '', dice: 'Siempre hay una línea más que columnas: la última cierra.' }}
+  inicial="3"
+  describe="Una fila de casillas con sus líneas numeradas por arriba"
+/>
+
+## La idea
+
+- **Línea**: las rayas. Se numeran desde el 1. No ocupan sitio.
+- **Pista** (*track*): el espacio entre dos líneas seguidas. Una columna o una fila.
+- **Celda**: el cruce de una columna y una fila.
+- **Área**: un grupo de celdas en **rectángulo**.
+- **Hueco** (`gap`): la separación entre pistas. Nunca en los bordes de fuera.
+
+### Las líneas se cuentan desde los dos lados
+
+La primera es la `1` y la última, la `-1`. Así puedes decir «de punta a punta» sin saber cuántas columnas hay:
+
+```css
+.titulo { grid-column: 1 / -1; }
+```
+
+### ¿Y con hueco?
+
+Con `gap`, cada línea de en medio se ensancha: ocupa todo el hueco. Sigue siendo **una** línea, con un número.
+
+### Las palabras de flexbox cambian aquí
+
+Grid no tiene eje principal ni cruzado. Tiene **en línea** (a lo ancho, las columnas) y **en bloque** (a lo alto, las filas). `justify` va siempre a lo ancho y `align`, siempre a lo alto. Más fácil.
+
+### Verlas en tu navegador
+
+En las DevTools, junto a cada elemento con `display: grid` hay una etiqueta «grid». Púlsala y aparecen las líneas, los números y los nombres.
+
+## El código
+
+El título va de la línea 1 a la −1. Cambia a cuatro columnas: sigue llegando al final.
+
+<Cuadro
+  titulo="De la primera a la última"
+  html={`<div class="cuadro">
+  <h3>Lo de hoy</h3>
+  <div>Pan</div>
+  <div>Café</div>
+  <div>Tarta</div>
+</div>`}
+  css={`.cuadro {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  font: 700 18px system-ui;
+}
+h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px;
+  background: lightblue;
+}
+.cuadro > div {
+  padding: 16px;
+  background: gold;
+}`}
+  alto={160}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres que ocupe las columnas 1, 2 y 3, y escribes `1 / 3`.
+
+<Compara
+  html={`<div class="p"><b class="x">título</b><i></i><i></i><i></i></div>`}
+  base={`.p{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:7px;border-radius:9px;background:#cfe6ff}.x{padding:9px;border-radius:6px;background:#ffd84d}i{height:30px;border-radius:6px;background:#9fb0c4}`}
+  lados={[
+    { titulo: 'Dos columnas', css: `.x {
+  grid-column: 1 / 3;
+}`, describe: 'El título ocupa dos de las tres columnas' },
+    { titulo: 'Las tres', css: `.x {
+  grid-column: 1 / 4;
+}`, describe: 'El título ocupa las tres columnas' },
+  ]}
+/>
+
+Los números son **líneas**, no columnas. De la 1 a la 3 hay dos columnas. Para cubrir tres, llega a la 4, o a la `-1`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Nadie ha contado mal. Se numeran las **líneas**, y tres columnas necesitan cuatro: la que abre, las dos de en medio y la que cierra.
+
+<Resumen>
+
+## En resumen
+
+- Línea, pista, celda, área y hueco.
+- Siempre hay una línea más que pistas.
+- La `-1` es la última.
+- En grid, `justify` es a lo ancho y `align`, a lo alto.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);height:62px;border-left:4px solid #ff5a36}i{border-right:4px solid #ff5a36;background:#cfe6ff}" valores={[{ v: '3 columnas, 4 líneas', css: '' }]} />
+
+</Resumen>

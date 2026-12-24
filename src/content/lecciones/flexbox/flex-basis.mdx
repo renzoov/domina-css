@@ -1,0 +1,197 @@
+---
+minutos: 8
+pregunta: 'Un hijo tiene `width: 200px` y `flex-basis: 100px`. No puede obedecer a los dos. ¿A quién hace caso?'
+resumen: Qué es flex-basis en CSS, el tamaño del que parte cada hijo de flexbox. Diferencia con width y qué significan auto, content y 0.
+baseline: flexbox
+ejercicios:
+  - id: gana
+    tipo: opciones
+    enunciado: 'En una fila con sitio de sobra, ¿cuánto mide `.a`?'
+    codigo: |-
+      .a {
+        width: 200px;
+        flex-basis: 120px;
+      }
+    opciones: ['200 px', '120 px', '320 px']
+    correcta: 1
+    bien: 'En el eje principal, `flex-basis` va antes que `width`.'
+    mal: 'No se suman: uno de los dos gana.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz que el menú lateral **parta de 120px** usando `flex-basis`. No le des `width`.'
+    html: |-
+      <div class="pagina"><div class="lado">Menú</div><div class="texto">La carta</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .pagina { display: flex; gap: 8px; }
+      .pagina > * { padding: 12px 0; background: gold; }
+      .texto { flex-grow: 1; background: lightblue; }
+    inicio: |-
+      .lado {
+
+      }
+    solucion: |-
+      .lado {
+        flex-basis: 120px;
+      }
+    elementos: ['.lado', '.texto']
+    propiedades: [flex-basis]
+    alto: 80
+    bien: 'Parte de 120 y, como nadie le pide crecer, ahí se queda.'
+    mal: 'Es el tamaño de partida: *basis*.'
+  - id: columna
+    tipo: opciones
+    enunciado: 'Con `flex-direction: column`, ¿qué fija `flex-basis: 100px`?'
+    opciones: ['El ancho', 'El alto', 'Nada']
+    correcta: 1
+    bien: 'Siempre mide en el eje principal, y ahora ese eje es vertical.'
+    mal: '¿Hacia dónde va el eje principal en una columna?'
+---
+
+## Míralo
+
+El mismo texto con distinto tamaño de partida. Nadie crece ni se encoge.
+
+<Ficha
+  html="<div class='p'><i class='x'>Pan</i><i>Té</i></div>"
+  base=".p{display:flex;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{flex:none;box-sizing:border-box;padding:9px 6px;border-radius:6px;background:#9fb0c4;font:700 15px system-ui}.x{background:#ff9a80}"
+  valores={[
+    { v: 'auto', css: '.x{flex-basis:auto}', nota: 'lo que su contenido' },
+    { v: '50%', css: '.x{flex-basis:50%}', nota: 'la mitad del padre' },
+    { v: '80px', css: '.x{flex-basis:80px}', nota: 'una medida' },
+  ]}
+/>
+
+## Pruébalo
+
+Los dos salen de `flex-basis` y después crecen por igual. Mueve la salida del primero.
+
+<Prueba
+  titulo="flex-basis del primero"
+  html={`<div class="p"><b class="uno">uno</b><b class="dos">dos</b></div>`}
+  base={`.p{display:flex;width:420px;max-width:100%;border-radius:9px;background:#cfe6ff}b{box-sizing:border-box;padding:14px 0;text-align:center;font:700 17px system-ui}.uno{background:#ff9a80}.dos{background:#ffd84d}`}
+  css={`.uno {
+  flex-grow: 1;
+  flex-basis: {{v}};
+}
+.dos {
+  flex-grow: 1;
+  flex-basis: 60px;
+}`}
+  rango={{ min: 0, max: 300, paso: 10, unidad: 'px', dice: 'No es su tamaño final: es la salida. Después se reparte lo que sobra, mitad y mitad.' }}
+  inicial="60"
+  mide="b"
+  describe="Dos cajas que llenan la fila; la primera es mayor cuanto mayor es su tamaño de partida"
+/>
+
+## La idea
+
+`flex-basis` es el **tamaño de partida** en el eje principal. El navegador coloca a cada hijo con esa medida y solo después decide si sobra sitio, y crecen, o si falta, y se encogen.
+
+Por eso rara vez es el tamaño final.
+
+### Sus valores
+
+- **`auto`**, el inicial: mira el `width` (o el `height` en columna). Si tampoco hay, el contenido.
+- **Una medida**: `200px`, `15rem`, `50%`.
+- **`0`**: parte de nada. Todo el sitio sobra, y se reparte entero.
+- **`content`**: siempre el contenido, aunque haya un `width`.
+
+### ¿`flex-basis` o `width`?
+
+En el eje principal, si `flex-basis` no es `auto`, **manda sobre `width`**. Los límites `min-width` y `max-width` mandan sobre los dos.
+
+<Ficha
+  html="<div class='p'><i>?</i></div>"
+  base=".p{display:flex;padding:6px 0;border-radius:8px;background:#cfe6ff}i{flex-grow:0;flex-shrink:0;box-sizing:border-box;padding:8px 0;border-radius:6px;background:#ff9a80;font:700 15px system-ui;text-align:center}"
+  valores={[
+    { v: 'width: 40px', css: 'i{width:40px}' },
+    { v: '+ flex-basis: 90px', css: 'i{width:40px;flex-basis:90px}', nota: 'gana 90' },
+    { v: '+ max-width: 60px', css: 'i{width:40px;flex-basis:90px;max-width:60px}', nota: 'gana 60' },
+  ]}
+/>
+
+La ventaja de `flex-basis` es que sigue al eje: si giras a columna, pasa a ser el alto. `width` se queda en el ancho.
+
+### Con `wrap` decide quién baja
+
+Al doblar, el navegador suma los tamaños de **partida**, no los finales. `flex-basis: 200px` con `wrap` quiere decir «baja si no tienes al menos 200».
+
+```css
+.tarjeta {
+  flex-grow: 1;
+  flex-basis: 200px;
+}
+```
+
+## El código
+
+Cambia `100px` por `0`, por `auto` y por `60%`.
+
+<Cuadro
+  titulo="Tamaño de partida"
+  html={`<div class="fila">
+  <div class="lado">Menú</div>
+  <div class="texto">La carta de hoy</div>
+</div>`}
+  css={`.fila {
+  display: flex;
+  background: lightblue;
+  font: 700 18px system-ui;
+}
+.lado {
+  flex-basis: 100px;
+  background: gold;
+}
+.texto {
+  background: coral;
+}
+.fila > * {
+  padding: 16px 0;
+}`}
+  ver="ejes"
+  que={['.fila']}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones `flex-basis: 130px` y se queda en menos.
+
+<Compara
+  html={`<div class="p"><b class="a">130</b><b class="o">otro</b></div>`}
+  base={`.p{display:flex;width:160px;border-radius:8px;background:#cfe6ff}b{box-sizing:border-box;padding:10px 0;text-align:center}.a{background:#ff9a80}.o{flex-basis:90px;background:#ffd84d}`}
+  lados={[
+    { titulo: 'Se encoge', css: `.a {
+  flex-basis: 130px;
+}`, describe: 'La primera caja mide menos de 130 píxeles' },
+    { titulo: 'No cede', css: `.a {
+  flex-basis: 130px;
+  flex-shrink: 0;
+}`, describe: 'La primera caja mide 130 píxeles y la otra cede el resto' },
+  ]}
+  mide=".a"
+/>
+
+No había sitio para los dos, y de entrada **todos se encogen**. El tamaño de partida es solo la partida. De eso va `flex-shrink`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Hace caso a `flex-basis`: 100 px. `width` solo cuenta cuando `flex-basis` vale `auto`, que significa justamente «mira el `width`».
+
+<Resumen>
+
+## En resumen
+
+- Es el tamaño de **partida**, no el final.
+- `auto` mira `width`; si no hay, el contenido.
+- Si tiene valor, gana a `width`. `min-width` y `max-width` ganan a los dos.
+- Con `wrap`, decide cuándo baja a otra línea.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{padding:6px 0;border-radius:7px;background:#cfe6ff}i{display:block;height:26px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'basis: 0', css: 'i{width:4px}' }, { v: 'basis: 50%', css: 'i{width:50%}' }]} />
+
+</Resumen>

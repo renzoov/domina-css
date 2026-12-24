@@ -1,0 +1,201 @@
+---
+minutos: 8
+pregunta: 'Un menú de 200 px, un contenido que llene lo que quede y una barra que mida lo que su texto. ¿Cabe todo eso en una línea?'
+resumen: Usa grid-template-columns y grid-template-rows en CSS. Mezcla píxeles, fr, auto, min-content y max-content para definir cada pista.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Dos columnas: la primera de `100px` y la segunda con **todo lo que quede**. `8px` de hueco.'
+    html: |-
+      <div class="pagina"><nav class="menu">Menú</nav><main class="texto">La carta de hoy</main></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .menu { padding: 20px 8px; background: gold; }
+      .texto { padding: 20px 8px; background: lightblue; }
+    inicio: |-
+      .pagina {
+        display: grid;
+      }
+    solucion: |-
+      .pagina {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 8px;
+      }
+    elementos: ['.menu', '.texto']
+    alto: 130
+    bien: 'Una medida por columna, separadas por espacios.'
+    mal: 'Una medida fija, un espacio, y la unidad que significa «lo que queda».'
+  - id: auto
+    tipo: opciones
+    enunciado: '¿Cuánto mide la columna `auto` en `auto 1fr`?'
+    opciones: ['La mitad', 'Lo que su contenido', 'Nada']
+    correcta: 1
+    bien: 'El `1fr` se queda con todo lo demás, así que `auto` se ajusta a su texto.'
+    mal: 'El `1fr` se lleva lo que sobra. ¿Qué le queda a `auto`?'
+  - id: filas
+    tipo: opciones
+    enunciado: 'Quieres una cabecera a su medida, un centro que llene y un pie a su medida. ¿Qué filas escribes?'
+    opciones: ['`1fr auto 1fr`', '`auto 1fr auto`', '`33% 33% 33%`']
+    correcta: 1
+    bien: 'Es la página entera en tres palabras. Solo le falta un `min-height`.'
+    mal: 'El que llena es el de en medio.'
+---
+
+## Míralo
+
+Una medida por columna. El número de medidas es el número de columnas.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i>3</i></div>"
+  base=".p{display:grid;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{min-width:0;padding:9px 0;border-radius:5px;background:#ff9a80;font:700 15px system-ui;text-align:center}"
+  valores={[
+    { v: '1fr 1fr 1fr', css: '.p{grid-template-columns:1fr 1fr 1fr}', nota: 'iguales' },
+    { v: '40px 1fr 40px', css: '.p{grid-template-columns:40px 1fr 40px}', nota: 'lados fijos' },
+    { v: 'auto 1fr auto', css: '.p{grid-template-columns:auto 1fr auto}i{padding-inline:7px}', nota: 'lados a su medida' },
+    { v: '50% 1fr 1fr', css: '.p{grid-template-columns:50% 1fr 1fr}', nota: 'la mitad y el resto' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia la medida de la primera columna. La segunda es siempre `1fr`.
+
+<Prueba
+  titulo="Primera columna"
+  html={`<div class="p"><b class="uno">Pan de centeno</b><b>1fr</b></div>`}
+  base={`.p{gap:8px;padding:8px;border-radius:10px;background:#cfe6ff}b{padding:13px 0;border-radius:7px;background:#ffd84d;font:700 17px system-ui;text-align:center}.uno{background:#ff9a80}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: {{v}} 1fr;
+}`}
+  opciones={[
+    { v: '80px', dice: 'Una medida exacta, quepa o no el texto en una línea.' },
+    { v: 'auto', dice: 'Lo que su contenido, y puede ceder si falta sitio.' },
+    { v: 'min-content', dice: 'Lo más estrecha posible: su palabra más larga.' },
+    { v: 'max-content', dice: 'Todo su texto en una línea, pase lo que pase.' },
+    { v: '30%', dice: 'Una parte del **padre**, sin descontar el hueco.' },
+  ]}
+  mide=".uno"
+  describe="Dos columnas; la primera cambia de ancho según la medida elegida"
+/>
+
+## La idea
+
+`grid-template-columns` es una lista: cada medida es una columna. `grid-template-rows` hace lo mismo con las filas.
+
+```css
+.pagina {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+}
+```
+
+### Qué se puede escribir
+
+- **Una medida**: `200px`, `15rem`, `30%`.
+- **`fr`**: una parte de lo que quede.
+- **`auto`**: lo que pida el contenido.
+- **`min-content`** y **`max-content`**: el texto lo más apretado o en una línea.
+- **`fit-content(300px)`**: como su contenido, con un tope de 300.
+- **`minmax(…)`**: entre dos medidas. Su lección es la 10.5.
+
+### Las filas, casi nunca
+
+No hace falta definirlas: aparecen solas con el alto de su contenido. Escríbelas cuando quieras repartir un alto. La página entera, por ejemplo:
+
+```css
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+```
+
+<Ficha
+  html="<div class='p'><i>cabecera</i><i>contenido</i><i>pie</i></div>"
+  base=".p{display:grid;gap:4px;height:124px;padding:5px;border-radius:8px;background:#cfe6ff}i{display:grid;place-items:center;border-radius:5px;background:#9fb0c4;font:700 13px system-ui}i:nth-child(2){background:#ff9a80}"
+  valores={[
+    { v: 'auto auto auto', css: '.p{grid-template-rows:auto auto auto}', nota: 'el alto se reparte entre las tres' },
+    { v: 'auto 1fr auto', css: '.p{grid-template-rows:auto 1fr auto}', nota: 'el centro llena' },
+  ]}
+/>
+
+### Evita los porcentajes
+
+`50% 50%` con un `gap` se desborda: son el 100 % **más** el hueco. `1fr 1fr` descuenta el hueco antes de repartir.
+
+### El atajo
+
+`grid-template: auto 1fr / 200px 1fr` escribe filas / columnas. Es corto, y fácil de confundir. Con las dos propiedades se lee mejor.
+
+## El código
+
+Cambia `auto` por `1fr` en las filas y mira la cabecera.
+
+<Cuadro
+  titulo="Una página en tres filas"
+  html={`<div class="pagina">
+  <header>Café Luna</header>
+  <main>La carta</main>
+  <footer>Plaza Mayor, 4</footer>
+</div>`}
+  css={`.pagina {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  height: 220px;
+  font: 700 18px system-ui;
+}
+.pagina > * {
+  padding: 10px;
+  background: gold;
+}
+main {
+  background: lightblue;
+}`}
+  alto={250}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Separas las medidas con comas y toda la declaración se pierde.
+
+<Compara
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b></div>`}
+  base={`.p{display:grid;gap:6px;padding:7px;border-radius:9px;background:#cfe6ff}b{padding:7px;border-radius:6px;background:#ff9a80;text-align:center}`}
+  lados={[
+    { titulo: 'Con comas', css: `.p {
+  grid-template-columns:
+    1fr, 1fr, 1fr;
+}`, describe: 'Las tres están en una sola columna' },
+    { titulo: 'Con espacios', css: `.p {
+  grid-template-columns:
+    1fr 1fr 1fr;
+}`, describe: 'Las tres están en fila' },
+  ]}
+/>
+
+Las medidas de una lista de pistas van separadas por **espacios**. Las comas solo aparecen dentro de `repeat()` y `minmax()`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Cabe: `200px 1fr auto`. Tres medidas, tres columnas, cada una con su propia regla.
+
+<Resumen>
+
+## En resumen
+
+- Una medida por pista, separadas por espacios.
+- `1fr` llena; `auto` se ajusta a su contenido.
+- Las filas salen solas; defínelas para repartir un alto.
+- `fr` descuenta el hueco; `%`, no.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:50px 1fr 30px;gap:7px;padding:9px;border-radius:9px;background:#cfe6ff}i{height:40px;border-radius:5px;background:#ff5a36}i:nth-child(2){background:#ffb400}" valores={[{ v: '50px 1fr 30px', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,165 @@
+---
+minutos: 14
+pregunta: 'Un aviso en su esquina, una cabecera que se pega y un globo que nadie tapa. ¿Pones cada cosa en su sitio?'
+resumen: Reto de flujo y posición en CSS. Coloca avisos, arregla un sticky roto, ordena capas con z-index y termina una tarjeta con todo encima.
+ejercicios:
+  - id: flujo
+    tipo: opciones
+    enunciado: '¿Cuál **deja su hueco** en el flujo?'
+    opciones: ['`position: absolute`', '`position: relative`', '`position: fixed`']
+    correcta: 1
+    bien: 'Se dibuja movido, pero su sitio sigue reservado. `sticky` también lo guarda.'
+    mal: 'Dos de ellos salen del flujo por completo.'
+  - id: pega
+    tipo: opciones
+    enunciado: 'Este `sticky` no se pega a la página. ¿Quién tiene la culpa?'
+    codigo: |-
+      .pagina { overflow: hidden; }
+      .cabecera { position: sticky; top: 0; }
+    opciones: ['`top: 0`', '`overflow: hidden` en el padre', 'Falta `z-index`']
+    correcta: 1
+    bien: 'Lo ata a una zona que no se desplaza. Con `overflow: clip` funcionaría.'
+    mal: 'La cabecera está bien escrita. Mira a su padre.'
+  - id: capas
+    tipo: detective
+    enunciado: 'El globo tiene que quedar **encima del menú**. La tarjeta lo tiene encerrado en una carpeta que no hace falta. No toques los números del globo ni del menú.'
+    html: |-
+      <div class="tarjeta">Tarjeta<b class="globo">Globo</b></div>
+      <div class="menu">Menú</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .tarjeta { position: relative; width: 130px; height: 70px; padding: 8px; background: lightblue; }
+      .globo { position: absolute; z-index: 10; top: 44px; left: 40px; padding: 12px; background: gold; }
+      .menu { position: relative; z-index: 5; width: 160px; margin: -30px 0 0 80px; padding: 20px; background: teal; color: white; text-align: right; }
+    inicio: |-
+      .tarjeta {
+        z-index: 1;
+      }
+    solucion: |-
+      .tarjeta {
+        z-index: auto;
+      }
+    elementos: ['.tarjeta', '.globo']
+    propiedades: [z-index]
+    alto: 140
+    bien: 'Sin carpeta, el 10 del globo compite de verdad con el 5.'
+    mal: 'La tarjeta abre una carpeta por tener un `z-index`. ¿Y si no lo tuviera?'
+  - id: rodea
+    tipo: iguala
+    enunciado: 'La foto a la **izquierda**, con el texto alrededor y 12 px de aire a su derecha. El pie debe empezar **por debajo** de la foto.'
+    html: |-
+      <div class="foto"></div>
+      <p>Abrimos a las seis.</p>
+      <div class="pie">Café Luna</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .foto { width: 90px; height: 80px; background: teal; }
+      p { margin: 0; }
+      .pie { background: gold; }
+    inicio: |-
+      .foto {
+
+      }
+
+      .pie {
+
+      }
+    solucion: |-
+      .foto {
+        float: left;
+        margin-right: 12px;
+      }
+
+      .pie {
+        clear: both;
+      }
+    elementos: ['.foto', '.pie', 'p']
+    propiedades: [float, clear]
+    alto: 140
+    bien: 'Uno flota y el otro dice «hasta aquí».'
+    mal: 'La foto flota; el pie necesita limpiar los flotantes.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La tarjeta es la referencia. La oferta, a `10px` de arriba y de la izquierda. El precio, pegado **abajo a la derecha**. El velo cubre la tarjeta entera, por **debajo** de los otros dos.'
+    html: |-
+      <div class="tarjeta">
+        <b class="oferta">Oferta</b>
+        <b class="precio">3 €</b>
+        <div class="velo"></div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 16px; font: 17px system-ui; }
+      .tarjeta { width: 230px; height: 140px; background: linear-gradient(gold, coral); }
+      .oferta { padding: 6px 12px; background: crimson; color: white; }
+      .precio { padding: 8px 14px; background: white; }
+      .velo { background: rgb(0 0 80 / 45%); }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .oferta, .precio {
+        z-index: 1;
+      }
+
+      .oferta {
+
+      }
+
+      .precio {
+
+      }
+
+      .velo {
+
+      }
+    solucion: |-
+      .tarjeta {
+        position: relative;
+      }
+
+      .oferta, .precio {
+        position: absolute;
+        z-index: 1;
+      }
+
+      .oferta {
+        top: 10px;
+        left: 10px;
+      }
+
+      .precio {
+        right: 0;
+        bottom: 0;
+      }
+
+      .velo {
+        position: absolute;
+        inset: 0;
+      }
+    elementos: ['.oferta', '.precio', '.velo', '.tarjeta']
+    propiedades: [position]
+    alto: 180
+    bien: 'Referencia, esquinas, capa completa y orden. Es la tarjeta de media internet.'
+    mal: 'Empieza por la referencia. Después, `position: absolute` en los tres, y cada uno a su sitio.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿A quién coloca `display: flex`?', opciones: ['Al elemento que lo lleva', 'A sus hijos directos', 'A todos sus descendientes'], correcta: 1, repasa: 'flujo-y-posicion/display' },
+  { t: '¿Desde dónde se mide un `absolute`?', opciones: ['Siempre desde la página', 'Desde el primer padre con posición', 'Desde su hermano anterior'], correcta: 1, repasa: 'flujo-y-posicion/relative-y-absolute' },
+  { t: '¿Qué abre un contexto de apilamiento sin decirlo?', opciones: ['`opacity: 0.9`', '`color: red`', '`padding: 10px`'], correcta: 0, repasa: 'flujo-y-posicion/z-index-y-los-contextos-de-apilamiento' },
+  { t: '¿Qué va encima de todo sin `z-index`?', opciones: ['Un `float`', 'Un `popover` abierto', 'Un `sticky`'], correcta: 1, repasa: 'flujo-y-posicion/la-capa-superior' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una tarjeta de producto con cosas encima.
+
+## Lo que viene
+
+Ya sabes sacar cosas del flujo. En la sección 9 aprenderás a **repartirlas**: llega flexbox.

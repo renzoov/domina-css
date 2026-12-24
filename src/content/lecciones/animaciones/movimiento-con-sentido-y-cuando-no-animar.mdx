@@ -1,0 +1,194 @@
+---
+minutos: 8
+pregunta: 'Todo se mueve, brilla y rebota. Es la página con más animaciones que has hecho y la que peor funciona. ¿Cuáles quitas?'
+resumen: Cuándo usar animaciones en CSS y cuándo no. Para qué sirve el movimiento, cuánto debe durar, qué va fluido y qué puede hacer daño.
+baseline: prefers-reduced-motion
+ejercicios:
+  - id: sentido
+    tipo: opciones
+    enunciado: '¿Cuál de estas animaciones **ayuda**?'
+    opciones: ['Un logo que gira sin parar', 'Un producto que vuela hasta el carrito', 'Un párrafo que tiembla']
+    correcta: 1
+    bien: 'Cuenta qué ha pasado y dónde ha ido.'
+    mal: '¿Cuál de las tres te dice algo que no sabías?'
+  - id: corto
+    tipo: iguala
+    enunciado: 'Este botón se usa cien veces al día y su respuesta dura demasiado. Déjala en `0.15s`.'
+    html: |-
+      <button class="boton">Añadir</button>
+    base: |-
+      body { margin: 0; padding: 18px; }
+      .boton { padding: 12px 22px; border: 0; background: gold; font: 700 20px system-ui; }
+      .boton:active { scale: 0.94; }
+    inicio: |-
+      .boton {
+        transition: scale 1.2s;
+      }
+    solucion: |-
+      .boton {
+        transition: scale 0.15s;
+      }
+    elementos: ['.boton']
+    propiedades: [transition-duration]
+    alto: 90
+    bien: 'Lo frecuente, corto: se nota y no se espera.'
+    mal: 'Cambia solo el tiempo.'
+  - id: cinco
+    tipo: opciones
+    enunciado: 'Un carrusel pasa solo cada tres segundos, sin parar. ¿Qué le falta?'
+    opciones: ['Un botón para pausarlo', 'Más velocidad', 'Un `z-index`']
+    correcta: 0
+    bien: 'Todo lo que se mueve solo más de cinco segundos se tiene que poder parar.'
+    mal: 'Piensa en alguien que está leyendo la segunda foto.'
+---
+
+## Míralo
+
+La misma acción, tres maneras. Pulsa «Reproducir» y mira si entiendes **a dónde** ha ido el pan.
+
+<Prueba
+  titulo="Añadir al carrito"
+  html={`<div class="v"><b class="pan">Pan</b><i class="cesta">🧺</i></div>`}
+  base={`.v{container-type:inline-size;position:relative;height:170px}.pan{position:absolute;left:0;bottom:10px;padding:16px 24px;border-radius:12px;background:#ffd84d;font:700 20px system-ui}.cesta{position:absolute;right:0;top:0;font:46px/1 system-ui}@keyframes nada{from,99%{opacity:1}to{opacity:0}}@keyframes vuela{60%{opacity:1}to{translate:calc(100cqi - 90px) -100px;scale:.25;opacity:0}}@keyframes recibe{50%{scale:1.35}}@keyframes loco{20%{translate:80px -90px;rotate:200deg}40%{translate:200px 0;rotate:-300deg;scale:2}60%{translate:20px -80px;rotate:500deg}80%{translate:240px -20px;scale:.4}to{translate:calc(100cqi - 90px) -100px;rotate:1080deg;scale:.2;opacity:0}}`}
+  css={`{{v}}`}
+  opciones={[
+    { v: '.pan { animation: vuela 0.6s ease-in both; }\n.cesta { animation: recibe 0.3s 0.5s; }', t: 'con sentido', dice: 'El pan **va** a la cesta y la cesta responde. No hace falta leer nada.' },
+    { v: '.pan { animation: nada 0.6s both; }', t: 'nada', dice: 'El pan desaparece. ¿Ha funcionado? ¿Lo he borrado?' },
+    { v: '.pan { animation: loco 3s both; }', t: 'demasiado', dice: 'Tres segundos de circo. La primera vez hace gracia; la décima, no.' },
+  ]}
+  repite
+  describe="Un pan que va a la cesta de tres maneras"
+/>
+
+## Pruébalo
+
+Un menú que se abre. Tú decides cuánto dura.
+
+<Prueba
+  titulo="Duración"
+  html={`<div class="v"><b class="boton">Menú</b><div class="menu"><span>Pan</span><span>Café</span><span>Tarta</span></div></div>`}
+  base={`.v{height:190px}.boton{display:inline-block;padding:10px 20px;border-radius:9px;background:#0a3a68;color:#fff;font:700 17px system-ui}.menu{display:grid;width:180px;margin-top:8px;border-radius:12px;background:#ffd84d;font:700 17px system-ui;transform-origin:top left}.menu span{padding:9px 16px}@keyframes abrir{from{opacity:0;scale:.9;translate:0 -8px}}`}
+  css={`.menu {
+  animation: abrir {{v}} ease-out both;
+}`}
+  opciones={[
+    { v: '150ms', dice: 'Se nota de dónde sale y no se espera.' },
+    { v: '400ms', dice: 'La primera vez queda bien. A la quinta, pesa.' },
+    { v: '1200ms', dice: 'Ya has querido pulsar algo que aún no estaba.' },
+  ]}
+  repite
+  describe="Un menú que se despliega debajo de un botón"
+/>
+
+## La idea
+
+Antes de animar algo, termina esta frase: «se mueve **para**…».
+
+### Buenos motivos
+
+- **Decir de dónde viene** o a dónde va: un panel que entra por su lado, un producto que va al carrito.
+- **Confirmar**: un botón que cede al pulsarlo.
+- **Unir dos estados**: una lista que se reordena sin que pierdas el hilo.
+- **Mostrar que algo está en marcha**: una carga.
+- **Un poco de alegría**, en un sitio, una vez.
+
+### Malos motivos
+
+- «Queda moderno».
+- «Lo tiene otra web».
+- «Está vacío».
+
+Si la quitas y nadie pierde nada, quítala.
+
+### Que no estorbe
+
+- Lo frecuente, **corto**: 100 a 200 ms. Lo raro puede durar más.
+- Que se pueda **interrumpir**. Nadie debe esperar a que acabe una animación.
+- Un solo protagonista. Si se mueve todo, no se mira nada.
+
+### Que vaya fluida
+
+Anima `translate`, `scale`, `rotate` y `opacity`. Evita `width`, `top` o un `blur()` grande. Si algo va a tirones, ábrelo en la pestaña **Rendimiento** de las DevTools.
+
+`will-change: translate` avisa al navegador de que algo se va a mover. Gasta memoria: úsalo en una pieza que lo necesite, no en todas «por si acaso».
+
+### Que no haga daño
+
+- **Nada que parpadee más de tres veces por segundo.** Puede provocar una crisis epiléptica. Esto no es una recomendación de estilo.
+- Lo que se mueve solo más de **cinco segundos**, con un botón para pararlo.
+- `prefers-reduced-motion`: quita lo que cruza la pantalla, los zooms y el parallax. Un fundido corto se puede quedar.
+
+```css
+.panel { transition: opacity 0.2s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel { transition: opacity 0.2s, translate 0.3s ease-out; }
+}
+```
+
+## El código
+
+Este botón responde al pulsarlo. Cambia `0.1s` por `1s` y púlsalo rápido.
+
+<Cuadro
+  titulo="Responde y se aparta"
+  html={`<button>Añadir al carrito</button>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+button {
+  padding: 18px 30px;
+  border: 0;
+  border-radius: 99px;
+  background: gold;
+  font: 700 22px system-ui;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: scale 0.1s;
+  }
+  button:active {
+    scale: 0.94;
+  }
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Animas la entrada de toda la página y la gente se va antes de leer.
+
+```css
+/* El título tarda dos segundos en poder leerse */
+h1 { animation: aparecer 1.2s 0.8s both; }
+
+/* Está desde el principio; solo se acomoda */
+h1 { animation: subir 0.3s backwards; }
+@keyframes subir { from { translate: 0 12px; } }
+```
+
+Una entrada con `opacity: 0` y espera **esconde** el contenido. Para la persona, la página ha tardado dos segundos más en cargar.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Quita todas las que no puedan terminar la frase «se mueve para…». Quedarán tres o cuatro, y por fin se notarán.
+
+<Resumen>
+
+## En resumen
+
+- El movimiento explica: de dónde, a dónde, qué ha pasado.
+- Corto y que se pueda interrumpir.
+- `translate`, `scale`, `rotate` y `opacity`.
+- Nada de parpadeos; pausa y `prefers-reduced-motion`.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;gap:8px;justify-content:center;padding:20px 0}i{width:30px;height:30px;border-radius:7px;background:#cfe0f3}" valores={[{ v: 'todo a la vez', css: 'i{background:#ff5a36}i:nth-child(1){rotate:20deg;translate:0 -8px}i:nth-child(2){scale:1.3;rotate:-15deg}i:nth-child(3){rotate:35deg;translate:0 9px}' }, { v: 'una cosa', css: 'i:nth-child(2){background:#ff5a36;translate:0 -12px}' }]} />
+
+</Resumen>

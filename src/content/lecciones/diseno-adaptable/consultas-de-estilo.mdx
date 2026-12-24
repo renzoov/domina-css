@@ -1,0 +1,199 @@
+---
+minutos: 8
+pregunta: 'Una sección entera pasa a tema «noche» cambiando **una** variable, y sus botones, títulos y bordes se enteran solos. ¿Cómo preguntan?'
+resumen: Consultas de estilo en CSS con container style. Haz que un componente cambie según una variable de su padre, sin clases nuevas ni JavaScript.
+baseline: container-style-queries
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Cuando el padre tenga `--tipo: oferta`, el precio va en fondo `crimson` y letra `white`.'
+    html: |-
+      <div class="tarjeta"><b class="precio">3 €</b></div>
+      <div class="tarjeta especial"><b class="precio">2 €</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 20px system-ui; }
+      .tarjeta { margin-bottom: 8px; padding: 10px; background: lightblue; }
+      .especial { --tipo: oferta; }
+      .precio { padding: 4px 12px; background: white; }
+    inicio: |-
+      @container style(--tipo: normal) {
+        .precio {
+
+        }
+      }
+    solucion: |-
+      @container style(--tipo: oferta) {
+        .precio {
+          background: crimson;
+          color: white;
+        }
+      }
+    elementos: ['.precio', '.especial .precio']
+    propiedades: [background-color, color]
+    alto: 140
+    bien: 'Solo cambia el de dentro de `.especial`. Ninguno lleva una clase nueva.'
+    mal: 'Cambia el valor por el que preguntas y escribe las dos declaraciones.'
+  - id: tipo
+    tipo: opciones
+    enunciado: '¿Hace falta `container-type` para una consulta de estilo?'
+    opciones: ['Sí, `inline-size`', 'No: todos los elementos sirven', 'Sí, `style`']
+    correcta: 1
+    bien: 'Solo las de tamaño lo necesitan. Aquí cualquier padre responde.'
+    mal: '`container-type` existe para evitar un círculo con los **tamaños**.'
+  - id: que
+    tipo: opciones
+    enunciado: '¿Por qué se puede preguntar en todos los navegadores?'
+    opciones: ['Por variables: `style(--tema: noche)`', 'Por cualquier propiedad: `style(color: red)`', 'Por la clase del padre']
+    correcta: 0
+    bien: 'Las consultas por propiedades normales aún no han llegado.'
+    mal: 'Hoy solo funciona con lo que tú inventas: empieza por dos guiones.'
+---
+
+## Míralo
+
+El mismo HTML por dentro. Los padres solo se diferencian en **una variable**.
+
+<Ficha
+  html="<div class='s'><div class='t'><b>Reservar</b><p>Mesa para dos.</p><u>Ir</u></div></div>"
+  base=".t{padding:12px;border-radius:12px;font:14px/1.4 system-ui;background:#fff3d6;color:#5b4a2a}b{font-size:19px}u{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:99px;background:#ff9a80;color:#04213f;font-weight:700;text-decoration:none}@container style(--tema: noche){.t{background:#0b1c30;color:#dbe8f7}u{background:#ffd84d}}@container style(--tema: plano){.t{background:none;border:3px solid #04213f;color:#04213f}u{background:none;border:2px solid;border-radius:5px}}"
+  valores={[
+    { v: '--tema: dia', css: '.s{--tema:dia}' },
+    { v: '--tema: noche', css: '.s{--tema:noche}' },
+    { v: '--tema: plano', css: '.s{--tema:plano}' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el valor de la variable en el padre.
+
+<Prueba
+  titulo="--aviso"
+  html={`<div class="caja"><p class="texto"><i></i>La mesa 4 está lista</p></div>`}
+  base={`.texto{display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:#e6eef7;border-left:9px solid #9fb0c4;font:700 18px system-ui}i{width:20px;height:20px;border-radius:50%;background:#9fb0c4}@container style(--aviso: bien){.texto{background:#d8f7ea;border-color:#0f8f7e}i{background:#0f8f7e}}@container style(--aviso: error){.texto{background:#ffe1d9;border-color:#d9431f}i{background:#d9431f;border-radius:4px}}`}
+  css={`.caja {
+  --aviso: {{v}};
+}`}
+  opciones={[
+    { v: 'normal', dice: 'Ninguna consulta se cumple: el estilo de base.' },
+    { v: 'bien', dice: 'Se cumple `style(--aviso: bien)`: cambian tres cosas a la vez.' },
+    { v: 'error', dice: 'Se cumple la otra. También cambia la **forma** del punto.' },
+  ]}
+  describe="Un aviso que cambia de color y de forma"
+/>
+
+## La idea
+
+`@container` no solo pregunta por el tamaño. Con `style()` pregunta por el **valor de una variable** en un padre:
+
+```css
+.caja { --aviso: error; }
+
+@container style(--aviso: error) {
+  .texto { background: mistyrose; border-color: crimson; }
+  .texto i { border-radius: 4px; }
+}
+```
+
+### ¿Y por qué no una variable y ya?
+
+Una variable lleva **un valor**: `background: var(--fondo)`. Aquí la variable es un **interruptor**: con un cambio, mueves diez propiedades distintas en varios elementos.
+
+### ¿Y por qué no una clase?
+
+Las variables se **heredan**. Pones `--tema: noche` en una sección y todo lo de dentro lo sabe, por profundo que esté, sin tocar el HTML de cada pieza.
+
+### No hace falta `container-type`
+
+Todos los elementos responden a consultas de estilo. Sigue valiendo que un elemento **no se pregunta a sí mismo**: la variable va en un padre.
+
+### Se combinan
+
+```css
+@container (width >= 300px) and style(--tema: noche) { … }
+@container not style(--aviso: normal) { … }
+@container style(--aviso) { … }  /* existe, valga lo que valga */
+```
+
+### Hoy
+
+Con variables funciona en todos los navegadores desde mayo de 2026. Es reciente: deja un estilo de base que se vea bien por sí solo. Preguntar por propiedades normales, como `style(color: red)`, todavía no.
+
+## El código
+
+Cambia `dia` por `noche`. Después pon la variable solo en la primera sección.
+
+<Cuadro
+  titulo="Un interruptor"
+  html={`<main>
+  <section><h3>Carta</h3><button>Ver</button></section>
+  <section><h3>Mesas</h3><button>Ver</button></section>
+</main>`}
+  css={`main {
+  --tema: dia;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+section {
+  padding: 14px;
+  background: lightyellow;
+  font-family: system-ui;
+}
+h3 {
+  margin: 0 0 10px;
+}
+@container style(--tema: noche) {
+  section {
+    background: midnightblue;
+    color: white;
+  }
+  button {
+    border: 0;
+    border-radius: 99px;
+    padding: 8px 18px;
+    background: gold;
+  }
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones la variable en el mismo elemento que quieres cambiar.
+
+<Compara
+  html={`<div class="p"><b class="t">Pan</b></div>`}
+  base={`.p{padding:9px;border-radius:9px;background:#e6eef7}.t{display:block;padding:12px;border-radius:7px;background:#cfe6ff}@container style(--tema: oferta){.t{background:#d9431f;color:#fff}}`}
+  lados={[
+    { titulo: 'En ella misma', css: `.t {
+  --tema: oferta;
+}`, describe: 'La tarjeta sigue azul' },
+    { titulo: 'En su padre', css: `.p {
+  --tema: oferta;
+}`, describe: 'La tarjeta es roja' },
+  ]}
+/>
+
+La consulta sube: mira al **padre**, no al propio elemento. Es la misma regla que con los tamaños.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Preguntan hacia arriba, con `@container style(--tema: noche)`. La variable baja por herencia, y cada pieza decide qué hacer con ella.
+
+<Resumen>
+
+## En resumen
+
+- `@container style(--tema: noche)` pregunta por una variable del padre.
+- La variable es un interruptor, no un color.
+- No necesita `container-type`.
+- Reciente: ten un estilo de base que funcione.
+
+<Ficha slot="dibujo" html="<div class='p'><i></i><u></u></div>" base=".p{padding:9px;border-radius:9px}i,u{display:block;height:16px;border-radius:5px;background:#9fb0c4;margin-bottom:6px}u{width:50%;margin:0;background:#ff5a36}" valores={[{ v: 'dia', css: '.p{background:#fff3d6}' }, { v: 'noche', css: '.p{background:#0b1c30}i{background:#fff}u{background:#ffb400;border-radius:99px}' }]} />
+
+</Resumen>

@@ -1,0 +1,188 @@
+---
+minutos: 8
+pregunta: 'Tu página se ve perfecta en el escritorio y en el teléfono sale diminuta, como un mapa. Falta una línea, y no es de CSS. ¿Cuál?'
+resumen: La etiqueta meta viewport y la forma de trabajar mobile first en CSS. Por qué empezar por la pantalla pequeña ahorra código.
+baseline: media-queries
+ejercicios:
+  - id: meta
+    tipo: opciones
+    enunciado: '¿Qué hace `width=device-width` en la etiqueta `viewport`?'
+    opciones: ['Usa el ancho real del teléfono en lugar de fingir uno de 980px', 'Agranda la letra', 'Impide girar la pantalla']
+    correcta: 0
+    bien: 'Sin ella, el teléfono finge ser un monitor y reduce la página.'
+    mal: '¿Qué ancho usaría el teléfono si no se lo dices?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La base ya vale para el teléfono. Añade **dentro** de la media query las dos columnas iguales.'
+    html: |-
+      <div class="lista"><b>Pan</b><b>Café</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .lista { display: grid; gap: 8px; }
+      b { padding: 14px; background: gold; }
+    inicio: |-
+      @media (width >= 200px) {
+        .lista {
+
+        }
+      }
+    solucion: |-
+      @media (width >= 200px) {
+        .lista {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)']
+    alto: 130
+    bien: 'La base se queda como estaba; solo has añadido lo que cambia.'
+    mal: 'La cuadrícula ya existe. ¿Qué le falta para tener dos columnas?'
+  - id: zoom
+    tipo: opciones
+    enunciado: '¿Por qué no se pone `user-scalable=no`?'
+    opciones: ['Impide ampliar a quien no ve bien', 'Porque pesa más', 'Porque rompe grid']
+    correcta: 0
+    bien: 'Ampliar con los dedos es, para mucha gente, la única forma de leer.'
+    mal: 'Piensa en quién necesita ampliar.'
+---
+
+## Míralo
+
+La misma página y el mismo teléfono. Solo cambia una etiqueta del HTML.
+
+<Compara
+  html={`<div class="tel"><div class="c"><b>Café Luna</b><p>Pan de masa madre cada mañana desde las seis.</p><u>Ver la carta</u></div></div>`}
+  base={`.tel{width:120px;height:190px;margin:auto;overflow:hidden;border:5px solid #04213f;border-radius:18px;background:#fff}.c{padding:12px 10px;font:15px/1.4 system-ui}b{display:block;font-size:20px}p{margin:8px 0}u{display:block;padding:8px;border-radius:99px;background:#ffd84d;font-weight:700;text-align:center;text-decoration:none}`}
+  lados={[
+    { titulo: 'Sin la etiqueta', css: `.c {
+  zoom: 0.38;
+}`, describe: 'La página se ve diminuta en la parte de arriba' },
+    { titulo: 'Con la etiqueta', css: `.c {
+  zoom: 1;
+}`, describe: 'La página se lee bien' },
+  ]}
+/>
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+## Pruébalo
+
+Dos formas de escribir lo mismo. Cuenta las líneas que **deshacen** algo.
+
+<Pestanas
+  titulo="¿Por dónde empiezas?"
+  vistas={[
+    { v: 'por el escritorio', html: `<div class="d"><div class="t"><i></i><i></i><i></i></div><div class="e"><i></i><i></i><i></i></div></div>`, base: `:host{padding:16px}.d{display:flex;gap:18px;justify-content:center;align-items:end}.t,.e{border:4px solid #04213f;border-radius:10px;padding:7px}.t{display:grid;grid-template-columns:50px 1fr 50px;gap:5px;width:210px}.e{display:grid;gap:5px;width:62px}i{height:34px;border-radius:5px;background:#8fb8ff}.e i{background:#ff9a80}`, css: '', codigo: `.pagina {\n  display: grid;\n  grid-template-columns: 200px 1fr 200px;\n  gap: 24px;\n}\n@media (width < 50rem) {\n  .pagina {\n    display: block;        /* deshacer */\n  }\n}`, dice: 'Primero lo complicado y después a deshacerlo.', describe: 'Una página de tres columnas y su versión de una' },
+    { v: 'por el teléfono', html: `<div class="d"><div class="e"><i></i><i></i><i></i></div><div class="t"><i></i><i></i><i></i></div></div>`, base: `:host{padding:16px}.d{display:flex;gap:18px;justify-content:center;align-items:end}.t,.e{border:4px solid #04213f;border-radius:10px;padding:7px}.t{display:grid;grid-template-columns:50px 1fr 50px;gap:5px;width:210px}.e{display:grid;gap:5px;width:62px}i{height:34px;border-radius:5px;background:#93efe1}`, css: '', codigo: `@media (width >= 50rem) {\n  .pagina {\n    display: grid;\n    grid-template-columns: 200px 1fr 200px;\n    gap: 24px;\n  }\n}`, dice: 'El teléfono es el flujo normal: gratis. Solo añades cuando hay sitio.', describe: 'Una página de una columna y su versión de tres' },
+  ]}
+/>
+
+## La idea
+
+### La etiqueta `viewport`
+
+Cuando salieron los primeros teléfonos con navegador, la web medía 980 px. Para que cupiera, fingían ese ancho y **reducían** la imagen. Todavía lo hacen si no les dices otra cosa.
+
+`width=device-width` dice: usa tu ancho de verdad. Va en el `<head>` de **todas** las páginas. Sin ella, tus media queries preguntan por una pantalla de mentira.
+
+### *Mobile first*
+
+Empieza por la pantalla pequeña. No por moda, sino porque ahorra:
+
+- En una columna, el **flujo normal** ya lo hace casi todo.
+- Añadir es más fácil que deshacer.
+- Te obliga a decidir qué es lo importante.
+
+```css
+/* Para todos */
+.lista { display: grid; gap: 16px; }
+
+/* Solo si hay sitio */
+@media (width >= 40rem) {
+  .lista { grid-template-columns: 1fr 1fr; }
+}
+```
+
+### Ancho mínimo, casi siempre
+
+Una hoja *mobile first* se reconoce porque sus media queries dicen «**a partir de**»: `width >= …`. Si ves muchas de «hasta», alguien está deshaciendo.
+
+Hay una excepción: lo que **solo** existe en pequeño, como un menú a pantalla completa. Ahí `width < …` es más limpio.
+
+### El dedo no es un ratón
+
+En el teléfono, lo que se pulsa necesita sitio: 24 px como mínimo, y mejor 44. Y no hay `:hover`: nada importante debe estar escondido detrás.
+
+## El código
+
+Mueve el **Ancho** de teléfono a computadora.
+
+<Cuadro
+  titulo="Primero el teléfono"
+  html={`<div class="pagina">
+  <nav>Menú</nav>
+  <main>Carta</main>
+  <aside>Horario</aside>
+</div>`}
+  css={`.pagina {
+  display: grid;
+  gap: 10px;
+  font: 700 20px system-ui;
+}
+.pagina > * {
+  padding: 20px;
+  background: gold;
+}
+main {
+  background: lightblue;
+}
+@media (width >= 40rem) {
+  .pagina {
+    grid-template-columns: 140px 1fr 140px;
+  }
+}`}
+  alto={250}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La regla de la media query no hace nada, y la condición se cumple.
+
+<Compara
+  html={`<div class="l"><b>Pan</b><b>Café</b></div>`}
+  base={`.l{display:grid;gap:7px}b{padding:9px;border-radius:7px;background:#ffd84d}`}
+  lados={[
+    { titulo: 'La base, después', css: `@media (width >= 1px) {
+  .l { grid-template-columns: 1fr 1fr; }
+}
+.l { grid-template-columns: 1fr; }`, describe: 'Una sola columna' },
+    { titulo: 'La base, antes', css: `.l { grid-template-columns: 1fr; }
+@media (width >= 1px) {
+  .l { grid-template-columns: 1fr 1fr; }
+}`, describe: 'Dos columnas' },
+  ]}
+/>
+
+Una media query **no da puntos**. Con la misma especificidad gana la última. Escribe primero la base y después las excepciones.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Falta la etiqueta `viewport`, en el HTML. El teléfono estaba fingiendo ser un monitor y te enseñaba la página entera, reducida.
+
+<Resumen>
+
+## En resumen
+
+- `<meta name="viewport" content="width=device-width, initial-scale=1">`, siempre.
+- Empieza por la pantalla pequeña y **añade**.
+- Media queries de «a partir de».
+- No impidas ampliar.
+
+<Ficha slot="dibujo" ancha html="<div><i class='a'></i><i class='b'></i><i class='c'></i></div>" base="div{display:flex;gap:12px;align-items:end;justify-content:center}i{border:4px solid #04213f;border-radius:9px;height:76px;background:#cfe6ff}.a{width:34px;background:#ffb400}.b{width:66px}.c{width:116px}" valores={[{ v: 'de menos a más', css: '' }]} />
+
+</Resumen>

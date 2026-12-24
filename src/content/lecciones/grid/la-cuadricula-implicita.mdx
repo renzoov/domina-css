@@ -1,0 +1,172 @@
+---
+minutos: 8
+pregunta: 'Definiste dos filas y tienes nueve hijos. ¿Dónde se meten los que no caben?'
+resumen: La cuadrícula implícita de CSS grid. Qué filas crea el navegador por su cuenta, cómo darles medida con grid-auto-rows y cómo reconocerlas.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Todas las filas que cree el navegador deben medir **60px**, sin decir cuántas son.'
+    html: |-
+      <div class="galeria"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      b { background: gold; }
+    inicio: |-
+      .galeria {
+
+      }
+    solucion: |-
+      .galeria {
+        grid-auto-rows: 60px;
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(3)', 'b:nth-child(5)']
+    alto: 220
+    bien: 'Vale para tres filas y para trescientas.'
+    mal: 'Son filas automáticas: *auto rows*.'
+  - id: cuales
+    tipo: opciones
+    enunciado: 'Con `grid-template-rows: 100px` y seis hijos en dos columnas, ¿cuántas filas son implícitas?'
+    opciones: ['Ninguna', 'Dos', 'Tres']
+    correcta: 1
+    bien: 'Hacen falta tres y has definido una. Las otras dos las pone el navegador.'
+    mal: '¿Cuántas filas hacen falta? Réstale las que has definido.'
+  - id: menos
+    tipo: opciones
+    enunciado: 'Un título con `grid-row: 1 / -1` debería ocupar todas las filas, y ocupa una. ¿Por qué?'
+    opciones: ['El `-1` solo cuenta las filas definidas', 'Falta `gap`', '`-1` no vale en filas']
+    correcta: 0
+    bien: 'Las implícitas quedan después de la línea −1. Para llegar, defínelas.'
+    mal: 'Las filas de esa cuadrícula las creó el navegador.'
+---
+
+## Míralo
+
+Dos filas definidas de 40 px. Las rayadas las ha puesto el navegador.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i>3</i><i>4</i><i class='x'>5</i><i class='x'>6</i><i class='x'>7</i></div>"
+  base=".p{display:grid;grid-template:28px 28px/repeat(2,1fr);gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{border-radius:5px;background:#ff9a80;font:700 14px/1.5 system-ui;text-align:center}.x{background:repeating-linear-gradient(45deg,#ffd84d 0 7px,#ffeaa0 7px 14px)}"
+  valores={[
+    { v: 'sin decir nada', css: '', nota: 'miden lo que su contenido' },
+    { v: 'grid-auto-rows: 40px', css: '.p{grid-auto-rows:40px}', nota: 'miden lo que tú digas' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia cuánto miden las filas automáticas.
+
+<Prueba
+  titulo="grid-auto-rows"
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b><b>4</b><b>5<br>con dos líneas</b><b>6</b></div>`}
+  base={`.p{gap:7px;padding:8px;border-radius:10px;background:#cfe6ff}b{padding:4px;border-radius:7px;background:#ffd84d;font:700 16px/1.4 system-ui;text-align:center}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: {{v}};
+}`}
+  opciones={[
+    { v: 'auto', dice: 'Cada fila, lo que pida su contenido más alto.' },
+    { v: '30px', dice: 'Todas a 30. El texto de dos líneas se sale.' },
+    { v: '1fr', dice: 'Todas iguales: tan altas como la que más necesite.' },
+    { v: 'minmax(50px, auto)', dice: 'Al menos 50, y crecen si hace falta. La más práctica.' },
+  ]}
+  describe="Seis cajas en dos filas de distinto alto"
+/>
+
+## La idea
+
+- **Explícitas**: las pistas que escribes con `grid-template-…`.
+- **Implícitas**: las que el navegador añade porque hacen falta.
+
+Aparecen por dos motivos: hay más hijos que celdas, o has mandado un hijo fuera de lo definido.
+
+### `grid-auto-rows` y `grid-auto-columns`
+
+Dicen cuánto miden las implícitas. El valor inicial es `auto`. Admiten varias medidas, que se repiten en orden: `grid-auto-rows: 80px 40px`.
+
+Casi todas las galerías funcionan así: columnas explícitas y filas implícitas.
+
+```css
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(120px, auto);
+}
+```
+
+### El límite del `-1`
+
+Los números de línea negativos cuentan desde el final de la cuadrícula **explícita**. Con filas automáticas, `grid-row: 1 / -1` no llega hasta abajo.
+
+### Columnas que no pediste
+
+Si algo pide `grid-column: 5` y solo hay tres, el navegador crea dos columnas más, casi siempre de ancho cero o torcidas. Cuando una galería se descoloca sin motivo, busca un hijo que esté **fuera**.
+
+## El código
+
+Añade más tartas en la pestaña HTML. Después borra `grid-auto-rows`.
+
+<Cuadro
+  titulo="Filas que aparecen solas"
+  html={`<div class="galeria">
+  <div>Pan</div><div>Café</div>
+  <div>Tarta</div><div>Té</div>
+  <div>Zumo</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 80px;
+  grid-auto-rows: 44px;
+  gap: 8px;
+}
+.galeria > div {
+  padding: 10px;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La primera fila mide 60 px y las demás, casi nada.
+
+<Compara
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>`}
+  base={`.p{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px;border-radius:9px;background:#cfe6ff}b{border-radius:6px;background:#ff9a80;font-size:14px;text-align:center}`}
+  lados={[
+    { titulo: 'Solo la primera', css: `.p {
+  grid-template-rows: 52px;
+}`, describe: 'La primera fila es alta y las otras dos, bajas' },
+    { titulo: 'Todas', css: `.p {
+  grid-auto-rows: 52px;
+}`, describe: 'Las tres filas miden lo mismo' },
+  ]}
+/>
+
+`grid-template-rows: 52px` define **una** fila. Las demás son implícitas y no la escuchan.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+En filas nuevas que crea el navegador, debajo de las tuyas. No falla nada: solo hay que decirle cuánto quieres que midan.
+
+<Resumen>
+
+## En resumen
+
+- Las que escribes son explícitas; las que añade el navegador, implícitas.
+- `grid-auto-rows` les da medida.
+- `minmax(100px, auto)` es una buena costumbre.
+- La línea `-1` no cuenta las implícitas.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i class='x'></i><i class='x'></i></div>" base="div{display:grid;grid-template:28px/1fr 1fr;grid-auto-rows:28px;gap:6px}i{border-radius:5px;background:#ff5a36}.x{background:none;border:3px dashed #ffb400}" valores={[{ v: 'tuyas · del navegador', css: '' }]} />
+
+</Resumen>

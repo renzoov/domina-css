@@ -1,0 +1,184 @@
+---
+minutos: 9
+pregunta: 'Una galería de fotos iguales, y la primera el doble de grande. ¿Cuántas líneas necesitas?'
+resumen: Coloca elementos en CSS grid con grid-column y grid-row, por números de línea o con span. Qué pasa con los demás al mover uno.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La primera foto ocupa **dos columnas y dos filas**. Usa `span`.'
+    html: |-
+      <div class="galeria"><i class="grande"></i><i></i><i></i><i></i><i></i></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .galeria { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 50px; gap: 8px; }
+      i { background: gold; }
+      .grande { background: teal; }
+    inicio: |-
+      .grande {
+
+      }
+    solucion: |-
+      .grande {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+    elementos: ['i:nth-child(1)', 'i:nth-child(2)', 'i:nth-child(4)', 'i:nth-child(5)']
+    alto: 195
+    bien: 'Las demás se acomodan alrededor sin tocarlas.'
+    mal: 'Una propiedad para las columnas y otra para las filas, las dos con `span`.'
+  - id: lee
+    tipo: opciones
+    enunciado: '¿Cuántas columnas ocupa `grid-column: 2 / 5`?'
+    opciones: ['Dos', 'Tres', 'Cinco']
+    correcta: 1
+    bien: 'De la línea 2 a la 5: las columnas 2, 3 y 4.'
+    mal: 'Son líneas. Cuenta los espacios entre la 2 y la 5.'
+  - id: todo
+    tipo: opciones
+    enunciado: 'Un título que ocupe **todas** las columnas, haya las que haya en `grid-template-columns`.'
+    opciones: ['`grid-column: 1 / -1`', '`grid-column: span all`', '`grid-column: 100%`']
+    correcta: 0
+    bien: 'De la primera línea a la última.'
+    mal: 'La línea `-1` es la última. ¿De dónde a dónde quieres ir?'
+---
+
+## Míralo
+
+Una cuadrícula de 4 × 3. Solo cambia dónde empieza y dónde acaba el naranja.
+
+<Ficha
+  html="<div class='p'><i class='x'></i></div>"
+  base=".p{display:grid;grid-template:repeat(3,26px)/repeat(4,1fr);border-radius:4px;background:linear-gradient(90deg,#8fb0d8 2px,#0000 2px) 0 0/25% 100%,linear-gradient(#8fb0d8 2px,#0000 2px) 0 0/100% 33.33%,#e6eef7;box-shadow:inset 0 0 0 2px #8fb0d8}.x{margin:3px;border-radius:5px;background:#ff7f66}"
+  valores={[
+    { v: 'column: 2 / 4', css: '.x{grid-column:2/4}', nota: 'de la línea 2 a la 4' },
+    { v: 'column: 1 / -1', css: '.x{grid-column:1/-1}', nota: 'de punta a punta' },
+    { v: 'row: 1 / 4', css: '.x{grid-row:1/4}', nota: 'tres filas' },
+    { v: 'column: 2 / span 3; row: 2 / 4', css: '.x{grid-column:2/span 3;grid-row:2/4}', nota: 'un rectángulo' },
+  ]}
+/>
+
+## Pruébalo
+
+Agranda la primera. Las demás se recolocan solas.
+
+<Prueba
+  titulo="La primera"
+  html={`<div class="p"><b class="uno">1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>`}
+  base={`.p{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:48px;gap:7px;padding:8px;border-radius:10px;background:#cfe6ff}b{display:grid;place-items:center;border-radius:7px;background:#ffd84d;font:700 18px system-ui}.uno{background:#ff9a80}`}
+  css={`.uno {
+  {{v}}
+}`}
+  opciones={[
+    { v: 'grid-column: span 1;', dice: 'Una celda, como todas.' },
+    { v: 'grid-column: span 2;', dice: 'Dos columnas de ancho, empezando donde le toque.' },
+    { v: 'grid-column: span 2;\n  grid-row: span 2;', t: 'span 2 en las dos', dice: 'Dos de ancho y dos de alto. Las demás la rodean.' },
+    { v: 'grid-column: 3 / 5;', dice: 'Por números: exactamente ahí. Las demás rellenan **después** de ella.' },
+  ]}
+  describe="Seis cajas en una cuadrícula de cuatro columnas"
+/>
+
+## La idea
+
+Dos propiedades en el **hijo**:
+
+```css
+.x {
+  grid-column: 2 / 4; /* de la línea 2 a la 4 */
+  grid-row: 1 / 3;
+}
+```
+
+La barra se lee «hasta». Si no la pones, ocupa una sola pista.
+
+### `span`: cuántas, no dónde
+
+`span 2` quiere decir «ocupa dos, empieza donde te toque». Es lo que más usarás: no depende de cuántas columnas haya.
+
+Se pueden mezclar: `2 / span 3` empieza en la línea 2 y ocupa tres.
+
+### Los que no colocas
+
+Siguen entrando en orden en las celdas libres. Con colocar **uno**, los demás se acomodan solos.
+
+### Dos en el mismo sitio
+
+Si mandas dos hijos a la misma celda, se **solapan**. No es un error: lo aprovecharás en la lección 10.12.
+
+### Solo se mueve el dibujo
+
+Igual que con `order`: el teclado y los lectores siguen el orden del HTML. No desordenes lo que se lee o se pulsa.
+
+### El atajo de cuatro números
+
+`grid-area: 1 / 2 / 3 / 4` es fila inicial, columna inicial, fila final, columna final. Se lee mal; las dos propiedades por separado se entienden mejor.
+
+## El código
+
+Cambia `span 2` por `1 / -1`.
+
+<Cuadro
+  titulo="Una destacada"
+  html={`<div class="galeria">
+  <div class="destacada">Tarta</div>
+  <div>Pan</div><div>Café</div>
+  <div>Té</div><div>Zumo</div><div>Bollo</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 60px;
+  gap: 10px;
+  font: 700 18px system-ui;
+}
+.galeria > div {
+  padding: 10px;
+  background: gold;
+}
+.galeria > .destacada {
+  grid-column: span 2;
+  grid-row: span 2;
+  background: coral;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+En el teléfono la galería pasa a una columna y aparece otra de la nada.
+
+<Compara
+  html={`<div class="p"><b class="x">destacada</b><b>2</b><b>3</b></div>`}
+  base={`.p{display:grid;grid-template-columns:1fr;gap:6px;padding:7px;border-radius:9px;background:#cfe6ff}b{padding:8px;border-radius:6px;background:#ffd84d;font-size:14px}.x{background:#ff9a80}`}
+  lados={[
+    { titulo: 'Crea una columna', css: `.x {
+  grid-column: span 2;
+}`, describe: 'La destacada es más ancha y las otras dos van en fila' },
+    { titulo: 'Las que haya', css: `.x {
+  grid-column: 1 / -1;
+}`, describe: 'Las tres en una sola columna del mismo ancho' },
+  ]}
+/>
+
+Le has pedido **dos** columnas y solo hay una, así que el navegador inventa la otra. `1 / -1` se conforma con las que existan.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Dos: `grid-column: span 2` y `grid-row: span 2`. Las demás fotos no se tocan. Cada una busca la siguiente celda libre.
+
+<Resumen>
+
+## En resumen
+
+- `grid-column: 2 / 4`: de línea a línea.
+- `span 2`: cuántas, empiece donde empiece.
+- `1 / -1`: todas las que has definido.
+- Los demás se acomodan solos.
+
+<Ficha slot="dibujo" ancha html="<div><i class='x'></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:30px;gap:7px;padding:9px;border-radius:9px;background:#cfe6ff}i{border-radius:5px;background:#9fb0c4}.x{grid-area:span 2/span 2;background:#ff5a36}" valores={[{ v: 'span 2', css: '' }]} />
+
+</Resumen>

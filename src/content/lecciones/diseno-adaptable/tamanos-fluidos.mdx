@@ -1,0 +1,191 @@
+---
+minutos: 8
+pregunta: 'Un título de 24 px en el teléfono y de 64 en el escritorio. ¿Y en todos los tamaños de en medio?'
+resumen: Tamaños fluidos en CSS con clamp, vw y rem. Haz que títulos y espacios crezcan poco a poco, sin saltos, sin olvidar el zoom.
+baseline: min-max-clamp
+ejercicios:
+  - id: partes
+    tipo: opciones
+    enunciado: 'En `clamp(1.5rem, 1rem + 3vw, 4rem)`, ¿qué es el valor de en medio?'
+    opciones: ['El máximo', 'El que crece con la pantalla', 'El de las tabletas']
+    correcta: 1
+    bien: 'Los otros dos son el suelo y el techo.'
+    mal: '¿Cuál de los tres lleva `vw`?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El título: que **nunca** baje de `20px` ni pase de `40px`, y entre medias mida `10cqi`. Usa `clamp()`.'
+    html: |-
+      <div class="caja"><b class="titulo">Café Luna</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .caja { container-type: inline-size; width: 300px; background: lightblue; }
+      .titulo { font-family: system-ui; }
+    inicio: |-
+      .titulo {
+        font-size: 16px;
+      }
+    solucion: |-
+      .titulo {
+        font-size: clamp(20px, 10cqi, 40px);
+      }
+    elementos: ['.titulo']
+    propiedades: [font-size]
+    alto: 90
+    bien: 'El hueco mide 300: el 10 % son 30 px, entre el suelo y el techo.'
+    mal: 'Tres valores separados por comas: mínimo, ideal, máximo.'
+  - id: zoom
+    tipo: opciones
+    enunciado: '¿Qué tiene de malo `font-size: 5vw` a secas?'
+    opciones: ['No crece al ampliar la página', 'No funciona en Safari', 'Es demasiado lento']
+    correcta: 0
+    bien: 'Al ampliar, `vw` no cambia. Súmale algo en `rem`.'
+    mal: '`vw` depende solo de la ventana. ¿Qué pasa con quien necesita la letra más grande?'
+---
+
+## Míralo
+
+Mueve el ancho y compara: uno da saltos, el otro crece.
+
+<Prueba
+  titulo="Ancho del hueco"
+  html={`<div class="v"><b class="a">A saltos</b><b class="b">Fluido</b></div>`}
+  base={`.v{container-type:inline-size;margin:auto;padding:10px;border:4px solid #04213f;border-radius:12px;box-sizing:border-box}b{display:block;font-family:system-ui;line-height:1.3;white-space:nowrap}.a{color:#d9431f;font-size:20px}.b{color:#0b6f62;font-size:clamp(20px,4px + 10cqi,48px)}@container (width >= 260px){.a{font-size:32px}}@container (width >= 380px){.a{font-size:48px}}`}
+  css={`.v { width: {{v}}; }`}
+  rango={{ min: 170, max: 470, paso: 5, unidad: 'px', dice: 'El de arriba cambia de golpe dos veces. El de abajo pasa por todos los tamaños.' }}
+  inicial="250"
+  describe="Dos títulos que crecen, uno a saltos y otro poco a poco"
+/>
+
+## Pruébalo
+
+Cambia el valor de en medio. El suelo y el techo no se mueven.
+
+<Prueba
+  titulo="El valor ideal"
+  html={`<div class="v"><b class="titulo">Café Luna</b></div><div class="v c"><b class="titulo">Café Luna</b></div>`}
+  base={`.v{container-type:inline-size;padding:8px 12px;border-radius:10px;background:#cfe6ff}.c{width:200px;margin-top:10px;background:#ffe9a3}b{font-family:system-ui;line-height:1.2;white-space:nowrap}`}
+  css={`.titulo {
+  font-size: clamp(18px, {{v}}, 64px);
+}`}
+  opciones={[
+    { v: '8cqi', dice: 'Solo proporción: en el estrecho llega casi al suelo.' },
+    { v: '12px + 5cqi', dice: 'Una base fija y un poco de proporción: crece con más calma.' },
+    { v: '30cqi', dice: 'Demasiado: el ancho choca con el techo, y ya no crece.' },
+  ]}
+  mide=".titulo"
+  describe="El mismo título en un hueco ancho y en uno estrecho"
+/>
+
+## La idea
+
+`clamp(mínimo, ideal, máximo)` da el valor **ideal** sin salirse de los otros dos.
+
+```css
+h1 { font-size: clamp(1.75rem, 1rem + 3vw, 4rem); }
+```
+
+- **1.75rem**: nunca más pequeño.
+- **1rem + 3vw**: crece con la pantalla.
+- **4rem**: nunca más grande.
+
+### Por qué `rem + vw`
+
+Si el ideal es solo `vw`, el tamaño depende de la ventana y **no crece al ampliar** la página con Ctrl y +. Con una parte en `rem`, sí. Además crece con más calma.
+
+### Cómo sacar los números
+
+Elige dos puntos: 28 px en una pantalla de 360, y 64 en una de 1200.
+
+1. Cuánto crece: (64 − 28) ÷ (1200 − 360) = 0,043. Son **4,3vw**.
+2. De dónde parte: 28 − 0,043 × 360 = 12,5 px. Son **0.78rem**.
+
+```css
+font-size: clamp(1.75rem, 0.78rem + 4.3vw, 4rem);
+```
+
+Hay calculadoras en la web. Entender la cuenta sirve para saber si el resultado tiene sentido.
+
+### No solo letras
+
+También espacios:
+
+```css
+.seccion { padding-block: clamp(2rem, 1rem + 6vw, 8rem); }
+.lista { gap: clamp(0.75rem, 2vw, 2rem); }
+```
+
+Con los márgenes de la página hay una forma muy cómoda: `width: min(100% - 2rem, 70rem)`. Llena la pantalla dejando 1rem a cada lado, y para en 70.
+
+### El texto normal, casi quieto
+
+Los párrafos se leen a la misma distancia en cualquier pantalla. Déjalos en `1rem` o muévelos muy poco. Lo que crece son los **títulos**.
+
+## El código
+
+Mueve el **Ancho** y mira el título y los márgenes. Después cambia el techo.
+
+<Cuadro
+  titulo="Una página fluida"
+  html={`<main>
+  <h1>Pan de masa madre</h1>
+  <p>Doce horas de reposo y un horno muy caliente. No tiene más secreto.</p>
+</main>`}
+  css={`body {
+  margin: 0;
+  background: lightblue;
+  font: 1.1rem/1.5 system-ui;
+}
+main {
+  width: min(100% - 2rem, 44rem);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 4vw, 4rem);
+}
+h1 {
+  margin: 0 0 0.4em;
+  font-size: clamp(1.75rem, 0.78rem + 4.3vw, 4rem);
+  line-height: 1.1;
+}`}
+  alto={250}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El `clamp()` siempre da el mismo tamaño.
+
+<Compara
+  html={`<div class="v"><b class="t">Luna</b></div><div class="v c"><b class="t">Luna</b></div>`}
+  base={`.v{container-type:inline-size;padding:5px 8px;border-radius:8px;background:#cfe6ff}.c{width:80px;margin-top:8px}b{font-family:system-ui;line-height:1.25}`}
+  lados={[
+    { titulo: 'Al revés', css: `.t {
+  font-size:
+    clamp(30px, 17cqi, 12px);
+}`, describe: 'Los dos títulos miden lo mismo' },
+    { titulo: 'En orden', css: `.t {
+  font-size:
+    clamp(12px, 17cqi, 30px);
+}`, describe: 'El título del hueco estrecho es más pequeño' },
+  ]}
+/>
+
+El orden es mínimo, ideal, máximo. Si el mínimo es mayor que el máximo, **gana el mínimo** y ya no se mueve.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+En los de en medio, todos los valores de en medio. No hay que decidir qué pasa a 700 px: `clamp()` traza la línea entre los dos extremos.
+
+<Resumen>
+
+## En resumen
+
+- `clamp(mínimo, ideal, máximo)`.
+- El ideal, en `rem + vw`: así también crece al ampliar.
+- Sirve para títulos y espacios; el texto normal, casi quieto.
+- `width: min(100% - 2rem, 70rem)` para la página.
+
+<Ficha slot="dibujo" ancha html="<svg viewBox='0 0 200 80'><path d='M10 64H60L140 16H190' fill='none' stroke='#ff5a36' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/></svg>" base="svg{display:block;width:100%;height:84px}" valores={[{ v: 'suelo · crece · techo', css: '' }]} />
+
+</Resumen>

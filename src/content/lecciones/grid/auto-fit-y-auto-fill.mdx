@@ -1,0 +1,193 @@
+---
+minutos: 9
+pregunta: 'Con ocho tarjetas, las dos hacen lo mismo. Con dos tarjetas, una deja un vacío y la otra las estira. ¿Cuál es cuál?'
+resumen: La diferencia entre auto-fit y auto-fill en CSS grid, con un control para verla. La galería que se adapta sola sin media queries.
+baseline: grid
+ejercicios:
+  - id: cual
+    tipo: opciones
+    enunciado: 'Una tienda con un solo resultado. La tarjeta sale **a todo el ancho**, enorme. ¿Qué cambias?'
+    opciones: ['`auto-fit` por `auto-fill`', '`auto-fill` por `auto-fit`', 'Nada, es inevitable']
+    correcta: 0
+    bien: '`auto-fill` conserva las columnas vacías y la tarjeta mantiene su tamaño.'
+    mal: 'La que estira es la que **ajusta** las columnas al contenido: *fit*.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Tantas columnas como quepan, de **al menos 90px**, que llenen el ancho. Con `auto-fill` y `8px` de hueco.'
+    html: |-
+      <div class="galeria"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .galeria { display: grid; }
+      b { padding: 14px 0; background: gold; text-align: center; }
+    inicio: |-
+      .galeria {
+
+      }
+    solucion: |-
+      .galeria {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 8px;
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(5)']
+    alto: 180
+    bien: 'La línea más útil de grid. No lleva ni una media query.'
+    mal: '`repeat()` con la palabra en lugar del número, y dentro un `minmax()`.'
+  - id: igual
+    tipo: opciones
+    enunciado: '¿Cuándo **no** hay diferencia entre las dos?'
+    opciones: ['Cuando los hijos llenan la primera fila', 'Nunca hay diferencia', 'Cuando hay `gap`']
+    correcta: 0
+    bien: 'La diferencia está en las columnas que quedan vacías. Si no hay, son iguales.'
+    mal: '¿Qué pasa con las columnas en las que no hay nadie?'
+---
+
+## Míralo
+
+Tres tarjetas y sitio para cinco columnas.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i>3</i></div>"
+  base=".p{display:grid;gap:6px;padding:7px;border-radius:8px;background:repeating-linear-gradient(90deg,#cfe6ff 0 100%)}i{padding:11px 0;border-radius:6px;background:#ff9a80;font:700 17px system-ui;text-align:center}"
+  ancha
+  valores={[
+    { v: 'auto-fill', html: "<div class='p'><i>1</i><i>2</i><i>3</i><u></u><u></u></div>", css: '.p{grid-template-columns:repeat(5,1fr)}u{border:2px dashed #3d74d6;border-radius:6px}', nota: 'guarda las columnas vacías' },
+    { v: 'auto-fit', css: '.p{grid-template-columns:repeat(3,1fr)}', nota: 'cierra las vacías y estira' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el ancho. Hay tres hijos; fíjate en qué pasa cuando sobra sitio para un cuarto.
+
+<Prueba
+  titulo="auto-fill"
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b></div>`}
+  base={`.p{gap:8px;padding:8px 0;border-radius:9px;background:#cfe6ff}b{padding:12px 0;border-radius:7px;background:#ff9a80;font:700 17px system-ui;text-align:center}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  width: {{v}};
+}`}
+  rango={{ min: 90, max: 470, paso: 10, unidad: 'px', dice: 'Cuando cabe otra columna, aparece **vacía**, y las tarjetas se encogen para hacerle sitio.' }}
+  inicial="440"
+  describe="Tres tarjetas que dejan columnas vacías a la derecha"
+/>
+
+<Prueba
+  titulo="auto-fit"
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b></div>`}
+  base={`.p{gap:8px;padding:8px 0;border-radius:9px;background:#cfe6ff}b{padding:12px 0;border-radius:7px;background:#ffd84d;font:700 17px system-ui;text-align:center}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  width: {{v}};
+}`}
+  rango={{ min: 90, max: 470, paso: 10, unidad: 'px', dice: 'Las columnas sin nadie se cierran, y las tarjetas llenan siempre.' }}
+  inicial="440"
+  describe="Tres tarjetas que llenan siempre la fila"
+/>
+
+## La idea
+
+En lugar de un número, `repeat()` admite dos palabras que significan **«tantas como quepan»**:
+
+```css
+grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+```
+
+Se lee así: tantas columnas como quepan, de al menos 200 px, y que se repartan lo que sobre. En una pantalla ancha salen cinco; en un teléfono, una. **Sin media queries.**
+
+### La diferencia
+
+Las dos calculan las mismas columnas. Se separan en las que quedan **vacías**:
+
+- **`auto-fill`** las **conserva**. *Fill*: llena la fila de columnas, haya o no quien las use.
+- **`auto-fit`** las **cierra**. *Fit*: ajusta las columnas a los que hay.
+
+### ¿Cuál uso?
+
+- Una **lista** que puede tener uno o cien elementos: `auto-fill`. Las tarjetas miden siempre parecido.
+- Un **grupo pequeño** que debe llenar el ancho, como tres ventajas o cuatro cifras: `auto-fit`.
+
+### En pantallas muy estrechas
+
+Si el contenedor mide menos de 200 px, una columna de 200 se sale. `min()` lo evita:
+
+```css
+repeat(auto-fill, minmax(min(200px, 100%), 1fr))
+```
+
+### Una condición
+
+Necesitan una medida concreta para contar cuántas caben. `repeat(auto-fill, 1fr)` y `repeat(auto-fill, auto)` no valen.
+
+## El código
+
+Cambia `auto-fill` por `auto-fit` y estrecha el resultado.
+
+<Cuadro
+  titulo="Una galería que se adapta"
+  html={`<div class="galeria">
+  <div>Pan</div>
+  <div>Café</div>
+  <div>Tarta</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  background: lightblue;
+}
+.galeria > div {
+  padding: 22px 0;
+  background: gold;
+  font: 700 18px system-ui;
+  text-align: center;
+}`}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `repeat(auto-fit, 1fr)` y sale una sola columna.
+
+<Compara
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b></div>`}
+  base={`.p{display:grid;gap:6px;padding:7px;border-radius:9px;background:#cfe6ff}b{padding:7px;border-radius:6px;background:#ff9a80;text-align:center}`}
+  lados={[
+    { titulo: 'Sin medida', css: `.p {
+  grid-template-columns:
+    repeat(auto-fit, 1fr);
+}`, describe: 'Las tres están en una columna' },
+    { titulo: 'Con mínimo', css: `.p {
+  grid-template-columns:
+    repeat(auto-fit,
+      minmax(40px, 1fr));
+}`, describe: 'Las tres están en fila' },
+  ]}
+/>
+
+¿Cuántas columnas de «una parte» caben? No hay respuesta, así que el navegador descarta la declaración. Necesita un mínimo que se pueda medir.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`auto-fill` deja el vacío: guarda sitio para las que vengan. `auto-fit` estira: ajusta a las que hay. Con ocho tarjetas la fila está llena, y no hay vacías que guardar ni que cerrar.
+
+<Resumen>
+
+## En resumen
+
+- Las dos: tantas columnas como quepan.
+- `auto-fill` guarda las vacías; `auto-fit` las cierra.
+- Con `minmax(200px, 1fr)` la galería se adapta sola.
+- Para listas, `auto-fill`. Para llenar, `auto-fit`.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:grid;gap:5px;padding:6px;border-radius:7px;background:#cfe6ff}i{height:30px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'fill', css: 'div{grid-template-columns:repeat(4,1fr)}', nota: 'guarda' }, { v: 'fit', css: 'div{grid-template-columns:repeat(2,1fr)}', nota: 'estira' }]} />
+
+</Resumen>

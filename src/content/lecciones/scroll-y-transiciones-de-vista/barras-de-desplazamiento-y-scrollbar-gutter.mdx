@@ -1,0 +1,187 @@
+---
+minutos: 7
+pregunta: 'Abres un menú y toda la página se mueve 15 píxeles a la derecha. Lo cierras y vuelve. ¿Quién la empuja?'
+resumen: Barras de desplazamiento en CSS. Evita saltos con scrollbar-gutter, dales color y grosor, y corta el arrastre con overscroll-behavior.
+baseline: scrollbar-gutter
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Reserva **siempre** el sitio de la barra, aunque no haga falta.'
+    html: |-
+      <div class="lista">Pan<br>Café</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px/1.5 system-ui; }
+      .lista { width: 180px; height: 90px; overflow-y: auto; background: lightblue; }
+    inicio: |-
+      .lista {
+
+      }
+    solucion: |-
+      .lista {
+        scrollbar-gutter: stable;
+      }
+    elementos: ['.lista']
+    propiedades: [scrollbar-gutter]
+    alto: 120
+    bien: 'Con barra o sin ella, el contenido mide lo mismo.'
+    mal: '*Gutter* es el canalón por donde va la barra. Tiene que ser **estable**.'
+  - id: arrastra
+    tipo: opciones
+    enunciado: 'Llegas al final de un menú y empieza a moverse la página de detrás. ¿Qué lo corta?'
+    opciones: ['`overflow: hidden` en el menú', '`overscroll-behavior: contain`', '`scroll-behavior: auto`']
+    correcta: 1
+    bien: 'El desplazamiento se queda dentro.'
+    mal: '*Overscroll* es «pasarse de largo al desplazar».'
+  - id: esconde
+    tipo: opciones
+    enunciado: '¿Qué problema tiene `scrollbar-width: none`?'
+    opciones: ['La caja deja de desplazarse', 'Nadie sabe que hay más contenido', 'Va más lento']
+    correcta: 1
+    bien: 'Si la escondes, avisa de otra forma: una vecina asomando o un borde que se desvanece.'
+    mal: 'Sigue funcionando. ¿Qué ha dejado de **verse**?'
+---
+
+## Míralo
+
+Dos páginas iguales. En una hay poco texto; en la otra aparece la barra. Mira la línea roja.
+
+<Compara
+  html={`<div class="v"><div class="c">Luna</div></div><div class="v b"><div class="c">Luna</div></div>`}
+  base={`.v{position:relative;box-sizing:border-box;width:150px;height:62px;margin-bottom:9px;border:3px solid #04213f;border-radius:9px;background:#fff}.v::before{content:'';position:absolute;inset:0 auto 0 50%;width:2px;background:#d9431f}.c{width:70px;margin:16px auto;padding:3px 0;border-radius:6px;background:#ffd84d;text-align:center;font-weight:700;font-size:14px}.b::after{content:'';position:absolute;inset:0 0 0 auto;width:18px;background:linear-gradient(#7f93a8,#7f93a8) 50% 5px/8px 28px no-repeat #dfe7f0;border-radius:0 6px 6px 0}`}
+  lados={[
+    { titulo: 'auto', css: `.v {
+  scrollbar-gutter: auto;
+}
+.b { padding-right: 18px; }`, describe: 'Con barra, la caja central se ha movido a la izquierda' },
+    { titulo: 'stable', css: `.v {
+  scrollbar-gutter: stable;
+  padding-right: 18px;
+}`, describe: 'La caja central está en el mismo sitio con barra y sin ella' },
+  ]}
+/>
+
+El hueco de la barra está dibujado a mano: en muchos teléfonos y en Mac la barra flota y no ocupa.
+
+## Pruébalo
+
+Colores para la barra: primero el tirador, después el canal.
+
+<Prueba
+  titulo="Colores"
+  html={`<div class="caja"><p>Centeno</p><p>Espelta</p><p>Trigo</p><i><u></u></i></div>`}
+  base={`:host{display:grid!important;place-items:center}.caja{position:relative;width:240px;height:150px;overflow:clip;border-radius:12px;background:#0a2342;color:#fff;font:600 19px system-ui}.caja p{padding:14px 18px;border-bottom:1px solid #ffffff26}i{background:var(--canal);position:absolute;inset:0 0 0 auto;width:16px}u{position:absolute;inset:4px 3px 60px;border-radius:9px;background:var(--tirador)}`}
+  css={`.caja {
+  --tirador: {{v}};
+  scrollbar-color: var(--tirador) var(--canal);
+}`}
+  opciones={[
+    { v: 'gold; --canal: midnightblue', t: 'dorado', dice: 'Tirador dorado, canal oscuro.' },
+    { v: 'coral; --canal: transparent', t: 'coral', dice: 'Canal transparente: solo se ve el tirador.' },
+    { v: '#2b4a70; --canal: #0a2342', t: 'casi igual', dice: 'Poco contraste: hay barra, pero nadie la ve.' },
+  ]}
+  describe="Una lista con la barra de desplazamiento de colores"
+/>
+
+## La idea
+
+### El salto: `scrollbar-gutter`
+
+En Windows y Linux, la barra clásica **ocupa** unos 15 px. Cuando aparece, el contenido se estrecha y todo lo centrado se mueve. Pasa al cambiar de una página corta a una larga, o al abrir un cuadro de diálogo que bloquea el fondo.
+
+```css
+html { scrollbar-gutter: stable; }
+```
+
+Reserva el sitio siempre. `stable both-edges` lo reserva también al otro lado, y así lo centrado queda centrado de verdad.
+
+### Aspecto: `scrollbar-color` y `scrollbar-width`
+
+```css
+.lista {
+  scrollbar-color: gold transparent;  /* tirador y canal */
+  scrollbar-width: thin;              /* auto, thin o none */
+}
+```
+
+Solo eso: dos colores y tres grosores. Verás webs con `::-webkit-scrollbar`, la forma antigua, que no funciona en todos los navegadores.
+
+El tirador es un **control**: necesita contraste con el canal. Y si usas `color-scheme: dark`, la barra ya sale oscura sola.
+
+### No la escondas sin más
+
+Es la señal de que hay más contenido, y para mucha gente es la forma de moverse. Si usas `none`, deja una pieza **asomando** o un borde que se desvanece, y que se pueda recorrer con el teclado: `tabindex="0"`.
+
+### El arrastre: `overscroll-behavior`
+
+Al llegar al final de una caja, el gesto sigue en la de fuera. `contain` lo corta. Va en menús, chats y paneles con su propio desplazamiento.
+
+```css
+.panel { overflow-y: auto; overscroll-behavior: contain; }
+```
+
+`none` quita además el rebote y el «tirar para recargar» del teléfono.
+
+## El código
+
+Cambia los dos colores. Después llega al final de la lista y sigue bajando.
+
+<Cuadro
+  titulo="Una lista con su barra"
+  html={`<div class="lista" tabindex="0" role="region" aria-label="Panes">
+  <p>Centeno</p><p>Espelta</p><p>Trigo</p><p>Avena</p><p>Maíz</p><p>Integral</p>
+</div>
+<p class="fuera">El resto de la página.</p>`}
+  css={`body {
+  height: 700px;
+  font: 20px system-ui;
+}
+.lista {
+  height: 170px;
+  overflow-y: auto;
+  background: midnightblue;
+  color: white;
+  scrollbar-color: gold transparent;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.lista p {
+  margin: 0;
+  padding: 14px 18px;
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `100vw` a la cabecera y aparece una barra **horizontal**.
+
+```css
+/* La pantalla entera, con la barra vertical incluida: se sale 15 px */
+header { width: 100vw; }
+
+/* El sitio que hay de verdad */
+header { width: 100%; }
+```
+
+`100vw` normalmente no descuenta la barra vertical. Donde la barra ocupa, sobran sus píxeles por la derecha. En un Mac no lo verás, y quien use Windows, sí. Un bloque ya mide `100%` sin pedírselo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La **barra de desplazamiento**: al bloquear el fondo desaparece y deja su hueco. `scrollbar-gutter: stable` reserva ese sitio, y nada se mueve.
+
+<Resumen>
+
+## En resumen
+
+- `scrollbar-gutter: stable` evita el salto.
+- `scrollbar-color: tirador canal` y `scrollbar-width: thin`.
+- Si la escondes, avisa de que hay más.
+- `overscroll-behavior: contain` corta el arrastre.
+
+<Ficha slot="dibujo" html="<div><i></i><u></u></div>" base="div{position:relative;height:76px;border:4px solid #04213f;border-radius:10px;overflow:hidden}i{position:absolute;top:22px;height:28px;border-radius:6px;background:#ffb400}u{position:absolute;inset:0 0 0 auto;width:16px;background:#cfe0f3}" valores={[{ v: 'auto', css: 'i{left:26%;right:26%}u{opacity:0}' }, { v: 'stable', css: 'i{left:22%;right:calc(22% + 16px)}' }]} />
+
+</Resumen>

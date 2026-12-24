@@ -1,0 +1,130 @@
+---
+minutos: 14
+pregunta: 'Una carta que gira, un panel que se abre y un aviso que entra. Ninguno de golpe. ¿Lo consigues?'
+resumen: Reto de transformaciones y transiciones en CSS. Mover, girar, dar la vuelta en 3D y abrir un panel hasta su altura automática.
+ejercicios:
+  - id: vuelta
+    tipo: opciones
+    enunciado: 'Un menú se abre suave y se cierra de golpe. ¿Qué ha pasado?'
+    opciones: ['La `transition` está solo en el estado abierto', 'Falta `ease-in`', 'Falta `z-index`']
+    correcta: 0
+    bien: 'Al cerrarse, esa regla ya no cuenta.'
+    mal: '¿Qué regla deja de aplicarse justo al cerrar?'
+  - id: esquina
+    tipo: iguala
+    enunciado: 'La etiqueta: girada `-10deg` y movida `10px` a la izquierda y `10px` hacia arriba. Con propiedades sueltas.'
+    html: |-
+      <div class="tarjeta"><b class="etiqueta">Hoy</b></div>
+    base: |-
+      body { margin: 0; padding: 24px; }
+      .tarjeta { width: 170px; height: 90px; background: lightblue; }
+      .etiqueta { display: inline-block; padding: 8px 16px; background: coral; font: 700 18px system-ui; }
+    inicio: |-
+      .etiqueta {
+
+      }
+    solucion: |-
+      .etiqueta {
+        translate: -10px -10px;
+        rotate: -10deg;
+      }
+    elementos: ['.etiqueta']
+    alto: 140
+    bien: 'La tarjeta no se ha enterado.'
+    mal: '`translate` con dos valores negativos y `rotate` con el ángulo.'
+  - id: panel
+    tipo: iguala
+    enunciado: 'El panel está **abierto**. Escríbelo con el truco de la cuadrícula: `grid`, una fila de `1fr` y su transición de `0.3s` en `grid-template-rows`.'
+    html: |-
+      <div class="caja"><div class="dentro">Harina, agua y sal.</div></div><b class="pie">Siguiente</b>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px/1.5 system-ui; }
+      .caja { background: lightblue; }
+      .dentro { overflow: hidden; }
+      .pie { display: block; background: gold; }
+    inicio: |-
+      .caja {
+        display: grid;
+        grid-template-rows: 0fr;
+      }
+    solucion: |-
+      .caja {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.3s;
+      }
+    elementos: ['.caja', '.pie']
+    propiedades: [transition-property, transition-duration]
+    alto: 110
+    bien: 'Se abre hasta donde haga falta, sin medir nada.'
+    mal: 'Cambia el número de la fila y añade la transición con el nombre de la propiedad.'
+  - id: aparece
+    tipo: opciones
+    enunciado: 'Un `<dialog>` se funde al abrirse, pero al cerrar desaparece de golpe. ¿Qué falta?'
+    opciones: ['`@starting-style`', '`display … allow-discrete` en la transición', '`perspective`']
+    correcta: 1
+    bien: 'Sin eso se esconde al instante y no hay tiempo de ver nada.'
+    mal: 'La entrada funciona, así que el principio está bien. ¿Qué lo esconde demasiado pronto?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La carta, dada la vuelta: gírala `180deg` en el eje Y con sus hijos **en 3D**. El dorso ya va girado `180deg`. Cada lado se ve solo de frente. Y que la vuelta dure `0.6s`, frenando al llegar.'
+    html: |-
+      <div class="escena"><div class="carta"><b class="cara">Pan</b><b class="dorso">3 €</b></div></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .escena { perspective: 700px; }
+      .carta { display: grid; width: 160px; height: 100px; font: 700 26px system-ui; }
+      .cara, .dorso { grid-area: 1 / 1; display: grid; place-items: center; background: gold; }
+      .dorso { background: coral; }
+    inicio: |-
+      .carta {
+
+      }
+
+      .dorso {
+
+      }
+
+      .cara, .dorso {
+
+      }
+    solucion: |-
+      .carta {
+        transform-style: preserve-3d;
+        rotate: y 180deg;
+        transition: rotate 0.6s ease-out;
+      }
+
+      .dorso {
+        rotate: y 180deg;
+      }
+
+      .cara, .dorso {
+        backface-visibility: hidden;
+      }
+    elementos: ['.carta', '.dorso', '.cara']
+    propiedades: [transform-style, rotate, transition-duration, transition-timing-function, backface-visibility]
+    alto: 130
+    bien: 'Cuatro ingredientes y una carta de verdad.'
+    mal: 'En la carta: 3D, giro y transición. En el dorso: su giro. En los dos lados: esconder la espalda.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'Giras una caja con `rotate`. ¿Qué hacen sus vecinas?', opciones: ['Se apartan', 'Nada', 'Giran también'], correcta: 1, repasa: 'transformaciones-y-transiciones/mover-rotar-escalar-e-inclinar' },
+  { t: '¿Dónde va `perspective`?', opciones: ['En el padre', 'En el que gira', 'En `body`'], correcta: 0, repasa: 'transformaciones-y-transiciones/transformaciones-en-3d' },
+  { t: '¿Qué curva para algo que **entra**?', opciones: ['`ease-in`', '`linear`', '`ease-out`'], correcta: 2, repasa: 'transformaciones-y-transiciones/curvas-de-aceleracion-y-linear' },
+  { t: '¿Qué da `@starting-style`?', opciones: ['La duración', 'El punto de partida', 'El final'], correcta: 1, repasa: 'transformaciones-y-transiciones/animar-al-aparecer' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una carta que se da la vuelta.
+
+## Lo que viene
+
+Una transición necesita que algo cambie. En la sección 16, las cosas se moverán **solas**, con todos los pasos que quieras.

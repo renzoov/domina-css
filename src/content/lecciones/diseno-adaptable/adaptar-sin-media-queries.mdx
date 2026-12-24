@@ -1,0 +1,200 @@
+---
+minutos: 8
+pregunta: 'Un texto y una foto: en fila si caben, uno debajo del otro si no. Sin preguntar por el ancho. ¿Se puede?'
+resumen: Diseños que se adaptan solos en CSS sin media queries. Flex-wrap con una base, auto-fill, min y la técnica de pasar de fila a columna.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Dos piezas que van en fila y **bajan** cuando no tienen `180px` cada una. Que llenen el ancho.'
+    html: |-
+      <div class="par"><div class="a">Foto</div><div class="b">Texto</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .par { display: flex; gap: 10px; width: 280px; }
+      .a { padding: 20px 0; background: gold; }
+      .b { padding: 20px 0; background: lightblue; }
+    inicio: |-
+      .par {
+
+      }
+
+      .a, .b {
+
+      }
+    solucion: |-
+      .par {
+        flex-wrap: wrap;
+      }
+
+      .a, .b {
+        flex: 1 1 180px;
+      }
+    elementos: ['.a', '.b']
+    alto: 170
+    bien: 'En 280 no caben dos de 180, así que bajan y cada una llena su fila.'
+    mal: 'El padre da permiso para bajar; los hijos parten de 180 y crecen.'
+  - id: min
+    tipo: opciones
+    enunciado: '¿Cuánto mide `width: min(100%, 400px)` en un hueco de 250px?'
+    opciones: ['400px', '250px', '100px']
+    correcta: 1
+    bien: 'El menor de los dos. Nunca se sale.'
+    mal: '`min()` da el más pequeño. ¿Cuánto es el 100 % aquí?'
+  - id: cuando
+    tipo: opciones
+    enunciado: '¿Para cuál de estos **sí** necesitas una pregunta?'
+    opciones: ['Una galería de fotos', 'Que en pequeño el menú pase a ser un botón', 'Un texto con ancho máximo']
+    correcta: 1
+    bien: 'Cambia **qué** hay, no solo cómo se coloca.'
+    mal: 'Dos de ellos ya los has hecho sin preguntar nada.'
+---
+
+## Míralo
+
+Mueve el ancho. No hay ninguna pregunta en el código.
+
+<Prueba
+  titulo="width del hueco"
+  html={`<div class="hueco"><div class="par"><i></i><div class="t"><b>Pan de centeno</b><p>Doce horas de reposo y un horno muy caliente.</p></div></div></div>`}
+  base={`.par{display:flex;flex-wrap:wrap;gap:12px;padding:10px;border-radius:12px;background:#cfe6ff}i{min-height:96px;border-radius:9px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}.t{font:16px/1.4 system-ui}b{font-size:20px}`}
+  css={`.hueco { width: {{v}}; }
+.par > * {
+  flex: 1 1 150px;
+}`}
+  rango={{ min: 170, max: 470, paso: 10, unidad: 'px', dice: 'Caben los dos de 150: en fila. No caben: uno debajo de otro.' }}
+  inicial="400"
+  describe="Una foto y un texto que pasan de fila a columna"
+/>
+
+## Pruébalo
+
+Tres técnicas, tres formas de doblarse.
+
+<Prueba
+  titulo="Técnica"
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b></div><div class="p e"><b>1</b><b>2</b><b>3</b></div>`}
+  base={`.p{gap:7px;padding:7px;border-radius:10px;background:#cfe6ff}.e{width:190px;margin-top:10px}b{padding:12px 0;border-radius:7px;background:#ff9a80;font:700 17px system-ui;text-align:center}`}
+  css={`{{v}}`}
+  opciones={[
+    { v: '.p { display: flex; flex-wrap: wrap; }\nb { flex: 1 1 80px; }', t: 'flex con base', dice: 'Baja de una en una, y la que baja se estira.' },
+    { v: '.p {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fit, minmax(80px, 1fr));\n}', t: 'auto-fit', dice: 'Baja de una en una, y las columnas coinciden.' },
+    { v: '.p { display: flex; flex-wrap: wrap; }\nb { flex: 1 1 calc((300px - 100%) * 999); }', t: 'todas o ninguna', dice: 'O las tres en fila, o las tres en columna. Nunca dos y una.' },
+  ]}
+  describe="Tres cajas en un hueco ancho y en uno estrecho"
+/>
+
+## La idea
+
+La mejor media query es la que no escribes. Hay diseños que se pueden describir con una **regla** en lugar de con tamaños de pantalla.
+
+### Fila si cabe, columna si no
+
+```css
+.par { display: flex; flex-wrap: wrap; gap: 16px; }
+.par > * { flex: 1 1 18rem; }
+```
+
+«Partid de 18rem, creced, y si no cabéis, bajad». Vale en la portada y en una barra lateral, porque mira el sitio que hay.
+
+### Tantas como quepan
+
+`repeat(auto-fill, minmax(min(15rem, 100%), 1fr))`. La galería de la sección 11.
+
+### Nunca más de
+
+`width: min(100%, 60rem)`, o `max-width: 60rem`.
+
+### Todas o ninguna
+
+Con tres piezas, «dos y una» suele quedar feo. Este truco salta de golpe:
+
+```css
+.trio > * { flex: 1 1 calc((40rem - 100%) * 999); }
+```
+
+Si el hueco mide **más** de 40rem, la cuenta sale negativa, la base queda en cero y van en fila. Si mide menos, sale un número enorme y cada una ocupa su línea. Es ingenioso y hay que explicarlo en un comentario. Con `@container`, que ves en la lección siguiente, se lee mejor.
+
+### Barra lateral que se rinde
+
+Una columna fija y otra que llena. Si la que llena bajaría del 50 %, se apilan:
+
+```css
+.con-lado { display: flex; flex-wrap: wrap; gap: 16px; }
+.lado { flex: 1 1 15rem; }
+.texto { flex: 999 1 0; min-width: 50%; }
+```
+
+### Cuándo sí hace falta preguntar
+
+Cuando cambia **qué** se ve o la forma de una pieza: un menú que pasa a botón, una tarjeta que muestra más datos. Si solo cambia cómo se reparten, prueba antes sin preguntar.
+
+## El código
+
+Mueve el **Ancho**. Busca el punto en que el menú baja.
+
+<Cuadro
+  titulo="Una barra que se rinde"
+  html={`<div class="con-lado">
+  <nav class="lado">Menú</nav>
+  <main class="texto">Pan de masa madre, café de altura y tarta de queso.</main>
+</div>`}
+  css={`.con-lado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font: 19px/1.5 system-ui;
+}
+.lado {
+  flex: 1 1 160px;
+  padding: 16px;
+  background: gold;
+}
+.texto {
+  flex: 999 1 0;
+  min-width: 55%;
+  padding: 16px;
+  background: lightblue;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `flex: 1` con `flex-wrap: wrap` y nunca bajan.
+
+<Compara
+  html={`<div class="p"><b>uno</b><b>dos</b><b>tres</b></div>`}
+  base={`.p{display:flex;flex-wrap:wrap;gap:6px;width:150px;padding:7px;border-radius:9px;background:#cfe6ff}b{box-sizing:border-box;min-width:0;padding:9px 0;border-radius:6px;background:#ff9a80;font-size:14px;text-align:center}`}
+  lados={[
+    { titulo: 'Parten de cero', css: `b {
+  flex: 1;
+}`, describe: 'Las tres se aprietan en la misma fila' },
+    { titulo: 'Parten de algo', css: `b {
+  flex: 1 1 60px;
+}`, describe: 'La tercera baja a otra fila' },
+  ]}
+/>
+
+Con `flex: 1` la partida es **0**, y tres ceros siempre caben. Para que salten, tienen que pedir algo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Se puede: `flex-wrap: wrap` y una base. No preguntas cuánto mide la pantalla. Dices cuánto necesita cada pieza, y el resto sale solo.
+
+<Resumen>
+
+## En resumen
+
+- `flex: 1 1 18rem` con `wrap`: fila si cabe.
+- `auto-fill` y `minmax()`: tantas como quepan.
+- `min(100%, 60rem)`: nunca más de.
+- Pregunta solo si cambia **qué** se ve.
+
+<Ficha slot="dibujo" html="<div><i></i><i class='b'></i></div>" base="div{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:8px;background:#cfe6ff}i{flex:1 1 40px;height:30px;border-radius:5px;background:#ffb400}.b{background:#ff5a36}" valores={[{ v: 'cabe', css: '' }, { v: 'no cabe', css: 'div{width:72px;margin:auto}' }]} />
+
+</Resumen>

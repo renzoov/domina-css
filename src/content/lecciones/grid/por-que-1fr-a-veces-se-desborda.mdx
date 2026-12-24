@@ -1,0 +1,183 @@
+---
+minutos: 8
+pregunta: 'Dos columnas `1fr 1fr`. Pegas un enlace largo en una y la página entera se ensancha. ¿No eran partes iguales?'
+resumen: Por qué 1fr se desborda en CSS grid y cómo lo arregla minmax(0, 1fr). El mínimo automático de las pistas, explicado con dibujos.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: detective
+    enunciado: 'La palabra larga ensancha su columna. Haz que las dos midan **lo mismo siempre**. El texto ya sabe cortarse.'
+    html: |-
+      <div class="cuadro"><div class="a">Supercalifragilísticoespialidoso</div><div class="b">Té</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      .cuadro { display: grid; width: 260px; gap: 6px; }
+      .cuadro > * { padding: 12px 4px; background: gold; }
+      .a { overflow-wrap: break-word; }
+    inicio: |-
+      .cuadro {
+        grid-template-columns: 1fr 1fr;
+      }
+    solucion: |-
+      .cuadro {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    elementos: ['.a', '.b']
+    alto: 120
+    bien: 'Sin suelo, las partes son partes de verdad. `repeat(2, minmax(0, 1fr))` es lo mismo.'
+    mal: 'Dale a cada columna un mínimo de cero con `minmax()`.'
+  - id: igual
+    tipo: opciones
+    enunciado: '¿A qué equivale `1fr`?'
+    opciones: ['`minmax(0, 1fr)`', '`minmax(auto, 1fr)`', '`100%`']
+    correcta: 1
+    bien: 'Ese `auto` es el suelo: no baja del contenido mínimo.'
+    mal: 'Si fuera el primero, nada se desbordaría.'
+  - id: tabla
+    tipo: opciones
+    enunciado: 'El `<main>` está en una columna `1fr`. Dentro hay una tabla ancha en una caja con `overflow-x: auto`, y la página se ensancha igual. ¿Qué haces?'
+    opciones: ['`minmax(0, 1fr)` en la columna', '`overflow: hidden` en `body`', 'Quitar la tabla']
+    correcta: 0
+    bien: 'La columna deja de crecer y la caja puede desplazar la tabla.'
+    mal: 'Esconder el problema en `body` corta el contenido. ¿Quién se está ensanchando?'
+---
+
+## Míralo
+
+Las dos columnas deberían medir lo mismo.
+
+<Ficha
+  html="<div class='p'><i>Té</i><i class='x'>supercalifragilístico</i></div>"
+  base=".p{display:grid;gap:5px;width:190px;margin:auto;padding:6px 0;border-radius:8px;background:#cfe6ff}i{box-sizing:border-box;padding:9px 3px;border-radius:5px;background:#ffd84d;font:700 13px system-ui;overflow:hidden}.x{background:#ff9a80;overflow:visible}"
+  valores={[
+    { v: '1fr 1fr', css: '.p{grid-template-columns:1fr 1fr}', nota: 'la palabra se come el sitio' },
+    { v: 'minmax(0, 1fr)', css: '.p{grid-template-columns:repeat(2,minmax(0,1fr))}.x{overflow:hidden;text-overflow:ellipsis}', nota: 'iguales, y el texto se corta' },
+  ]}
+/>
+
+## Pruébalo
+
+Alarga la palabra y mira hasta dónde aguantan las columnas.
+
+<Prueba
+  titulo="Columnas"
+  html={`<div class="p"><b class="a">Té</b><b class="b">Supercalifragilístico</b></div>`}
+  base={`.p{gap:8px;width:260px;padding:8px 0;border-radius:9px;outline:3px solid #3d74d6}b{padding:12px 4px;border-radius:7px;background:#ffd84d;font:700 18px system-ui;overflow-wrap:break-word}.b{background:#ff9a80}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: {{v}};
+}`}
+  opciones={[
+    { v: '1fr 1fr', dice: 'La segunda no baja de su palabra. La primera se queda con las sobras.' },
+    { v: 'minmax(0, 1fr) minmax(0, 1fr)', t: 'minmax(0, 1fr)', dice: 'Sin suelo: iguales, y la palabra se parte porque lleva `overflow-wrap`.' },
+    { v: '1fr minmax(0, 1fr)', t: 'solo la segunda', dice: 'Basta con quitarle el suelo a la que tiene el problema.' },
+  ]}
+  mide="b"
+  describe="Dos columnas en un marco de 260 píxeles"
+/>
+
+## La idea
+
+`1fr` es una abreviatura de `minmax(auto, 1fr)`. Ese `auto` es un **suelo**: la pista no baja del contenido mínimo de lo que tiene dentro.
+
+Es lo mismo que viste en flexbox con `min-width: auto`. Cambia dónde se escribe.
+
+### Qué lo provoca
+
+- Una dirección web o una palabra muy larga.
+- Una **imagen** sin `max-width: 100%`.
+- Un bloque de código o cualquier texto con `nowrap`.
+- Una **tabla** ancha, aunque esté en una caja con desplazamiento.
+
+### Los dos arreglos
+
+**En el padre**, para todas las columnas:
+
+```css
+grid-template-columns: repeat(3, minmax(0, 1fr));
+```
+
+**En el hijo**, solo para él:
+
+```css
+.hijo { min-width: 0; }
+```
+
+`overflow: hidden` o `auto` en ese mismo hijo **directo** también le quita el suelo.
+
+Después, decide qué hace el contenido con el sitio que tiene: `overflow-wrap: anywhere` para partir, `overflow: auto` para desplazar, `max-width: 100%` para las fotos.
+
+### ¿Lo pongo siempre?
+
+No. El suelo protege: impide que una columna quede más estrecha que su texto. Ponlo donde vaya contenido que no controlas.
+
+## El código
+
+Cambia las columnas a `repeat(2, minmax(0, 1fr))`: aparece la barra de desplazamiento del código.
+
+<Cuadro
+  titulo="Un código largo"
+  html={`<div class="pagina">
+  <aside>Menú</aside>
+  <main>
+    <pre>const pan = hornear({ harina: 'centeno', horas: 12, grados: 230 });</pre>
+  </main>
+</div>`}
+  css={`.pagina {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font: 700 18px system-ui;
+}
+aside {
+  padding: 12px;
+  background: gold;
+}
+pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 12px;
+  background: lightblue;
+}`}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Ya pusiste `overflow: hidden` en el texto y la columna sigue ancha.
+
+<Compara
+  html={`<div class="p"><b>Té</b><div class="h"><div class="n">supercalifragilístico</div></div></div>`}
+  base={`.p{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:150px;outline:3px solid #3d74d6;border-radius:5px;font-size:14px}b,.n{padding:8px 4px;background:#ffd84d}.n{background:#ff9a80;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`}
+  lados={[
+    { titulo: 'En el nieto', css: `.n {
+  overflow: hidden;
+}`, describe: 'La segunda columna es mucho más ancha' },
+    { titulo: 'En el hijo', css: `.h {
+  min-width: 0;
+}`, describe: 'Las dos columnas miden igual y el texto se corta con puntos' },
+  ]}
+/>
+
+Quien tiene el suelo es el **hijo** de la cuadrícula. El `overflow` del nieto no se lo quita.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Eran partes iguales **con un suelo**. El enlace no se podía partir, su columna se plantó en ese ancho, y la cuadrícula se salió. `minmax(0, 1fr)` le quita el suelo.
+
+<Resumen>
+
+## En resumen
+
+- `1fr` es `minmax(auto, 1fr)`: no baja de su contenido.
+- `minmax(0, 1fr)` reparte sin mirar lo de dentro.
+- O `min-width: 0` en el hijo directo.
+- Después, di qué hace el contenido: partir, cortar o desplazar.
+
+<Ficha slot="dibujo" html="<div><i></i><i class='x'></i></div>" base="div{display:grid;gap:5px;padding:6px;border-radius:7px;background:#cfe6ff}i{height:30px;border-radius:5px;background:#ffb400}.x{background:#ff5a36}" valores={[{ v: '1fr 1fr', css: 'div{grid-template-columns:1fr 4fr}' }, { v: 'minmax(0, 1fr)', css: 'div{grid-template-columns:1fr 1fr}' }]} />
+
+</Resumen>

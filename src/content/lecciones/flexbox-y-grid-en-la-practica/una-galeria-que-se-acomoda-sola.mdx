@@ -1,0 +1,186 @@
+---
+minutos: 8
+pregunta: 'Una galería de 4 columnas en el escritorio, 2 en la tableta y 1 en el teléfono. ¿Cuántas media queries necesitas?'
+resumen: Construye una galería de imágenes con CSS grid que cambia de columnas sola. Fotos con la misma forma, sin saltos al cargar y con pies de foto.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Todas las fotos, **cuadradas**, sin escribir ningún alto.'
+    html: |-
+      <div class="galeria"><div class="foto"></div><div class="foto"></div><div class="foto"></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .foto { background: teal; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        aspect-ratio: 1;
+      }
+    elementos: ['.foto:nth-child(1)', '.foto:nth-child(3)']
+    alto: 170
+    bien: 'El alto sale del ancho, midan lo que midan las columnas.'
+    mal: 'Una propiedad que fija la proporción entre ancho y alto.'
+  - id: min
+    tipo: opciones
+    enunciado: '¿Para qué sirve el `min()` en `minmax(min(220px, 100%), 1fr)`?'
+    opciones: ['Para que no se salga si el hueco mide menos de 220', 'Para que haya menos fotos', 'Para que cargue antes']
+    correcta: 0
+    bien: 'En un sitio muy estrecho, la columna baja a lo que hay.'
+    mal: '¿Qué hace una columna de 220 en un hueco de 180?'
+  - id: vacio
+    tipo: opciones
+    enunciado: 'Solo hay una foto y no quieres que ocupe toda la fila. ¿Qué usas?'
+    opciones: ['`auto-fit`', '`auto-fill`', '`flex: 1`']
+    correcta: 1
+    bien: 'Guarda las columnas vacías.'
+    mal: 'Dos de ellas la estiran.'
+---
+
+## Míralo
+
+Arrastra desde ancho hasta estrecho. Cuenta las columnas.
+
+<Prueba
+  titulo="width de la galería"
+  html={`<div class="g"><i></i><i></i><i></i><i></i><i></i><i></i></div>`}
+  base={`i{border-radius:10px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}i:nth-child(2n){background:linear-gradient(135deg,#8fb8ff,#0f8f7e)}i:nth-child(3n){background:linear-gradient(135deg,#ff9a80,#b3457c)}`}
+  css={`.g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  width: {{v}};
+}
+.g > * { aspect-ratio: 4 / 3; }`}
+  rango={{ min: 110, max: 470, paso: 10, unidad: 'px', dice: 'Cuando no caben otros 100 px, una columna menos.' }}
+  inicial="460"
+  describe="Seis fotos en cuatro, tres, dos o una columna"
+/>
+
+## Pruébalo
+
+Ahora la forma de las fotos. Mira qué hace cada decisión.
+
+<Pestanas
+  titulo="Fotos de distinto tamaño"
+  vistas={[
+    { v: 'sin nada', css: 'i{align-self:start}', codigo: `.foto {\n  /* cada una con su alto */\n}`, dice: 'Cada foto trae su forma, y las filas quedan desiguales.' },
+    { v: 'misma proporción', css: 'i{height:auto!important;aspect-ratio:4/3}', codigo: `.foto {\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}`, dice: 'Todas con la misma forma. `object-fit: cover` recorta en lugar de deformar.' },
+    { v: 'una destacada', css: 'i{height:auto!important;aspect-ratio:4/3}i:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}', codigo: `.foto:first-child {\n  grid-column: span 2;\n  grid-row: span 2;\n}`, dice: 'La primera, el doble. Las demás se acomodan.' },
+  ].map((x) => ({ ...x, describe: `Galería ${x.v}`, html: `<div class="g">${[56, 92, 70, 84, 48].map((h) => `<i style="height:${h}px"></i>`).join('')}</div>`, base: `:host{padding:14px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:380px;margin:auto}i{border-radius:9px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}i:nth-child(2n){background:linear-gradient(135deg,#8fb8ff,#0f8f7e)}` }))}
+/>
+
+## La idea
+
+```css
+.galeria {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+}
+.galeria img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+}
+```
+
+Son dos reglas. Léelas despacio:
+
+- **`auto-fill`**: tantas columnas como quepan.
+- **`minmax(…, 1fr)`**: de al menos 220, y llenan el ancho.
+- **`min(220px, 100%)`**: salvo que haya menos de 220. Entonces, lo que haya.
+- **`aspect-ratio`** y **`object-fit`**: todas con la misma forma, sin deformar ninguna.
+
+### Elige el mínimo mirando la foto
+
+Pregúntate cuál es el ancho más pequeño en que la foto se entiende. Ese es tu número. Las columnas salen solas.
+
+### Que no dé saltos al cargar
+
+`aspect-ratio` reserva el sitio antes de que llegue la foto. Si las dejas con su forma, escribe `width` y `height` en la etiqueta `<img>`: el navegador calcula la proporción con ellos.
+
+### Con pie de foto
+
+La pieza de la cuadrícula es el `<figure>`, y la foto va dentro:
+
+```html
+<figure>
+  <img src="pan.jpg" alt="Barras de pan sobre una mesa">
+  <figcaption>El horno de la mañana</figcaption>
+</figure>
+```
+
+Acuérdate de `figure { margin: 0 }`: el navegador le pone 40 px a los lados.
+
+## El código
+
+Cambia `120px` por `200px`. Después estrecha el resultado.
+
+<Cuadro
+  titulo="La galería entera"
+  html={`<div class="galeria">
+  <div class="foto"></div><div class="foto"></div>
+  <div class="foto"></div><div class="foto"></div>
+  <div class="foto"></div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+  gap: 12px;
+}
+.foto {
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: linear-gradient(gold, coral);
+}`}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Las fotos se salen de su columna y se pisan.
+
+<Compara
+  html={`<div class="g"><img class="f" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='70'%3E%3Crect width='130' height='70' fill='%23ff7f66' stroke='%2304213f' stroke-width='6'/%3E%3C/svg%3E"><img class="f" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='70'%3E%3Crect width='130' height='70' fill='%23ffd84d' stroke='%2304213f' stroke-width='6'/%3E%3C/svg%3E"></div>`}
+  base={`.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:150px;padding:7px;border-radius:9px;background:#cfe6ff}.f{display:block}`}
+  lados={[
+    { titulo: 'Su tamaño', css: `.f {
+  max-width: none;
+}`, describe: 'Las dos fotos se pisan y se salen del fondo' },
+    { titulo: 'El de la celda', css: `.f {
+  width: 100%;
+  height: auto;
+}`, describe: 'Cada foto cabe en su columna' },
+  ]}
+/>
+
+Una imagen trae su tamaño y no mira la celda. `width: 100%` la ajusta. Mejor aún, `max-width: 100%` en tu CSS base para todas.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Ninguna. No decides cuántas columnas hay en cada pantalla: decides **cuánto necesita una foto**, y el navegador cuenta.
+
+<Resumen>
+
+## En resumen
+
+- `repeat(auto-fill, minmax(min(220px, 100%), 1fr))`.
+- Elige el mínimo mirando la foto, no la pantalla.
+- `aspect-ratio` y `object-fit: cover` igualan las formas.
+- Reservar el sitio evita saltos.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i></div>" base="div{display:grid;gap:5px;margin:auto}i{aspect-ratio:4/3;border-radius:5px;background:#ff5a36}" valores={[{ v: 'ancha', css: 'div{grid-template-columns:repeat(4,1fr)}' }, { v: 'estrecha', css: 'div{grid-template-columns:1fr 1fr;width:70px}' }]} />
+
+</Resumen>

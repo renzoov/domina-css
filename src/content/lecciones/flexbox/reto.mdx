@@ -1,0 +1,152 @@
+---
+minutos: 14
+pregunta: 'Una barra, una tarjeta y un aviso con un nombre larguísimo. ¿Los tienes en su sitio a la primera?'
+resumen: Reto de flexbox. Reparte una barra, calcula tamaños, arregla un hijo que no se encoge y monta una tarjeta completa con lo aprendido.
+ejercicios:
+  - id: ejes
+    tipo: opciones
+    enunciado: '¿Dónde queda el hijo?'
+    codigo: |-
+      .caja {
+        display: flex;
+        flex-direction: column;
+        height: 300px;
+        justify-content: end;
+        align-items: center;
+      }
+    opciones: ['Abajo, en el centro', 'A la derecha, en el centro', 'Arriba a la derecha']
+    correcta: 0
+    bien: 'En columna, `justify` es a lo alto y `align`, a lo ancho.'
+    mal: 'El eje principal ha girado. ¿Qué reparte ahora `justify-content`?'
+  - id: cuenta
+    tipo: opciones
+    enunciado: 'El contenedor mide 600 px. ¿Cuánto mide `.a`?'
+    codigo: |-
+      .a { flex: 2 1 0; }
+      .b { flex: 1 1 0; }
+    opciones: ['300 px', '400 px', '200 px']
+    correcta: 1
+    bien: 'Parten de cero, así que sobra todo: dos partes de tres.'
+    mal: 'Son 3 partes en total. ¿Cuántas son suyas?'
+  - id: barra
+    tipo: iguala
+    enunciado: 'La barra: todo centrado **a lo alto**, `12px` entre los tres, y el botón **al final**.'
+    html: |-
+      <div class="barra"><div class="logo"></div><b class="carta">Carta</b><button class="boton">Entrar</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .barra { padding: 10px; background: lightblue; }
+      .logo { width: 60px; height: 60px; background: teal; }
+      .carta { background: gold; }
+      .boton { padding: 8px 14px; font: inherit; }
+    inicio: |-
+      .barra {
+
+      }
+
+      .boton {
+
+      }
+    solucion: |-
+      .barra {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .boton {
+        margin-left: auto;
+      }
+    elementos: ['.logo', '.carta', '.boton']
+    alto: 110
+    bien: 'Tres líneas en el padre y un margen que empuja a uno solo.'
+    mal: 'Eje cruzado, hueco, y un margen automático en el botón.'
+  - id: encoge
+    tipo: detective
+    enunciado: 'El nombre largo empuja el botón fuera del marco. Dale permiso para **encogerse**. Las letras ya saben doblarse.'
+    html: |-
+      <div class="fila"><div class="datos"><div class="nombre">panaderia_de_la_luna_2026_final</div></div><button class="boton">Abrir</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .fila { display: flex; gap: 8px; width: 210px; padding: 8px; background: lightblue; }
+      .datos { background: gold; }
+      .nombre { overflow-wrap: break-word; }
+      .boton { flex: none; font: inherit; }
+    inicio: |-
+      .datos {
+        flex: 1;
+      }
+    solucion: |-
+      .datos {
+        flex: 1;
+        min-width: 0;
+      }
+    elementos: ['.datos', '.boton']
+    alto: 100
+    bien: '`break-word` parte la palabra, pero no baja el mínimo. Eso lo hace `min-width: 0`.'
+    mal: '¿Qué le impide a un hijo flex bajar de su contenido?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Dos tarjetas **iguales** en fila, a `12px`. Dentro, una columna con `8px` de hueco y el botón siempre **al fondo**, a todo el ancho.'
+    html: |-
+      <div class="lista">
+        <article class="tarjeta"><b>Pan</b><button class="pedir">Pedir</button></article>
+        <article class="tarjeta dos"><b>Tarta de queso con frutos rojos</b><button class="pedir">Pedir</button></article>
+      </div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 17px/1.4 system-ui; }
+      .tarjeta { padding: 12px; background: lightblue; }
+      .pedir { padding: 8px; font: inherit; }
+    inicio: |-
+      .lista {
+
+      }
+
+      .tarjeta {
+
+      }
+
+      .pedir {
+
+      }
+    solucion: |-
+      .lista {
+        display: flex;
+        gap: 12px;
+      }
+
+      .tarjeta {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pedir {
+        margin-top: auto;
+      }
+    elementos: ['.tarjeta', '.dos', '.pedir', '.dos .pedir']
+    alto: 190
+    bien: 'Un flex dentro de otro. Así están hechas casi todas las listas de tarjetas.'
+    mal: 'Fuera: fila, hueco y `flex: 1`. Dentro: columna, hueco y un margen de arriba automático en el botón.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿En qué eje trabaja `align-items`?', opciones: ['En el principal', 'En el cruzado', 'Siempre en vertical'], correcta: 1, repasa: 'flexbox/los-dos-ejes-y-flex-direction' },
+  { t: '¿Qué escribe `flex: 1`?', opciones: ['`1 1 0`', '`1 1 auto`', '`0 1 auto`'], correcta: 0, repasa: 'flexbox/el-atajo-flex' },
+  { t: 'Falta sitio y dos hijos llevan `flex-shrink: 1`. ¿Quién cede más?', opciones: ['Los dos igual', 'El que parte de más', 'El último'], correcta: 1, repasa: 'flexbox/flex-shrink' },
+  { t: '¿Qué orden sigue la tecla Tab?', opciones: ['El que se ve', 'El del HTML', 'El de `order`'], correcta: 1, repasa: 'flexbox/orden-visual-y-accesibilidad' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una lista de tarjetas, con un flex dentro de otro.
+
+## Lo que viene
+
+Flexbox reparte en una línea. Cuando las filas **y** las columnas tienen que coincidir, hace falta otra cosa. La sección 10 es **grid**.

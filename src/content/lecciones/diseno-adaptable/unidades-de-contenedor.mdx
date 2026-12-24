@@ -1,0 +1,177 @@
+---
+minutos: 7
+pregunta: 'Un título con `font-size: 5vw` sale enorme dentro de una tarjeta pequeña. ¿Cinco por ciento de qué querías tú?'
+resumen: Qué son cqi, cqw y las demás unidades de contenedor en CSS. Tamaños proporcionales al hueco del componente y no a la pantalla.
+baseline: container-queries
+ejercicios:
+  - id: cuenta
+    tipo: opciones
+    enunciado: 'El contenedor mide 400 px. ¿Cuánto es `10cqi`?'
+    opciones: ['10 px', '40 px', 'El 10 % de la pantalla']
+    correcta: 1
+    bien: '1cqi es el 1 % del ancho del contenedor.'
+    mal: 'Como `vw`, pero con el ancho del contenedor.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El número debe medir el **30 %** del ancho de su tarjeta. Los dos con la misma regla.'
+    html: |-
+      <div class="tarjeta"><b class="numero">24</b></div>
+      <div class="tarjeta chica"><b class="numero">24</b></div>
+    base: |-
+      body { display: flex; gap: 10px; align-items: start; margin: 0; padding: 12px; font-family: system-ui; }
+      .tarjeta { container-type: inline-size; width: 160px; background: lightblue; }
+      .chica { width: 80px; }
+      .numero { line-height: 1.2; }
+    inicio: |-
+      .numero {
+        font-size: 16px;
+      }
+    solucion: |-
+      .numero {
+        font-size: 30cqi;
+      }
+    elementos: ['.numero', '.chica .numero']
+    propiedades: [font-size]
+    alto: 90
+    bien: 'Una línea, dos tamaños: 48 y 24.'
+    mal: 'La unidad del ancho del contenedor son tres letras: `cq` y la inicial de *inline*.'
+  - id: sin
+    tipo: opciones
+    enunciado: '¿Qué usa `cqi` si no hay ningún contenedor por encima?'
+    opciones: ['Cero', 'El ancho de la pantalla', 'Da error']
+    correcta: 1
+    bien: 'Se comporta como `vw`. Por eso a veces parece que funciona y no del todo.'
+    mal: 'No da error. ¿Cuál es el último recurso, por encima de todos?'
+---
+
+## Míralo
+
+El mismo número en tres tarjetas. Arriba, `vw`. Abajo, `cqi`.
+
+<Ficha
+  ancha
+  html="<div class='l'><div><b>24°</b></div><div><b>24°</b></div><div><b>24°</b></div></div>"
+  base=".l{display:grid;grid-template-columns:4fr 2fr 1fr;gap:8px}.l>div{container-type:inline-size;display:grid;place-items:center;min-height:76px;border-radius:10px;background:#cfe6ff;overflow:hidden}b{font-family:system-ui;line-height:1}"
+  valores={[
+    { v: '5vw', css: 'b{font-size:46px}', nota: 'todos iguales, quepan o no' },
+    { v: '35cqi', css: 'b{font-size:min(35cqi,70px)}', nota: 'cada uno, a la medida de su tarjeta' },
+  ]}
+/>
+
+## Pruébalo
+
+<Prueba
+  titulo="font-size del precio"
+  html={`<div class="tarjeta"><b class="precio">18 €</b></div><div class="tarjeta c"><b class="precio">18 €</b></div>`}
+  base={`:host{display:flex!important;gap:12px;align-items:start}.tarjeta{container-type:inline-size;width:250px;padding:12px;border-radius:12px;background:#cfe6ff}.c{width:90px;background:#ffe9a3}b{display:block;font-family:system-ui;line-height:1.15;white-space:nowrap}`}
+  css={`.tarjeta { container-type: inline-size; }
+.precio { font-size: {{v}}; }`}
+  opciones={[
+    { v: '32px', dice: 'Fijo: igual en las dos.' },
+    { v: '25cqi', dice: 'Un cuarto del ancho de **su** tarjeta.' },
+    { v: 'clamp(18px, 25cqi, 44px)', t: 'clamp()', dice: 'Proporcional, con suelo y techo. Es como conviene usarlas.' },
+  ]}
+  mide=".precio"
+  describe="El mismo precio en una tarjeta ancha y en otra estrecha"
+/>
+
+## La idea
+
+Son como `vw` y `vh`, pero miden el **contenedor** más cercano:
+
+- **`cqi`**: 1 % de su ancho. *Inline*. La que usarás.
+- **`cqb`**: 1 % de su alto. *Block*. Necesita `container-type: size`.
+- **`cqw`** y **`cqh`**: lo mismo, siempre en horizontal y vertical.
+- **`cqmin`** y **`cqmax`**: la menor y la mayor de las dos.
+
+### Para qué sirven
+
+Para tamaños que deben ir **con el componente**: la cifra de un marcador, el título de una tarjeta que a veces es portada, el relleno de una pieza que va en varios sitios.
+
+```css
+.tarjeta { container-type: inline-size; }
+.tarjeta h3 { font-size: clamp(1rem, 0.6rem + 5cqi, 2.5rem); }
+.tarjeta .dentro { padding: clamp(0.75rem, 5cqi, 2rem); }
+```
+
+Como con `vw`, para letras pon siempre `clamp()` y una parte en `rem`.
+
+### El propio contenedor no puede
+
+`cqi` busca un contenedor **por encima**. Si la usas en la misma `.tarjeta` que es contenedor, mide el de más arriba, o la pantalla. Ponla en algo de dentro.
+
+### Sin contenedor, la pantalla
+
+Si no hay ninguno, `cqi` mide la ventana. No avisa. Un tamaño que en la portada parece correcto y en la barra lateral no, suele ser esto.
+
+## El código
+
+Quita `container-type` y mira cómo saltan los tamaños.
+
+<Cuadro
+  titulo="Un marcador"
+  html={`<div class="fila">
+  <div class="dato"><b>128</b><span>panes</span></div>
+  <div class="dato"><b>46</b><span>cafés</span></div>
+</div>`}
+  css={`.fila {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  font-family: system-ui;
+}
+.dato {
+  container-type: inline-size;
+  padding: 12px;
+  background: lightblue;
+}
+b {
+  display: block;
+  font-size: clamp(24px, 40cqi, 120px);
+  line-height: 1;
+}
+span {
+  font-size: clamp(14px, 9cqi, 28px);
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El relleno en `cqi` no va con la tarjeta.
+
+<Compara
+  html={`<div class="f"><div class="t"><p class="d">Pan</p></div></div>`}
+  base={`.f{container-type:inline-size;width:170px;padding:5px;border-radius:10px;outline:2px dashed #3d74d6}.t{container-type:inline-size;width:80px;border-radius:9px;background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'En ella misma', css: `.t {
+  padding: 20cqi;
+}`, describe: 'El relleno sale muy grande' },
+    { titulo: 'En lo de dentro', css: `.d {
+  padding: 20cqi;
+}`, describe: 'El relleno es proporcional a la tarjeta' },
+  ]}
+/>
+
+La tarjeta no se mide a sí misma: el 20 % era del hueco de **fuera**, el de la línea de puntos. Pon la medida un nivel más adentro.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Querías el cinco por ciento de la **tarjeta**, y `vw` siempre habla de la pantalla. Con `cqi`, el título cabe en cualquier hueco.
+
+<Resumen>
+
+## En resumen
+
+- `cqi` es el 1 % del ancho del contenedor.
+- Necesita un `container-type` por encima.
+- Sin él, mide la pantalla y no avisa.
+- Para letras, dentro de `clamp()`.
+
+<Ficha slot="dibujo" ancha html="<div class='l'><div><b>Aa</b></div><div><b>Aa</b></div><div><b>Aa</b></div></div>" base=".l{display:grid;grid-template-columns:4fr 2fr 1fr;gap:9px;align-items:end}.l>div{container-type:inline-size;border-radius:8px;background:#cfe6ff}b{display:block;padding:4px;font:700 min(40cqi,54px)/1.1 system-ui;color:#d9431f}" valores={[{ v: '40cqi', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,177 @@
+---
+minutos: 8
+pregunta: 'Doce columnas iguales. ¿Escribes `1fr` doce veces?'
+resumen: Usa repeat para no repetir columnas en CSS grid y minmax para dar a cada pista un mínimo y un máximo. Con ejemplos y los errores típicos.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Cuatro columnas iguales con `repeat()` y `6px` de hueco.'
+    html: |-
+      <div class="fila"><b>1</b><b>2</b><b>3</b><b>4</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .fila { display: grid; }
+      b { padding: 14px 0; background: gold; text-align: center; }
+    inicio: |-
+      .fila {
+
+      }
+    solucion: |-
+      .fila {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(4)']
+    alto: 90
+    bien: 'Cuántas, coma, de qué medida.'
+    mal: '`repeat()` lleva dos cosas separadas por una coma: cuántas veces y qué.'
+  - id: patron
+    tipo: opciones
+    enunciado: '¿Cuántas columnas crea `repeat(3, 50px 1fr)`?'
+    opciones: ['3', '6', '4']
+    correcta: 1
+    bien: 'Repite la pareja entera tres veces.'
+    mal: '¿Cuántas medidas hay en lo que se repite?'
+  - id: minmax
+    tipo: opciones
+    enunciado: 'Una columna `minmax(150px, 1fr)` y sitio de sobra. ¿Cuánto mide?'
+    opciones: ['150 px', 'Su parte de lo que queda', 'Lo que su texto']
+    correcta: 1
+    bien: '150 es el suelo. Con sitio, manda el máximo.'
+    mal: 'El primer número es el mínimo. ¿Está obligada a quedarse en él?'
+---
+
+## Míralo
+
+Lo mismo escrito dos veces, y un patrón que se repite.
+
+<Ficha
+  html="<div class='p'><i></i><i></i><i></i><i></i><i></i><i></i></div>"
+  base=".p{display:grid;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{height:44px;border-radius:5px;background:#ff9a80}"
+  valores={[
+    { v: 'repeat(6, 1fr)', css: '.p{grid-template-columns:repeat(6,1fr)}', nota: 'seis iguales' },
+    { v: 'repeat(3, 1fr 2fr)', css: '.p{grid-template-columns:repeat(3,1fr 2fr)}i:nth-child(even){background:#ffd84d}', nota: 'estrecha y ancha, tres veces' },
+  ]}
+/>
+
+## Pruébalo
+
+La primera columna es `minmax(120px, 1fr)`. Estrecha el contenedor.
+
+<Prueba
+  titulo="width del contenedor"
+  html={`<div class="p"><b class="uno">mín. 120</b><b>1fr</b></div>`}
+  base={`.p{padding:8px 0;border-radius:9px;background:#cfe6ff}b{min-width:0;padding:13px 0;border-radius:7px;background:#ffd84d;font:700 16px system-ui;text-align:center}.uno{background:#ff9a80}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 1fr;
+  gap: 8px;
+  width: {{v}};
+}`}
+  rango={{ min: 180, max: 460, paso: 4, unidad: 'px', dice: 'Van a medias hasta que la primera llega a 120. Ahí se planta y cede solo la otra.' }}
+  inicial="400"
+  mide=".uno"
+  describe="Dos columnas; la primera deja de encogerse al llegar a 120 píxeles"
+/>
+
+## La idea
+
+### `repeat(cuántas, qué)`
+
+Ahorra escribir. Se puede mezclar con otras medidas y repetir un patrón:
+
+```css
+grid-template-columns: 200px repeat(3, 1fr);
+grid-template-columns: repeat(2, 1fr 40px);
+```
+
+### `minmax(mínimo, máximo)`
+
+Una pista que se mueve entre dos medidas.
+
+- **`minmax(200px, 1fr)`**: nunca menos de 200 y, si hay sitio, su parte.
+- **`minmax(100px, auto)`**: para filas. Al menos 100, y crece con el contenido.
+- **`minmax(0, 1fr)`**: un `1fr` sin suelo. La lección 10.14 explica para qué.
+
+<Ficha
+  html="<div class='p'><i>Pan</i><i>Pan de masa madre hecho cada noche con harina de la zona</i></div>"
+  base=".p{display:grid;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{padding:5px;border-radius:5px;background:#ff9a80;font:600 13px/1.3 system-ui}"
+  valores={[
+    { v: '50px 50px', css: '.p{grid-template-rows:42px 42px}i{width:88px}', nota: 'filas fijas: el texto se sale' },
+    { v: 'minmax(50px, auto)', css: '.p{grid-template-rows:minmax(42px,auto) minmax(42px,auto)}i{width:88px}', nota: 'al menos eso, y crecen' },
+  ]}
+/>
+
+### Dos límites
+
+El **mínimo** no puede ser `fr`: `minmax(1fr, 200px)` es un error y se pierde toda la declaración. Y si el mínimo es mayor que el máximo, gana el mínimo.
+
+### Una cuadrícula de 12
+
+`repeat(12, 1fr)` es la famosa de las bibliotecas. Doce se divide bien entre 2, 3, 4 y 6. Con grid puedes definir justo las columnas que cada parte necesita, así que casi nunca hace falta.
+
+## El código
+
+Cambia el `3` por un `2`. Después cambia `100px` por `200px` y estrecha el resultado.
+
+<Cuadro
+  titulo="Repetir y limitar"
+  html={`<div class="galeria">
+  <div>Pan</div><div>Café</div><div>Tarta</div>
+  <div>Té</div><div>Zumo</div><div>Bollo</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 1fr));
+  gap: 10px;
+}
+.galeria > div {
+  padding: 18px;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={160}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das a la fila un alto fijo y el texto tapa lo de abajo.
+
+<Compara
+  html={`<div class="p"><b>Pan de masa madre hecho cada noche con harina de la zona</b><b class="d">Café</b></div>`}
+  base={`.p{display:grid;gap:6px;width:150px}b{padding:7px;border-radius:7px;background:#ff9a80;font-size:14px;line-height:1.35}.d{background:#ffd84d99}`}
+  lados={[
+    { titulo: 'Alto fijo', css: `.p {
+  grid-template-rows:
+    40px 40px;
+}`, describe: 'El texto largo se mete debajo de la segunda caja' },
+    { titulo: 'Al menos', css: `.p {
+  grid-template-rows:
+    repeat(2, minmax(40px, auto));
+}`, describe: 'La primera fila crece y no pisa a la segunda' },
+  ]}
+/>
+
+Un alto fijo no sabe cuánto texto habrá. `minmax(40px, auto)` pone el mínimo y deja crecer.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No: `repeat(12, 1fr)`. Y si además no deben bajar de una medida, `repeat(12, minmax(60px, 1fr))`.
+
+<Resumen>
+
+## En resumen
+
+- `repeat(cuántas, qué)`: el qué puede ser un patrón.
+- `minmax(mínimo, máximo)`: un suelo y un techo.
+- `fr` solo vale como máximo.
+- En filas, `minmax(100px, auto)` en vez de un alto fijo.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:9px;border-radius:9px;background:#cfe6ff}i{height:36px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'repeat(4, 1fr)', css: '' }]} />
+
+</Resumen>

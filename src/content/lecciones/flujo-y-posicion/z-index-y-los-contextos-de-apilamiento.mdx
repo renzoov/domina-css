@@ -1,0 +1,210 @@
+---
+minutos: 11
+pregunta: 'Tu globo tiene `z-index: 9999` y un menú con `z-index: 5` le pasa por encima. ¿Cómo puede 5 ganar a 9999?'
+resumen: Por qué z-index 9999 no funciona en CSS. Los contextos de apilamiento explicados en 3D, qué los crea y cómo ordenarlos con isolation.
+baseline: z-index
+ejercicios:
+  - id: orden
+    tipo: opciones
+    enunciado: '`.a` tiene `z-index: 1` y dentro un hijo con `z-index: 500`. `.b`, su hermana, tiene `z-index: 2`. ¿Quién queda arriba?'
+    opciones: ['El hijo de `.a`', '`.b`', 'El último del HTML']
+    correcta: 1
+    bien: 'Primero se comparan `.a` y `.b`. El 500 solo ordena dentro de `.a`.'
+    mal: 'El hijo va dentro de `.a`. ¿Contra quién compite `.a`?'
+  - id: detective
+    tipo: detective
+    enunciado: 'El menú tiene que verse **por encima** de la foto, y su `z-index` no hace nada. Falta una declaración.'
+    html: |-
+      <div class="menu">Menú</div>
+      <div class="foto">Foto</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      .menu { width: 140px; padding: 14px; background: gold; }
+      .foto { position: relative; width: 170px; margin: -22px 0 0 40px; padding: 22px; background: teal; color: white; }
+    inicio: |-
+      .menu {
+        z-index: 2;
+      }
+    solucion: |-
+      .menu {
+        position: relative;
+        z-index: 2;
+      }
+    elementos: ['.menu', '.foto']
+    propiedades: [position, z-index]
+    alto: 120
+    bien: 'En el flujo normal, `z-index` solo cuenta si el elemento tiene posición.'
+    mal: '`z-index` no hace caso a un elemento `static`.'
+  - id: isola
+    tipo: opciones
+    enunciado: '¿Cuál encierra los `z-index` de un componente **sin más efectos**?'
+    opciones: ['`isolation: isolate`', '`opacity: 0.99`', '`z-index: 9999`']
+    correcta: 0
+    bien: 'Está hecha solo para eso. No mueve ni cambia nada más.'
+    mal: 'Uno de los otros es un truco antiguo y el otro, el problema.'
+---
+import Pisos from '../../../components/grafico/Pisos.astro';
+
+## Míralo
+
+El menú vale 5. Dale al globo el número que quieras. Después quítale el `z-index` a la tarjeta.
+
+<Pisos />
+
+## Pruébalo
+
+La caja amarilla es **hija** de la azul. La verde es hermana de la azul, con `z-index: 5`.
+
+<Prueba
+  titulo="La caja azul"
+  html={`<div class="t"><div class="azul">azul<b class="hija">99</b></div><div class="verde">5</div></div>`}
+  base={`.t{position:relative;isolation:isolate;height:130px;font:700 17px system-ui}.azul{position:relative;width:150px;height:96px;padding:8px;border-radius:10px;background:#8fb8ff}.hija{position:absolute;left:46px;top:42px;z-index:99;width:120px;padding:12px;border-radius:9px;background:#ffd84d;box-shadow:0 3px 9px #04213f55}.verde{position:absolute;left:112px;top:22px;z-index:5;display:grid;place-items:end;width:130px;height:96px;padding:10px;box-sizing:border-box;border-radius:10px;background:#0f8f7e;color:#fff}`}
+  css={`.azul {
+  {{v}}
+}
+.hija { z-index: 99; }
+.verde { z-index: 5; }`}
+  opciones={[
+    { v: 'z-index: auto;', dice: 'No encierra a nadie. 99 contra 5: gana la hija.' },
+    { v: 'z-index: 1;', dice: 'Encierra a su hija. Ahora compiten 1 y 5: gana la verde.' },
+    { v: 'z-index: 6;', dice: 'Sigue encerrándola, pero 6 gana a 5, y la hija sube con ella.' },
+    { v: 'opacity: 0.95;', dice: 'También encierra, sin decirlo. Es la causa que más cuesta encontrar.' },
+  ]}
+  describe="Tres cajas que se solapan en distinto orden"
+/>
+
+## La idea
+
+### Quién va encima, sin tocar nada
+
+1. Los elementos normales, en el orden del HTML.
+2. Encima, los que tienen posición (`relative`, `absolute`…), también en orden.
+
+Entre iguales, **el último gana**.
+
+### `z-index`
+
+Cambia ese orden. Solo hace caso en elementos con posición y en los hijos de un contenedor flex o grid. Puede ser negativo.
+
+### Los contextos
+
+Un **contexto de apilamiento** es una carpeta. Los papeles de dentro se ordenan entre ellos, y la carpeta entera se coloca en el montón como **una sola cosa**. Un papel no puede salir de su carpeta, tenga el número que tenga.
+
+Para comparar dos elementos, busca las carpetas de cada uno que están en el mismo montón, y compara **esas**.
+
+### Qué abre una carpeta
+
+- Posición con un `z-index` que no sea `auto`.
+- `position: fixed` y `sticky`, siempre.
+- `opacity` menor que 1.
+- `transform`, `filter`, `backdrop-filter`, `clip-path`, `mask` y `mix-blend-mode`.
+- `isolation: isolate`.
+- Un `z-index` en un hijo de flex o grid.
+
+Los de en medio son los traicioneros: nadie espera que un `opacity` cambie quién tapa a quién.
+
+### Orden en tu página
+
+**Encierra tus componentes.** Con `isolation: isolate`, sus números no se pelean con los de fuera:
+
+```css
+.tarjeta {
+  isolation: isolate;
+}
+```
+
+**Pon nombre a los pisos.** Pocos y con hueco entre ellos:
+
+```css
+:root {
+  --z-cabecera: 10;
+  --z-menu: 20;
+  --z-aviso: 30;
+}
+```
+
+**Y para lo que va encima de todo**, la lección siguiente: la capa superior no usa `z-index`.
+
+### Encontrarlo en las DevTools
+
+Sube por los padres del elemento buscando una propiedad de la lista. El primero que la tenga es su carpeta.
+
+## El código
+
+Añade `z-index: 1` a `.tarjeta`. Después prueba con `transform: translateY(0)`.
+
+<Cuadro
+  titulo="Una carpeta escondida"
+  html={`<div class="tarjeta">
+  Tarjeta
+  <div class="globo">Globo: 9999</div>
+</div>
+<div class="menu">Menú: 5</div>`}
+  css={`body {
+  font: 700 18px system-ui;
+}
+.tarjeta {
+  position: relative;
+  width: 180px;
+  height: 90px;
+  background: lightblue;
+}
+.globo {
+  position: absolute;
+  top: 50px;
+  left: 40px;
+  z-index: 9999;
+  padding: 14px;
+  background: gold;
+}
+.menu {
+  position: relative;
+  z-index: 5;
+  width: 220px;
+  margin: -20px 0 0 80px;
+  padding: 26px 14px;
+  background: teal;
+  color: white;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres un adorno **detrás** del texto, le pones `z-index: -1` y desaparece.
+
+<Compara
+  html={`<div class="p"><div class="t">Oferta<i class="d"></i></div></div>`}
+  base={`.p{isolation:isolate;padding:14px;border-radius:9px;background:#cfe6ff}.t{position:relative;padding:14px;background:#cfe6ff;font:800 28px system-ui;text-align:center}.d{position:absolute;inset:18px 26px auto;height:26px;z-index:-1;background:#ffd84d;border-radius:5px}`}
+  lados={[
+    { titulo: 'Se va al fondo', css: `.t {
+  /* no es una carpeta */
+}`, describe: 'El adorno amarillo no se ve: está detrás del fondo de la caja' },
+    { titulo: 'Se queda', css: `.t {
+  isolation: isolate;
+}`, describe: 'El adorno amarillo está detrás del texto y delante del fondo' },
+  ]}
+/>
+
+Con `-1` baja hasta el fondo de **su carpeta**. Si la caja no es una, baja más, y el propio fondo de la caja lo tapa. `isolation: isolate` le pone suelo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El 5 no ganó al 9999: nunca se vieron las caras. El globo estaba en la carpeta de su tarjeta, y esa carpeta valía 1. 5 contra 1. Antes de subir un número, pregunta **en qué carpeta** está.
+
+<Resumen>
+
+## En resumen
+
+- `z-index` necesita posición, o un padre flex o grid.
+- Un contexto es una carpeta: nadie sale de ella.
+- También la abren `opacity`, `transform` y `filter`.
+- `isolation: isolate` la abre a propósito y sin efectos.
+
+<Ficha slot="dibujo" ancha html="<div class='t'><div class='a'><b>9999</b></div><div class='c'>5</div></div>" base=".t{position:relative;isolation:isolate;height:88px;width:230px;margin:auto;font:700 16px system-ui}.a{position:absolute;z-index:1;inset:0 auto auto 0;width:130px;height:68px;border-radius:9px;background:#8fb8ff}.a b{position:absolute;z-index:9999;left:22px;top:30px;width:120px;padding:9px;border-radius:7px;background:#ffd84d}.c{position:absolute;z-index:5;left:104px;top:12px;display:grid;place-items:center;width:120px;height:70px;border-radius:9px;background:#0f8f7e;color:#fff}" valores={[{ v: 'carpeta 1 contra carpeta 5', css: '' }]} />
+
+</Resumen>

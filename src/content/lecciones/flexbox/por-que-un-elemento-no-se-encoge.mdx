@@ -1,0 +1,202 @@
+---
+minutos: 9
+pregunta: 'Un nombre larguísimo debería cortarse con «…» y, en vez de eso, empuja el botón fuera de la pantalla. Todo está bien escrito. ¿Qué falta?'
+resumen: El problema de min-width auto en flexbox. Por qué un hijo no se encoge por debajo de su contenido y cómo lo arregla min-width 0.
+baseline: flexbox
+ejercicios:
+  - id: puntos
+    tipo: detective
+    enunciado: 'El correo largo saca el botón de la caja. Haz que el texto **pueda encogerse** y aparezcan los puntos.'
+    html: |-
+      <div class="fila"><div class="correo">reservas-del-domingo@cafeluna.example</div><button class="boton">Copiar</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .fila { display: flex; gap: 8px; width: 240px; padding: 8px; background: lightblue; }
+      .texto, .correo { white-space: nowrap; text-overflow: ellipsis; background: gold; }
+      .boton { flex: none; font: inherit; }
+    inicio: |-
+      .correo {
+        flex: 1;
+      }
+    solucion: |-
+      .correo {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+    elementos: ['.correo', '.boton']
+    propiedades: [overflow]
+    alto: 80
+    bien: 'Con `overflow: hidden` ya puede bajar de su contenido. `min-width: 0` lo dice de forma expresa.'
+    mal: 'Los puntos necesitan `overflow: hidden`, y el hijo, permiso para bajar de su mínimo.'
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Cuál es el valor inicial de `min-width` en un hijo de flexbox?'
+    opciones: ['`0`', '`auto`', '`100%`']
+    correcta: 1
+    bien: 'Y `auto` ahí significa: no bajes de tu contenido.'
+    mal: 'Si fuera ese, el problema de esta lección no existiría.'
+  - id: columna
+    tipo: opciones
+    enunciado: 'Una lista con `overflow: auto` dentro de una columna flex. El `overflow` va en un **nieto**, y la caja crece sin parar. ¿Qué pones en el hijo?'
+    opciones: ['`min-height: 0`', '`min-width: 0`', '`height: 100%`']
+    correcta: 0
+    bien: 'El mismo problema, girado: el eje principal es vertical.'
+    mal: '¿En qué eje no se encoge cuando es una columna?'
+---
+
+## Míralo
+
+Un mensaje, un botón y poco sitio.
+
+<Compara
+  html={`<div class="p"><span class="n">carta-del-domingo.pdf</span><b>Abrir</b></div>`}
+  base={`.p{display:flex;gap:6px;width:112px;padding:6px 0;border-radius:9px;background:#cfe6ff;font:13px system-ui}.n{padding:7px 4px;border-radius:6px;background:#ffd84d;white-space:nowrap}b{flex:none;padding:7px 5px;border-radius:6px;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Se sale', css: `.n {
+  flex: 1;
+}`, describe: 'El botón queda fuera del fondo azul' },
+    { titulo: 'Cede', css: `.n {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}`, describe: 'El nombre termina en puntos suspensivos y el botón cabe' },
+  ]}
+/>
+
+## Pruébalo
+
+El contenedor mide 200 px. Cambia el mínimo del texto.
+
+<Prueba
+  titulo="min-width del texto"
+  html={`<div class="p"><b class="texto">Supercalifragilístico</b><b class="boton">Ir</b></div>`}
+  base={`.p{display:flex;gap:6px;width:200px;outline:3px solid #3d74d6;border-radius:6px}b{box-sizing:border-box;padding:13px 8px;font:700 18px system-ui}.texto{flex:1;background:#ffd84d}.boton{flex:none;background:#ff9a80}`}
+  css={`.texto {
+  min-width: {{v}};
+}`}
+  opciones={[
+    { v: 'auto', dice: 'El inicial: no baja de su palabra más larga. El botón se sale del marco.' },
+    { v: '0', dice: 'Ya puede encogerse. El botón cabe, y es el texto el que se sale de **su** caja.' },
+    { v: '80px', dice: 'Cede hasta 80 y ahí se planta. Un mínimo razonable, elegido por ti.' },
+  ]}
+  mide=".texto"
+  describe="Una palabra larga y un botón en un marco de 200 píxeles"
+/>
+
+## La idea
+
+Un hijo de flexbox trae `min-width: auto`, y ahí `auto` quiere decir: **no bajes de tu contenido mínimo**. El mínimo es la palabra más larga, una imagen o un texto con `nowrap`.
+
+Es una protección: evita que `flex-shrink` aplaste el texto hasta que no se lea. El problema aparece cuando ese contenido es muy largo.
+
+### Las salidas
+
+**`min-width: 0`.** Le quitas el suelo. Después decide qué hace con lo que no cabe: cortarlo, doblarlo o desplazarlo.
+
+**`overflow: hidden` en el mismo hijo.** También quita el suelo: si ya sabe qué hacer con lo que sobra, no necesita protección.
+
+**`overflow-wrap: anywhere`.** Permite partir la palabra, y el mínimo pasa a ser una letra. Va bien para nombres y direcciones.
+
+<Ficha
+  html="<div class='p'><i>supercalifragilístico</i><u></u></div>"
+  base=".p{display:flex;gap:4px;width:118px;outline:3px solid #3d74d6;border-radius:5px;margin:auto}i{flex:1;padding:6px 4px;background:#ffd84d;font:700 13px/1.3 system-ui}u{flex:none;width:24px;background:#ff7f66}"
+  valores={[
+    { v: 'min-width: auto', css: '', nota: 'empuja' },
+    { v: 'overflow: hidden', css: 'i{overflow:hidden}', nota: 'corta' },
+    { v: '+ ellipsis', css: 'i{overflow:hidden;text-overflow:ellipsis}', nota: 'corta con puntos' },
+    { v: 'overflow-wrap: anywhere', css: 'i{overflow-wrap:anywhere}', nota: 'dobla' },
+  ]}
+/>
+
+### Se hereda el problema, no la solución
+
+Si el texto está más adentro, **cada contenedor flex del camino** tiene su propio mínimo. Ponle `min-width: 0` a cada hijo flex entre el texto y el que se desborda.
+
+### En columna, `min-height`
+
+Un chat, una ventana con una lista larga: el hijo que contiene la zona con desplazamiento necesita `min-height: 0`. Si no, crece con la lista y nunca se desplaza.
+
+## El código
+
+Añade `min-width: 0` a `.datos` y mira los puntos suspensivos.
+
+<Cuadro
+  titulo="El texto está un nivel más adentro"
+  html={`<div class="fila">
+  <div class="foto"></div>
+  <div class="datos">
+    <div class="nombre">Bartolomé Fernández de la Fuente y Montenegro</div>
+    <div>Mesa 4</div>
+  </div>
+  <button>Llamar</button>
+</div>`}
+  css={`.fila {
+  display: flex;
+  gap: 10px;
+  max-width: 300px;
+  padding: 10px;
+  background: lightblue;
+  font: 18px system-ui;
+}
+.foto {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: teal;
+}
+.datos {
+  flex: 1;
+}
+.nombre {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button {
+  flex: none;
+}`}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones `flex-shrink: 5` para que ceda más y sigue sin ceder.
+
+<Compara
+  html={`<div class="p"><b class="t">Supercalifragilístico</b><b class="b">Ir</b></div>`}
+  base={`.p{display:flex;gap:5px;width:140px;outline:3px solid #3d74d6;border-radius:5px;font-size:15px}.t{padding:8px 4px;background:#ffd84d}.b{flex:none;padding:8px;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Más ganas', css: `.t {
+  flex-shrink: 5;
+}`, describe: 'El botón se sale del marco' },
+    { titulo: 'Sin suelo', css: `.t {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}`, describe: 'La palabra se dobla y el botón cabe' },
+  ]}
+/>
+
+`flex-shrink` dice **cuánto** quiere ceder. `min-width` dice **hasta dónde** puede. Con el suelo puesto, da igual el número.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Falta el permiso para encogerse. Los puntos estaban bien pedidos, pero la caja nunca llegó a ser más estrecha que el texto: no había nada que cortar.
+
+<Resumen>
+
+## En resumen
+
+- Un hijo flex no baja de su contenido: `min-width: auto`.
+- `min-width: 0` le da permiso.
+- Hace falta en **cada** nivel flex hasta el texto.
+- En columna, es `min-height: 0`.
+
+<Ficha slot="dibujo" html="<div><i></i><u></u></div>" base="div{display:flex;gap:4px;width:90px;height:34px;outline:4px solid #04213f;border-radius:5px}i{flex:none;background:#ffb400}u{flex:none;width:20px;background:#ff5a36}" valores={[{ v: 'auto', css: 'i{width:86px}', nota: 'empuja' }, { v: '0', css: 'i{width:66px}', nota: 'cede' }]} />
+
+</Resumen>

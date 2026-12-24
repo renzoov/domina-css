@@ -1,0 +1,200 @@
+---
+minutos: 7
+pregunta: 'Ocho tarjetas que entran una detrás de otra. Son ocho reglas con ocho retrasos. ¿Y si mañana hay veinte?'
+resumen: Escalona animaciones en CSS con sibling-index y sibling-count. Un retraso distinto para cada elemento con una sola regla.
+baseline: sibling-count
+ejercicios:
+  - id: cuenta
+    tipo: opciones
+    enunciado: '¿Cuánto espera el **tercer** hijo con `animation-delay: calc(sibling-index() * 100ms)`?'
+    opciones: ['100ms', '200ms', '300ms']
+    correcta: 2
+    bien: 'Se cuenta desde 1. Si el primero no debe esperar, resta 1.'
+    mal: '`sibling-index()` del tercero es 3.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Haz una escalera: cada escalón se mueve a la derecha `20px` por su número de orden.'
+    html: |-
+      <div class="lista"><b>Uno</b><b>Dos</b><b>Tres</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px system-ui; }
+      b { display: block; width: 90px; margin-bottom: 6px; padding: 6px 12px; background: gold; }
+    inicio: |-
+      b {
+        translate: 20px;
+      }
+    solucion: |-
+      b {
+        translate: calc(sibling-index() * 20px);
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(3)']
+    alto: 150
+    bien: 'Una regla y tres sitios.'
+    mal: 'Dentro de `calc()`, multiplica la función del orden por 20px.'
+  - id: total
+    tipo: opciones
+    enunciado: '¿Qué da `sibling-count()`?'
+    opciones: ['El orden del elemento', 'Cuántos hermanos son en total, contándose', 'Cuántos hijos tiene']
+    correcta: 1
+    bien: 'Sirve para repartir: una vuelta entre todos, un color para cada uno.'
+    mal: '*Count* es «contar». ¿Contar a quién?'
+---
+
+## Míralo
+
+Una sola regla. Cambia el tiempo entre una y otra.
+
+<Prueba
+  titulo="Paso"
+  html={`<div class="p">${'<b></b>'.repeat(8)}</div>`}
+  base={`.p{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-height:150px}b{border-radius:10px;background:oklch(75% .15 calc(sibling-index()*30));height:70px}@keyframes entrar{from{opacity:0;translate:0 40px}}`}
+  css={`b {
+  animation: entrar 0.5s ease-out backwards;
+  animation-delay: calc((sibling-index() - 1) * {{v}});
+}`}
+  opciones={[
+    { v: '60ms', dice: 'Una ola: se nota el orden y no hay que esperar.' },
+    { v: '0ms', dice: 'Todas a la vez.' },
+    { v: '300ms', dice: 'Demasiado: la última tarda más de dos segundos en verse.' },
+  ]}
+  repite
+  describe="Ocho tarjetas de colores que aparecen una tras otra"
+/>
+
+## Pruébalo
+
+No solo sirve para retrasos. Aquí cada punto calcula **su ángulo**.
+
+<Prueba
+  titulo="translate"
+  html={`<div class="r">${'<b></b>'.repeat(10)}</div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:220px}.r{display:grid;place-items:center;width:200px;height:200px}b{grid-area:1/1;width:34px;height:34px;border-radius:50%;background:oklch(72% .16 calc(360deg*sibling-index()/sibling-count()))}`}
+  css={`b {
+  rotate: calc(360deg * sibling-index() / sibling-count());
+  transform: translateX({{v}});
+}`}
+  rango={{ min: 0, max: 82, paso: 2, unidad: 'px', dice: '360 grados repartidos entre los que haya.' }}
+  inicial="76"
+  describe="Diez puntos de colores repartidos en un círculo"
+/>
+
+## La idea
+
+Dos funciones que devuelven un **número**:
+
+- **`sibling-index()`**: qué lugar ocupa entre sus hermanos. El primero es **1**.
+- **`sibling-count()`**: cuántos son en total.
+
+Con `calc()` lo conviertes en lo que haga falta:
+
+```css
+li {
+  animation: entrar 0.4s backwards;
+  animation-delay: calc((sibling-index() - 1) * 60ms);
+}
+```
+
+### Antes
+
+Una regla por elemento, `:nth-child(1)`, `:nth-child(2)`…, o una variable en cada uno, escrita en el HTML: `style="--i: 3"`.
+
+### Que el total no crezca
+
+Con cien elementos, el último esperaría seis segundos. Reparte **un tiempo fijo** entre todos:
+
+```css
+animation-delay: calc(400ms * sibling-index() / sibling-count());
+```
+
+O pon un tope: `min(sibling-index() * 60ms, 600ms)`.
+
+### El orden al revés
+
+`sibling-count() - sibling-index()` empieza a contar por el final.
+
+### Cuenta todos los hermanos
+
+No distingue clases ni etiquetas: si hay un título antes de las tarjetas, el título es el 1.
+
+### Hoy
+
+Está en todos los navegadores desde agosto de 2026. En los anteriores, la línea entera se descarta y **no hay retraso**: entran todas a la vez. Una pérdida pequeña.
+
+## El código
+
+Cambia `60ms` por `200ms`. Añade más `<li>` en el HTML.
+
+<Cuadro
+  titulo="Uno detrás de otro"
+  html={`<ul>
+  <li>Centeno</li>
+  <li>Espelta</li>
+  <li>Trigo</li>
+  <li>Avena</li>
+  <li>Maíz</li>
+</ul>`}
+  css={`ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 700 19px system-ui;
+}
+li {
+  padding: 10px 16px;
+  background: gold;
+  animation: entrar 0.5s ease-out backwards;
+  animation-delay: calc((sibling-index() - 1) * 60ms);
+}
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: -40px;
+  }
+}`}
+  alto={290}
+  repite
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El primero ya sale movido, y querías que se quedara en su sitio.
+
+<Compara
+  html={`<div class="l"><b>uno</b><b>dos</b><b>tres</b></div>`}
+  base={`.l{border-left:3px solid #04213f}b{display:block;width:60px;margin-bottom:5px;padding:5px 9px;border-radius:6px;background:#ffd84d;font-size:15px}`}
+  lados={[
+    { titulo: 'Desde 1', css: `b {
+  translate:
+    calc(sibling-index() * 18px);
+}`, describe: 'La primera caja está separada de la línea' },
+    { titulo: 'Desde 0', css: `b {
+  translate: calc(
+    (sibling-index() - 1) * 18px);
+}`, describe: 'La primera caja está pegada a la línea' },
+  ]}
+/>
+
+`sibling-index()` empieza en **1**, no en 0. Resta uno cuando el primero deba quedarse como está. Con retrasos es fácil que se escape: todo empieza un poco tarde y no se ve por qué.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Una regla para ocho, para veinte o para las que haya: `sibling-index()` le dice a cada tarjeta qué lugar ocupa, y el retraso se calcula solo.
+
+<Resumen>
+
+## En resumen
+
+- `sibling-index()` es tu lugar, desde 1; `sibling-count()`, el total.
+- `calc((sibling-index() - 1) * 60ms)` escalona.
+- Con muchos, reparte un tiempo fijo o pon un tope.
+- También sirve para ángulos, colores y tamaños.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:flex;gap:10px;align-items:start;height:92px}i{flex:1;height:44px;border-radius:7px;background:#ffb400;translate:0 calc((sibling-index() - 1)*11px);opacity:calc(1.15 - sibling-index()*.18)}" valores={[{ v: '1 · 2 · 3 · 4 · 5', css: '' }]} />
+
+</Resumen>

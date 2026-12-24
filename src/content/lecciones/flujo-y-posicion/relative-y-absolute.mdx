@@ -1,0 +1,213 @@
+---
+minutos: 10
+pregunta: 'Quieres un aviso en la esquina de una tarjeta y aparece en la esquina de la página. ¿A quién le faltaba una línea?'
+resumen: Position relative y absolute en CSS. Quién sale del flujo, desde dónde se miden top y left y por qué el padre necesita position relative.
+baseline: position
+ejercicios:
+  - id: hueco
+    tipo: opciones
+    enunciado: 'Un elemento pasa a `position: absolute`. ¿Qué hacen los que iban detrás?'
+    opciones: ['Dejan su hueco', 'Ocupan su sitio, como si no estuviera', 'Se van con él']
+    correcta: 1
+    bien: 'Sale del flujo: para los demás ya no existe.'
+    mal: 'Compáralo con `relative`, que sí guarda el sitio.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pega el aviso a la esquina de **arriba a la derecha de la tarjeta**, a 8 px de los dos bordes.'
+    html: |-
+      <div class="tarjeta">Café Luna <b class="aviso">3</b></div>
+    base: |-
+      body { margin: 0; padding: 20px; font: 700 18px system-ui; }
+      .tarjeta { width: 200px; height: 80px; padding: 12px; background: lightblue; }
+      .aviso { padding: 4px 10px; background: crimson; color: white; }
+    inicio: |-
+      .aviso {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+    solucion: |-
+      .tarjeta {
+        position: relative;
+      }
+
+      .aviso {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+    elementos: ['.aviso', '.tarjeta']
+    alto: 150
+    bien: 'La tarjeta pasa a ser la referencia, y ella ni se mueve.'
+    mal: 'El aviso está bien escrito. Falta que la tarjeta se ofrezca como referencia.'
+  - id: inset
+    tipo: opciones
+    enunciado: '¿Qué hace `position: absolute; inset: 0`?'
+    opciones: ['Lo esconde', 'Lo estira hasta cubrir a su referencia', 'Lo lleva a la esquina, sin cambiar su tamaño']
+    correcta: 1
+    bien: 'Cero desde los cuatro lados: lo cubre entero.'
+    mal: '`inset: 0` son `top`, `right`, `bottom` y `left` a la vez.'
+---
+
+## Míralo
+
+Los tres llevan `top: 16px` y `left: 24px`. Fíjate en la caja 3.
+
+<Ficha
+  html="<div class='p'><i>1</i><i class='x'>2</i><i>3</i></div>"
+  base=".p{position:relative;height:112px;padding:6px;border-radius:9px;background:#e6eef7}i{display:block;width:62%;margin-bottom:5px;padding:4px 10px;border-radius:6px;background:#9fb0c4;font:700 15px system-ui}.x{background:#ff7f66}"
+  valores={[
+    { v: 'static', css: '.x{top:16px;left:24px}', nota: 'no hace caso' },
+    { v: 'relative', css: '.x{position:relative;top:16px;left:24px}', nota: 'se mueve y deja su hueco' },
+    { v: 'absolute', css: '.x{position:absolute;top:16px;left:24px}', nota: 'sale: el 3 ocupa su sitio' },
+  ]}
+/>
+
+## Pruébalo
+
+El punto es `absolute`. Cambia **quién** le sirve de referencia.
+
+<Prueba
+  titulo="¿Quién lleva position: relative?"
+  html={`<div class="pagina">página<div class="seccion">sección<div class="tarjeta">tarjeta<i class="punto"></i></div></div></div>`}
+  base={`.pagina,.seccion,.tarjeta{padding:8px 10px 14px;border-radius:9px;font:700 14px system-ui}.pagina{position:relative;background:#e6eef7}.seccion{margin:14px 16px 4px;background:#b9d6f7}.tarjeta{margin:14px 26px 2px 16px;height:44px;background:#8fb8ff}.punto{width:24px;height:24px;border-radius:50%;background:#ff5a36}`}
+  css={`{{v}}
+.punto {
+  position: absolute;
+  top: 0;
+  right: 0;
+}`}
+  opciones={[
+    { v: '/* nadie más que la página */', t: 'nadie', dice: 'Sube hasta el final: se mide desde la página.' },
+    { v: '.seccion { position: relative; }', t: 'la sección', dice: 'Sube hasta la sección y se queda ahí.' },
+    { v: '.tarjeta { position: relative; }', t: 'la tarjeta', dice: 'El primero que encuentra. Es lo que casi siempre quieres.' },
+  ]}
+  describe="Un punto rojo que se coloca en la esquina de la página, de la sección o de la tarjeta"
+/>
+
+## La idea
+
+`position` decide si un elemento sigue en el flujo y desde dónde se miden `top`, `right`, `bottom` y `left`.
+
+- **`static`**: el valor inicial. En el flujo, y no hace caso a `top` ni a `left`.
+- **`relative`**: en el flujo. Se dibuja movido, pero **su hueco se queda** donde estaba.
+- **`absolute`**: sale del flujo. Nadie le guarda sitio.
+
+### La referencia
+
+Un elemento `absolute` sube por sus padres buscando el primero que **no** sea `static`. Desde ese se mide. Si no hay ninguno, desde la página.
+
+De ahí la pareja de siempre:
+
+```css
+.tarjeta { position: relative; } /* referencia */
+.aviso   { position: absolute; top: 8px; right: 8px; }
+```
+
+El `relative` del padre no lleva ni `top` ni `left`. Solo dice «mídete conmigo».
+
+### `inset`
+
+Junta los cuatro lados. `inset: 0` cubre la referencia entera, y con márgenes automáticos y un tamaño, centra:
+
+<Ficha
+  html="<div class='p'><i></i></div>"
+  base=".p{position:relative;height:84px;border-radius:8px;background:#cfe6ff}i{position:absolute;border-radius:6px;background:#ff7f66}"
+  valores={[
+    { v: 'inset: 0', css: 'i{inset:0}' },
+    { v: 'inset: 12px', css: 'i{inset:12px}' },
+    { v: 'auto auto 0 0', css: 'i{inset:auto auto 0 0;width:44px;height:30px}', nota: 'abajo a la izquierda' },
+    { v: 'inset: 0 + margin: auto', css: 'i{inset:0;margin:auto;width:44px;height:30px}', nota: 'en el centro' },
+  ]}
+/>
+
+### Mide lo que su contenido
+
+Un bloque normal ocupa todo el ancho. Al pasar a `absolute`, se encoge hasta su contenido. Para que llene, `inset-inline: 0`.
+
+### Cuándo sí y cuándo no
+
+Va muy bien para lo que se pone **encima** de otra cosa: avisos, iconos dentro de un campo, el botón de cerrar. Para colocar las partes de una página, no: como nadie guarda sitio, los textos se pisan en cuanto crecen.
+
+## El código
+
+Quita el `position: relative` de la tarjeta y mira adónde se va el botón de cerrar.
+
+<Cuadro
+  titulo="Aviso en una esquina"
+  html={`<article class="tarjeta">
+  <h3>Pan de centeno</h3>
+  <button class="cerrar" aria-label="Cerrar">×</button>
+</article>`}
+  css={`body {
+  padding: 30px;
+}
+.tarjeta {
+  position: relative;
+  width: 220px;
+  padding: 24px;
+  background: lightblue;
+  font-family: system-ui;
+}
+.cerrar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+}`}
+  alto={190}
+/>
+
+## Predice
+
+<Predice
+  pregunta="Una caja con `position: relative; top: 20px`. ¿Qué hace la que va debajo?"
+  html={`<div class="p"><i class="x"></i><i></i></div>`}
+  base={`.p{height:96px}i{display:block;height:26px;margin-bottom:6px;border-radius:6px;background:#9fb0c4}.x{background:#ff7f66;`}
+  opciones={['margin-top:20px}', 'position:relative;top:20px}', 'position:absolute;top:38px;left:18px;right:18px}']}
+  describe={['Baja también, y se guarda la distancia', 'No se mueve: la de arriba la pisa', 'Sube a ocupar el sitio de la primera']}
+  correcta={1}
+  explica="No se entera. `relative` mueve el **dibujo**, y el hueco original sigue reservado. Para empujar a las demás se usa el margen."
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El padre se queda sin alto y su fondo desaparece.
+
+<Compara
+  html={`<div class="p"><b class="h">Café Luna</b></div>`}
+  base={`:host{min-height:90px;position:relative}.p{padding:8px;border-radius:8px;background:#8fb8ff}.h{padding:12px;border-radius:7px;background:#ffd84d}`}
+  lados={[
+    { titulo: 'Hijo fuera del flujo', css: `.h {
+  position: absolute;
+}`, describe: 'El padre es una franja fina y el hijo sobresale' },
+    { titulo: 'Hijo en el flujo', css: `.h {
+  display: block;
+}`, describe: 'El padre rodea a su hijo' },
+  ]}
+/>
+
+El alto del padre sale de lo que tiene en el flujo. Si todos sus hijos son `absolute`, para él está **vacío**. Deja en el flujo al que da el tamaño.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El aviso hizo lo suyo: subió buscando una referencia. A quien le faltaba la línea era a la **tarjeta**.
+
+<Resumen>
+
+## En resumen
+
+- `relative`: se mueve y guarda su hueco.
+- `absolute`: sale del flujo y se mide desde el primer padre con posición.
+- `position: relative` en el padre: «mídete conmigo».
+- `inset` son los cuatro lados.
+
+<Ficha slot="dibujo" ancha html="<div class='p'><i></i></div>" base=".p{position:relative;height:76px;border:4px solid #04213f;border-radius:10px;background:#cfe6ff}i{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#ff5a36}" valores={[{ v: 'padre relative, hijo absolute', css: '' }]} />
+
+</Resumen>

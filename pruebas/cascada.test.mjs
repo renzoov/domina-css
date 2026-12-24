@@ -37,6 +37,11 @@ const CASOS = [
   ['revert', 'p{margin-top:9px} #x{margin-top:revert}', '<p id=x>', 'margin-top', '#x', 'navegador', 'especificidad'],
   ['anidado', '.t{color:red;& p{color:blue}}', '<div class=t><p id=x>', 'color', '& p', 'autor'],
   ['media que no aplica', '@media (width < 10px){#x{color:red}} p{color:blue}', '<p id=x>', 'color', 'p', 'autor'],
+  ['container que se cumple', '.c{container-type:inline-size;width:300px} @container (width > 200px){p{color:red}} p{margin:0}', '<div class=c><p id=x>', 'color', 'p', 'autor'],
+  ['container que no se cumple', '.c{container-type:inline-size;width:300px} @container (width > 400px){#x{color:red}} p{color:blue}', '<div class=c><p id=x>', 'color', 'p', 'autor'],
+  ['container con nombre', '.c,.d{container-type:inline-size;width:300px}.c{container-name:uno}.d{width:100px} @container uno (width > 200px){p{color:red}} @container (width > 200px){#x{color:blue}}', '<div class=c><div class=d><p id=x>', 'color', 'p', 'autor'],
+  ['container dentro de otro', '.c{container-type:inline-size;width:300px} @container (width > 200px){@container (width > 400px){#x{color:red}} p{color:blue}}', '<div class=c><p id=x>', 'color', 'p', 'autor'],
+  ['consulta de estilo', '.c{--tema:noche} @container style(--tema: noche){p{color:red}}', '<div class=c><p id=x>', 'color', 'p', 'autor'],
 ];
 
 const pagina = (css, html) => `<!doctype html><style>${css}</style><body>${html}`;

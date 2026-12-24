@@ -102,7 +102,10 @@
     },
     /** Cajas y estilos calculados de los elementos pedidos, relativos al borde de la página. Con «li::marker», los estilos son los de esa pieza. */
     medir({ elementos, propiedades }) {
-      return elementos.map((que) => {
+      // Una transición a medias daría medidas de paso: se mira su final y se deja seguir por donde iba.
+      const pasos = document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => [a, a.currentTime]);
+      for (const [a] of pasos) a.currentTime = a.effect.getComputedTiming().endTime;
+      const medidas = elementos.map((que) => {
         const [quien, pieza] = que.split(/(?=::)/);
         const el = buscar(quien);
         if (!el) return null;
@@ -116,6 +119,8 @@
           }),
         };
       });
+      for (const [a, t] of pasos) a.currentTime = t;
+      return medidas;
     },
   };
 

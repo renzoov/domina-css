@@ -1,0 +1,205 @@
+---
+minutos: 9
+pregunta: 'Una barra que se llena mientras lees. Siempre se hizo con JavaScript escuchando cada movimiento. ¿Y si el **reloj** de la animación fuera tu dedo?'
+resumen: Animaciones con el scroll en CSS, sin JavaScript. Animation-timeline con scroll y view, animation-range y cómo dejar una base que funcione.
+baseline: scroll-driven-animations
+ejercicios:
+  - id: cual
+    tipo: opciones
+    enunciado: 'Una foto debe aparecer **cuando entra** en la pantalla. ¿Qué línea de tiempo usas?'
+    opciones: ['`scroll()`', '`view()`', '`auto`']
+    correcta: 1
+    bien: '`view()` sigue al propio elemento cruzando la pantalla.'
+    mal: 'Una mide la página entera; otra, el paso de **este** elemento.'
+  - id: orden
+    tipo: opciones
+    enunciado: 'Escribes `animation-timeline: scroll()` y debajo `animation: llenar linear`. No funciona. ¿Por qué?'
+    opciones: ['El atajo `animation` la devuelve a `auto`', 'Falta `infinite`', '`linear` no vale aquí']
+    correcta: 0
+    bien: 'El atajo reinicia todo lo que no nombra. `animation-timeline`, siempre después.'
+    mal: '¿Qué hace un atajo con lo que **no** has escrito?'
+  - id: rango
+    tipo: opciones
+    enunciado: '¿Qué significa `animation-range: entry`?'
+    opciones: ['Solo mientras el elemento está entrando', 'Desde el principio de la página', 'Solo la primera vez']
+    correcta: 0
+    bien: 'Cuando ya se ve entero, la animación ha acabado.'
+    mal: '*Entry* es «entrada».'
+---
+
+## Míralo
+
+Desplaza el texto dentro del resultado. La barra de arriba es una animación normal sin segundos.
+
+<Cuadro
+  titulo="Cuánto llevas leído"
+  html={`<div class="barra"></div>
+<main>
+  <h2>Pan de luna</h2>
+  <p>El horno se enciende a las dos de la mañana. A esa hora la plaza está vacía.</p>
+  <p>A las cuatro sale la primera hornada, y la calle entera huele a corteza.</p>
+  <p>A las seis abrimos la puerta. Casi siempre hay alguien esperando.</p>
+  <p>A las doce queda poco, y a la una bajamos la persiana hasta el día siguiente.</p>
+</main>`}
+  css={`body {
+  margin: 0;
+  font: 22px/1.6 Georgia, serif;
+}
+main {
+  padding: 20px;
+}
+.barra {
+  position: sticky;
+  top: 0;
+  height: 12px;
+  background: crimson;
+  transform-origin: left;
+  animation: llenar linear;
+  animation-timeline: scroll();
+}
+@keyframes llenar {
+  from { scale: 0 1; }
+}`}
+  alto={260}
+/>
+
+<Soporte si="animation-timeline: scroll()" />
+
+## Pruébalo
+
+El control hace de dedo. La tarjeta se anima según **su paso** por la pantalla.
+
+<Prueba
+  titulo="Desplazamiento"
+  html={`<div class="pantalla"><div class="tira"><i></i><b class="tarjeta">Pan de centeno</b><i></i></div></div>`}
+  base={`:host{display:grid!important;justify-items:center}.pantalla{position:relative;width:240px;height:210px;overflow:clip;border:5px solid #04213f;border-radius:20px;background:#e6eef7}.tira{--p:calc(var(--v)/100);position:absolute;inset:0 12px auto;display:grid;gap:14px;translate:0 calc(150px - var(--p)*330px)}i{height:60px;border-radius:12px;background:#cfe0f3}.tarjeta{display:grid;place-items:center;height:90px;border-radius:14px;background:#ffd84d;font:700 19px system-ui;opacity:clamp(0,var(--p)*4.2 - .28,1);scale:clamp(.6,.6 + (var(--p)*4.2 - .28)*.4,1)}`}
+  css={`.tira { --v: {{v}}; }  /* tu dedo */
+.tarjeta {
+  animation: aparecer linear both;
+  animation-timeline: view();
+  animation-range: entry;
+}`}
+  rango={{ min: 0, max: 100, paso: 1, unidad: '', dice: 'Crece mientras **entra**. Cuando se ve entera, ha terminado. Hacia atrás, se deshace.' }}
+  inicial="16"
+  describe="Una tarjeta que crece y aparece al entrar en la pantalla de un teléfono"
+/>
+
+## La idea
+
+Una animación necesita un reloj. Hasta ahora era el **tiempo**. Con `animation-timeline` puede ser el **desplazamiento**: arriba del todo es 0 % y abajo, 100 %. Si paras, se para. Si vuelves, retrocede.
+
+```css
+.barra {
+  animation: llenar linear;
+  animation-timeline: scroll();
+}
+```
+
+No hay duración, porque ya no hay segundos. Y casi siempre `linear`: así va pegada al dedo.
+
+### Dos relojes
+
+- **`scroll()`**: cuánto se ha movido la caja que se desplaza. Para barras de lectura y fondos.
+- **`view()`**: por dónde va **este elemento** al cruzar la pantalla. Para cosas que aparecen.
+
+### `animation-range`: qué trozo
+
+Con `view()`, el recorrido va desde que asoma hasta que se va del todo. Casi siempre quieres solo una parte:
+
+- **`entry`**: mientras entra.
+- **`cover`**: todo el paso, de punta a punta.
+- **`contain`**: mientras se ve entero.
+- **`exit`**: mientras sale.
+
+Se afina con porcentajes: `animation-range: entry 0% entry 60%`.
+
+### Siempre después del atajo
+
+`animation` reinicia `animation-timeline`. Escríbela debajo.
+
+### Una base para todos
+
+Es reciente. Si el navegador no la entiende, se queda con una animación normal de **cero segundos**. Con `from { opacity: 0 }` no pasa nada grave, porque el estilo normal es el visible. Aun así, enciérralo:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .tarjeta {
+      animation: aparecer linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+```
+
+### Sin pasarse
+
+El texto que hay que leer debe estar visible pronto. Una página donde cada párrafo entra volando cansa y marea.
+
+## El código
+
+Desplaza el resultado. Después cambia `entry` por `cover`.
+
+<Cuadro
+  titulo="Aparecen al llegar"
+  html={`<div class="lista">
+  <b>Centeno</b><b>Espelta</b><b>Trigo</b>
+  <b>Avena</b><b>Maíz</b><b>Integral</b>
+</div>`}
+  css={`.lista {
+  display: grid;
+  gap: 16px;
+  font: 700 24px system-ui;
+}
+b {
+  padding: 40px;
+  border-radius: 14px;
+  background: gold;
+  animation: aparecer linear both;
+  animation-timeline: view();
+  animation-range: entry;
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}`}
+  alto={280}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La animación con `view()` no se mueve al desplazar.
+
+```css
+/* Este padre recorta, y se queda con el papel de «caja que se desplaza» */
+.seccion { overflow: hidden; }
+
+/* Recorta igual, pero no es una caja de desplazamiento */
+.seccion { overflow: clip; }
+```
+
+`view()` busca la caja que se desplaza **más cercana**. Con `overflow: hidden`, ese padre lo es, aunque no se mueva nunca. `clip` recorta sin serlo. Es el mismo culpable que rompe `position: sticky`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Se puede: `animation-timeline: scroll()`. La animación es la de siempre. Solo le has cambiado el reloj.
+
+<Resumen>
+
+## En resumen
+
+- `animation-timeline` cambia el reloj: `scroll()` o `view()`.
+- `animation-range` elige el trozo: `entry`, `cover`, `exit`.
+- Va siempre después del atajo `animation`.
+- Dentro de `@supports` y de `prefers-reduced-motion`.
+
+<Ficha slot="dibujo" html="<div><i></i><u></u></div>" base="div{position:relative;height:92px;border:4px solid #04213f;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(#0000 0 10px,#cfe0f3 10px 16px)}i{position:absolute;left:0;top:0;height:9px;background:#ff5a36}u{position:absolute;right:3px;width:7px;height:26px;border-radius:9px;background:#9fb0c4}" valores={[{ v: 'arriba', css: 'i{width:12%}u{top:14px}' }, { v: 'abajo', css: 'i{width:88%}u{bottom:4px}' }]} />
+
+</Resumen>

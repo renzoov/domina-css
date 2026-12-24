@@ -1,0 +1,139 @@
+---
+minutos: 14
+pregunta: 'Sombra, recorte, mezcla, máscara. Cuatro efectos y una sola tarjeta. ¿Sabrías ponerlos sin que se estorben?'
+resumen: Reto de efectos visuales en CSS. Sombras, radios, filtros, recortes, máscaras y SVG en cinco pruebas, con una tarjeta final.
+ejercicios:
+  - id: elige
+    tipo: opciones
+    enunciado: 'Quieres la sombra de un logo PNG con el fondo transparente, siguiendo su silueta. ¿Qué usas?'
+    opciones: ['`box-shadow`', '`filter: drop-shadow()`', '`text-shadow`']
+    correcta: 1
+    bien: 'Es la única que mira el dibujo y no la caja.'
+    mal: 'Una de ellas siempre hace la sombra de un rectángulo.'
+  - id: radios
+    tipo: iguala
+    enunciado: 'Fuera hay `30px` de radio y `10px` de relleno. Pon a la foto el radio que **encaja**.'
+    html: |-
+      <div class="tarjeta"><div class="foto"></div></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .tarjeta { width: 180px; padding: 10px; border-radius: 30px; background: midnightblue; }
+      .foto { height: 90px; background: gold; }
+    inicio: |-
+      .foto {
+        border-radius: 30px;
+      }
+    solucion: |-
+      .foto {
+        border-radius: 20px;
+      }
+    elementos: ['.foto']
+    propiedades: [border-top-left-radius]
+    alto: 150
+    bien: 'La franja azul mide lo mismo en toda la curva.'
+    mal: 'El de fuera menos el relleno.'
+  - id: diagonal
+    tipo: iguala
+    enunciado: 'Corta la caja en diagonal: abajo a la derecha, la esquina sube hasta el **60%** de la altura.'
+    html: |-
+      <div class="cabeza"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .cabeza { height: 100px; background: teal; }
+    inicio: |-
+      .cabeza {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+    solucion: |-
+      .cabeza {
+        clip-path: polygon(0 0, 100% 0, 100% 60%, 0 100%);
+      }
+    elementos: ['.cabeza']
+    propiedades: [clip-path]
+    alto: 130
+    bien: 'Un solo número.'
+    mal: 'Es el tercer punto. Cambia su segundo valor.'
+  - id: cristal
+    tipo: detective
+    enunciado: 'El cristal no funciona: el texto sale borroso y el fondo, no. Es **una** propiedad equivocada.'
+    html: |-
+      <div class="fondo"><div class="menu">Pan y café</div></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .fondo { padding: 24px; background: repeating-linear-gradient(60deg, coral 0 14px, gold 14px 28px); }
+      .menu { padding: 16px; background: rgb(255 255 255 / 60%); font: 700 20px system-ui; }
+    inicio: |-
+      .menu {
+        filter: blur(6px);
+      }
+    solucion: |-
+      .menu {
+        backdrop-filter: blur(6px);
+      }
+    elementos: ['.menu']
+    propiedades: [filter, backdrop-filter]
+    alto: 150
+    bien: 'Lo de detrás, borroso; el texto, nítido.'
+    mal: 'Una propiedad filtra el elemento y la otra, lo que tiene **detrás**.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La tarjeta: radio `20px`, que **recorte** la foto con `overflow: hidden`, y sombra `0 10px 20px gray`. La foto se desvanece hacia abajo, de `black` a `transparent`. El icono toma el color del texto.'
+    html: |-
+      <div class="tarjeta"><div class="foto"></div><div class="pie"><svg class="icono" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" /></svg> Luna</div></div>
+    base: |-
+      body { margin: 0; padding: 14px 20px; }
+      .tarjeta { width: 200px; background: white; }
+      .foto { height: 90px; background: teal; }
+      .pie { display: flex; gap: 8px; align-items: center; padding: 10px 14px; color: crimson; font: 700 20px system-ui; }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .foto {
+
+      }
+
+      .icono {
+
+      }
+    solucion: |-
+      .tarjeta {
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px gray;
+      }
+
+      .foto {
+        mask-image: linear-gradient(black, transparent);
+      }
+
+      .icono {
+        fill: currentColor;
+      }
+    elementos: ['.tarjeta', '.foto', '.icono circle']
+    propiedades: [border-top-left-radius, overflow-x, box-shadow, mask-image, fill]
+    alto: 190
+    bien: 'Cada efecto en su elemento, y ninguno estorba a otro.'
+    mal: 'Tres cosas en la tarjeta, una máscara en la foto y `fill` en el icono.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'En `box-shadow: 0 8px 16px`, ¿qué es 16px?', opciones: ['El desenfoque', 'Lo que baja', 'El tamaño'], correcta: 0, repasa: 'efectos-visuales/sombras' },
+  { t: '¿Qué modo de mezcla hace desaparecer el blanco?', opciones: ['`screen`', '`multiply`', '`difference`'], correcta: 1, repasa: 'efectos-visuales/modos-de-mezcla' },
+  { t: 'En una máscara, ¿qué se ve?', opciones: ['Lo blanco', 'Lo negro', 'Lo opaco'], correcta: 2, repasa: 'efectos-visuales/mascaras' },
+  { t: '¿Qué necesita `shape-outside`?', opciones: ['`float`', '`grid`', '`z-index`'], correcta: 0, repasa: 'efectos-visuales/texto-alrededor-de-una-forma' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última junta tres efectos en una tarjeta.
+
+## Lo que viene
+
+Hasta aquí todo está quieto. En la sección 15 las cosas empiezan a **moverse**: girar, crecer y pasar de un estado a otro sin saltos.

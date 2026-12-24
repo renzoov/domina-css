@@ -1,0 +1,225 @@
+---
+minutos: 9
+pregunta: 'Tu barra es perfecta hasta que alguien traduce «Entrar» al alemán. ¿Cómo se hace una que aguante cualquier texto y cualquier ancho?'
+resumen: Construye paso a paso una barra de navegación con flexbox que no se rompe con textos largos ni en pantallas estrechas, sin media queries.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La barra **permite saltar** de línea, con `10px` de hueco y todo centrado a lo alto. El botón, al final.'
+    html: |-
+      <header class="barra"><b class="logo">Café Luna</b><a class="carta">Carta</a><button class="entrar">Entrar</button></header>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .barra { padding: 10px; background: lightblue; }
+      .logo { font-size: 26px; }
+      .carta { background: gold; }
+      .entrar { padding: 8px 14px; font: inherit; }
+    inicio: |-
+      .barra {
+        display: flex;
+      }
+
+      .entrar {
+
+      }
+    solucion: |-
+      .barra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .entrar {
+        margin-left: auto;
+      }
+    elementos: ['.logo', '.carta', '.entrar', '.barra']
+    propiedades: [flex-wrap]
+    alto: 110
+    bien: 'Con el permiso para saltar, ningún texto la rompe.'
+    mal: 'Tres declaraciones en la barra y una en el botón.'
+  - id: logo
+    tipo: opciones
+    enunciado: 'Al estrechar, el logo se parte en dos líneas. ¿Qué le pones?'
+    opciones: ['`white-space: nowrap`', '`position: fixed`', '`width: 100%`']
+    correcta: 0
+    bien: 'Así su mínimo es el nombre entero, y salta el menú antes que él.'
+    mal: 'Quieres que su texto no se doble.'
+  - id: nav
+    tipo: opciones
+    enunciado: '¿Por qué el menú es una lista dentro de `<nav>` y no seis `<div>`?'
+    opciones: ['El lector de pantalla anuncia un menú y cuántos enlaces tiene', 'Porque flexbox lo exige', 'Para que pese menos']
+    correcta: 0
+    bien: 'El aspecto lo pones tú; el significado, la etiqueta.'
+    mal: 'A flexbox le da igual la etiqueta. ¿A quién no?'
+---
+
+## Míralo
+
+La misma barra en tres anchos. No hay ni una media query.
+
+<Ficha
+  ancha
+  html="<div class='b'><b>Café Luna</b><span><i>Carta</i><i>Mesas</i><i>Mapa</i></span><u>Entrar</u></div>"
+  base=".b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px;border-radius:9px;background:#0a3a68;color:#fff;font:15px system-ui;margin:auto;box-sizing:border-box}b{font-size:19px;white-space:nowrap}span{display:flex;flex-wrap:wrap;gap:4px 12px}i{font-style:normal}u{margin-left:auto;padding:5px 12px;border-radius:99px;background:#ffd84d;color:#04213f;font-weight:700;text-decoration:none}"
+  valores={[
+    { v: '460px', css: '.b{width:100%;max-width:460px}' },
+    { v: '300px', css: '.b{width:300px;max-width:100%}', nota: 'el botón baja' },
+    { v: '180px', css: '.b{width:180px}', nota: 'cada parte, su línea' },
+  ]}
+/>
+
+## Pruébalo
+
+Constrúyela por pasos. Cada uno arregla un problema del anterior.
+
+<Pestanas
+  titulo="Cuatro pasos"
+  vistas={[
+    { v: '1', css: '.b{display:flex}', codigo: `.barra {\n  display: flex;\n}`, dice: 'En fila, pero pegados y estirados a lo alto.' },
+    { v: '2', css: '.b{display:flex;align-items:center;gap:14px}span{gap:12px}', codigo: `.barra {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n}`, dice: 'Centrados y con aire.' },
+    { v: '3', css: '.b{display:flex;align-items:center;gap:14px}span{gap:12px}u{margin-left:auto}', codigo: `.entrar {\n  margin-inline-start: auto;\n}`, dice: 'El botón se va al final. Aquí se queda casi todo el mundo.' },
+    { v: '4', css: '.b{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}span{gap:12px}u{margin-left:auto}b{white-space:nowrap}', codigo: `.barra {\n  flex-wrap: wrap;\n  gap: 8px 14px;\n}\n.logo {\n  white-space: nowrap;\n}`, dice: 'Permiso para saltar. Desde aquí, ningún texto la rompe.' },
+  ].map((x) => ({ ...x, describe: `La barra en el paso ${x.v}`, html: `<div class="b"><b>Café Luna</b><span><i>Carta</i><i>Mesas</i><i>Mapa</i></span><u>Entrar</u></div>`, base: `:host{padding:14px}.b{width:330px;max-width:100%;box-sizing:border-box;margin:auto;padding:10px;border-radius:9px;background:#0a3a68;color:#fff;font:16px system-ui}b{font-size:21px}span{display:flex}i{font-style:normal}u{padding:6px 13px;border-radius:99px;background:#ffd84d;color:#04213f;font-weight:700;text-decoration:none}` }))}
+/>
+
+## La idea
+
+Una barra no se rompe por el diseño, sino por lo que **no esperabas**: un nombre largo, un idioma con palabras enormes, letra agrandada, un teléfono estrecho. No los adivines: deja una salida para todos.
+
+### El HTML primero
+
+```html
+<header class="barra">
+  <a class="logo" href="/">Café Luna</a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="/carta">Carta</a></li>
+      <li><a href="/mesas">Mesas</a></li>
+    </ul>
+  </nav>
+  <a class="entrar" href="/entrar">Entrar</a>
+</header>
+```
+
+### El CSS
+
+```css
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px 16px;
+}
+.barra ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.logo { white-space: nowrap; }
+.entrar { margin-inline-start: auto; }
+```
+
+### Por qué aguanta
+
+- **`flex-wrap`** es la salida de emergencia. Si no cabe, baja.
+- **Dos huecos**: 8 px entre líneas, para cuando salte, y 24 entre piezas.
+- **`margin-inline-start: auto`** en vez de `space-between`: si el menú falta, el botón sigue al final.
+- **Sin alto fijo.** `padding` en lugar de `height`: la barra crece si hace falta.
+
+### El área que se pulsa
+
+Los enlaces de una barra son pequeños. Dales `padding` para que el dedo acierte: al menos 24 px de alto, y mejor 44.
+
+## El código
+
+Rómpela: escribe «Panadería y cafetería de la Luna Llena» en el logo.
+
+<Cuadro
+  titulo="Intenta romperla"
+  html={`<header class="barra">
+  <a class="logo" href="#inicio">Café Luna</a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="#carta">Carta</a></li>
+      <li><a href="#mesas">Mesas</a></li>
+      <li><a href="#mapa">Mapa</a></li>
+    </ul>
+  </nav>
+  <a class="entrar" href="#entrar">Entrar</a>
+</header>`}
+  css={`.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  background: midnightblue;
+  font: 18px system-ui;
+}
+.barra ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.barra a {
+  padding-block: 8px;
+  color: white;
+}
+.logo {
+  font-size: 26px;
+  white-space: nowrap;
+}
+.entrar {
+  margin-inline-start: auto;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das un alto fijo y, cuando salta de línea, el menú tapa la página.
+
+<Compara
+  html={`<div class="b"><b>Café Luna</b><i>Carta</i><i>Mesas</i><i>Mapa</i></div><p>Bienvenida</p>`}
+  base={`.b{display:flex;flex-wrap:wrap;gap:5px 12px;width:130px;padding:6px 8px;box-sizing:border-box;background:#8fb8ff;font:15px system-ui}i{font-style:normal}p{padding:6px 8px;background:#ffd84d;font:15px system-ui}`}
+  lados={[
+    { titulo: 'Alto fijo', css: `.b {
+  height: 34px;
+}`, describe: 'Los enlaces se salen de la barra y pisan el texto' },
+    { titulo: 'Con padding', css: `.b {
+  padding-block: 6px;
+}`, describe: 'La barra crece y el texto queda debajo' },
+  ]}
+/>
+
+Un `height` fijo dice «esto nunca medirá más». `padding` dice «deja aire», y el alto sale solo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No hace falta prever cada caso. Una barra que **sabe saltar** y no tiene altos fijos aguanta el alemán, la letra al 200 % y el teléfono más estrecho.
+
+<Resumen>
+
+## En resumen
+
+- `flex-wrap: wrap` y dos valores de `gap`.
+- `margin-inline-start: auto` en el último.
+- `nowrap` en el logo.
+- `padding`, nunca `height`.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i class='c'></i><i class='c'></i><i class='u'></i></div>" base="div{display:flex;align-items:center;gap:9px;padding:9px;border-radius:9px;background:#3d74d6}i{width:60px;height:24px;border-radius:5px;background:#fff}.c{width:28px;height:9px}.u{margin-left:auto;width:44px;border-radius:99px;background:#ffb400}" valores={[{ v: 'logo · menú · botón', css: '' }]} />
+
+</Resumen>

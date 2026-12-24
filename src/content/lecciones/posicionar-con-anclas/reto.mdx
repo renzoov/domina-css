@@ -1,0 +1,117 @@
+---
+minutos: 13
+pregunta: 'Un menú, un globo y un aviso al lado de un campo. Ninguno sabe dónde está el otro. ¿Los pegas?'
+resumen: Reto de posicionamiento con anclas en CSS. Pega globos y listas a su botón, iguala su ancho y haz que cambien de lado cuando no caben.
+ejercicios:
+  - id: quien
+    tipo: opciones
+    enunciado: '¿Quién lleva `anchor-name`?'
+    opciones: ['El globo', 'El botón al que se pega', 'Los dos']
+    correcta: 1
+    bien: 'El ancla se pone nombre; el otro dice a quién sigue.'
+    mal: 'El que **no** se mueve es el ancla.'
+  - id: fallo
+    tipo: opciones
+    enunciado: '`flip-block` no hace nada y el globo siempre acaba tapando el botón. ¿Qué miras primero?'
+    opciones: ['Si su contenedor es un `position: relative` del tamaño del botón', 'El color del globo', 'Si falta `z-index`']
+    correcta: 0
+    bien: 'Dentro de un contenedor tan pequeño no cabe en ningún lado.'
+    mal: '«Caber» se mide contra el contenedor.'
+  - id: lado
+    tipo: iguala
+    enunciado: 'El aviso, a la **derecha** del campo, con `8px` de margen. El campo se llama `--correo`.'
+    html: |-
+      <div class="campo">ana@</div><b class="aviso">Falta</b>
+    base: |-
+      body { margin: 0; padding: 20px; font: 18px system-ui; }
+      .campo { anchor-name: --correo; width: 130px; padding: 12px; background: lightblue; }
+      .aviso { position: absolute; padding: 6px 12px; background: crimson; color: white; }
+    inicio: |-
+      .aviso {
+
+      }
+    solucion: |-
+      .aviso {
+        position-anchor: --correo;
+        position-area: right;
+        margin: 8px;
+      }
+    elementos: ['.aviso', '.campo']
+    alto: 100
+    bien: 'Y centrado a lo alto, sin pedirlo.'
+    mal: 'A quién, dónde y el margen.'
+  - id: ancla
+    tipo: detective
+    enunciado: 'El globo sigue a `--duda`, pero nadie se llama así. Arréglalo en el **botón**.'
+    html: |-
+      <button class="boton">Pan</button><b class="globo">Hoy</b>
+    base: |-
+      body { margin: 0; padding: 60px 90px 14px; font: 18px system-ui; }
+      .boton { padding: 10px 18px; font: inherit; }
+      .globo { position: absolute; position-anchor: --duda; position-area: top; padding: 5px 12px; background: gold; }
+    inicio: |-
+      .boton {
+        anchor-name: --boton;
+      }
+    solucion: |-
+      .boton {
+        anchor-name: --duda;
+      }
+    elementos: ['.globo', '.boton']
+    alto: 130
+    bien: 'Los dos nombres tienen que ser iguales, letra por letra.'
+    mal: 'Compara el nombre del botón con el que busca el globo.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'El campo se llama `--pan`. La lista va **debajo**, mide **lo mismo de ancho** y, como ahí no cabe, debe **voltearse** hacia arriba. Sin margen.'
+    html: |-
+      <div class="caja"><div class="campo">Centeno</div><div class="lista">Trigo<br>Espelta</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px/1.4 system-ui; }
+      .caja { position: relative; display: grid; align-items: end; justify-items: center; height: 150px; background: lightblue; }
+      .campo { width: 190px; background: white; padding: 8px 0; }
+      .lista { position: absolute; margin: 20px; background: gold; }
+    inicio: |-
+      .campo {
+
+      }
+
+      .lista {
+
+      }
+    solucion: |-
+      .campo {
+        anchor-name: --pan;
+      }
+
+      .lista {
+        position-anchor: --pan;
+        position-area: bottom;
+        position-try-fallbacks: flip-block;
+        width: anchor-size(width);
+        margin: 0;
+      }
+    elementos: ['.lista', '.campo']
+    alto: 180
+    bien: 'Un desplegable como los de las bibliotecas, sin biblioteca.'
+    mal: 'Nombre en el campo. En la lista: a quién, dónde, qué hacer si no cabe, el ancho y el margen.'
+---
+
+## Antes del Reto
+
+Tres preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué hace `position-area: bottom span-right`?', opciones: ['Debajo, creciendo a la derecha', 'En la esquina', 'Debajo y centrado'], correcta: 0, repasa: 'posicionar-con-anclas/anclar-un-elemento' },
+  { t: 'Si no cabe en ninguna alternativa…', opciones: ['Se esconde', 'Vuelve a su sitio original', 'Se encoge'], correcta: 1, repasa: 'posicionar-con-anclas/si-no-cabe-que-cambie-de-lado' },
+  { t: '¿Qué pone el `popover` que no ponen las anclas?', opciones: ['Ir encima de todo', 'El sitio', 'El ancho'], correcta: 0, repasa: 'posicionar-con-anclas/anclas-con-popover' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es un desplegable que se voltea.
+
+## Lo que viene
+
+Todo está en su sitio. La sección 14 se ocupa de cómo **se ve**: sombras, recortes, máscaras y filtros.

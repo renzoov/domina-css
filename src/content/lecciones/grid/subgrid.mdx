@@ -1,0 +1,217 @@
+---
+minutos: 10
+pregunta: 'Tres tarjetas en fila. Un título ocupa dos líneas, los otros una, y ya nada queda a la misma altura. ¿Cómo hablan entre sí tarjetas que no se conocen?'
+resumen: Qué es subgrid en CSS y para qué sirve. Alinea títulos, textos y botones de varias tarjetas haciendo que sigan la cuadrícula del padre.
+baseline: subgrid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Alinea los precios de las dos tarjetas. Cada una ya ocupa dos filas: haz que **use las del padre**.'
+    html: |-
+      <div class="lista">
+        <article class="tarjeta"><h3>Pan</h3><b class="precio">2 €</b></article>
+        <article class="tarjeta dos"><h3>Tarta de queso con frutos rojos</h3><b class="precio">18 €</b></article>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px/1.4 system-ui; }
+      .lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 280px; }
+      .tarjeta { display: grid; grid-row: span 2; align-content: start; background: lightblue; }
+      h3 { margin: 0; padding: 6px; font-size: 17px; background: gold; }
+      .precio { padding: 6px; }
+    inicio: |-
+      .tarjeta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        grid-template-rows: subgrid;
+      }
+    elementos: ['.precio', '.dos .precio', 'h3', '.dos h3']
+    alto: 170
+    bien: 'Las dos tarjetas comparten filas: la del título mide lo que el más largo.'
+    mal: 'En lugar de medidas de filas, una palabra que dice «las de mi padre».'
+  - id: falta
+    tipo: opciones
+    enunciado: 'Una tarjeta con tres partes y `grid-template-rows: subgrid`. ¿Qué más le hace falta?'
+    opciones: ['`grid-row: span 3`', '`position: relative`', '`height: 100%`']
+    correcta: 0
+    bien: 'Tiene que ocupar tres filas del padre para poder repartirlas.'
+    mal: 'Hereda las filas que **ocupa**. ¿Cuántas ocupa si no dices nada?'
+  - id: gap
+    tipo: opciones
+    enunciado: '¿De quién es el `gap` de una subcuadrícula?'
+    opciones: ['Siempre cero', 'El del padre, salvo que escribas otro', 'El de `body`']
+    correcta: 1
+    bien: 'Lo hereda. Por eso a veces hace falta un `row-gap: 0` o el que quieras.'
+    mal: 'Usa las pistas del padre, y entre ellas está su hueco.'
+---
+
+## Míralo
+
+Los mismos textos. A la derecha, los títulos, los textos y los botones coinciden.
+
+<Compara
+  html={`<div class="l"><div class="t"><b>Pan</b><p>De centeno</p><u>Pedir</u></div><div class="t"><b>Tarta de queso</b><p>Horneada hoy con frutos rojos</p><u>Pedir</u></div></div>`}
+  base={`.l{display:grid;grid-template-columns:1fr 1fr;gap:8px}.t{border-radius:9px;background:#cfe6ff;overflow:hidden;font:13px/1.35 system-ui}b{padding:6px;background:#ffd84d;font-size:15px}p{padding:6px}u{padding:6px;background:#ff9a80;font-weight:700;text-decoration:none;text-align:center}`}
+  lados={[
+    { titulo: 'Cada una a lo suyo', css: `.t {
+  display: grid;
+  align-content: start;
+}`, describe: 'Los textos y botones están a distinta altura' },
+    { titulo: 'Con subgrid', css: `.t {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}`, describe: 'Los títulos, textos y botones están alineados' },
+  ]}
+/>
+
+## Pruébalo
+
+Pon y quita la subcuadrícula. Las líneas de puntos son las filas del padre.
+
+<Prueba
+  titulo="grid-template-rows de la tarjeta"
+  html={`<div class="l"><div class="tarjeta"><b>Pan</b><p>De centeno</p><u>Pedir</u></div><div class="tarjeta"><b>Tarta de queso y frutos rojos</b><p>Horneada hoy</p><u>Pedir</u></div><div class="tarjeta"><b>Café</b><p>De altura, molido al momento para cada taza</p><u>Pedir</u></div></div>`}
+  base={`.l{display:grid;grid-template-columns:repeat(3,1fr);column-gap:8px}.tarjeta{display:grid;row-gap:0;align-content:start;border-radius:10px;overflow:hidden;background:#cfe6ff;font:14px/1.35 system-ui}b{padding:8px;background:#ffd84d;font-size:16px}p{padding:8px}u{padding:8px;background:#ff9a80;font-weight:700;text-decoration:none;text-align:center}`}
+  css={`.tarjeta {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: {{v}};
+}`}
+  opciones={[
+    { v: 'auto auto auto', dice: 'Cada tarjeta calcula **sus** filas con su propio contenido.' },
+    { v: 'subgrid', dice: 'Usan las filas del padre: cada una mide lo que la parte más alta de **todas**.' },
+  ]}
+  describe="Tres tarjetas cuyas partes se alinean al usar subgrid"
+/>
+
+## La idea
+
+Una cuadrícula solo coloca a sus hijos **directos**. El título de una tarjeta es nieto de la lista, así que no comparte nada con el título de al lado.
+
+`subgrid` abre esa puerta: la tarjeta no crea pistas propias, **usa las del padre**. Sus hijos pasan a medirse con los de las demás.
+
+### La receta
+
+```css
+.lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.tarjeta {
+  display: grid;
+  grid-row: span 3;             /* tantas filas como partes */
+  grid-template-rows: subgrid;  /* y son las del padre */
+}
+```
+
+1. La tarjeta **ocupa** tantas filas del padre como partes tiene.
+2. Las **usa** como suyas.
+
+### El hueco también viene
+
+La subcuadrícula hereda el `gap`. Si entre las partes de la tarjeta quieres otro, escríbelo: `row-gap: 8px`.
+
+### También con columnas
+
+`grid-template-columns: subgrid` sirve para formularios y listas: las etiquetas de todas las filas miden lo que la más larga.
+
+<Ficha
+  html="<div class='l'><div class='f'><b>Nombre</b><i></i></div><div class='f'><b>Teléfono móvil</b><i></i></div></div>"
+  base=".l{display:grid;grid-template-columns:auto 1fr;gap:6px 8px}.f{grid-column:1/-1;display:grid;gap:8px;align-items:center;font:700 13px system-ui}i{height:24px;border-radius:5px;background:#ffd84d}"
+  valores={[
+    { v: 'auto 1fr', css: '.f{grid-template-columns:auto 1fr}', nota: 'cada fila a su medida' },
+    { v: 'subgrid', css: '.f{grid-template-columns:subgrid}', nota: 'todas iguales' },
+  ]}
+/>
+
+### ¿Y sin subgrid?
+
+`margin-top: auto` en el botón lo manda al fondo, y muchas veces basta. No alinea lo de en medio. Para eso, `subgrid`.
+
+## El código
+
+Borra `grid-template-rows: subgrid`. Después alarga un título.
+
+<Cuadro
+  titulo="Tarjetas que se ponen de acuerdo"
+  html={`<div class="lista">
+  <article>
+    <h3>Pan</h3>
+    <p>De centeno</p>
+    <button>Pedir</button>
+  </article>
+  <article>
+    <h3>Tarta de queso con frutos rojos</h3>
+    <p>Hoy</p>
+    <button>Pedir</button>
+  </article>
+</div>`}
+  css={`.lista {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font: 17px system-ui;
+}
+article {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
+  padding: 12px;
+  background: lightblue;
+}
+h3, p {
+  margin: 0;
+}
+h3 {
+  background: gold;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `subgrid` y todas las partes se amontonan en el mismo sitio.
+
+<Compara
+  html={`<div class="l"><div class="t"><b>Pan</b><p>Centeno</p><u>Pedir</u></div></div>`}
+  base={`.l{display:grid;width:130px;margin:auto}.t{border-radius:9px;background:#cfe6ff;font:15px/1.4 system-ui}b,p,u{padding:6px}u{font-weight:700;text-decoration:none}`}
+  lados={[
+    { titulo: 'Una sola fila', css: `.t {
+  display: grid;
+  grid-template-rows: subgrid;
+}`, describe: 'Los tres textos están uno encima de otro' },
+    { titulo: 'Tres filas', css: `.t {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}`, describe: 'Los tres textos están uno debajo de otro' },
+  ]}
+/>
+
+La tarjeta ocupa **una** fila del padre, así que solo puede compartir una. Todo va a parar ahí. Falta `grid-row: span 3`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+A través del padre. Las tarjetas no se conocen, pero todas miden sus partes en las **mismas filas**. Si un título ocupa dos líneas, la fila crece para las tres.
+
+<Resumen>
+
+## En resumen
+
+- `subgrid`: usa las pistas del padre.
+- Primero ocupa las que necesitas: `grid-row: span 3`.
+- Hereda el `gap`.
+- Sirve para filas de tarjetas y columnas de formularios.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}i{height:80px;border-radius:7px;background:linear-gradient(#ffb400 0 34px,#cfe6ff 34px 58px,#ff5a36 58px)}" valores={[{ v: 'las mismas filas', css: '' }]} />
+
+</Resumen>

@@ -152,7 +152,7 @@ Chromium 156, Firefox 157 y WebKit 27.2, con `npm run probar`. Código en `src/m
 
 Lo aprendido:
 
-- El motor cubre `@layer`, `@scope`, anidado, `@media`, `@supports`, `!important`, `style`, herencia y `revert`. Lo que no sabe explicar (`@container`, `@import`, `@scope` dentro de otro) lo dice en `avisos`; nunca adivina. `@container` hace falta en la sección 12.
+- El motor cubre `@layer`, `@scope`, anidado, `@media`, `@supports`, `@container` (desde la sección 12), `!important`, `style`, herencia y `revert`. Lo que no sabe explicar (`@import`, `@scope` dentro de otro) lo dice en `avisos`; nunca adivina. Para `@container` le pregunta al navegador con una hoja temporal.
 - Las hojas al azar solo prueban `color`. Los atajos y las propiedades lógicas tienen casos a mano, solo para escritura de izquierda a derecha.
 - El HTML del alumno se limpia **antes** de insertarlo: un `<meta refresh>` sacaba al marco de su página en Chrome.
 - El navegador descarta el CSS no válido sin avisar, así que el motor no lo ve. Lo resuelve `src/motor/descartes.ts`, que lee el texto escrito y le pregunta al navegador por cada declaración.
@@ -181,6 +181,15 @@ Lo aprendido:
 - Los márgenes de `Muestra` se ponen a cero con `*`, no con `:host *`, que pesaba más que un selector de etiqueta y borraba los márgenes de los ejemplos.
 - No todos los navegadores traen el diccionario de guiones: los dibujos de `hyphens` llevan `&shy;`.
 - `prohibe` en un ejercicio exige una `trampa`: un CSS que se ve bien pero no cumple. En `elementos` se puede pedir una pieza, como `li::marker`.
+
+- [x] **Línea 2 completa, secciones 8 a 17 (2026-12-24):** escrita entera a petición del usuario. Falta que la revise.
+- Gráficos nuevos: `Pisos` (`z-index` en 3D), `Ejes`, `Rejilla`, `Duelo` (flexbox y grid a la vez), `Contenedores`, `Globo` (anclas), `Efectos`, `Curva`, `LineaTiempo`, `Fusion` y `Vistas` (una transición de vista de verdad).
+- `Prueba` y `Cuadro` aceptan `repite`: ponen el botón «Reproducir». Con «reducir movimiento», la animación no arranca hasta que se pulsa.
+- `Muestra` y `Prueba` aceptan `ancho`: si hay menos sitio, el dibujo se encoge entero. `Prueba` lo calcula sola cuando el control cambia un `width`.
+- **El motor mide las transiciones en su final.** Sin eso, una respuesta correcta salía mal si se comprobaba con la transición a medias.
+- Un ejercicio sobre `prefers-reduced-motion` no puede ser «Iguala»: a quien pide menos movimiento, el inicio ya le iguala la solución.
+- Chromium 156 coloca mal un `offset-path` quieto con porcentajes; animado, bien. Los dibujos fijos llevan píxeles. `shape()` como trayecto no va igual en los tres.
+- `container-type` aísla los contadores de CSS: dentro de un contenedor, `counter()` vuelve a empezar.
 
 ## Pendiente
 

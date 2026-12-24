@@ -1,0 +1,202 @@
+---
+minutos: 8
+pregunta: 'Imagina dibujar la página con palabras, y que el dibujo **sea** el código. ¿Cómo se escribiría?'
+resumen: Usa grid-template-areas para dibujar la página en el código CSS. Nombra zonas, deja huecos con puntos y cambia el diseño moviendo palabras.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Dibuja la página: **cabeza** arriba a todo el ancho; debajo, **menu** y **carta**. Las zonas ya tienen nombre.'
+    html: |-
+      <div class="pagina"><header>Luna</header><nav>Menú</nav><main>Carta</main></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .pagina { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+      header { grid-area: cabeza; padding: 12px; background: gold; }
+      nav { grid-area: menu; padding: 12px; background: lightblue; }
+      main { grid-area: carta; padding: 28px 12px; background: coral; }
+    inicio: |-
+      .pagina {
+        grid-template-areas:
+          "menu   carta"
+          "cabeza cabeza";
+      }
+    solucion: |-
+      .pagina {
+        grid-template-areas:
+          "cabeza cabeza"
+          "menu   carta";
+      }
+    elementos: ['header', 'nav', 'main']
+    alto: 170
+    bien: 'Has movido la cabecera cambiando dos líneas de sitio.'
+    mal: 'Cada par de comillas es una fila, de arriba abajo.'
+  - id: punto
+    tipo: opciones
+    enunciado: '¿Qué significa un punto en `"menu ."`?'
+    opciones: ['Una celda vacía', 'El final de la fila', 'Una zona llamada punto']
+    correcta: 0
+    bien: 'Un hueco a propósito. Puedes poner varios seguidos para alinear el dibujo.'
+    mal: 'Cada palabra es una celda. ¿Y si no quieres a nadie ahí?'
+  - id: ele
+    tipo: opciones
+    enunciado: '¿Vale este dibujo?'
+    codigo: |-
+      grid-template-areas:
+        "menu menu"
+        "menu carta";
+    opciones: ['Sí', 'No: `menu` tiene forma de L', 'Sí, pero solo en Firefox']
+    correcta: 1
+    bien: 'Las zonas son siempre rectángulos. Se pierde toda la declaración.'
+    mal: 'Mira qué forma hacen las tres celdas de `menu`.'
+---
+
+## Míralo
+
+El código y la página, uno al lado del otro. Son el mismo dibujo.
+
+<Pestanas
+  titulo="grid-template-areas"
+  vistas={[
+    { v: 'ancha', a: `"cabeza cabeza cabeza"\n"menu   carta  notas"\n"pie    pie    pie"`, c: '1fr 2fr 1fr', dice: 'Tres columnas, con la cabecera y el pie a todo el ancho.' },
+    { v: 'mediana', a: `"cabeza cabeza"\n"menu   carta"\n"menu   notas"\n"pie    pie"`, c: '1fr 2fr', dice: 'Dos columnas. El menú ocupa dos filas.' },
+    { v: 'estrecha', a: `"cabeza"\n"carta"\n"menu"\n"notas"\n"pie"`, c: '1fr', dice: 'Una columna. El HTML no ha cambiado.' },
+  ].map(({ v, a, c, dice }) => ({ v, dice, describe: `La página en su versión ${v}`, html: `<div class="p"><i class="a">cabeza</i><i class="b">menu</i><i class="c">carta</i><i class="d">notas</i><i class="e">pie</i></div>`, base: `:host{padding:14px}.p{display:grid;gap:6px;height:200px;max-width:${v === 'estrecha' ? 170 : v === 'mediana' ? 300 : 460}px;margin:auto}i{display:grid;place-items:center;border-radius:7px;font:700 15px system-ui}.a{grid-area:cabeza;background:#ffd84d}.b{grid-area:menu;background:#8fb8ff}.c{grid-area:carta;background:#ff9a80}.d{grid-area:notas;background:#93efe1}.e{grid-area:pie;background:#c9d4e2}`, css: `.p{grid-template-columns:${c};grid-template-areas:${a.replaceAll('\n', ' ')}}`, codigo: `.pagina {\n  grid-template-columns: ${c};\n  grid-template-areas:\n${a.split('\n').map((l) => '    ' + l).join('\n')};\n}` }))}
+/>
+
+## Pruébalo
+
+Mueve el menú de sitio cambiando una palabra.
+
+<Prueba
+  titulo="Segunda fila"
+  html={`<div class="p"><b class="a">cabeza</b><b class="m">menu</b><b class="c">carta</b></div>`}
+  base={`.p{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto 70px;gap:7px}b{display:grid;place-items:center;padding:9px;border-radius:7px;font:700 16px system-ui}.a{grid-area:cabeza;background:#ffd84d}.m{grid-area:menu;background:#8fb8ff}.c{grid-area:carta;background:#ff9a80}`}
+  css={`.p {
+  grid-template-areas:
+    "cabeza cabeza cabeza"
+    {{v}};
+}`}
+  opciones={[
+    { v: '"menu carta carta"', dice: 'Menú a la izquierda, y la carta ocupa dos.' },
+    { v: '"carta carta menu"', dice: 'Menú a la derecha. El HTML es el mismo.' },
+    { v: '"menu . carta"', dice: 'El punto deja una celda vacía.' },
+  ]}
+  describe="Una cabecera, un menú y una carta en distinta posición"
+/>
+
+## La idea
+
+Dos pasos:
+
+**1. Un nombre para cada hijo**, con `grid-area`:
+
+```css
+header { grid-area: cabeza; }
+nav    { grid-area: menu; }
+main   { grid-area: carta; }
+```
+
+**2. El dibujo**, en el padre. Unas comillas por fila y una palabra por celda:
+
+```css
+.pagina {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-areas:
+    "cabeza cabeza"
+    "menu   carta";
+}
+```
+
+Repetir una palabra es ocupar más celdas.
+
+### Las tres reglas
+
+- Todas las filas, con las **mismas** palabras.
+- Cada zona, un **rectángulo**.
+- Un **punto** es una celda vacía.
+
+Si rompes una, el navegador descarta el dibujo entero.
+
+### Los nombres van sin comillas en el hijo
+
+En el dibujo, entre comillas. En `grid-area`, sin ellas. Es el error más común.
+
+### Para qué sirve de verdad
+
+Para la **estructura** de una página o de una tarjeta con partes distintas. Quien lea el CSS dentro de un año verá el diseño. Para una lista de cosas iguales no aporta nada.
+
+Y para adaptar: en pantalla estrecha, otro dibujo. Los hijos no se tocan.
+
+## El código
+
+Escribe `"menu carta"` y `"cabeza cabeza"` en el otro orden.
+
+<Cuadro
+  titulo="Dibuja la página"
+  html={`<div class="pagina">
+  <header>Café Luna</header>
+  <nav>Menú</nav>
+  <main>Carta</main>
+  <footer>Plaza Mayor</footer>
+</div>`}
+  css={`.pagina {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  grid-template-areas:
+    "cabeza cabeza"
+    "menu   carta"
+    "menu   pie";
+  gap: 8px;
+  font: 700 18px system-ui;
+}
+header { grid-area: cabeza; background: gold; }
+nav { grid-area: menu; background: lightblue; }
+main { grid-area: carta; background: coral; }
+footer { grid-area: pie; background: lightgray; }
+.pagina > * { padding: 18px 12px; }`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Una zona aparece descolocada, en una columna nueva a la derecha.
+
+<Compara
+  html={`<div class="p"><b class="m">menú</b><b class="c">carta</b></div>`}
+  base={`.p{display:grid;gap:6px;padding:7px;border-radius:9px;background:#cfe6ff}b{padding:10px;border-radius:6px;background:#8fb8ff;font-size:14px}.c{grid-area:carta;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Nombre mal escrito', css: `.p { grid-template-areas:
+  "menu"
+  "carta"; }
+.m { grid-area: menú; }`, describe: 'El menú está fuera, abajo a la derecha' },
+    { titulo: 'Igual en los dos', css: `.p { grid-template-areas:
+  "menu"
+  "carta"; }
+.m { grid-area: menu; }`, describe: 'El menú arriba y la carta debajo' },
+  ]}
+/>
+
+Un nombre que no está en el dibujo no da error: el navegador crea sitio nuevo al final. Si algo aparece fuera, **revisa los nombres**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Se escribe con `grid-template-areas`. Cada fila de comillas es una fila de la página. Para mover el menú, mueves la palabra.
+
+<Resumen>
+
+## En resumen
+
+- `grid-area: menu` en el hijo, sin comillas.
+- El dibujo en el padre: unas comillas por fila.
+- Repetir una palabra es ocupar más; el punto, dejar vacío.
+- Cada zona, un rectángulo.
+
+<Ficha slot="dibujo" ancha html="<div><i class='a'></i><i class='b'></i><i class='c'></i></div>" base="div{display:grid;grid-template:'a a' 22px 'b c' 44px/1fr 2fr;gap:6px}i{border-radius:5px}.a{grid-area:a;background:#ffb400}.b{grid-area:b;background:#3d74d6}.c{grid-area:c;background:#ff5a36}" valores={[{ v: '"a a" "b c"', css: '' }]} />
+
+</Resumen>

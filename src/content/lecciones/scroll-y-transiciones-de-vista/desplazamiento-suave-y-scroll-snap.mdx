@@ -1,0 +1,223 @@
+---
+minutos: 9
+pregunta: 'Pulsas un enlace del menú y la página salta. El título queda escondido debajo de la cabecera. ¿Cuántas líneas hacen falta para arreglar las dos cosas?'
+resumen: Desplazamiento suave y scroll snap en CSS. Enlaces que bajan con calma, títulos que no se esconden y galerías que se paran donde toca.
+baseline: scroll-snap
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Una tira que **se para** en cada foto. El eje es el horizontal y es obligatorio; cada foto se alinea por su **principio**.'
+    html: |-
+      <div class="tira"><b class="foto">1</b><b class="foto">2</b><b class="foto">3</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .tira { display: flex; gap: 10px; width: 230px; overflow-x: auto; }
+      .foto { flex: 0 0 150px; height: 80px; display: grid; place-items: center; background: gold; font: 700 26px system-ui; }
+    inicio: |-
+      .tira {
+
+      }
+
+      .foto {
+
+      }
+    solucion: |-
+      .tira {
+        scroll-snap-type: x mandatory;
+      }
+
+      .foto {
+        scroll-snap-align: start;
+      }
+    elementos: ['.tira', '.foto']
+    propiedades: [scroll-snap-type, scroll-snap-align]
+    alto: 120
+    bien: 'El padre dice que hay paradas; los hijos, dónde están.'
+    mal: 'En la tira, el tipo: eje y `mandatory`. En la foto, la alineación.'
+  - id: margen
+    tipo: iguala
+    enunciado: 'La cabecera fija mide `80px`. Al llegar por un enlace, que el título deje **ese margen** por arriba.'
+    html: |-
+      <h2 class="titulo">Horario</h2>
+    base: |-
+      body { margin: 0; padding: 14px; font-family: system-ui; }
+      .titulo { margin: 0; background: gold; }
+    inicio: |-
+      .titulo {
+
+      }
+    solucion: |-
+      .titulo {
+        scroll-margin-top: 80px;
+      }
+    elementos: ['.titulo']
+    propiedades: [scroll-margin-top]
+    alto: 80
+    bien: 'No se ve ninguna diferencia hasta que llegas con un enlace.'
+    mal: 'Es un margen que solo cuenta al desplazarse: `scroll-` y el nombre de siempre.'
+  - id: suave
+    tipo: opciones
+    enunciado: '¿Dónde conviene poner `scroll-behavior: smooth`?'
+    opciones: ['Dentro de `prefers-reduced-motion: no-preference`', 'En cada enlace', 'En el `<main>`, siempre']
+    correcta: 0
+    bien: 'Una página larga que pasa volando es justo lo que marea.'
+    mal: 'Es un movimiento grande. ¿A quién podría molestar?'
+---
+
+## Míralo
+
+Arrastra la tira y suéltala a medias. Se para sola.
+
+<Cuadro
+  titulo="Cada foto, en su sitio"
+  html={`<div class="tira" tabindex="0" role="region" aria-label="Panes">
+  <b>1</b><b>2</b><b>3</b><b>4</b><b>5</b>
+</div>`}
+  css={`.tira {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+b {
+  flex: 0 0 78%;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  border-radius: 16px;
+  background: gold;
+  font: 700 50px system-ui;
+  scroll-snap-align: center;
+}
+b:nth-child(even) {
+  background: coral;
+}`}
+  alto={200}
+/>
+
+## Pruébalo
+
+Dónde se para la foto **2** según su alineación.
+
+<Pestanas
+  titulo="scroll-snap-align"
+  vistas={[
+    { v: 'start', x: '-134px', dice: 'Su principio, con el principio de la tira.' },
+    { v: 'center', x: '-90px', dice: 'Centrada: se ve un trozo de las vecinas, y se entiende que hay más.' },
+    { v: 'end', x: '-46px', dice: 'Su final, con el final de la tira.' },
+  ].map((a) => ({ v: a.v, dice: a.dice, codigo: `.foto {\n  scroll-snap-align: ${a.v};\n}`, css: `.p{translate:${a.x}}`, html: `<div class="v"><div class="p"><b>1</b><b>2</b><b>3</b></div></div>`, base: `:host{display:grid!important;place-items:center;padding:22px}.v{width:212px;height:110px;overflow:clip;border:4px solid #04213f;border-radius:14px;background:#e6eef7}.p{display:flex;gap:10px;padding:10px 0;transition:translate .4s}b{flex:0 0 124px;height:90px;display:grid;place-items:center;border-radius:10px;background:#ffd84d;font:700 34px system-ui}b:nth-child(2){background:#ff9a80}`, describe: `La foto 2 alineada con ${a.v}` }))}
+/>
+
+## La idea
+
+### Que no salte: `scroll-behavior`
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+```
+
+Afecta a los enlaces internos (`href="#horario"`) y a lo que se mueva por código. No toca la rueda ni el dedo.
+
+### Que no se esconda: `scroll-margin`
+
+Con una cabecera fija, el título llega arriba del todo y queda **debajo** de ella. `scroll-margin-top` le da aire, y solo cuenta al llegar:
+
+```css
+:target, h2[id] { scroll-margin-top: 5rem; }
+```
+
+O una sola vez para toda la página: `html { scroll-padding-top: 5rem; }`. La diferencia: `padding` va en la caja que se desplaza; `margin`, en el que llega.
+
+### Que se pare donde toca: `scroll-snap`
+
+Dos piezas. El **padre** dice que hay paradas y en qué eje. Los **hijos** dicen por qué lado se alinean.
+
+- **`x mandatory`**: siempre acaba en una parada. Para galerías.
+- **`y proximity`**: solo si está cerca. Para páginas.
+
+`scroll-snap-stop: always` obliga a pasar de una en una, aunque el gesto sea fuerte.
+
+### Cuidado con `mandatory`
+
+Si una pieza es **más alta** que la pantalla, no se puede leer lo que queda entre dos paradas. En vertical, `proximity`.
+
+### Que no arrastre a la página
+
+Al llegar al final de una lista, el desplazamiento **pasa** a la página de detrás. `overscroll-behavior: contain` lo corta. Lo ves en la lección siguiente.
+
+## El código
+
+Pulsa los enlaces. Después borra `scroll-padding-top`.
+
+<Cuadro
+  titulo="Un índice"
+  html={`<nav><a href="#pan">Pan</a> <a href="#cafe">Café</a> <a href="#te">Té</a></nav>
+<section id="pan"><h2>Pan</h2><p>Centeno, espelta y trigo.</p></section>
+<section id="cafe"><h2>Café</h2><p>De altura, molido al momento.</p></section>
+<section id="te"><h2>Té</h2><p>De menta, con hojas frescas.</p></section>`}
+  css={`html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 70px;
+}
+body {
+  margin: 0;
+  font: 20px/1.5 system-ui;
+}
+nav {
+  position: sticky;
+  top: 0;
+  padding: 14px;
+  background: midnightblue;
+}
+nav a {
+  margin-right: 14px;
+  color: gold;
+}
+section {
+  min-height: 260px;
+  padding: 0 14px;
+}
+h2 {
+  margin: 0;
+  background: gold;
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `scroll-snap-type` y la tira no se para en ningún sitio.
+
+```css
+/* Los hijos no dicen dónde pararse */
+.tira { overflow-x: auto; scroll-snap-type: x mandatory; }
+
+/* Las dos piezas */
+.tira { overflow-x: auto; scroll-snap-type: x mandatory; }
+.foto { scroll-snap-align: start; }
+```
+
+El valor de entrada de `scroll-snap-align` es `none`: ninguna parada. Otro despiste típico es poner el tipo en una caja que **no** es la que se desplaza.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+**Dos**: `scroll-behavior: smooth` para que no salte y `scroll-padding-top` para que la cabecera no tape el título.
+
+<Resumen>
+
+## En resumen
+
+- `scroll-behavior: smooth`, solo para quien no pide calma.
+- `scroll-padding-top` en la página o `scroll-margin-top` en el título.
+- `scroll-snap-type` en el padre, `scroll-snap-align` en los hijos.
+- `mandatory` para galerías; `proximity` para lo alto.
+
+<Ficha slot="dibujo" html="<div><i></i><i class='x'></i><i></i></div>" base="div{display:flex;gap:7px;height:72px;overflow:clip;border:4px solid #04213f;border-radius:10px;padding:6px 0}i{flex:0 0 74%;border-radius:7px;background:#ffd84d;position:relative}.x{background:#ff5a36}" valores={[{ v: 'start', css: 'i{left:calc(-74% - 7px)}' }, { v: 'center', css: 'i{left:calc(-61% - 7px)}' }]} />
+
+</Resumen>

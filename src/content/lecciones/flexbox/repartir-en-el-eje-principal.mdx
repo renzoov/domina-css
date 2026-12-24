@@ -1,0 +1,177 @@
+---
+minutos: 8
+pregunta: 'Logo a la izquierda, menú a la derecha. Media internet lo resuelve con dos palabras. ¿Cuáles?'
+resumen: Usa justify-content en flexbox para repartir el espacio libre del eje principal. Center, space-between, space-around y space-evenly con dibujos.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El logo a un extremo y el botón **al otro**.'
+    html: |-
+      <div class="barra"><b class="logo">Luna</b><button class="boton">Entrar</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .barra { display: flex; padding: 10px; background: lightblue; }
+      .boton { font: inherit; }
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        justify-content: space-between;
+      }
+    elementos: ['.logo', '.boton']
+    alto: 80
+    bien: 'Todo lo que sobra se queda entre los dos.'
+    mal: 'El espacio debe ir **entre** ellos.'
+  - id: evenly
+    tipo: opciones
+    enunciado: 'Quieres el **mismo** hueco entre todos y también en los extremos. ¿Cuál es?'
+    opciones: ['`space-between`', '`space-around`', '`space-evenly`']
+    correcta: 2
+    bien: '*Evenly* es «por igual»: todos los huecos miden lo mismo.'
+    mal: 'En uno no hay hueco en los extremos y en otro hay la mitad.'
+  - id: nada
+    tipo: opciones
+    enunciado: 'Un hijo tiene `flex-grow: 1`. ¿Qué hace `justify-content: center`?'
+    opciones: ['Lo centra', 'Nada: no queda espacio libre', 'Lo encoge']
+    correcta: 1
+    bien: 'El que crece se lo queda todo antes de que llegue `justify-content`.'
+    mal: '¿Cuánto sobra después de que ese hijo crezca?'
+---
+
+## Míralo
+
+Los mismos tres hijos. Lo rosa es el espacio que sobra.
+
+<Ficha
+  html="<div class='p'><i></i><i></i><i></i></div>"
+  base=".p{display:flex;padding:6px 0;border-radius:8px;background:repeating-linear-gradient(45deg,#ffd3e2 0 6px,#ffe8ef 6px 12px)}i{width:30px;height:34px;border-radius:6px;background:#3d74d6}"
+  valores={[
+    { v: 'start', css: '.p{justify-content:start}', nota: 'el hueco, al final' },
+    { v: 'center', css: '.p{justify-content:center}', nota: 'mitad a cada lado' },
+    { v: 'end', css: '.p{justify-content:end}', nota: 'el hueco, al principio' },
+    { v: 'space-between', css: '.p{justify-content:space-between}', nota: 'solo entre ellos' },
+    { v: 'space-around', css: '.p{justify-content:space-around}', nota: 'medio hueco en los extremos' },
+    { v: 'space-evenly', css: '.p{justify-content:space-evenly}', nota: 'todos iguales' },
+  ]}
+/>
+
+## Pruébalo
+
+Quita sitio hasta que no sobre nada. Los hijos se juntan, y ya no hay qué repartir.
+
+<Prueba
+  titulo="width del contenedor"
+  html={`<div class="p"><b>Pan</b><b>Café</b><b>Té</b></div>`}
+  base={`.p{padding:8px 0;border-radius:9px;background:repeating-linear-gradient(45deg,#ffd3e2 0 6px,#ffe8ef 6px 12px)}b{padding:10px 14px;border-radius:7px;background:#3d74d6;color:#fff;font:700 17px system-ui}`}
+  css={`.p {
+  display: flex;
+  justify-content: space-between;
+  width: {{v}};
+}`}
+  rango={{ min: 170, max: 460, paso: 10, unidad: 'px', dice: 'Lo que sobra se parte en dos huecos iguales.' }}
+  inicial="400"
+  describe="Tres cajas cuyo hueco se reduce al estrechar el contenedor"
+/>
+
+## La idea
+
+`justify-content` no mueve a los hijos: reparte **el espacio que sobra** en el eje principal. Si no sobra, no hace nada.
+
+### Los tres sencillos
+
+`start`, `center` y `end` dejan a los hijos juntos y ponen el espacio alrededor. También verás `flex-start` y `flex-end`, que siguen al eje aunque esté invertido.
+
+### Los tres que separan
+
+- **`space-between`**: nada en los extremos. El más usado.
+- **`space-around`**: cada hijo lleva el mismo aire a cada lado. Entre dos se juntan dos mitades, así que los extremos parecen la mitad.
+- **`space-evenly`**: todos los huecos iguales, extremos incluidos.
+
+### Con `gap`
+
+`gap` es el hueco **mínimo**. `space-between` reparte lo que sobre **además** de él. Ponlos juntos: cuando falte sitio, no se pegarán.
+
+```css
+.barra {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+```
+
+### Con dos hijos
+
+`space-between` con dos hijos es «uno a cada extremo». Con **uno solo**, se queda al principio. Si el segundo elemento puede faltar, conviene más un margen automático, que verás dos lecciones más adelante.
+
+## El código
+
+Prueba los seis valores. Después añade un cuarto hijo.
+
+<Cuadro
+  titulo="Repartir lo que sobra"
+  html={`<nav class="barra">
+  <b>Luna</b>
+  <a href="#carta">Carta</a>
+  <a href="#mesas">Mesas</a>
+</nav>`}
+  css={`.barra {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  background: lightblue;
+  font: 18px system-ui;
+}`}
+  ver="ejes"
+  que={['.barra']}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Usas `space-between` en una galería que salta de línea, y la última fila queda con un agujero.
+
+<Compara
+  html={`<div class="p"><i></i><i></i><i></i><i></i><i></i></div>`}
+  base={`.p{width:154px;padding:7px;border-radius:9px;background:#e6eef7}i{width:44px;height:34px;border-radius:6px;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Un agujero', css: `.p {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  justify-content: space-between;
+}`, describe: 'En la última fila, los dos elementos están en los extremos' },
+    { titulo: 'Con grid', css: `.p {
+  display: grid;
+  gap: 8px;
+  grid-template-columns:
+    repeat(auto-fill, 44px);
+}`, describe: 'La última fila está alineada con las de arriba' },
+  ]}
+/>
+
+Cada fila reparte por su cuenta, sin mirar a las demás. Cuando las columnas deben coincidir, no es trabajo para flexbox: es para **grid**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las dos palabras son `space-between`. No empuja el logo ni el menú: coge lo que sobra y lo pone todo en medio.
+
+<Resumen>
+
+## En resumen
+
+- `justify-content` reparte lo que **sobra** en el eje principal.
+- `space-between`: nada en los extremos.
+- `space-evenly`: todos iguales.
+- Súmale `gap` para que nunca se peguen.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;padding:6px 0;border-radius:7px;background:#ffd3e2}i{width:20px;height:28px;border-radius:4px;background:#3d74d6}" valores={[{ v: 'between', css: 'div{justify-content:space-between}' }, { v: 'evenly', css: 'div{justify-content:space-evenly}' }]} />
+
+</Resumen>

@@ -1,0 +1,177 @@
+---
+minutos: 8
+pregunta: 'Dos menús tardan lo mismo en abrirse. Uno parece vivo y el otro, un ascensor viejo. ¿Qué cambia si el tiempo es igual?'
+resumen: Curvas de aceleración en CSS. Qué hacen ease-out, cubic-bezier, steps y linear con puntos, y cuál elegir para entrar, salir o rebotar.
+baseline: linear-easing
+ejercicios:
+  - id: entra
+    tipo: opciones
+    enunciado: 'Un panel **entra** en la pantalla. ¿Qué curva queda natural?'
+    opciones: ['`ease-in`', '`ease-out`', '`linear`']
+    correcta: 1
+    bien: 'Llega rápido y frena al final, como algo que se posa.'
+    mal: 'Debe responder al momento y **frenar** al llegar.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La transición es correcta, pero va a velocidad constante. Haz que **frene al llegar**.'
+    html: |-
+      <div class="panel">Menú</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .panel { width: 160px; padding: 20px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .panel {
+        transition: translate 0.3s linear;
+      }
+    solucion: |-
+      .panel {
+        transition: translate 0.3s ease-out;
+      }
+    elementos: ['.panel']
+    propiedades: [transition-timing-function]
+    alto: 100
+    bien: '*Out* es el final: la calma está en la llegada.'
+    mal: 'Cambia la última palabra. ¿Dónde quieres la parte lenta, al empezar (*in*) o al acabar (*out*)?'
+  - id: rebote
+    tipo: opciones
+    enunciado: '¿Con qué se dibuja un **rebote** con varios botes?'
+    opciones: ['`cubic-bezier()`', '`linear()` con muchos puntos', '`ease-in-out`']
+    correcta: 1
+    bien: 'Una curva de Bézier solo puede pasarse una vez en cada extremo.'
+    mal: 'Hacen falta varias subidas y bajadas. ¿Cuál admite todos los puntos que quieras?'
+---
+import Curva from '../../../components/grafico/Curva.astro';
+
+## Míralo
+
+La curva y la bola son lo mismo. Cada marca del suelo es una **décima** del recorrido en el tiempo: marcas juntas, va despacio.
+
+<Curva />
+
+## Pruébalo
+
+Cinco bolas salen a la vez y tardan lo mismo.
+
+<Prueba
+  titulo="Duración"
+  html={`<div class="v"><b class="a">linear</b><b class="b">ease</b><b class="c">ease-in</b><b class="d">ease-out</b><b class="e">ease-in-out</b></div>`}
+  base={`.v{container-type:inline-size;display:grid;gap:6px}b{width:104px;box-sizing:border-box;padding:7px 0;border-radius:99px;background:#ffd84d;font:700 14px 'Red Hat Mono Variable',monospace;text-align:center;animation:va both}@keyframes va{to{translate:calc(100cqi - 104px)}}.a{animation-timing-function:linear;background:#cfe0f3}.b{animation-timing-function:ease}.c{animation-timing-function:ease-in;background:#ff9a80}.d{animation-timing-function:ease-out;background:#93efe1}.e{animation-timing-function:ease-in-out;background:#8fb8ff}`}
+  css={`b {
+  animation-duration: {{v}};
+}`}
+  opciones={[
+    { v: '2s', dice: 'Todas llegan juntas. Mira a mitad de camino.' },
+    { v: '0.4s', dice: 'A la velocidad de verdad. La diferencia se **siente** más que se ve.' },
+    { v: '5s', dice: 'A cámara lenta.' },
+  ]}
+  repite
+  describe="Cinco etiquetas que cruzan con distinta aceleración"
+/>
+
+## La idea
+
+La duración dice **cuánto** tarda. La curva dice **cómo** reparte ese tiempo. Nada en el mundo arranca y para de golpe, y por eso `linear` parece una máquina.
+
+### Las de siempre
+
+- **`ease-out`**: rápida al salir, lenta al llegar. Para lo que **aparece**.
+- **`ease-in`**: lenta al salir. Para lo que **se va**.
+- **`ease-in-out`**: lenta en los dos extremos. Para lo que va de A a B.
+- **`linear`**: constante. Para lo que gira sin parar y para colores.
+- **`ease`**: la que sale si no dices nada. Un `ease-in-out` con más prisa.
+
+### La tuya: `cubic-bezier()`
+
+Cuatro números que tiran de la curva. No se calculan: en las DevTools, pulsa el icono de la curva junto a la propiedad y arrastra.
+
+- `cubic-bezier(0.2, 0.8, 0.2, 1)`: un `ease-out` con más carácter.
+- `cubic-bezier(0.34, 1.56, 0.64, 1)`: se **pasa** un poco y vuelve. Da vida a un botón.
+
+### `linear()` con puntos
+
+Con paréntesis es otra cosa: una lista de puntos unidos por rectas. Con muchos puntos, cualquier forma, también muelles y rebotes:
+
+```css
+:root {
+  --rebote: linear(0, 0.28 12%, 1 36%, 0.81, 0.75 54%, 0.81, 1 73%, 0.95 82%, 1);
+}
+.aviso { transition: translate 0.6s var(--rebote); }
+```
+
+Se saca de un generador y se guarda en una variable.
+
+### `steps()`: a saltos
+
+`steps(4)` va en cuatro saltos, sin nada en medio. Para relojes, letras que se escriben y dibujos fotograma a fotograma.
+
+### Pocas y con nombre
+
+Dos o tres curvas para todo el proyecto, en variables. Así todo se mueve con el mismo carácter.
+
+## El código
+
+Marca la casilla. Después cambia la curva por `var(--rebote)`.
+
+<Cuadro
+  titulo="Con carácter"
+  html={`<label><input type="checkbox"> Mover
+  <span class="bola"></span>
+</label>`}
+  css={`:root {
+  --salta: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --rebote: linear(0, 0.28 12%, 1 36%, 0.81,
+    0.75 54%, 0.81, 1 73%, 0.95 82%, 1);
+}
+label {
+  display: block;
+  font: 700 20px system-ui;
+}
+.bola {
+  display: block;
+  width: 80px;
+  height: 80px;
+  margin-top: 20px;
+  border-radius: 50%;
+  background: coral;
+  transition: translate 0.6s var(--salta);
+}
+:checked + .bola {
+  translate: 180px;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El rebote no rebota: el color «se pasa» y no se nota nada.
+
+```css
+/* Un color no puede pasarse del 100 % */
+.boton { transition: background-color 0.6s var(--rebote); }
+
+/* Una posición o un tamaño, sí */
+.boton { transition: scale 0.6s var(--rebote); }
+```
+
+Pasarse solo se nota donde hay algo **más allá**: moverse, girar, crecer. La opacidad se queda en 1 y no puede ser 1,2.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Cambia el **reparto**. Con `ease-out` el menú ha recorrido casi todo en la primera mitad, y parece que responde al dedo. Con `linear` va siempre igual y se nota el motor.
+
+<Resumen>
+
+## En resumen
+
+- `ease-out` para entrar, `ease-in` para salir, `ease-in-out` para ir de A a B.
+- `cubic-bezier()` a medida; por encima de 1, se pasa.
+- `linear(…)` con puntos: rebotes y muelles.
+- Dos o tres curvas, en variables.
+
+<Ficha slot="dibujo" html="<svg viewBox='0 0 100 100'><path class='m' d='M4 4V96H96'/><path class='c'/></svg>" base="svg{display:block;width:92px;margin:auto}path{fill:none;stroke-width:7;stroke-linecap:round}.m{stroke:#cfe0f3;stroke-width:4}.c{stroke:#ff5a36}" valores={[{ v: 'linear', css: '.c{opacity:1}', html: "<svg viewBox='0 0 100 100'><path class='m' d='M4 4V96H96'/><path class='c' d='M4 96L96 4'/></svg>" }, { v: 'ease-out', css: '.c{stroke:#ffb400}', html: "<svg viewBox='0 0 100 100'><path class='m' d='M4 4V96H96'/><path class='c' d='M4 96C4 96 40 4 96 4'/></svg>" }]} />
+
+</Resumen>

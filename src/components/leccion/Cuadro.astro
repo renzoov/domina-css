@@ -2,9 +2,9 @@
 // Cuadro de código: HTML y CSS editables, con el resultado en un marco aislado.
 import { resaltarCss, resaltarHtml } from '../../util/resaltar';
 import { sangrarCss, sangrarHtml } from '../../util/sangrar';
-interface Props { titulo: string; html: string; css: string; /** Qué dibuja el botón «Ver…» */ ver?: 'cajas' | 'ejes'; /** Elementos que se dibujan */ que?: string[]; /** Panel «¿Quién gana?» */ rayos?: { elementos: string[]; propiedades: string[] }; alto?: number }
+interface Props { titulo: string; html: string; css: string; /** Qué dibuja el botón «Ver…» */ ver?: 'cajas' | 'ejes'; /** Elementos que se dibujan */ que?: string[]; /** Panel «¿Quién gana?» */ rayos?: { elementos: string[]; propiedades: string[] }; alto?: number; /** Hay una animación que termina: pone «Reproducir» */ repite?: boolean }
 const html = sangrarHtml(Astro.props.html), css = sangrarCss(Astro.props.css);
-const { titulo, ver, que = [], rayos, alto = 250 } = Astro.props;
+const { titulo, ver, que = [], rayos, alto = 250, repite } = Astro.props;
 const LENGUAS = [['css', 'CSS', resaltarCss(css)], ['html', 'HTML', resaltarHtml(html)]] as const;
 const ANCHOS = [['360', 'Teléfono'], ['768', 'Tableta'], ['1180', 'Computadora']];
 const uid = `c${Math.abs([...titulo].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7))}`;
@@ -19,6 +19,7 @@ const uid = `c${Math.abs([...titulo].reduce((a, c) => (a * 31 + c.charCodeAt(0))
   <div class="cu-r">
     <div class="cu-v"><div class="cu-m" data-marco style={`--alto:${alto}px`}></div></div>
     <div class="cu-a"><label><span>Ancho</span><input type="range" min="240" max="1180" step="1" aria-label="Ancho del resultado" data-ancho /><output></output></label><div class="seg">{ANCHOS.map(([n, t]) => <button type="button" data-w={n} aria-pressed="false">{t}</button>)}<button type="button" data-w="" aria-pressed="true">Ajustar</button></div>
+      {repite && <button type="button" class="bt d cu-x" data-repite>Reproducir</button>}
       {ver && <button type="button" class="bt d cu-x" data-ver aria-pressed="false">{ver === 'cajas' ? 'Ver las cajas' : 'Ver los ejes'}</button>}
       {ver === 'cajas' && <p class="leyenda" data-leyenda hidden><span style="--c:var(--k-con)">contenido</span><span style="--c:var(--k-rel)">relleno</span><span style="--c:var(--k-bor)">borde</span><span style="--c:var(--k-mar)">margen</span></p>}
     </div>

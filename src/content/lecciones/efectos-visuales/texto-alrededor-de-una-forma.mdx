@@ -1,0 +1,176 @@
+---
+minutos: 7
+pregunta: 'Una foto redonda dentro de un párrafo. El texto la rodea… en cuadrado, como si siguiera siendo una caja. ¿Cómo se lo cuentas al texto?'
+resumen: Haz que el texto siga una forma en CSS con shape-outside y shape-margin. Círculos, polígonos y por qué solo funciona con float.
+baseline: shapes
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La luna flota y se ve redonda. Haz que el **texto** también la vea redonda.'
+    html: |-
+      <div class="hoja"><i class="luna"></i>Cada noche, antes de encender el horno, salimos a mirar la luna. Si está llena, el pan sube más.</div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .hoja { width: 260px; font: 16px/1.4 system-ui; }
+      .luna { float: left; width: 110px; height: 110px; border-radius: 50%; background: gold; }
+    inicio: |-
+      .luna {
+
+      }
+    solucion: |-
+      .luna {
+        shape-outside: circle(50%);
+      }
+    elementos: ['.luna']
+    propiedades: [shape-outside]
+    alto: 190
+    bien: 'Las líneas de arriba y de abajo se acercan a la curva.'
+    mal: 'La propiedad que da forma por fuera, con la función del círculo y un radio del 50 %.'
+  - id: float
+    tipo: opciones
+    enunciado: '¿Qué necesita un elemento para que `shape-outside` haga algo?'
+    opciones: ['`display: flex`', '`float`', '`position: absolute`']
+    correcta: 1
+    bien: 'Solo un flotante tiene texto a su alrededor.'
+    mal: '¿Cuál de los tres hace que el texto rodee algo?'
+  - id: dos
+    tipo: opciones
+    enunciado: 'Pones solo `shape-outside: circle()` en una foto cuadrada. ¿Cómo se ve la foto?'
+    opciones: ['Redonda', 'Cuadrada, y el texto se mete encima de sus esquinas', 'Desaparece']
+    correcta: 1
+    bien: 'Una propiedad mueve el texto y la otra recorta la foto. Hacen falta las dos.'
+    mal: '`shape-outside` habla con el **texto**, no con la foto.'
+---
+
+## Míralo
+
+<Ficha
+  html="<div><i></i>El horno se enciende a las dos. A las cuatro sale la primera hornada y la calle entera huele a corteza. A las seis abrimos la puerta y ya hay cola.</div>"
+  base="div{font:12.5px/1.3 system-ui;height:178px;overflow:clip;text-align:start}i{float:left;width:122px;height:122px;margin-right:7px;background:radial-gradient(circle at 38% 36%,#fff3c4,#ffb400 70%);border-radius:50%}"
+  valores={[
+    { v: 'sin forma', css: '', nota: 'el texto ve una caja' },
+    { v: 'circle()', css: 'i{shape-outside:circle(50%);shape-margin:6px}', nota: 'el texto sigue la curva' },
+  ]}
+/>
+
+## Pruébalo
+
+<Prueba
+  titulo="shape-outside"
+  html={`<div class="hoja"><i class="forma"></i>El horno se enciende a las dos de la mañana. A las cuatro sale la primera hornada, y la calle entera huele a corteza. A las seis abrimos la puerta, y casi siempre hay alguien esperando con su bolsa de tela bajo el brazo.</div>`}
+  base={`.hoja{max-width:420px;margin:auto;font:16px/1.45 system-ui;min-height:210px}.forma{float:left;width:170px;height:170px;margin-right:14px;background:linear-gradient(135deg,#ffb400,#ff5a36)}`}
+  css={`.forma {
+  --f: {{v}};
+  shape-outside: var(--f);
+  clip-path: var(--f);
+  shape-margin: 12px;
+}`}
+  opciones={[
+    { v: 'inset(0)', dice: 'Una caja: como si no hubiera nada.' },
+    { v: 'circle(50%)', dice: 'El texto se acerca arriba y abajo.' },
+    { v: 'polygon(0 0, 100% 0, 0 100%)', t: 'polygon()', dice: 'Un triángulo: el margen del texto es una diagonal.' },
+    { v: 'ellipse(35% 50%)', dice: 'Una elipse de pie.' },
+  ]}
+  describe="Un texto que rodea una forma"
+/>
+
+## La idea
+
+`shape-outside` le dice al **texto** qué forma debe rodear. Tiene tres condiciones:
+
+1. El elemento lleva **`float`**. Es de los pocos usos que le quedan.
+2. Tiene un **tamaño** definido.
+3. El texto va **después** en el HTML.
+
+### No recorta
+
+`shape-outside` no cambia cómo se ve el elemento. Si la foto es cuadrada, el texto pasará por encima de sus esquinas. Usa la misma forma dos veces:
+
+```css
+.foto {
+  --forma: circle(50%);
+  float: left;
+  width: 180px;
+  aspect-ratio: 1;
+  clip-path: var(--forma);
+  shape-outside: var(--forma);
+  shape-margin: 1rem;
+}
+```
+
+### El aire
+
+`shape-margin` separa el texto de la **forma**. El `margin` de siempre separa la caja, y además es el límite: el texto nunca pasa de ahí. Si pones `shape-margin: 1rem`, deja al menos 1rem de `margin` en ese lado.
+
+### Con una imagen
+
+`shape-outside: url(planta.png)` sigue la silueta de una imagen con transparencia. `shape-image-threshold` dice a partir de cuánta opacidad cuenta. La imagen debe venir de tu propio sitio.
+
+### Úsalo poco
+
+En una pantalla estrecha quedan líneas de dos palabras. Ponlo dentro de `@media (width >= 40rem)` y en el teléfono deja la foto encima.
+
+Y mejor a la **derecha** que a la izquierda: así el principio de cada línea sigue recto, y los ojos lo encuentran.
+
+## El código
+
+Cambia `right` por `left` y compara cuál se lee mejor.
+
+<Cuadro
+  titulo="Una luna en el texto"
+  html={`<p><i class="luna"></i>Cada noche, antes de encender el horno, salimos a mirar la luna. Dicen que con luna llena el pan sube más. No lo hemos demostrado, pero nadie se atreve a quitar la costumbre. Después entramos, nos lavamos las manos y empieza el día, que para los demás todavía es noche.</p>`}
+  css={`p {
+  margin: 0;
+  font: 18px/1.5 Georgia, serif;
+}
+.luna {
+  float: right;
+  width: 160px;
+  height: 160px;
+  margin-left: 16px;
+  border-radius: 50%;
+  background: gold;
+  shape-outside: circle(50%);
+  shape-margin: 14px;
+}`}
+  alto={270}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `shape-outside` y el texto ni se entera.
+
+<Compara
+  html={`<div class="h"><i class="l"></i>Pan de luna con miel, nueces y un poco de sal por encima. Solo los jueves.</div>`}
+  base={`.h{font:13px/1.35 system-ui;text-align:start}.l{width:88px;height:88px;margin-right:5px;border-radius:50%;background:#ffb400;shape-outside:circle(50%);shape-margin:4px}`}
+  lados={[
+    { titulo: 'Sin flotar', css: `.h { display: flex; }
+.l { flex: none; }`, describe: 'El texto está en una columna recta al lado del círculo' },
+    { titulo: 'Flotando', css: `.l {
+  float: left;
+}`, describe: 'El texto sigue la curva del círculo' },
+  ]}
+/>
+
+En flexbox y en grid cada cosa está en su caja, y nadie rodea a nadie. `float` tampoco actúa sobre un hijo directo de flex o de grid.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Con `shape-outside: circle(50%)`. `border-radius` cambia cómo se **ve** la caja. Para el texto seguía siendo un cuadrado, porque nadie se lo había dicho.
+
+<Resumen>
+
+## En resumen
+
+- `shape-outside` da forma al hueco del texto.
+- Solo con `float` y un tamaño definido.
+- No recorta: añade `clip-path` o `border-radius`.
+- `shape-margin` para el aire; en el teléfono, mejor sin ella.
+
+<Ficha slot="dibujo" html="<div><i></i><u></u></div>" base="div{height:84px;overflow:clip}i{float:left;width:60px;height:60px;border-radius:50%;background:#ff5a36}u{display:block;height:84px;font-size:0;background:repeating-linear-gradient(#9fb0c4 0 7px,#0000 7px 14px)}" valores={[{ v: 'caja', css: 'u{margin-left:66px}' }, { v: 'circle()', css: 'i{position:relative;box-shadow:0 0 0 6px #fff}u{margin-left:34px}' }]} />
+
+</Resumen>

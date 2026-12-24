@@ -1,0 +1,187 @@
+---
+minutos: 8
+pregunta: 'Ocho etiquetas en una fila. En el teléfono se aplastan hasta que no se leen, en vez de bajar a otra línea. ¿Por qué no saltan solas?'
+resumen: Haz que los hijos de flexbox salten de línea con flex-wrap en CSS y reparte las filas con align-content. Cuándo conviene pasar a grid.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Las etiquetas se salen. Haz que **bajen** a otra línea cuando no quepan, con `8px` entre todas.'
+    html: |-
+      <div class="lista"><b>Centeno</b><b>Espelta</b><b>Integral</b><b>Maíz</b><b>Trigo</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .lista { display: flex; width: 240px; padding: 8px; background: lightblue; }
+      b { padding: 6px 12px; background: gold; }
+    inicio: |-
+      .lista {
+
+      }
+    solucion: |-
+      .lista {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(3)', 'b:nth-child(5)']
+    alto: 160
+    bien: '`gap` vale también entre las filas.'
+    mal: 'Dos declaraciones: permiso para doblar y el hueco.'
+  - id: cuando
+    tipo: opciones
+    enunciado: '¿Cuándo hace algo `align-content` en una fila?'
+    opciones: ['Siempre', 'Cuando hay `wrap` y sobra alto', 'Solo con un hijo']
+    correcta: 1
+    bien: 'Reparte las **filas**. Necesita que se permitan varias y que sobre sitio.'
+    mal: 'Reparte filas enteras. ¿Qué hace falta para que haya qué repartir?'
+  - id: ultima
+    tipo: opciones
+    enunciado: 'Tarjetas con `flex: 1 1 200px` y `wrap`. En la última fila queda una sola. ¿Cómo sale?'
+    opciones: ['Igual que las demás', 'Estirada a todo el ancho', 'Invisible']
+    correcta: 1
+    bien: 'Cada fila reparte lo suyo, y ella se lleva todo lo que sobra en la suya.'
+    mal: 'En su fila, ¿con quién comparte lo que sobra?'
+---
+
+## Míralo
+
+Las mismas etiquetas y el mismo ancho.
+
+<Compara
+  html={`<div class="p"><b>Centeno</b><b>Espelta</b><b>Integral</b><b>Maíz</b><b>Trigo</b><b>Avena</b></div>`}
+  base={`.p{display:flex;gap:7px;padding:8px;border-radius:10px;background:#cfe6ff}b{padding:6px 11px;border-radius:99px;background:#ffd84d;font:700 15px system-ui}`}
+  lados={[
+    { titulo: 'nowrap', css: `.p {
+  flex-wrap: nowrap;
+}`, describe: 'Las etiquetas se salen por la derecha' },
+    { titulo: 'wrap', css: `.p {
+  flex-wrap: wrap;
+}`, describe: 'Las etiquetas bajan a otras líneas' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el ancho y mira cuántas caben en cada fila.
+
+<Prueba
+  titulo="width del contenedor"
+  html={`<div class="p"><b>Centeno</b><b>Espelta</b><b>Integral</b><b>Maíz</b><b>Trigo</b><b>Avena</b></div>`}
+  base={`.p{padding:9px;border-radius:12px;background:#cfe6ff}b{padding:8px 14px;border-radius:99px;background:#ffd84d;font:700 16px system-ui}`}
+  css={`.p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: {{v}};
+}`}
+  rango={{ min: 130, max: 460, paso: 10, unidad: 'px', dice: 'Cuando la siguiente no cabe entera, empieza una fila nueva.' }}
+  inicial="300"
+  describe="Etiquetas que se reparten en más o menos filas"
+/>
+
+## La idea
+
+El valor inicial es `nowrap`: **una sola línea**, pase lo que pase. Primero se encogen y después se salen. `flex-wrap: wrap` les da permiso para bajar.
+
+### Cada fila va por su cuenta
+
+Al doblar, cada línea reparte **su** espacio libre sin mirar a las otras. Tiene una consecuencia: la última fila puede quedar distinta.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></div>"
+  base=".p{gap:6px;padding:6px;border-radius:9px;background:#cfe6ff}i{padding:9px 0;border-radius:6px;background:#ff9a80;font:700 16px system-ui;text-align:center}"
+  valores={[
+    { v: 'flex + wrap', css: '.p{display:flex;flex-wrap:wrap}i{flex:1 1 30%}', nota: 'la última fila se estira' },
+    { v: 'grid', css: '.p{display:grid;grid-template-columns:repeat(3,1fr)}', nota: 'las columnas se respetan' },
+  ]}
+/>
+
+Si quieres **etiquetas o botones** que fluyan, flexbox. Si quieres **columnas** que coincidan, grid.
+
+### `align-content`: repartir las filas
+
+Cuando sobra alto y hay varias líneas, decide dónde van las **líneas**. Acepta los mismos valores que `justify-content`, y `stretch`, que es como viene.
+
+No lo confundas con `align-items`, que coloca a cada hijo **dentro de su línea**.
+
+<Ficha
+  html="<div class='p'><i></i><i></i><i></i><i></i></div>"
+  base=".p{display:flex;flex-wrap:wrap;gap:5px;height:108px;border-radius:9px;background:#cfe6ff}i{width:45%;height:22px;border-radius:5px;background:#ff7f66}"
+  valores={[
+    { v: 'start', css: '.p{align-content:start}' },
+    { v: 'center', css: '.p{align-content:center}' },
+    { v: 'space-between', css: '.p{align-content:space-between}' },
+    { v: 'stretch', css: '.p{align-content:stretch}', nota: 'el alto se reparte entre las filas' },
+  ]}
+/>
+
+### El atajo
+
+`flex-flow: row wrap` junta `flex-direction` y `flex-wrap`.
+
+## El código
+
+Quita `wrap` y estrecha el resultado. Después vuelve a ponerlo.
+
+<Cuadro
+  titulo="Etiquetas que fluyen"
+  html={`<ul class="lista">
+  <li>Centeno</li><li>Espelta</li><li>Integral</li>
+  <li>Maíz</li><li>Trigo</li><li>Avena</li>
+  <li>Nueces</li><li>Pasas</li>
+</ul>`}
+  css={`.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: gold;
+  font: 700 17px system-ui;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tres hijos al 33.33 % con `gap`, y el tercero siempre baja.
+
+<Compara
+  html={`<div class="p"><i>1</i><i>2</i><i>3</i></div>`}
+  base={`.p{display:flex;flex-wrap:wrap;gap:12px;padding:8px;border-radius:9px;background:#cfe6ff}i{padding:9px 0;border-radius:6px;background:#ff9a80;font:700 16px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'No caben', css: `i {
+  width: 33.33%;
+}`, describe: 'El tercero está en la segunda fila' },
+    { titulo: 'Que crezcan', css: `i {
+  flex: 1 1 25%;
+}`, describe: 'Los tres en la misma fila, repartidos' },
+  ]}
+/>
+
+Tres tercios son el 100 %, y encima van dos huecos. Con `wrap`, antes de encoger **baja**. Pide menos y deja que crezcan.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No saltan porque nadie les dio permiso. `nowrap` es el valor inicial: flexbox prefiere apretar a los suyos antes que romper la fila.
+
+<Resumen>
+
+## En resumen
+
+- De entrada no salta: `nowrap`.
+- `flex-wrap: wrap` permite varias filas, y cada una reparte por su cuenta.
+- `align-content` reparte las filas cuando sobra alto.
+- ¿Las columnas deben coincidir? Grid.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i></div>" base="div{display:flex;gap:5px;padding:6px;border-radius:7px;background:#cfe6ff}i{flex:none;width:42%;height:18px;border-radius:4px;background:#ff5a36}" valores={[{ v: 'nowrap', css: 'i{flex:1}' }, { v: 'wrap', css: 'div{flex-wrap:wrap}' }]} />
+
+</Resumen>

@@ -1,0 +1,185 @@
+---
+minutos: 8
+pregunta: 'Falta sitio en una fila. Dos hijos tienen el mismo `flex-shrink: 1`, y uno pierde el doble que el otro. ¿Es injusto?'
+resumen: Cómo encoge flex-shrink a los hijos de flexbox cuando falta sitio. La cuenta explicada, por qué pierde más el más grande y cuándo poner 0.
+baseline: flexbox
+ejercicios:
+  - id: cuenta
+    tipo: opciones
+    enunciado: 'Los dos tienen `flex-shrink: 1`. A parte de 300 px y B de 100. Faltan 40 px. ¿Cuánto pierde A?'
+    opciones: ['20 px', '30 px', '40 px']
+    correcta: 1
+    bien: 'A es tres cuartas partes del total, y pierde tres cuartas partes de lo que falta.'
+    mal: 'No va a medias: cada uno cede según su tamaño.'
+  - id: icono
+    tipo: iguala
+    enunciado: 'El círculo se aplasta cuando falta sitio. Haz que **no ceda**.'
+    html: |-
+      <div class="fila"><div class="foto"></div><p class="texto">Pan de masa madre, hecho cada noche con harina de la zona</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px/1.4 system-ui; }
+      .fila { display: flex; gap: 10px; width: 230px; }
+      .foto { width: 70px; height: 70px; border-radius: 50%; background: teal; }
+      .texto { margin: 0; background: gold; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        flex-shrink: 0;
+      }
+    elementos: ['.foto', '.texto']
+    alto: 130
+    bien: 'El texto cede por los dos: puede doblar sus líneas y el círculo no.'
+    mal: 'El valor inicial es 1. ¿Cuál significa «yo no cedo»?'
+  - id: cero
+    tipo: opciones
+    enunciado: 'Todos llevan `flex-shrink: 0` y no caben. ¿Qué pasa?'
+    opciones: ['Se salen del contenedor', 'Bajan a otra línea', 'Se encogen igual']
+    correcta: 0
+    bien: 'Nadie cede, y sin `wrap` no hay otra línea: desbordan.'
+    mal: 'Bajar necesita un permiso aparte.'
+---
+
+## Míralo
+
+Un contenedor de 240 px. El naranja quiere 200 y el amarillo, 100. Faltan **60**.
+
+<Ficha
+  html="<div class='p'><i class='a'>200</i><i class='b'>100</i></div>"
+  base=".p{display:flex;width:240px;max-width:none;margin:auto;padding:0;border-radius:6px;outline:3px solid #3d74d6}i{box-sizing:border-box;min-width:0;padding:10px 0;font:700 16px system-ui;text-align:center}.a{flex-basis:200px;background:#ff9a80}.b{flex-basis:100px;background:#ffd84d}"
+  ancha
+  valores={[
+    { v: '1 y 1', css: '', nota: 'ceden 40 y 20: quedan 160 y 80' },
+    { v: '0 y 1', css: '.a{flex-shrink:0}', nota: 'el naranja no cede: 200 y 40' },
+  ]}
+/>
+
+## Pruébalo
+
+Quita sitio. El naranja cede lo que digas; el amarillo siempre lleva 1.
+
+<Prueba
+  titulo="flex-shrink del naranja"
+  html={`<div class="p"><b class="naranja">220</b><b class="amarillo">220</b></div>`}
+  base={`.p{display:flex;width:300px;border-radius:7px;outline:3px solid #3d74d6}b{box-sizing:border-box;min-width:0;flex-basis:220px;padding:14px 0;text-align:center;font:700 17px system-ui}.naranja{background:#ff9a80}.amarillo{background:#ffd84d}`}
+  css={`.naranja {
+  flex-shrink: {{v}};
+}`}
+  opciones={[
+    { v: '0', dice: 'No cede nada. El amarillo pierde los 140 él solo.' },
+    { v: '1', dice: 'Parten iguales y ceden igual: 70 cada uno.' },
+    { v: '3', dice: 'Cede tres veces más que el amarillo: 105 contra 35.' },
+  ]}
+  inicial="1"
+  mide="b"
+  describe="Dos cajas que se reparten 300 píxeles según cuánto cede cada una"
+/>
+
+## La idea
+
+`flex-shrink` es el reverso de `flex-grow`: cuánto **cede** cada hijo cuando falta sitio. El valor inicial es **1**, así que todos se encogen sin que lo pidas.
+
+### La cuenta
+
+Aquí hay una diferencia con `flex-grow`: el que es más grande cede más. Se multiplica cada número por su tamaño de partida.
+
+1. **Lo que falta**: 200 + 100 − 240 = **60**.
+2. **El peso** de cada uno: 200 × 1 = 200, y 100 × 1 = 100. En total, 300.
+3. **Lo que cede**: 60 × 200 ÷ 300 = **40**, y 60 × 100 ÷ 300 = **20**.
+
+Tiene sentido. Si cedieran lo mismo, un hijo pequeño desaparecería antes de que el grande lo notara. Así los dos se quedan en el 80 % de lo que eran.
+
+No hace falta que lo calcules nunca. Quédate con la idea: **en proporción**.
+
+### Lo que sí usarás: `0`
+
+```css
+.icono, .avatar, .boton {
+  flex-shrink: 0;
+}
+```
+
+Para todo lo que pierde su forma si se aplasta. El texto de al lado cederá por él.
+
+### Hay un suelo
+
+Un hijo no baja de su **palabra más larga**, aunque le toque ceder más. Por eso a veces una fila se sale con todos en `flex-shrink: 1`. Lo verás en la lección 9.11.
+
+## El código
+
+Estrecha el resultado y mira el logo. Después ponle `flex-shrink: 0`.
+
+<Cuadro
+  titulo="Quién cede"
+  html={`<div class="barra">
+  <div class="logo"></div>
+  <input class="busca" placeholder="Buscar pan">
+  <button>Entrar</button>
+</div>`}
+  css={`.barra {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: lightblue;
+}
+.logo {
+  flex-shrink: 1;
+  width: 90px;
+  height: 48px;
+  background: teal;
+}
+.busca {
+  width: 600px;
+  min-width: 0;
+  font: 18px system-ui;
+}
+button {
+  font: 700 17px system-ui;
+}`}
+  ver="ejes"
+  que={['.barra']}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das `width: 64px` a una foto y mide menos.
+
+<Compara
+  html={`<div class="p"><i class="f"></i><span>Tarta de zanahoria con nueces, crema de queso y canela</span></div>`}
+  base={`.p{display:flex;gap:9px;width:150px;padding:9px;border-radius:9px;background:#e6eef7;font:15px/1.4 system-ui}.f{height:64px;border-radius:50%;background:#ff7f66}`}
+  lados={[
+    { titulo: 'Aplastada', css: `.f {
+  width: 64px;
+}`, describe: 'El círculo es un óvalo estrecho' },
+    { titulo: 'Redonda', css: `.f {
+  width: 64px;
+  flex-shrink: 0;
+}`, describe: 'El círculo es redondo' },
+  ]}
+/>
+
+El `width` es solo su tamaño de partida. El texto quiere mucho más sitio del que hay, y la foto cede con él.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Es justo, pero en proporción. El que perdió el doble medía el doble. Los dos se han quedado en el mismo **porcentaje** de su tamaño.
+
+<Resumen>
+
+## En resumen
+
+- Cuánto cede cada uno cuando **falta** sitio.
+- El valor inicial es 1: todos ceden.
+- Cede más quien parte de más.
+- `flex-shrink: 0` para fotos, iconos y botones.
+
+<Ficha slot="dibujo" html="<div><i></i><u></u></div>" base="div{display:flex;gap:7px;align-items:center;height:62px}i{flex:none;height:50px;border-radius:50%;background:#ff5a36}u{flex:1;height:34px;border-radius:6px;background:#9fb0c4}" valores={[{ v: 'shrink: 1', css: 'i{width:22px}' }, { v: 'shrink: 0', css: 'i{width:50px}' }]} />
+
+</Resumen>

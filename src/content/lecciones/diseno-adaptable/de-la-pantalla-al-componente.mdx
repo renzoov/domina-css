@@ -1,0 +1,153 @@
+---
+minutos: 8
+pregunta: 'Una tarjeta que se adapta a la pantalla se ve bien en la portada y mal en la barra lateral. La pantalla es la misma. ¿Qué estaba mirando la tarjeta?'
+resumen: Qué es el diseño adaptable hoy. De tres versiones para tres pantallas a componentes que se adaptan a su hueco, y el orden en que conviene trabajar.
+baseline: container-queries
+ejercicios:
+  - id: mira
+    tipo: opciones
+    enunciado: 'La misma tarjeta va en una columna ancha y en una barra estrecha de la misma página. ¿Qué debe mirar?'
+    opciones: ['El ancho de la pantalla', 'El ancho de su hueco', 'El modelo del teléfono']
+    correcta: 1
+    bien: 'La pantalla es la misma para las dos. El hueco, no.'
+    mal: '¿Qué es distinto entre las dos?'
+  - id: primero
+    tipo: opciones
+    enunciado: '¿Qué pruebas **antes** de escribir una media query?'
+    opciones: ['Que el diseño se adapte solo, con grid, flexbox y medidas fluidas', 'Una versión para cada teléfono', 'Ocultar lo que sobra']
+    correcta: 0
+    bien: 'Lo que se adapta solo no hay que mantenerlo.'
+    mal: 'Piensa en la galería con `auto-fill`: ¿cuántas media queries tenía?'
+  - id: punto
+    tipo: opciones
+    enunciado: '¿De dónde sale un buen punto de corte?'
+    opciones: ['De los modelos de teléfono más vendidos', 'De donde **tu diseño** empieza a verse mal', 'Siempre 768px']
+    correcta: 1
+    bien: 'Los teléfonos cambian cada año; tu diseño, no.'
+    mal: 'Hay miles de tamaños de pantalla, y cambian. ¿Qué no cambia?'
+---
+import Contenedores from '../../../components/grafico/Contenedores.astro';
+
+## Míralo
+
+Una tarjeta, tres huecos, la misma pantalla. Cambia **qué mira** la tarjeta y mueve los huecos.
+
+<Contenedores />
+
+## Pruébalo
+
+Cambia el ancho del hueco. No hay tres diseños: hay uno que se adapta.
+
+<Prueba
+  titulo="width del hueco"
+  html={`<div class="hueco"><div class="t"><i></i><div><b>Pan de centeno</b><p>Doce horas de reposo.</p></div></div></div>`}
+  base={`.hueco{container-type:inline-size;border-radius:12px;outline:3px dashed #3d74d6}.t{display:grid;gap:10px;padding:12px;font:16px/1.35 system-ui}i{min-height:80px;border-radius:9px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}b{font-size:18px}@container (width >= 260px){.t{grid-template-columns:110px 1fr;align-items:center}}@container (width >= 400px){.t{grid-template-columns:200px 1fr}i{min-height:130px}b{font-size:27px;line-height:1.15}}`}
+  css={`.hueco {
+  width: {{v}};
+}`}
+  rango={{ min: 130, max: 470, paso: 10, unidad: 'px', dice: 'En columna, en fila y en grande: la forma la elige el hueco.' }}
+  inicial="230"
+  describe="Una tarjeta que cambia de forma según el ancho de su contenedor"
+/>
+
+## La idea
+
+**Diseño adaptable** es que la misma página sirva en cualquier sitio: un reloj, un teléfono, un monitor, una ventana a medias, letra al 200 %.
+
+Al principio se hacía con **tres versiones**: teléfono, tableta y escritorio. Hoy no hay tres tamaños, hay todos. Por eso el orden de trabajo ha cambiado.
+
+### Cuatro niveles, en este orden
+
+**1. Que se adapte solo.** Texto que fluye, `flex-wrap`, `auto-fill`, `max-width`. Sin preguntar nada.
+
+**2. Medidas fluidas.** `clamp()` y unidades relativas: crecen poco a poco.
+
+**3. Que mire su hueco.** `@container`, para componentes que viven en varios sitios.
+
+**4. Que mire la pantalla.** `@media`, para la estructura de la página y las preferencias de la persona.
+
+Cada nivel se usa cuando el anterior no basta.
+
+### El punto de corte es tuyo
+
+No busques una lista de medidas de teléfonos. Estrecha la ventana despacio. Donde el diseño se empiece a ver mal, **ahí** está el punto.
+
+### Lo que no hay que hacer
+
+- Esconder contenido en el teléfono. Si no hace falta ahí, quizá no hacía falta.
+- Impedir que se amplíe con los dedos.
+- Diseñar para el tamaño exacto de tu monitor.
+
+## El código
+
+Mueve el control de **Ancho**. No hay ni una pregunta en este CSS.
+
+<Cuadro
+  titulo="Se adapta sin preguntar"
+  html={`<h2>Lo de hoy</h2>
+<div class="lista">
+  <article>Pan de centeno</article>
+  <article>Tarta de queso</article>
+  <article>Café de altura</article>
+  <article>Té de menta</article>
+</div>`}
+  css={`body {
+  margin: clamp(12px, 4vw, 48px);
+  font-family: system-ui;
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 6vw, 56px);
+}
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+}
+article {
+  padding: 20px;
+  background: gold;
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Fijas el ancho de la página «al tamaño del diseño» y en el teléfono hay que moverla de lado.
+
+<Compara
+  html={`<div class="v"><div class="c"><b>Café Luna</b><p>Pan de masa madre y café de altura, cada mañana desde las seis.</p></div></div>`}
+  base={`.v{width:140px;height:130px;margin:auto;overflow:hidden;border:4px solid #04213f;border-radius:14px}.c{padding:9px;background:#cfe6ff;box-sizing:border-box;font:14px/1.4 system-ui}b{font-size:18px}`}
+  lados={[
+    { titulo: 'Fijo', css: `.c {
+  width: 260px;
+}`, describe: 'El texto se corta por la derecha' },
+    { titulo: 'Con un tope', css: `.c {
+  width: 100%;
+  max-width: 260px;
+}`, describe: 'El texto cabe en la pantalla' },
+  ]}
+/>
+
+`width` ordena; `max-width` pone un límite y deja encogerse. En la duda, `max-width`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La tarjeta miraba la **pantalla**, que es la misma en la portada y en la barra lateral. Lo que cambia es su hueco. En esta sección verás las dos formas de mirar y cuándo usar cada una.
+
+<Resumen>
+
+## En resumen
+
+- Primero, que se adapte solo.
+- Después, medidas fluidas; después, su hueco; al final, la pantalla.
+- El punto de corte sale de tu diseño, no de un teléfono.
+- `max-width` antes que `width`.
+
+<Ficha slot="dibujo" ancha html="<div><i class='a'></i><i class='b'></i><i class='c'></i></div>" base="div{display:grid;grid-template-columns:5fr 3fr 1.4fr;gap:9px;align-items:start}i{border-radius:8px;border:3px dashed #3d74d6;height:66px;background:linear-gradient(90deg,#ffb400 45%,#cfe6ff 0)}.b{background:linear-gradient(90deg,#ffb400 30%,#cfe6ff 0)}.c{background:linear-gradient(#ffb400 45%,#cfe6ff 0)}" valores={[{ v: 'cada una, según su hueco', css: '' }]} />
+
+</Resumen>

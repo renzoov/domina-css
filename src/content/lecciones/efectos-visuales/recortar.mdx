@@ -1,0 +1,174 @@
+---
+minutos: 8
+pregunta: 'Una foto en forma de flecha, otra en hexágono y una cabecera cortada en diagonal. Sin tocar los archivos. ¿Con qué tijeras?'
+resumen: Recorta formas en CSS con clip-path. Círculos, polígonos y la función shape, con la forma de entender los puntos de un polygon.
+baseline: clip-path
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Un **triángulo**: punta arriba en el centro y las otras dos esquinas abajo.'
+    html: |-
+      <div class="forma"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .forma { width: 120px; height: 100px; background: coral; }
+    inicio: |-
+      .forma {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+    solucion: |-
+      .forma {
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+    elementos: ['.forma']
+    propiedades: [clip-path]
+    alto: 130
+    bien: 'Tres puntos, cada uno con su «a lo ancho» y su «a lo alto».'
+    mal: 'Empieza por la punta, 50% 0, y sigue: abajo a la derecha, abajo a la izquierda.'
+  - id: sitio
+    tipo: opciones
+    enunciado: 'Recortas una caja a la mitad con `clip-path`. ¿Cuánto sitio ocupa?'
+    opciones: ['La mitad', 'El mismo que antes', 'Ninguno']
+    correcta: 1
+    bien: 'Solo cambia lo que se ve. Y lo recortado tampoco se puede pulsar.'
+    mal: 'Las tijeras cortan el dibujo, no el sitio en la página.'
+  - id: punto
+    tipo: opciones
+    enunciado: 'En `polygon()`, ¿qué punto es `100% 0`?'
+    opciones: ['Arriba a la derecha', 'Abajo a la izquierda', 'El centro']
+    correcta: 0
+    bien: 'Todo a lo ancho, nada a lo alto.'
+    mal: 'Primero el ancho, después el alto. Y el alto se cuenta desde arriba.'
+---
+
+## Míralo
+
+La misma caja y seis tijeras.
+
+<Ficha
+  html="<div></div>"
+  base="div{height:84px;background:radial-gradient(circle at 50% 44%,#ffd84d 0 26%,#0000 27%),radial-gradient(ellipse 85% 46% at 50% 100%,#0f8f7e 0 99%,#0000),linear-gradient(#0a5c8c,#8fd3f0)}"
+  valores={[
+    { v: 'circle()', css: 'div{clip-path:circle(40px)}', nota: 'un radio' },
+    { v: 'ellipse()', css: 'div{clip-path:ellipse(48% 32%)}', nota: 'dos radios' },
+    { v: 'inset()', css: 'div{clip-path:inset(14px 20px round 14px)}', nota: 'un marco, con esquinas' },
+    { v: 'polygon()', css: 'div{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}', nota: 'los puntos que quieras' },
+    { v: 'polygon()', css: 'div{clip-path:polygon(0 0,100% 0,100% 70%,0 100%)}', nota: 'una diagonal' },
+    { v: 'shape()', css: 'div{clip-path:shape(from 0% 0%,line to 100% 0%,line to 100% 70%,curve to 50% 70% with 75% 110%,curve to 0% 70% with 25% 30%,close)}', nota: 'con curvas' },
+  ]}
+/>
+
+## Pruébalo
+
+Mueve **un** punto. Los otros tres no cambian.
+
+<Prueba
+  titulo="Alto de la esquina derecha"
+  html={`<div class="cabeza">Café Luna</div>`}
+  base={`.cabeza{height:150px;padding:26px;box-sizing:border-box;background:linear-gradient(120deg,#0a3a68,#0f8f7e);color:#fff;font:800 34px system-ui}`}
+  css={`.cabeza {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% {{v}},
+    0 100%
+  );
+}`}
+  rango={{ min: 20, max: 100, paso: 5, unidad: '%', dice: 'El tercer punto: a la derecha del todo, a esta altura.' }}
+  inicial="65"
+  describe="Una cabecera cortada en diagonal por abajo"
+/>
+
+## La idea
+
+`clip-path` son unas tijeras. Dibujas una forma y solo se ve lo que cae **dentro**. Lo de fuera ni se ve ni se puede pulsar, pero la caja sigue ocupando su sitio.
+
+### Cómo leer un `polygon()`
+
+Es una lista de puntos separados por comas, como unir los números de un pasatiempo. Cada punto es `a lo ancho` y `a lo alto`, desde la esquina de **arriba a la izquierda**:
+
+- `0 0`: arriba a la izquierda.
+- `100% 0`: arriba a la derecha.
+- `50% 100%`: abajo, en el centro.
+
+Dibújalo antes en un papel. O usa el editor de las DevTools, junto a `clip-path`: se arrastran los puntos.
+
+### Las otras formas
+
+- **`circle(40% at 50% 50%)`**: radio y centro.
+- **`inset(10px round 12px)`**: recorta desde los bordes.
+- **`shape()`**: líneas y curvas con unidades de CSS. Vale para lo que antes pedía un SVG. Está en todos los navegadores desde febrero de 2026.
+
+### Se anima
+
+Dos formas con el **mismo número de puntos** se transforman una en otra. Un `circle(0)` que pasa a `circle(100%)` es una buena forma de descubrir una foto.
+
+### No es para esconder
+
+Un texto recortado del todo sigue ahí para el lector de pantalla y para el teclado.
+
+## El código
+
+Cambia los dos `30px` por `60px`: la punta se alarga.
+
+<Cuadro
+  titulo="Una flecha"
+  html={`<a class="flecha" href="#carta">Ver la carta</a>`}
+  css={`.flecha {
+  display: inline-block;
+  padding: 20px 60px 20px 28px;
+  background: coral;
+  color: black;
+  font: 700 22px system-ui;
+  text-decoration: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 30px) 0,
+    100% 50%,
+    calc(100% - 30px) 100%,
+    0 100%
+  );
+}`}
+  alto={120}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones una sombra a la forma recortada y no aparece.
+
+<Compara
+  html={`<div class="p"><div class="f"></div></div>`}
+  base={`.p{padding:4px 0 16px}.f{width:90px;height:76px;margin:auto;background:#ffb400;clip-path:polygon(50% 0,100% 100%,0 100%)}`}
+  lados={[
+    { titulo: 'Recortada también', css: `.f {
+  box-shadow: 0 8px 6px gray;
+}`, describe: 'Un triángulo sin sombra' },
+    { titulo: 'En el padre', css: `.p {
+  filter:
+    drop-shadow(0 8px 5px gray);
+}`, describe: 'Un triángulo con sombra' },
+  ]}
+/>
+
+Las tijeras pasan **al final** y se llevan también la sombra. Lo mismo ocurre con el contorno del foco: un botón recortado se queda sin él. Ponlo en un padre sin recortar.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`clip-path`. La flecha y el hexágono son un `polygon()`, y la cabecera, un `polygon()` de cuatro puntos con uno movido. La foto no se toca.
+
+<Resumen>
+
+## En resumen
+
+- `clip-path` solo deja ver lo de dentro de la forma.
+- En `polygon()`, cada punto es ancho y alto, desde arriba a la izquierda.
+- La caja sigue ocupando lo mismo.
+- La sombra, con `drop-shadow()` en el padre.
+
+<Ficha slot="dibujo" html="<div></div>" base="div{height:82px;background:linear-gradient(135deg,#ffb400,#ff5a36)}" valores={[{ v: 'circle()', css: 'div{clip-path:circle(40px)}' }, { v: 'polygon()', css: 'div{clip-path:polygon(50% 0,100% 100%,0 100%)}' }]} />
+
+</Resumen>

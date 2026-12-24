@@ -1,0 +1,204 @@
+---
+minutos: 9
+pregunta: 'Una foto de 4000 píxeles en un teléfono de 400. Se ve bien, pero la persona ha descargado cien veces lo que necesitaba. ¿Cómo eliges qué foto enviar?'
+resumen: Imágenes adaptables en CSS y HTML. Evita deformaciones con object-fit, elige el encuadre con object-position y envía el tamaño justo con srcset.
+baseline: object-fit
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La foto está aplastada. Que **llene** la caja sin deformarse, recortando lo que sobre.'
+    html: |-
+      <img class="foto" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='180' viewBox='0 0 300 180' preserveAspectRatio='none'%3E%3Crect width='300' height='180' fill='%230a5c8c'/%3E%3Cellipse cx='150' cy='180' rx='200' ry='62' fill='%230f8f7e'/%3E%3Ccircle cx='150' cy='86' r='46' fill='%23ffd84d'/%3E%3C/svg%3E">
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .foto { display: block; width: 110px; height: 150px; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        object-fit: cover;
+      }
+    elementos: ['.foto']
+    propiedades: [object-fit]
+    alto: 175
+    bien: 'El sol vuelve a ser redondo. Se pierden los lados.'
+    mal: 'Es el mismo valor que en `background-size`: el que cubre.'
+  - id: srcset
+    tipo: opciones
+    enunciado: 'En `srcset="pan-800.jpg 800w"`, ¿qué es `800w`?'
+    opciones: ['El ancho real del archivo en píxeles', 'El ancho con el que se verá', 'Su peso']
+    correcta: 0
+    bien: 'Con ese dato y `sizes`, el navegador elige.'
+    mal: 'Describe el **archivo**. Cómo se verá lo dice `sizes`.'
+  - id: alt
+    tipo: opciones
+    enunciado: 'Con `<picture>`, ¿dónde se escribe el texto alternativo?'
+    opciones: ['En cada `<source>`', 'En el `<img>`', 'En `<picture>`']
+    correcta: 1
+    bien: 'El `<img>` es la imagen de verdad; los `<source>` solo le ofrecen archivos.'
+    mal: '¿Cuál de las tres etiquetas es la que se ve?'
+---
+
+export const foto = `<img class="foto" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='180' viewBox='0 0 300 180' preserveAspectRatio='none'%3E%3Crect width='300' height='180' fill='%230a5c8c'/%3E%3Cellipse cx='150' cy='180' rx='200' ry='62' fill='%230f8f7e'/%3E%3Ccircle cx='150' cy='86' r='46' fill='%23ffd84d'/%3E%3C/svg%3E">`;
+
+## Míralo
+
+La misma foto apaisada en una caja vertical.
+
+<Ficha
+  html={foto}
+  base=".foto{display:block;width:78px;height:112px;margin:auto;border-radius:8px;background:#ffd3e2}"
+  valores={[
+    { v: 'fill', css: '.foto{object-fit:fill}', nota: 'el inicial: deforma' },
+    { v: 'cover', css: '.foto{object-fit:cover}', nota: 'llena y recorta' },
+    { v: 'contain', css: '.foto{object-fit:contain}', nota: 'entera, con bandas' },
+    { v: 'none', css: '.foto{object-fit:none}', nota: 'su tamaño real' },
+  ]}
+/>
+
+## Pruébalo
+
+Con `cover` algo se pierde. `object-position` elige qué se queda.
+
+<Prueba
+  titulo="object-position"
+  html={foto}
+  base={`.foto{display:block;width:130px;height:180px;margin:auto;border-radius:12px}`}
+  css={`.foto {
+  object-fit: cover;
+  object-position: {{v}};
+}`}
+  opciones={[
+    { v: 'left', dice: 'Se queda la parte izquierda.' },
+    { v: 'center', dice: 'El centro: es el valor inicial.' },
+    { v: '80% 50%', dice: 'Un punto a tu medida. Útil cuando hay una cara a un lado.' },
+  ]}
+  inicial="center"
+  describe="Una foto recortada por la izquierda, el centro o la derecha"
+/>
+
+## La idea
+
+Son dos problemas distintos: cómo **se ve** y cuánto **pesa**.
+
+### Que se vea bien: CSS
+
+Esto va en la base de cualquier proyecto:
+
+```css
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+```
+
+Nunca se sale y nunca se deforma. Si necesitas una caja con otra forma:
+
+```css
+.foto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+```
+
+`object-fit` es para las etiquetas `<img>` y `<video>` lo que `background-size` para los fondos.
+
+### Que pese lo justo: HTML
+
+Ofrece varios tamaños del mismo archivo y deja que elija el navegador, que sabe cómo es la pantalla:
+
+```html
+<img
+  src="pan-800.jpg"
+  srcset="pan-400.jpg 400w, pan-800.jpg 800w, pan-1600.jpg 1600w"
+  sizes="(width >= 50rem) 33vw, 100vw"
+  width="1600" height="1067"
+  alt="Barras de pan sobre una mesa">
+```
+
+- **`srcset`**: los archivos y su ancho real.
+- **`sizes`**: cuánto va a ocupar. «Un tercio de la pantalla si es ancha; si no, toda».
+- **`width` y `height`**: para reservar el sitio y que la página no salte.
+
+La elección es del navegador: una pantalla con el doble de densidad pedirá el doble.
+
+### Otra foto: `<picture>`
+
+Cuando no quieres la misma más pequeña, sino **otro encuadre** u otro formato:
+
+```html
+<picture>
+  <source media="(width < 40rem)" srcset="pan-vertical.jpg">
+  <source type="image/avif" srcset="pan.avif">
+  <img src="pan.jpg" alt="Barras de pan sobre una mesa">
+</picture>
+```
+
+El navegador usa el primer `<source>` que le sirva. Si ninguno, el `<img>`.
+
+### Que llegue a tiempo
+
+`loading="lazy"` en las fotos de más abajo: se descargan al acercarse. En la primera foto grande, **no**: retrasaría justo lo que la persona está esperando ver.
+
+## El código
+
+Cambia `cover` por `contain` y mueve el **Ancho**.
+
+<Cuadro
+  titulo="Una foto que se adapta"
+  html={`<img class="foto" alt="Un sol sobre una colina" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='180' viewBox='0 0 300 180' preserveAspectRatio='none'%3E%3Crect width='300' height='180' fill='%230a5c8c'/%3E%3Cellipse cx='150' cy='180' rx='200' ry='62' fill='%230f8f7e'/%3E%3Ccircle cx='150' cy='86' r='46' fill='%23ffd84d'/%3E%3C/svg%3E">`}
+  css={`.foto {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  object-position: center;
+  background: pink;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `object-fit: cover` y la foto sigue igual.
+
+<Compara
+  html={foto}
+  base={`.foto{display:block;width:120px;border-radius:8px}`}
+  lados={[
+    { titulo: 'Sin alto', css: `.foto {
+  object-fit: cover;
+}`, describe: 'La foto se ve entera y apaisada' },
+    { titulo: 'Con forma', css: `.foto {
+  object-fit: cover;
+  aspect-ratio: 1;
+}`, describe: 'La foto llena un cuadrado y pierde los lados' },
+  ]}
+/>
+
+Sin un alto, la caja ya tiene la forma de la foto: no hay nada que encajar. `object-fit` necesita una caja de **otra** proporción.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No eliges tú: ofreces varias con `srcset` y dices con `sizes` cuánto van a ocupar. El navegador, que sabe el ancho y la densidad de la pantalla, pide la justa.
+
+<Resumen>
+
+## En resumen
+
+- `max-width: 100%; height: auto` para todas.
+- `object-fit: cover` llena sin deformar; `object-position` encuadra.
+- `srcset` y `sizes`: el tamaño justo.
+- `<picture>` para otro encuadre u otro formato.
+
+<Ficha slot="dibujo" html={foto} base=".foto{display:block;width:62px;height:84px;margin:auto;border-radius:8px}" valores={[{ v: 'fill', css: '' }, { v: 'cover', css: '.foto{object-fit:cover}' }]} />
+
+</Resumen>

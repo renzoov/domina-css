@@ -1,0 +1,201 @@
+---
+minutos: 8
+pregunta: 'Un botón cambia de color al pasar por encima. Entra suave, pero al salir vuelve de golpe. ¿Dónde has escrito la transición?'
+resumen: Transiciones en CSS con transition. Dónde se escriben, qué propiedades se pueden animar, cuánto deben durar y cuáles van fluidas.
+baseline: transitions
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Que el **color de fondo** cambie en `0.3s`. Solo esa propiedad.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { padding: 12px 22px; border: 0; background: gold; font: 700 18px system-ui; }
+      .boton:hover { background: coral; }
+    inicio: |-
+      .boton {
+
+      }
+    solucion: |-
+      .boton {
+        transition: background-color 0.3s;
+      }
+    elementos: ['.boton']
+    propiedades: [transition-property, transition-duration]
+    alto: 90
+    bien: 'Qué cambia y cuánto tarda.'
+    mal: 'Primero el nombre de la propiedad (`background-color`) y después el tiempo.'
+  - id: donde
+    tipo: opciones
+    enunciado: '¿Dónde se escribe `transition` para que vaya suave a la ida **y a la vuelta**?'
+    opciones: ['En `.boton:hover`', 'En `.boton`', 'En las dos, obligatorio']
+    correcta: 1
+    bien: 'La regla de base vale siempre. La de `:hover`, solo mientras estás encima.'
+    mal: 'Cuando el ratón sale, ¿qué regla deja de contar?'
+  - id: fluida
+    tipo: opciones
+    enunciado: 'Un panel entra desde la izquierda. ¿Qué propiedad va más **fluida**?'
+    opciones: ['`left`', '`margin-left`', '`translate`']
+    correcta: 2
+    bien: 'Mueve el dibujo sin volver a repartir la página.'
+    mal: 'Dos de ellas obligan a recalcular el sitio de todo, en cada fotograma.'
+---
+
+## Míralo
+
+Pasa por encima del primero y del segundo. O pulsa, si estás en un teléfono.
+
+<Cuadro
+  titulo="Con y sin"
+  html={`<button>De golpe</button>
+<button class="suave">Suave</button>`}
+  css={`button {
+  padding: 18px 26px;
+  border: 0;
+  border-radius: 99px;
+  background: gold;
+  font: 700 20px system-ui;
+}
+button:hover {
+  background: coral;
+  translate: 0 -6px;
+}
+.suave {
+  transition:
+    background-color 0.3s,
+    translate 0.3s;
+}`}
+  alto={140}
+/>
+
+## Pruébalo
+
+Elige cuánto dura y pulsa «Reproducir».
+
+<Prueba
+  titulo="Duración"
+  html={`<div class="v"><b class="bola"></b></div>`}
+  base={`.v{height:70px;border-radius:99px;background:#e6eef7;padding:8px}.bola{display:block;width:70px;height:70px;border-radius:50%;background:#ff5a36;animation:va both ease}.v{container-type:inline-size}@keyframes va{to{translate:calc(100cqi - 70px)}}`}
+  css={`.bola {
+  animation-duration: {{v}};
+}`}
+  opciones={[
+    { v: '0.1s', dice: 'Casi un salto.' },
+    { v: '0.25s', dice: 'Lo normal para botones y menús: se nota y no estorba.' },
+    { v: '0.5s', dice: 'Para algo grande que cruza la pantalla.' },
+    { v: '1.5s', dice: 'La persona ya está esperando.' },
+  ]}
+  repite
+  describe="Una bola que cruza de izquierda a derecha"
+/>
+
+## La idea
+
+Una transición **rellena el camino** entre dos valores. No empieza sola: espera a que algo cambie, como un `:hover`, un `:checked` o una clase.
+
+```css
+.boton {
+  background-color: gold;
+  transition: background-color 0.3s ease 0.1s;
+  /*          │                │    │    └ espera antes de empezar
+              │                │    └ cómo acelera
+              │                └ cuánto dura
+              └ qué propiedad */
+}
+.boton:hover { background-color: coral; }
+```
+
+### En la base, no en `:hover`
+
+La transición que cuenta es la del estado **al que vas**. Si solo está en `:hover`, al salir ya no existe y vuelve de golpe.
+
+Se puede aprovechar: una duración en cada lado. Entrar rápido y salir con calma:
+
+```css
+.menu { transition: opacity 0.4s; }        /* al irse */
+.menu:hover { transition: opacity 0.1s; }  /* al llegar */
+```
+
+### Qué se puede animar
+
+Lo que tiene **puntos intermedios**: medidas, colores, opacidad, sombras, transformaciones. Entre `flex` y `grid` no hay nada en medio, así que cambia de golpe.
+
+### Qué va fluido
+
+- **Muy bien**: `translate`, `rotate`, `scale`, `opacity`. Se mueve el dibujo ya hecho.
+- **Bien, en piezas pequeñas**: colores y sombras. Hay que volver a pintar.
+- **Con cuidado**: `width`, `height`, `margin`, `top`. En cada fotograma hay que **recolocar** la página.
+
+### Nombra las propiedades
+
+`transition: all` parece cómodo, pero un día cambias otra cosa y también se anima. Escribe las que quieres.
+
+### Cuánto
+
+Entre **0,15 y 0,3 s** para lo pequeño; hasta 0,5 para lo grande. Si dudas, más corto.
+
+## El código
+
+Pon la transición dentro de `:hover` en vez de en la base y nota la diferencia **al salir**.
+
+<Cuadro
+  titulo="Ida y vuelta"
+  html={`<a class="tarjeta" href="#pan">Pan de centeno</a>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.tarjeta {
+  padding: 40px 50px;
+  border-radius: 16px;
+  background: lightblue;
+  color: black;
+  font: 700 22px system-ui;
+  text-decoration: none;
+  transition: translate 0.4s, box-shadow 0.4s;
+}
+.tarjeta:is(:hover, :focus-visible) {
+  translate: 0 -10px;
+  box-shadow: 0 20px 24px #04213f40;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes dos transiciones y solo va una.
+
+```css
+/* La segunda regla borra la primera */
+.boton { transition: background-color 0.3s; }
+.boton { transition: translate 0.3s; }
+
+/* Las dos juntas, con una coma */
+.boton { transition: background-color 0.3s, translate 0.3s; }
+```
+
+`transition` es una propiedad como cualquier otra: con la misma especificidad, gana la última y **no se suman**. Pasa mucho cuando dos clases traen cada una la suya.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+En `:hover`. Al salir, esa regla deja de contar y se lleva la transición con ella. Escríbela en la regla de **base**.
+
+<Resumen>
+
+## En resumen
+
+- `transition: propiedad duración`, en la regla de base.
+- Necesita dos valores con algo en medio.
+- `translate`, `rotate`, `scale` y `opacity` van fluidas.
+- Entre 0,15 y 0,3 s; nombra las propiedades.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:flex;justify-content:space-between;align-items:center}i{width:42px;height:42px;border-radius:50%;background:#ffb400}i:nth-child(2){background:#ff9c12;opacity:.45}i:nth-child(3){background:#ff8424;opacity:.45}i:nth-child(4){background:#ff6f2d;opacity:.45}i:nth-child(5){background:#ff5a36}" valores={[{ v: 'rellena el camino', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,52 @@
+---
+// La curva de aceleración al lado del objeto que se mueve con ella. La dibuja el propio navegador, así que vale para cualquiera.
+const CURVAS = [
+  { v: 'linear', d: 'Siempre a la misma velocidad. Parece una máquina.' },
+  { v: 'ease-out', d: 'Sale rápido y frena. Para lo que **entra** en la pantalla.' },
+  { v: 'ease-in', d: 'Sale despacio y acelera. Para lo que **se va**.' },
+  { v: 'ease-in-out', d: 'Acelera y frena. Para lo que va de un sitio a otro.' },
+  { v: 'cubic-bezier(.34, 1.56, .64, 1)', t: 'se pasa y vuelve', d: 'La curva sube por encima de 1: el objeto se pasa y vuelve.' },
+  { v: 'linear(0, .28 12%, 1 36%, .81, .75 54%, .81, 1 73%, .95 82%, 1 91%, .99, 1)', t: 'rebote', d: 'Con `linear()` y varios puntos: un rebote.' },
+];
+---
+<div class="panel" data-curva>
+  <div class="cv-m seg" role="group" aria-label="Curva">{CURVAS.map((c, i) => <button type="button" data-v={c.v} data-d={c.d} aria-pressed={i === 1 ? 'true' : 'false'}>{c.t ?? c.v}</button>)}</div>
+  <div class="cv-v" role="img" aria-label="La curva elegida y una bola que se mueve con ella; las marcas están separadas por el mismo tiempo">
+    <svg viewBox="-14 -34 128 158"><path class="g" d="M0 0V100H100M0 0H100V100" /><path class="l" /><circle r="5" /><text x="50" y="118">tiempo</text><text x="-50" y="-5" transform="rotate(-90)">camino</text></svg>
+    <div class="cv-p"><div>{Array.from({ length: 11 }, () => <i></i>)}<b></b></div></div>
+  </div>
+  <div class="cv-t"><button type="button" class="bt" data-va>Reproducir</button><label><span>Tiempo</span><input type="range" min="0" max="1000" value="350" /></label></div>
+  <pre class="cod"><code data-codigo></code></pre>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .cv-m{padding:16px 16px 0}.cv-v{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:22px;align-items:center;margin:16px;padding:16px;border-radius:18px;background:#fff}
+  svg{display:block;width:100%;overflow:visible}.g{fill:none;stroke:#cfe0f3;stroke-width:1.5}.l{fill:none;stroke:#0a5c8c;stroke-width:3.5;stroke-linejoin:round}circle{fill:#ff5a36}text{font:600 9px var(--fc,system-ui);fill:#33506e;text-anchor:middle}
+  .cv-p{padding:0 44px 0 10px}.cv-p div{position:relative;height:64px;border-bottom:3px solid #04213f}.cv-p b{position:absolute;bottom:0;left:0;width:44px;height:44px;margin-left:-6px;border-radius:50%;background:#ff5a36}.cv-p i{position:absolute;top:100%;width:3px;height:14px;margin-left:14px;background:#0a5c8c}
+  .cv-t{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:0 16px 16px}.cv-t label{flex:1 1 200px;font-weight:600}.cv-t label span{display:block}.cod{margin:0 16px 16px}
+  @media(max-width:560px){.cv-v{grid-template-columns:1fr}.cv-v svg{max-width:190px;margin:auto}.cv-p{padding-bottom:16px}}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { quieto } from '../../guiones/lienzo';
+  import { enLinea, resaltarCss } from '../../util/resaltar';
+  todos('[data-curva]').forEach((c) => {
+    const bola = uno('.cv-p b', c), marcas = todos('.cv-p i', c), linea = c.querySelector('.l')!, punto = c.querySelector('circle')!, rango = uno<HTMLInputElement>('input', c), bs = todos<HTMLButtonElement>('[data-v]', c);
+    let a: Animation, id = 0;
+    const en = (t: number) => { a.currentTime = t; return a.effect!.getComputedTiming().progress ?? 0; };
+    const lleva = (t: number) => { const p = en(t); bola.style.left = `${p * 100}%`; punto.setAttribute('cx', String(t / 10)); punto.setAttribute('cy', String(100 - p * 100)); rango.value = String(t); };
+    const elige = (b: HTMLButtonElement) => {
+      cancelAnimationFrame(id); a?.cancel();
+      a = document.createElement('i').animate(null, { duration: 1000, easing: b.dataset.v, fill: 'both' }); a.pause();
+      linea.setAttribute('d', 'M' + Array.from({ length: 101 }, (_, i) => `${i} ${(100 - en(i * 10) * 100).toFixed(2)}`).join('L'));
+      marcas.forEach((m, i) => { m.style.left = `${en(i * 100) * 100}%`; });
+      bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      uno('[data-codigo]', c).innerHTML = resaltarCss(`.bola {\n  transition: translate 1s ${b.dataset.v};\n}`);
+      uno('[data-dice]', c).innerHTML = enLinea(b.dataset.d!);
+    };
+    const va = () => { cancelAnimationFrame(id); if (quieto) return lleva(1000); const t0 = performance.now(); const paso = () => { const t = Math.min(1000, Math.max(0, (performance.now() - t0) / 1.4)); lleva(t); if (t < 1000) id = requestAnimationFrame(paso); }; paso(); };
+    bs.forEach((b) => { b.onclick = () => { elige(b); va(); }; });
+    uno('[data-va]', c).onclick = va; rango.oninput = () => { cancelAnimationFrame(id); lleva(+rango.value); };
+    elige(bs[1]); lleva(350);
+  });
+</script>

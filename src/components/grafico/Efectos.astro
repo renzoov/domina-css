@@ -1,0 +1,45 @@
+---
+// Una imagen hecha por capas: se recorta, se mezcla, se filtra y se le pone sombra. «Separar» enseña qué hace cada una.
+const efectos = [
+  { v: 'recorte', t: 'Recorte', css: 'clip-path: circle(46%);' },
+  { v: 'mezcla', t: 'Mezcla', css: 'mix-blend-mode: multiply;' },
+  { v: 'filtro', t: 'Filtro', css: 'filter: grayscale(1) contrast(1.3);' },
+  { v: 'sombra', t: 'Sombra', css: 'filter: drop-shadow(0 12px 10px #0008);' },
+];
+---
+<div class="panel" data-efectos>
+  <div class="ef-v" role="img" aria-label="Una foto con una capa de color encima; cada botón le aplica un efecto">
+    <div class="ef-s"><div class="ef-c"><i class="ef-f"></i><i class="ef-k"></i></div></div>
+  </div>
+  <div class="ef-m seg" role="group" aria-label="Efectos">
+    {efectos.map((e) => <button type="button" data-e={e.v} data-css={e.css} aria-pressed="false">{e.t}</button>)}
+    <button type="button" data-e="separa" aria-pressed="false">Separar las capas</button>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .ef-v{padding:26px 16px;background:#fff;display:grid;place-items:center}
+  .ef-c{position:relative;isolation:isolate;width:min(300px,60vw);aspect-ratio:1.3}
+  .ef-c i{position:absolute;inset:0;transition:translate .5s,clip-path .5s,filter .5s}
+  .ef-f{background:radial-gradient(circle at 50% 44%,#ffd84d 0 24%,#0000 24.5%),radial-gradient(ellipse 85% 46% at 50% 100%,#0f8f7e 0 99%,#0000),linear-gradient(#0a5c8c,#8fd3f0)}
+  .ef-k{background:linear-gradient(135deg,#ff7f66,#ffd84d);opacity:.55}
+  .mezcla .ef-k{mix-blend-mode:multiply;opacity:1}
+  .filtro .ef-f{filter:grayscale(1) contrast(1.3)}
+  .recorte .ef-c i{clip-path:circle(46%)}
+  .sombra .ef-s{filter:drop-shadow(0 12px 10px #0008)}
+  .separa .ef-f{translate:-22% 0}.separa .ef-k{translate:22% 0}
+  .ef-m{padding:16px 16px 4px}
+  @media (prefers-reduced-motion:reduce){.ef-c i{transition:none}}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-efectos]').forEach((c) => {
+    const v = uno('.ef-v', c), dice = uno('[data-dice]', c), bs = todos<HTMLButtonElement>('button', c);
+    const pinta = () => {
+      const p = bs.filter((b) => b.getAttribute('aria-pressed') === 'true' && b.dataset.css);
+      dice.innerHTML = p.length ? p.map((b) => `<code>${b.dataset.css}</code>`).join(' ') : 'Una foto y, encima, una capa de color. Enciende los efectos: se suman.';
+    };
+    bs.forEach((b) => { b.onclick = () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); v.classList.toggle(b.dataset.e!, si); pinta(); }; });
+    pinta();
+  });
+</script>

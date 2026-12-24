@@ -1,0 +1,188 @@
+---
+minutos: 9
+pregunta: '`display: flex` cambia a los hijos, no a la caja que lo lleva. ¿Por qué se escribe en ella?'
+resumen: Qué hace display en CSS. Los dos trabajos que lleva dentro, uno hacia fuera y otro hacia los hijos, y los valores que de verdad se usan.
+baseline: display
+ejercicios:
+  - id: dos
+    tipo: opciones
+    enunciado: '¿Cómo se comporta **por fuera** una caja con `display: inline-flex`?'
+    opciones: ['Como un bloque', 'Como una palabra dentro del texto', 'Desaparece']
+    correcta: 1
+    bien: 'Por fuera va en línea; por dentro coloca a sus hijos con flexbox.'
+    mal: 'La primera mitad del nombre habla de cómo se porta con los de fuera.'
+  - id: contents
+    tipo: opciones
+    enunciado: '¿Qué hace `display: contents`?'
+    opciones: ['Esconde el elemento y a sus hijos', 'Quita su caja y deja a los hijos', 'Muestra solo el texto']
+    correcta: 1
+    bien: 'Los hijos pasan a ser, para la colocación, hijos del abuelo.'
+    mal: 'El contenido, *contents*, se queda. ¿Qué se va?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pon los tres precios **en fila**. Toca solo al padre.'
+    html: |-
+      <div class="lista">
+        <div class="precio">Pan 2</div>
+        <div class="precio">Café 1</div>
+        <div class="precio">Té 1</div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .precio { padding: 8px 12px; background: gold; }
+    inicio: |-
+      .lista {
+
+      }
+    solucion: |-
+      .lista {
+        display: flex;
+      }
+    elementos: ['.precio:nth-child(1)', '.precio:nth-child(2)', '.precio:nth-child(3)']
+    alto: 120
+    bien: 'Una línea en el padre y los tres hijos obedecen.'
+    mal: 'Es el valor que da nombre a la sección siguiente.'
+---
+
+## Míralo
+
+El mismo HTML. Solo cambia una palabra, y siempre en el **padre**.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i>3</i><i>4</i></div>"
+  base=".p{gap:6px;padding:8px;border-radius:9px;background:#cfe6ff}i{padding:6px 10px;border-radius:6px;background:#ff9a80;font:700 16px system-ui;text-align:center}"
+  valores={[
+    { v: 'block', css: '.p{display:block}i{display:block;margin-bottom:5px}', nota: 'uno debajo de otro' },
+    { v: 'flex', css: '.p{display:flex}', nota: 'en una fila' },
+    { v: 'grid', css: '.p{display:grid;grid-template-columns:1fr 1fr}', nota: 'en cuadrícula' },
+    { v: 'none', css: '.p{display:none}', nota: 'no está' },
+  ]}
+/>
+
+## Pruébalo
+
+La caja azul va en medio de una frase. Cambia su `display`.
+
+<Prueba
+  titulo="display"
+  html={`<div class="t">Antes <span class="p"><i>uno</i><i>dos</i></span> después</div>`}
+  base={`.t{font:18px/1.6 system-ui}.p{gap:6px;padding:6px;border-radius:8px;background:#8fb8ff}i{padding:2px 9px;border-radius:5px;background:#ffd84d;font-style:normal}`}
+  css={`.p {
+  display: {{v}};
+}`}
+  opciones={[
+    { v: 'inline', dice: 'Por fuera, en línea. Por dentro, texto normal.' },
+    { v: 'block', dice: 'Por fuera, una fila entera. Por dentro, igual que antes.' },
+    { v: 'flex', dice: 'Por fuera, bloque. Por dentro, los hijos se colocan con flexbox y respetan el `gap`.' },
+    { v: 'inline-flex', dice: 'Por fuera, en línea. Por dentro, flexbox.' },
+  ]}
+  describe="Una caja azul con dos hijos en medio de una frase"
+/>
+
+## La idea
+
+`display` hace **dos trabajos** a la vez:
+
+- **Por fuera**: cómo se porta la caja con sus vecinas. En bloque o en línea.
+- **Por dentro**: cómo coloca a sus **hijos directos**. En flujo, con flexbox o con grid.
+
+Los nombres cortos son combinaciones:
+
+- `block` → bloque por fuera, flujo por dentro.
+- `flex` → bloque por fuera, flexbox por dentro.
+- `inline-grid` → en línea por fuera, grid por dentro.
+
+También se pueden escribir enteros, `display: inline flex`, y significan lo mismo. Verás casi siempre los cortos.
+
+### Los que vas a usar
+
+- **`block`** y **`inline-block`**: dar cuerpo a un enlace o un botón.
+- **`flex`** y **`grid`**: colocar hijos. Las dos próximas secciones.
+- **`none`**: quitar algo.
+- **`flow-root`**: un bloque que encierra lo suyo: los márgenes y los flotantes no se escapan.
+- **`contents`**: la caja desaparece y los hijos se quedan.
+
+### `contents`, con cuidado
+
+Sirve cuando un `<div>` estorba entre un contenedor y los hijos que quieres colocar:
+
+<Ficha
+  html="<div class='p'><i>1</i><div class='g'><i>2</i><i>3</i></div></div>"
+  base=".p{display:flex;gap:6px;padding:8px;border-radius:9px;background:#cfe6ff}.g{padding:4px;border:2px dashed #3d74d6;border-radius:7px}i{display:block;flex:1;padding:6px 10px;border-radius:6px;background:#ff9a80;font:700 16px system-ui;text-align:center}"
+  valores={[
+    { v: 'con caja', css: '', nota: 'el grupo cuenta como uno' },
+    { v: 'contents', css: '.g{display:contents}', nota: 'los tres son iguales' },
+  ]}
+/>
+
+No lo pongas en botones, tablas ni enlaces: al quitarles la caja, algunos navegadores han dejado de anunciarlos bien.
+
+### Cambia el aspecto, no el significado
+
+Un `<a>` con `display: block` sigue siendo un enlace. Elige la etiqueta por lo que **es** y el `display` por cómo se **ve**.
+
+## El código
+
+Cambia `flex` por `grid`, por `block` y por `inline-flex`.
+
+<Cuadro
+  titulo="Un padre, varios valores"
+  html={`<nav class="menu">
+  <a href="#carta">Carta</a>
+  <a href="#mesas">Mesas</a>
+  <a href="#mapa">Mapa</a>
+</nav>
+<p>Texto de debajo</p>`}
+  css={`.menu {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: lightblue;
+}
+a {
+  padding: 10px 16px;
+  background: gold;
+  font: 700 17px system-ui;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `display: flex` en la lista de enlaces y siguen uno debajo de otro.
+
+<Compara
+  html={`<nav class="menu"><ul class="lista"><li>Carta</li><li>Mesas</li></ul></nav>`}
+  base={`.lista{gap:6px;padding:8px;background:#cfe6ff;border-radius:8px;list-style:none}li{margin:2px;padding:6px 10px;border-radius:6px;background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'En el abuelo', css: `.menu {
+  display: flex;
+}`, describe: 'Los enlaces siguen uno debajo de otro' },
+    { titulo: 'En el padre', css: `.lista {
+  display: flex;
+}`, describe: 'Los enlaces están en fila' },
+  ]}
+/>
+
+`flex` y `grid` solo colocan a los **hijos directos**. El único hijo de `.menu` es la lista; los enlaces son nietos.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`display` se escribe en la caja porque decide **cómo reparte ella** su interior. Los hijos no eligen dónde van: el padre los coloca.
+
+<Resumen>
+
+## En resumen
+
+- `display` tiene una cara hacia fuera y otra hacia los hijos.
+- `flex` y `grid` colocan solo a los hijos directos.
+- `inline-…` hace que la caja vaya dentro del texto.
+- `contents` quita la caja y deja a los hijos.
+
+<Ficha slot="dibujo" ancha html="<div class='p'><i></i><i></i><i></i></div>" base=".p{display:flex;gap:7px;padding:9px;border:4px solid #04213f;border-radius:10px;background:#cfe6ff}i{flex:1;height:26px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'por fuera · por dentro', css: '' }]} />
+
+</Resumen>

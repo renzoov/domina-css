@@ -1,0 +1,189 @@
+---
+minutos: 9
+pregunta: 'Una página sin una sola línea de CSS ya está ordenada: títulos arriba, párrafos debajo, enlaces dentro de su frase. ¿Quién la colocó?'
+resumen: El flujo normal de CSS. Cómo coloca el navegador los bloques y el texto en línea antes de que escribas nada, y por qué conviene no pelear con él.
+baseline: display
+ejercicios:
+  - id: ancho
+    tipo: opciones
+    enunciado: 'Un `<div>` con una sola palabra. ¿Cuánto mide de ancho?'
+    opciones: ['Lo que la palabra', 'Todo el ancho de su padre', 'La mitad de la página']
+    correcta: 1
+    bien: 'Un bloque se queda con toda la fila, tenga lo que tenga dentro.'
+    mal: 'Es un bloque. ¿Deja sitio a alguien a su lado?'
+  - id: linea
+    tipo: opciones
+    enunciado: '¿Qué hace `width: 200px` en un `<span>` normal?'
+    opciones: ['Nada', 'Lo ensancha', 'Lo pasa a la línea siguiente']
+    correcta: 0
+    bien: 'Un elemento en línea mide lo que su texto. No escucha ni `width` ni `height`.'
+    mal: 'Va dentro de una frase, como una palabra más.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Las tres etiquetas salen en la misma línea. Ponlas **una debajo de otra**, a todo el ancho.'
+    html: |-
+      <span class="dia">Lunes</span>
+      <span class="dia">Martes</span>
+      <span class="dia">Jueves</span>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      .dia { background: gold; }
+    inicio: |-
+      .dia {
+
+      }
+    solucion: |-
+      .dia {
+        display: block;
+      }
+    elementos: ['.dia:nth-child(1)', '.dia:nth-child(2)', '.dia:nth-child(3)']
+    alto: 110
+    bien: 'Como bloques, cada una pide su propia fila.'
+    mal: '¿Qué valor de `display` tiene un párrafo?'
+---
+
+## Míralo
+
+Dos elementos distintos, sin decirles dónde ir.
+
+<Compara
+  html={`<div class="p">Hoy hay <b class="x">pan</b><b class="x">café</b><b class="x">tarta</b> en la barra.</div>`}
+  base={`.p{padding:12px;border-radius:10px;background:#e6eef7;font:17px/1.7 system-ui}.x{margin:2px;padding:2px 8px;border-radius:6px}`}
+  lados={[
+    { titulo: 'En línea', css: `.x {
+  display: inline;
+  background: gold;
+}`, describe: 'Las tres palabras van dentro de la frase' },
+    { titulo: 'En bloque', css: `.x {
+  display: block;
+  background: gold;
+}`, describe: 'Cada palabra ocupa una fila entera y parte la frase' },
+  ]}
+/>
+
+## Pruébalo
+
+Estrecha el padre. Los bloques se encogen con él; el texto salta de línea.
+
+<Prueba
+  titulo="width del padre"
+  html={`<div class="p"><p>Café Luna</p><p>Abrimos a las <b>seis</b> y cerramos cuando se acaba el <b>pan</b>.</p></div>`}
+  base={`.p{padding:10px;border-radius:10px;background:#cfe6ff;font:17px/1.6 system-ui}p{margin-bottom:8px;padding:8px;background:#ff9a80;border-radius:6px}p:last-child{margin:0}b{background:#ffd84d;border-radius:4px}`}
+  css={`.p {
+  width: {{v}};
+}`}
+  rango={{ min: 140, max: 440, paso: 10, unidad: 'px', dice: 'Los bloques, uno debajo de otro. Lo amarillo se mueve con las palabras.' }}
+  inicial="380"
+  describe="Dos bloques cuyo texto se reacomoda al estrecharse el padre"
+/>
+
+## La idea
+
+El **flujo normal** es la forma en que el navegador coloca todo cuando no le dices otra cosa. Tiene dos comportamientos:
+
+- **Bloque**: ocupa toda la fila y empuja al siguiente hacia abajo. Párrafos, títulos, listas, `<div>`.
+- **En línea**: va dentro del texto, como una palabra, y se parte si no cabe. Enlaces, `<strong>`, `<span>`.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i>3</i></div>"
+  base=".p{padding:7px;border-radius:8px;background:#e6eef7;min-height:88px}i{padding:3px 9px;border-radius:5px;background:#ff9a80;font:700 15px system-ui}"
+  valores={[
+    { v: 'bloque', css: 'i{display:block;margin-bottom:5px}', nota: 'uno por fila' },
+    { v: 'en línea', css: 'i{display:inline;margin-right:4px}', nota: 'como palabras' },
+  ]}
+/>
+
+### Lo que un elemento en línea no escucha
+
+`width`, `height` y los márgenes de arriba y abajo. Los de los lados, sí. Si necesitas una medida, tiene que dejar de ser en línea.
+
+### Los espacios del HTML cuentan
+
+Un salto de línea entre dos elementos en línea se ve como **un espacio**. De ahí salen esos huecos de 4 o 5 píxeles que nadie ha escrito entre dos imágenes.
+
+### El hueco de debajo de las fotos
+
+Una imagen es en línea: se apoya en la línea base del texto, y debajo queda sitio para los rabos de la «g». Con `display: block` desaparece.
+
+<Compara
+  html={`<div class="p"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='60'%3E%3Crect width='140' height='60' fill='%230f8f7e'/%3E%3C/svg%3E"></div>`}
+  base={`.p{background:#ff9a80;font-size:22px}`}
+  lados={[
+    { titulo: 'Con hueco', css: `img {
+  display: inline;
+}`, describe: 'Debajo de la imagen se ve una franja del fondo' },
+    { titulo: 'Sin hueco', css: `img {
+  display: block;
+}`, describe: 'La imagen llega hasta el borde de abajo' },
+  ]}
+/>
+
+### No pelees con él
+
+El flujo ya resuelve casi toda una página de texto, y lo hace en cualquier pantalla. Cambia solo lo que haga falta: un grupo en fila con flexbox, una galería con grid. Lo demás, déjalo fluir.
+
+## El código
+
+Pasa `.nota` a `block` y añade más texto en la pestaña HTML.
+
+<Cuadro
+  titulo="Flujo normal"
+  html={`<h2>Café Luna</h2>
+<p>Abrimos a las <span class="nota">seis</span> y cerramos a las tres.</p>
+<p>Los lunes descansamos.</p>`}
+  css={`h2, p {
+  margin: 0 0 10px;
+  background: lightblue;
+  font-family: system-ui;
+}
+.nota {
+  display: inline;
+  background: gold;
+}`}
+  ver="cajas"
+  que={['h2', 'p', '.nota']}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das alto a un enlace y no se entera.
+
+<Compara
+  html={`<p>Ver <a class="x">la carta</a> de hoy</p>`}
+  base={`p{font:18px system-ui}.x{background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'En línea', css: `.x {
+  width: 120px;
+  height: 50px;
+}`, describe: 'El enlace mide lo que su texto' },
+    { titulo: 'inline-block', css: `.x {
+  display: inline-block;
+  width: 120px;
+  height: 50px;
+}`, describe: 'El enlace mide 120 por 50 y sigue en la frase' },
+  ]}
+/>
+
+`inline-block` es un término medio: va dentro de la línea, pero es una caja con sus medidas.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La colocó el flujo normal. Cada bloque pide una fila, cada palabra busca su sitio en la línea, y la página crece hacia abajo. Todo lo demás de esta ruta son formas de **salirse** de él.
+
+<Resumen>
+
+## En resumen
+
+- Bloque: toda la fila, uno debajo de otro.
+- En línea: dentro del texto, sin ancho ni alto propios.
+- `inline-block`: en la línea, pero con medidas.
+- El flujo es tu aliado: sal de él solo cuando haga falta.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="i{height:16px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'block', css: 'i{display:block;margin-bottom:6px}' }, { v: 'inline', css: 'i{display:inline-block;width:28%;margin-right:4px;background:#0f8f7e}' }]} />
+
+</Resumen>

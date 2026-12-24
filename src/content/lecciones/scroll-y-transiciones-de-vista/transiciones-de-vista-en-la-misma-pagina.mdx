@@ -1,0 +1,189 @@
+---
+minutos: 9
+pregunta: 'Ordenas una lista y todo cambia de sitio en un parpadeo. Quieres que cada tarjeta **viaje** a su lugar nuevo. ¿Tienes que calcular de dónde a dónde?'
+resumen: Transiciones de vista en la misma página con CSS y una línea de JavaScript. Cómo funciona startViewTransition y view-transition-name.
+baseline: view-transitions
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Dale a la foto el nombre `portada`, para que viaje en las transiciones de vista.'
+    html: |-
+      <div class="foto"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .foto { width: 130px; height: 80px; background: teal; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        view-transition-name: portada;
+      }
+    elementos: ['.foto']
+    propiedades: [view-transition-name]
+    alto: 110
+    bien: 'No se nota nada… hasta que hay una transición.'
+    mal: 'La propiedad son tres palabras: vista, transición, nombre. En inglés.'
+  - id: unico
+    tipo: opciones
+    enunciado: 'Tres tarjetas llevan el **mismo** `view-transition-name`. ¿Qué pasa?'
+    opciones: ['Viajan las tres juntas', 'La transición se cancela y el cambio es de golpe', 'Solo viaja la primera']
+    correcta: 1
+    bien: 'Cada nombre debe ser único en la página.'
+    mal: 'Si dos se llaman igual, ¿cuál es la pareja de cuál?'
+  - id: dentro
+    tipo: opciones
+    enunciado: '¿Qué va dentro de `startViewTransition(() => { … })`?'
+    opciones: ['La animación, fotograma a fotograma', 'El cambio de siempre en la página', 'El CSS']
+    correcta: 1
+    bien: 'El cambio no se entera de que lo están animando.'
+    mal: 'El navegador hace una foto antes y otra después. ¿Después de qué?'
+---
+import Vistas from '../../../components/grafico/Vistas.astro';
+import Fusion from '../../../components/grafico/Fusion.astro';
+
+## Míralo
+
+Esto es una transición de vista de verdad. Prueba los tres modos.
+
+<Vistas />
+
+## Pruébalo
+
+Por dentro son dos fotografías y un hueco para lo que tiene nombre. Separa las capas.
+
+<Fusion />
+
+## La idea
+
+El navegador hace lo mismo que un mago:
+
+1. Fotografía la página **como está**.
+2. Ejecuta tu cambio, con la foto tapándolo.
+3. Fotografía la página **como ha quedado**.
+4. Funde una foto con la otra.
+
+```js
+document.startViewTransition(() => {
+  ordenarLista();   // el cambio de siempre
+});
+```
+
+Eso es todo el JavaScript. El resto es CSS.
+
+### `view-transition-name`: que algo viaje
+
+Lo que tiene nombre sale de la foto general y se anima **aparte**. Si el mismo nombre está en la foto de antes y en la de después, el navegador lleva una pieza de un sitio a otro, con su tamaño.
+
+```css
+.foto-principal { view-transition-name: portada; }
+```
+
+El nombre es **único**: una pieza por nombre en cada momento. Para una lista larga, `view-transition-name: match-element` le pone uno a cada una.
+
+### Cambiar cómo se mueve
+
+Las capas son pseudo-elementos, y se animan con lo que ya sabes:
+
+```css
+::view-transition-group(portada) {  /* sitio y tamaño */
+  animation-duration: 0.5s;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(root) { animation: irse 0.2s both; }
+::view-transition-new(root) { animation: llegar 0.3s both; }
+```
+
+`root` es la página entera, todo lo que no tiene nombre. Con `view-transition-class: tarjeta` pones una clase a muchas, y escribes una regla para todas: `::view-transition-group(.tarjeta)`.
+
+### Si no se puede
+
+En un navegador sin esta función, haz el cambio a pelo:
+
+```js
+if (!document.startViewTransition) ordenarLista();
+else document.startViewTransition(ordenarLista);
+```
+
+### Con calma
+
+Las transiciones de vista **no** respetan `prefers-reduced-motion` solas. Añade esto:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none; }
+}
+```
+
+Y que sean cortas: mientras duran, la página no se puede pulsar.
+
+## El código
+
+Este cuadro no ejecuta JavaScript, así que no verás la transición aquí. Cambia `grande` de tarjeta en el HTML: ese cambio es el que iría dentro de la función.
+
+<Cuadro
+  titulo="Preparado para viajar"
+  html={`<div class="lista">
+  <b class="uno">Centeno</b>
+  <b class="dos grande">Espelta</b>
+  <b class="tres">Trigo</b>
+</div>`}
+  css={`.lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  font: 700 20px system-ui;
+}
+b {
+  padding: 24px 10px;
+  background: gold;
+}
+.grande {
+  order: -1;
+  grid-column: 1 / -1;
+  padding-block: 50px;
+  background: coral;
+}
+.uno { view-transition-name: uno; }
+.dos { view-transition-name: dos; }
+.tres { view-transition-name: tres; }`}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La lista cambia de golpe y en la consola dice algo de un nombre duplicado.
+
+```css
+/* Todas se llaman igual */
+.tarjeta { view-transition-name: tarjeta; }
+
+/* Cada una, el suyo */
+.tarjeta { view-transition-name: match-element; }
+```
+
+Con dos iguales, el navegador no sabe qué foto va con cuál y **salta** la transición entera. El cambio sí se hace.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No calculas nada. Pones un nombre a cada tarjeta y haces el cambio dentro de `startViewTransition`. El navegador mira dónde estaba y dónde está, y rellena el camino.
+
+<Resumen>
+
+## En resumen
+
+- `document.startViewTransition(cambio)`: foto, cambio, foto, fundido.
+- `view-transition-name` saca una pieza y la hace viajar.
+- Cada nombre es único; `match-element` los pone solo.
+- Se ajusta con `::view-transition-group()`, `-old()` y `-new()`.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><b></b><b class='m'></b><b class='g'></b></div>" base="div{position:relative;height:96px}b,i{position:absolute;border-radius:9px}b{left:12px;top:32px;width:32px;height:32px;background:#ffb400}.m{left:36%;top:20px;width:56px;height:52px;opacity:.45}.g{left:auto;right:12px;top:4px;width:100px;height:86px;background:#ff5a36}i{left:44px;right:112px;top:47px;border-top:4px dotted #9fb0c4}" valores={[{ v: 'mismo nombre', css: '' }]} />
+
+</Resumen>

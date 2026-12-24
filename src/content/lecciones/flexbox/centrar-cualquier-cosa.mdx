@@ -1,0 +1,201 @@
+---
+minutos: 7
+pregunta: 'Centrar un `<div>` fue el chiste de CSS durante veinte años. Hoy son dos líneas. ¿Por qué sigue habiendo días en que no sale?'
+resumen: Cómo centrar en CSS a lo ancho y a lo alto con flexbox, grid y márgenes automáticos. Qué usar en cada caso y por qué a veces no se centra.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Centra el botón **en los dos ejes**.'
+    html: |-
+      <div class="portada"><button class="boton">Reservar</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .portada { height: 140px; background: lightblue; }
+      .boton { padding: 10px 18px; font: 700 18px system-ui; }
+    inicio: |-
+      .portada {
+
+      }
+    solucion: |-
+      .portada {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+    elementos: ['.boton']
+    alto: 170
+    bien: 'Un eje con `justify-content` y el otro con `align-items`. `display: grid; place-items: center` también vale.'
+    mal: 'Tres declaraciones en el padre: una lo hace flex y cada una de las otras cuida un eje.'
+  - id: falta
+    tipo: opciones
+    enunciado: 'Todo bien escrito, y el texto se centra a lo ancho pero **no** a lo alto. ¿Qué es lo primero que miras?'
+    opciones: ['Si el padre tiene alto', 'Si hay un `z-index`', 'El color de fondo']
+    correcta: 0
+    bien: 'Si el padre mide lo mismo que el hijo, no hay dónde centrar.'
+    mal: '¿Cuánto sitio sobra a lo alto?'
+  - id: texto
+    tipo: opciones
+    enunciado: 'Un párrafo ocupa todo el ancho y sus líneas empiezan a la izquierda. ¿Con qué centras **las líneas**?'
+    opciones: ['`justify-content: center`', '`text-align: center`', '`margin: auto`']
+    correcta: 1
+    bien: 'La caja ya llena el ancho. Lo que se mueve es el texto de dentro.'
+    mal: 'Dos de ellas mueven la caja, y la caja ya ocupa todo.'
+---
+
+## Míralo
+
+Cuatro formas de llegar al mismo sitio.
+
+<Ficha
+  html="<div class='p'><i></i></div>"
+  base=".p{height:84px;border-radius:9px;background:#cfe6ff}i{display:block;width:40px;height:28px;border-radius:6px;background:#ff7f66}"
+  valores={[
+    { v: 'flex', css: '.p{display:flex;justify-content:center;align-items:center}', nota: 'para uno o varios en fila' },
+    { v: 'grid', css: '.p{display:grid;place-items:center}', nota: 'la más corta' },
+    { v: 'flex + margin', css: '.p{display:flex}i{margin:auto}', nota: 'se escribe en el hijo' },
+    { v: 'align-content', css: '.p{align-content:center}i{margin-inline:auto}', nota: 'sin flex ni grid' },
+  ]}
+/>
+
+## Pruébalo
+
+Quita el alto del padre poco a poco. Cuando mide lo que el hijo, centrar ya no se nota.
+
+<Prueba
+  titulo="height del padre"
+  html={`<div class="p"><b>Reservar</b></div>`}
+  base={`.p{border-radius:10px;background:#cfe6ff}b{padding:10px 18px;border-radius:99px;background:#ff9a80;font:700 18px system-ui}`}
+  css={`.p {
+  display: grid;
+  place-items: center;
+  height: {{v}};
+}`}
+  rango={{ min: 46, max: 180, paso: 2, unidad: 'px', dice: 'El sitio de arriba y el de abajo son siempre iguales.' }}
+  inicial="140"
+  describe="Un botón centrado en una caja cuyo alto cambia"
+/>
+
+## La idea
+
+Antes de elegir, responde: **¿qué** quieres centrar?
+
+### El texto de una caja
+
+`text-align: center`. Mueve las líneas dentro de su caja.
+
+### Una caja a lo ancho
+
+`margin-inline: auto`, con un ancho máximo. Es la columna de cualquier artículo:
+
+```css
+.articulo {
+  max-width: 65ch;
+  margin-inline: auto;
+}
+```
+
+### Una cosa en los dos ejes
+
+```css
+.portada {
+  display: grid;
+  place-items: center;
+}
+```
+
+`place-items` escribe `align-items` y `justify-items` a la vez. En flexbox necesitas dos líneas.
+
+### Varias cosas, una debajo de otra
+
+```css
+.portada {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+```
+
+### Solo a lo alto
+
+`align-content: center` funciona también en un bloque normal, desde 2024. Una línea, y los hijos siguen en el flujo.
+
+### Encima de otra cosa
+
+Con `position: absolute`, `inset: 0`, un tamaño y `margin: auto`. Sin cuentas ni `transform`.
+
+### Si es más grande que el padre
+
+Lo que no cabe se sale por **los dos lados**, y a lo de arriba no se puede llegar bajando. `safe` lo evita: si no cabe, empieza por el principio.
+
+```css
+align-items: safe center;
+```
+
+## El código
+
+Borra `min-height`. Después cambia `place-items` por `place-items: end center`.
+
+<Cuadro
+  titulo="Una portada"
+  html={`<section class="portada">
+  <h2>Café Luna</h2>
+</section>`}
+  css={`.portada {
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  background: lightblue;
+}
+h2 {
+  margin: 0;
+  padding: 10px 16px;
+  background: gold;
+  font: 700 28px system-ui;
+}`}
+  ver="cajas"
+  que={['.portada', 'h2']}
+  alto={195}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Un texto de varias líneas está centrado, pero no lo parece.
+
+<Compara
+  html={`<div class="p"><p class="t">Pan de masa madre y café de altura</p></div>`}
+  base={`.p{display:flex;justify-content:center;align-items:center;height:110px;border-radius:9px;background:#cfe6ff}.t{width:130px;font:700 16px/1.4 system-ui;background:#ffe9a3}`}
+  lados={[
+    { titulo: 'La caja sí', css: `.t {
+  text-align: start;
+}`, describe: 'La caja está en el centro, y sus líneas empiezan a la izquierda' },
+    { titulo: 'Y sus líneas', css: `.t {
+  text-align: center;
+}`, describe: 'La caja y sus líneas están centradas' },
+  ]}
+/>
+
+Son dos cosas distintas: dónde está la caja y cómo van las líneas dentro. A menudo hacen falta las dos.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las dos líneas siempre funcionan. Los días que no sale, casi siempre **no sobra sitio**: el padre mide lo mismo que el hijo, o el hijo ocupa ya todo el ancho. Dale un color de fondo a cada uno y lo verás.
+
+<Resumen>
+
+## En resumen
+
+- Las líneas: `text-align`. Una caja a lo ancho: `margin-inline: auto`.
+- En los dos ejes: `display: grid; place-items: center`.
+- Para centrar tiene que **sobrar** sitio.
+- `safe center` si puede no caber.
+
+<Ficha slot="dibujo" ancha html="<div><i></i></div>" base="div{display:grid;place-items:center;height:80px;border:4px solid #04213f;border-radius:10px;background:#cfe6ff}i{width:64px;height:32px;border-radius:7px;background:#ff5a36}" valores={[{ v: 'place-items: center', css: '' }]} />
+
+</Resumen>

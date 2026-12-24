@@ -1,0 +1,182 @@
+---
+minutos: 9
+pregunta: 'Con flexbox, cada fila va por su cuenta y las columnas no coinciden. ¿Y si primero dibujaras las líneas y después colocaras las cosas?'
+resumen: Qué es CSS grid y en qué se diferencia de flexbox. Primero se define una cuadrícula en el padre y después los hijos se acomodan en ella.
+baseline: grid
+ejercicios:
+  - id: nada
+    tipo: opciones
+    enunciado: 'Escribes solo `display: grid`. ¿Cuántas columnas hay?'
+    opciones: ['Una', 'Tantas como hijos', 'Doce']
+    correcta: 0
+    bien: 'Por eso parece que no ha pasado nada. Las columnas hay que definirlas.'
+    mal: 'Grid no adivina: usa lo que le has dicho. ¿Le has dicho algo?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Coloca los cuatro en **dos columnas iguales**, con `10px` de hueco.'
+    html: |-
+      <div class="cuadro"><b>Pan</b><b>Café</b><b>Tarta</b><b>Té</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      b { padding: 14px; background: gold; }
+    inicio: |-
+      .cuadro {
+        display: grid;
+      }
+    solucion: |-
+      .cuadro {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(3)', 'b:nth-child(4)']
+    alto: 160
+    bien: 'Dos columnas dichas; las dos filas han salido solas.'
+    mal: 'Falta decir las columnas, con `1fr` por cada una, y el hueco.'
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Qué hace grid que flexbox no puede?'
+    opciones: ['Alinear filas **y** columnas a la vez', 'Poner cosas en fila', 'Separar con `gap`']
+    correcta: 0
+    bien: 'Dos ejes al mismo tiempo. En flexbox, cada línea es independiente.'
+    mal: 'Dos de esas cosas ya las hacías en la sección anterior.'
+---
+import Rejilla from '../../../components/grafico/Rejilla.astro';
+
+## Míralo
+
+De una pila a una cuadrícula, en seis pasos.
+
+<Rejilla />
+
+## Pruébalo
+
+Cambia las columnas. Las filas aparecen cuando hacen falta.
+
+<Prueba
+  titulo="grid-template-columns"
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>`}
+  base={`.p{gap:8px;padding:8px;border-radius:11px;background:#cfe6ff}b{padding:13px;border-radius:8px;background:#ff9a80;font:700 18px system-ui;text-align:center}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: {{v}};
+}`}
+  opciones={[
+    { v: 'none', dice: 'Una sola columna: es lo que hay al escribir solo `display: grid`.' },
+    { v: '1fr 1fr', dice: 'Dos columnas iguales y tres filas.' },
+    { v: '1fr 1fr 1fr', dice: 'Tres columnas y dos filas.' },
+    { v: '80px 1fr', dice: 'Una fija y otra que se queda con el resto.' },
+  ]}
+  describe="Seis cajas en una, dos o tres columnas"
+/>
+
+## La idea
+
+En flexbox mandan los hijos: cada uno pide y la fila se adapta. En grid manda el **padre**: dibuja las líneas y los hijos se acomodan en los huecos.
+
+<Compara
+  html={`<div class="p"><b>Té</b><b>Café con leche</b><b>Pan</b><b>Tarta de queso</b><b>Zumo</b><b>Pan</b></div>`}
+  base={`.p{gap:6px;padding:7px;border-radius:9px;background:#cfe6ff}b{padding:8px 6px;border-radius:6px;background:#ff9a80;font-size:14px}`}
+  lados={[
+    { titulo: 'flex: no coinciden', css: `.p {
+  display: flex;
+  flex-wrap: wrap;
+}
+b { flex: 1 1 auto; }`, describe: 'Las columnas no están alineadas entre filas' },
+    { titulo: 'grid: coinciden', css: `.p {
+  display: grid;
+  grid-template-columns:
+    1fr 1fr;
+}`, describe: 'Las columnas están alineadas' },
+  ]}
+/>
+
+### Dos pasos
+
+1. **Definir** la cuadrícula en el padre: columnas, filas si hacen falta, y hueco.
+2. **Colocar** a los hijos. Si no dices nada, se ponen solos, uno por celda y en orden.
+
+```css
+.galeria {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+```
+
+Con eso tienes una galería. El resto de la sección son formas de afinar esos dos pasos.
+
+### `fr`, por ahora
+
+Significa «una parte de lo que queda». `1fr 1fr` son dos partes iguales; `2fr 1fr`, una el doble que la otra. Tiene su propia lección.
+
+### No compite con flexbox
+
+Se usan juntos: grid para la página y flexbox dentro de cada pieza. La sección 11 trata de eso.
+
+## El código
+
+Cambia las columnas a `2fr 1fr`. Después añade dos hijos más en la pestaña HTML.
+
+<Cuadro
+  titulo="Tu primera cuadrícula"
+  html={`<div class="galeria">
+  <div>Pan</div>
+  <div>Café</div>
+  <div>Tarta</div>
+  <div>Té</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.galeria > div {
+  padding: 20px;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `display: grid` y todo sigue igual.
+
+<Compara
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b><b>4</b></div>`}
+  base={`.p{padding:7px;border-radius:9px;background:#cfe6ff}b{display:block;padding:7px;border:2px solid #fff;border-radius:7px;background:#ff9a80;text-align:center}`}
+  lados={[
+    { titulo: 'Una columna', css: `.p {
+  display: grid;
+}`, describe: 'Cuatro cajas en una pila' },
+    { titulo: 'Dos columnas', css: `.p {
+  display: grid;
+  grid-template-columns:
+    1fr 1fr;
+}`, describe: 'Cuatro cajas en dos columnas' },
+  ]}
+/>
+
+Sí hay cuadrícula, pero de **una** columna. A diferencia de flexbox, grid no hace nada visible hasta que le das columnas.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Eso es grid: primero las líneas, después las cosas. Como la cuadrícula es una sola, las columnas coinciden en todas las filas.
+
+<Resumen>
+
+## En resumen
+
+- El padre dibuja la cuadrícula; los hijos se acomodan.
+- Hay que definir columnas: `grid-template-columns`.
+- Las filas salen solas.
+- Trabaja en dos ejes a la vez.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:9px;border:4px solid #04213f;border-radius:10px;background:#cfe6ff}i{height:28px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'filas y columnas', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,186 @@
+---
+minutos: 8
+pregunta: 'Todo el mundo escribe `flex: 1`. ¿Uno de qué?'
+resumen: Qué significa flex 1 en CSS. El atajo flex explicado, con lo que escribe cada forma y cuándo usar flex 1, auto, none o una medida.
+baseline: flexbox
+ejercicios:
+  - id: uno
+    tipo: opciones
+    enunciado: '¿Qué escribe `flex: 1`?'
+    opciones: ['`flex-grow: 1; flex-basis: auto`', '`flex-grow: 1; flex-shrink: 1; flex-basis: 0`', '`width: 100%`']
+    correcta: 1
+    bien: 'Lo que lo distingue es la partida: cero. Por eso salen iguales.'
+    mal: 'Si partiera del contenido, tres hijos con `flex: 1` no medirían lo mismo.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Tres columnas **iguales**, digan lo que digan. Usa el atajo.'
+    html: |-
+      <div class="fila"><div class="columna">Hoy</div><div class="columna">Pasado mañana</div><div class="columna">Ayer</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px system-ui; }
+      .fila { display: flex; gap: 6px; }
+      .columna { padding: 10px 6px; background: gold; }
+    inicio: |-
+      .columna {
+
+      }
+    solucion: |-
+      .columna {
+        flex: 1;
+      }
+    elementos: ['.columna:nth-child(1)', '.columna:nth-child(2)', '.columna:nth-child(3)']
+    alto: 90
+    bien: 'Una palabra y un número en lugar de tres propiedades.'
+    mal: 'El atajo se llama como la propia flexbox y lleva un solo número.'
+  - id: rigido
+    tipo: opciones
+    enunciado: 'Un avatar redondo de 48 px que **nunca** se deforme ni crezca. ¿Qué le pones?'
+    opciones: ['`flex: 1`', '`flex: auto`', '`flex: none`']
+    correcta: 2
+    bien: 'Rígido: se queda en su `width`.'
+    mal: 'Dos de ellas dejan que crezca y se encoja.'
+---
+
+## Míralo
+
+Tres textos de distinto largo en la misma fila.
+
+<Ficha
+  html="<div class='p'><i>Té</i><i>Café</i><i>Chocolate caliente con churros</i></div>"
+  base=".p{display:flex;gap:4px;padding:5px;border-radius:8px;background:#cfe6ff}i{box-sizing:border-box;padding:8px 3px;border-radius:5px;background:#ff9a80;font:700 13px system-ui;text-align:center}"
+  ancha
+  valores={[
+    { v: '(nada)', css: '', nota: 'lo que su texto' },
+    { v: 'flex: auto', css: 'i{flex:auto}', nota: 'crecen, pero se nota el texto' },
+    { v: 'flex: 1', css: 'i{flex:1}', nota: 'iguales' },
+  ]}
+/>
+
+## Pruébalo
+
+Elige una forma y mira las tres propiedades que escribe.
+
+<Prueba
+  titulo="flex"
+  html={`<div class="p"><b class="hijo">Té</b><b class="hijo">Café</b><b class="hijo">Chocolate</b></div>`}
+  base={`.p{display:flex;gap:6px;padding:8px;border-radius:10px;background:#cfe6ff}b{box-sizing:border-box;padding:12px 6px;border-radius:7px;background:#ff9a80;font:700 16px system-ui;text-align:center}`}
+  css={`.hijo {
+  flex: {{v}};
+}`}
+  opciones={[
+    { v: 'initial', dice: '`0 1 auto`: no crece, sí se encoge. Es lo que hay si no escribes nada.' },
+    { v: '1', dice: '`1 1 0`: parten de cero y se reparten todo. Salen iguales.' },
+    { v: 'auto', dice: '`1 1 auto`: parten de su texto y se reparten lo que sobra.' },
+    { v: 'none', dice: '`0 0 auto`: rígido. Ni crece ni se encoge.' },
+  ]}
+  mide=".hijo"
+  describe="Tres cajas con distinto reparto según el valor de flex"
+/>
+
+## La idea
+
+`flex` escribe tres propiedades de una vez, en este orden:
+
+```css
+/* crece  se encoge  parte de */
+flex: 1       1         200px;
+```
+
+### Las formas cortas
+
+- **`flex: 1`** → `1 1 0`. Partes iguales.
+- **`flex: 2`** → `2 1 0`. El doble que un `flex: 1`, **del total**.
+- **`flex: auto`** → `1 1 auto`. Crece desde su contenido.
+- **`flex: none`** → `0 0 auto`. Ni crece ni se encoge.
+- **`flex: 200px`** → `1 1 200px`. Parte de 200 y crece.
+
+Fíjate en lo que cambia si no escribes la partida. Suelto, `flex-basis` vale `auto`. Dentro del atajo, si no lo pones, vale **0**. Ahí está el secreto de `flex: 1`.
+
+### Cuál uso
+
+<Ficha
+  html="<div class='p'><i class='a'></i><i class='b'></i><i class='c'></i></div>"
+  base=".p{display:flex;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{height:36px;border-radius:5px;background:#ff9a80}"
+  valores={[
+    { v: 'columnas iguales', css: 'i{flex:1}', nota: 'flex: 1 en todas' },
+    { v: 'el que llena', css: '.a,.c{flex:none;width:26px;background:#9fb0c4}.b{flex:1}', nota: 'flex: 1 solo en él' },
+    { v: 'el que no cede', css: '.a{flex:none;width:36px;border-radius:50%}.b{flex:1;background:#9fb0c4}.c{display:none}', nota: 'flex: none' },
+    { v: 'tarjetas que bajan', css: '.p{flex-wrap:wrap}i{flex:1 1 40%;height:20px}', nota: 'flex: 1 1 200px' },
+  ]}
+/>
+
+### Prefiere el atajo
+
+Escribe `flex: 1` en lugar de `flex-grow: 1`. Con el atajo, las tres quedan decididas y no te sorprende la que olvidaste.
+
+## El código
+
+Pon `flex: 2` a uno. Después cambia todos a `auto`.
+
+<Cuadro
+  titulo="El atajo"
+  html={`<div class="fila">
+  <div class="hijo">Té</div>
+  <div class="hijo grande">Café</div>
+  <div class="hijo">Chocolate</div>
+</div>`}
+  css={`.fila {
+  display: flex;
+  background: lightblue;
+}
+.hijo {
+  flex: 1;
+  padding: 16px 0;
+  background: gold;
+  font: 700 18px system-ui;
+}
+.grande {
+  flex: 1;
+  background: coral;
+}`}
+  ver="ejes"
+  que={['.fila']}
+  alto={100}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+En una columna sin alto, `flex: 1` no estira nada.
+
+<Compara
+  html={`<div class="p"><b>Cabecera</b><b class="c">Contenido</b><b>Pie</b></div>`}
+  base={`:host{min-height:170px}.p{display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#cfe6ff}b{padding:6px;background:#9fb0c4;font-size:14px}.c{background:#ffd84d}`}
+  lados={[
+    { titulo: 'Nada que repartir', css: `.p {
+  height: auto;
+}
+.c { flex: 1; }`, describe: 'Los tres están juntos arriba' },
+    { titulo: 'Con alto', css: `.p {
+  min-height: 160px;
+}
+.c { flex: 1; }`, describe: 'El contenido se estira y el pie queda abajo' },
+  ]}
+/>
+
+Reparte lo que **sobra**, y en una columna no sobra alto si nadie lo da. Con `min-height: 100dvh` en la página, este es el pie que siempre queda abajo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Uno de crecer: una **parte** del reparto. Y con dos regalos que no se ven: se encoge si hace falta, y parte de cero. El tercero es el que iguala las columnas.
+
+<Resumen>
+
+## En resumen
+
+- Orden: crece, se encoge, parte de.
+- `flex: 1` → `1 1 0`: iguales.
+- `flex: auto` → `1 1 auto`: según su contenido.
+- `flex: none` → `0 0 auto`: rígido.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;gap:5px;padding:6px;border-radius:7px;background:#cfe6ff}i{height:32px;border-radius:5px;background:#ff5a36}" valores={[{ v: 'flex: 1', css: 'i{flex:1}' }, { v: 'flex: auto', css: 'i{flex:auto}i:nth-child(1){width:8px}i:nth-child(2){width:20px}i:nth-child(3){width:44px}' }]} />
+
+</Resumen>

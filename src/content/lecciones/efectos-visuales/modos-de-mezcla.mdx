@@ -1,0 +1,184 @@
+---
+minutos: 8
+pregunta: 'Un logo negro con fondo blanco encima de una pared amarilla. No tienes el archivo sin fondo. ¿Puede CSS hacer desaparecer el blanco?'
+resumen: Modos de mezcla en CSS con mix-blend-mode y background-blend-mode. Multiply, screen y overlay explicados, y cómo limitarlos con isolation.
+baseline: mix-blend-mode
+ejercicios:
+  - id: blanco
+    tipo: opciones
+    enunciado: '¿Con qué modo desaparece el **blanco**?'
+    opciones: ['`multiply`', '`screen`', '`normal`']
+    correcta: 0
+    bien: 'Multiplicar por 1 no cambia nada, y el blanco es 1.'
+    mal: 'El que **oscurece**: lo blanco no puede oscurecer nada.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Quita el blanco del logo mezclándolo con la pared.'
+    html: |-
+      <div class="pared"><div class="logo">Luna</div></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .pared { padding: 20px; background: gold; }
+      .logo { width: fit-content; padding: 10px 20px; background: white; color: black; font: 700 26px system-ui; }
+    inicio: |-
+      .logo {
+        mix-blend-mode: normal;
+      }
+    solucion: |-
+      .logo {
+        mix-blend-mode: multiply;
+      }
+    elementos: ['.logo']
+    propiedades: [mix-blend-mode]
+    alto: 140
+    bien: 'El blanco deja ver la pared; el negro se queda negro.'
+    mal: 'El modo que multiplica los colores.'
+  - id: limita
+    tipo: opciones
+    enunciado: 'La mezcla llega hasta el fondo de la página y no querías. ¿Qué pones en el padre?'
+    opciones: ['`isolation: isolate`', '`overflow: hidden`', '`opacity: 0.99`']
+    correcta: 0
+    bien: 'Crea un grupo cerrado, y para eso está.'
+    mal: 'Uno de ellos existe solo para esto. Otro funciona de casualidad.'
+---
+
+## Míralo
+
+La misma capa roja sobre la misma foto. Solo cambia cómo se **mezclan**.
+
+<Ficha
+  html="<div><i></i></div>"
+  base="div{height:80px;border-radius:8px;overflow:clip;isolation:isolate;display:grid;background:radial-gradient(circle at 50% 50%,#fff 0 24%,#0000 25%),linear-gradient(90deg,#04213f,#0a5c8c 45%,#8fd3f0)}i{background:#ff5a36}"
+  valores={[
+    { v: 'normal', css: '', nota: 'tapa' },
+    { v: 'multiply', css: 'i{mix-blend-mode:multiply}', nota: 'oscurece: el blanco se tiñe' },
+    { v: 'screen', css: 'i{mix-blend-mode:screen}', nota: 'aclara: el negro se tiñe' },
+    { v: 'overlay', css: 'i{mix-blend-mode:overlay}', nota: 'más contraste' },
+    { v: 'difference', css: 'i{mix-blend-mode:difference}', nota: 'resta: colores contrarios' },
+    { v: 'color', css: 'i{mix-blend-mode:color}', nota: 'tiñe y respeta las luces' },
+  ]}
+/>
+
+## Pruébalo
+
+Un logo con su fondo blanco sobre una pared.
+
+<Prueba
+  titulo="mix-blend-mode"
+  html={`<div class="pared"><div class="logo">☾ Luna</div></div>`}
+  base={`.pared{padding:34px;border-radius:12px;background:repeating-linear-gradient(90deg,#ffd84d 0 34px,#ffcb1f 34px 68px)}.logo{width:fit-content;margin:auto;padding:14px 26px;background:#fff;color:#000;font:800 34px system-ui}`}
+  css={`.logo {
+  mix-blend-mode: {{v}};
+}`}
+  opciones={[
+    { v: 'normal', dice: 'El rectángulo blanco tapa la pared.' },
+    { v: 'multiply', dice: 'El blanco desaparece. Se ven hasta las rayas.' },
+    { v: 'screen', dice: 'Al revés: lo que desaparece es el negro.' },
+  ]}
+  describe="Un logo con fondo blanco sobre una pared de rayas amarillas"
+/>
+
+## La idea
+
+Normalmente, lo de arriba tapa lo de abajo. Con un modo de mezcla, los dos colores **entran en una cuenta** y sale un tercero.
+
+Cada color son tres números, de 0 (nada) a 1 (todo). Negro es 0 y blanco es 1.
+
+### Los tres que se usan
+
+- **`multiply`** los multiplica. El resultado nunca es más claro. **Blanco (1) desaparece.** Como dos transparencias, una sobre otra.
+- **`screen`** hace lo contrario. Nunca es más oscuro. **Negro (0) desaparece.** Como dos proyectores.
+- **`overlay`** oscurece lo oscuro y aclara lo claro. Da contraste y conserva la textura.
+
+Los demás, pruébalos. Nadie los calcula de cabeza.
+
+### Dos propiedades
+
+- **`mix-blend-mode`**: un elemento con **lo que tiene detrás**.
+- **`background-blend-mode`**: las capas de fondo de **un mismo** elemento, entre sí.
+
+Con la segunda, una foto en dos tintas cabe en una regla:
+
+```css
+.portada {
+  background: url(pan.jpg) center / cover, crimson;
+  background-blend-mode: luminosity;
+}
+```
+
+### Hasta dónde llega
+
+La mezcla coge todo lo que haya detrás, hasta el **contexto de apilamiento** más cercano. Con `isolation: isolate` en el padre, se queda dentro.
+
+### Cuidado con el texto
+
+Un texto mezclado cambia de color según lo que tenga debajo. En una parte se lee y en otra no. Comprueba el contraste en el peor punto, o déjalo para adornos.
+
+## El código
+
+Cambia `multiply` por `screen` y por `difference`.
+
+<Cuadro
+  titulo="Tintas que se cruzan"
+  html={`<div class="tintas">
+  <i class="a"></i><i class="b"></i><i class="c"></i>
+</div>`}
+  css={`.tintas {
+  isolation: isolate;
+  position: relative;
+  width: 220px;
+  height: 190px;
+  margin: auto;
+}
+i {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+}
+.a { background: cyan; left: 50px; top: 0; }
+.b { background: magenta; left: 10px; top: 65px; }
+.c { background: yellow; left: 90px; top: 65px; }`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+`mix-blend-mode` no se mezcla con el fondo de la página.
+
+<Compara
+  html={`<div class="pared"><div class="caja"><b class="logo">Luna</b></div></div>`}
+  base={`.pared{padding:16px;border-radius:9px;background:#ffd84d}.logo{display:block;width:fit-content;padding:8px 14px;background:#fff;color:#000;font-size:21px;mix-blend-mode:multiply}`}
+  lados={[
+    { titulo: 'Encerrado', css: `.caja {
+  opacity: 0.99;
+}`, describe: 'El logo conserva su rectángulo blanco' },
+    { titulo: 'Libre', css: `.caja {
+  opacity: 1;
+}`, describe: 'El blanco del logo ha desaparecido' },
+  ]}
+/>
+
+Algún padre crea un **contexto de apilamiento**: una opacidad, una transformación, un `z-index`. Dentro de él no hay pared con la que mezclarse, solo transparencia. Es la lista de la lección de `z-index`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Sí: `mix-blend-mode: multiply`. Multiplicar por blanco no cambia nada, así que donde el logo es blanco se ve la pared tal cual.
+
+<Resumen>
+
+## En resumen
+
+- `multiply` quita el blanco; `screen`, el negro.
+- `mix-blend-mode`: con lo de detrás. `background-blend-mode`: entre sus fondos.
+- `isolation: isolate` pone el límite.
+- El texto mezclado puede dejar de leerse.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b></div>" base="div{isolation:isolate;position:relative;height:84px}i,b{position:absolute;width:62px;height:62px;border-radius:50%;top:10px}i{left:calc(50% - 50px);background:#ffd84d}b{right:calc(50% - 50px);background:#3dc8e6}" valores={[{ v: 'normal', css: '' }, { v: 'multiply', css: 'b{mix-blend-mode:multiply}' }]} />
+
+</Resumen>

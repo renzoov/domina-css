@@ -1,0 +1,201 @@
+---
+minutos: 8
+pregunta: 'Un avión de papel que hace un bucle por la página. ¿Cuántos fotogramas clave te hacen falta para dibujar la curva?'
+resumen: Mueve elementos por una curva en CSS con offset-path. Trayectos con path y circle, offset-distance para avanzar y offset-rotate para girar.
+baseline: motion-path
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El camino ya está. Coloca la bola **a tres cuartos** del recorrido.'
+    html: |-
+      <div class="pista"><i class="bola"></i></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .pista { position: relative; width: 220px; height: 110px; background: lightblue; }
+      .bola { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: crimson; offset-path: path("M 20 90 Q 110 -60 200 90"); }
+    inicio: |-
+      .bola {
+        offset-distance: 0%;
+      }
+    solucion: |-
+      .bola {
+        offset-distance: 75%;
+      }
+    elementos: ['.bola']
+    alto: 140
+    bien: 'Eso es lo único que se anima: la distancia recorrida.'
+    mal: 'La mitad es el 50 %. ¿Y tres cuartos?'
+  - id: gira
+    tipo: opciones
+    enunciado: 'La bola es una foto y no quieres que se incline con la curva. ¿Qué pones?'
+    opciones: ['`offset-rotate: 0deg`', '`rotate: none`', '`offset-path: none`']
+    correcta: 0
+    bien: 'De entrada es `auto`: mira hacia donde va.'
+    mal: 'El giro no lo pone `rotate`, sino el trayecto.'
+  - id: anima
+    tipo: opciones
+    enunciado: '¿Qué va dentro de `@keyframes` para recorrer un `offset-path`?'
+    opciones: ['`to { offset-distance: 100%; }`', '`to { offset-path: 100%; }`', '`to { translate: 100%; }`']
+    correcta: 0
+    bien: 'El camino no cambia. Cambia cuánto has andado.'
+    mal: 'El camino está quieto. ¿Qué avanza?'
+---
+
+## Míralo
+
+Un solo valor lleva el avión por toda la curva.
+
+<Prueba
+  titulo="offset-distance"
+  html={`<div class="v"><svg viewBox="0 0 400 200"><path d="M20 160C120 160 160 20 220 60S180 150 150 90 300 10 380 40"/></svg><i class="avion"></i></div>`}
+  base={`:host{display:grid!important;justify-items:center}.v{position:relative;width:400px;height:200px;zoom:.9}svg{position:absolute;inset:0}path{fill:none;stroke:#9fb0c4;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round}.avion{position:absolute;width:52px;height:40px;background:#ff5a36;clip-path:polygon(0 0,100% 50%,0 100%,22% 50%)}`}
+  css={`.avion {
+  offset-path: path("M20 160C120 160 160 20 220 60S180 150 150 90 300 10 380 40");
+  offset-distance: {{v}};
+}`}
+  rango={{ min: 0, max: 100, paso: 1, unidad: '%', dice: 'Avanza y gira solo, mirando hacia donde va.' }}
+  ancho={396}
+  inicial="38"
+  describe="Un avión de papel sobre un camino con un bucle"
+/>
+
+## Pruébalo
+
+<Prueba
+  titulo="offset-rotate"
+  html={`<div class="v"><svg viewBox="0 0 400 130"><path d="M30 110Q200 -80 370 110"/></svg><i class="avion"></i></div>`}
+  base={`:host{display:grid!important;justify-items:center}.v{position:relative;width:400px;height:130px;zoom:.9}svg{position:absolute;inset:0}path{fill:none;stroke:#9fb0c4;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round}.avion{position:absolute;width:52px;height:40px;background:#ff5a36;clip-path:polygon(0 0,100% 50%,0 100%,22% 50%);offset-path:path("M30 110Q200 -80 370 110");animation:volar 2s ease-in-out both}@keyframes volar{to{offset-distance:100%}}`}
+  css={`.avion {
+  animation: volar 2s ease-in-out both;
+  offset-rotate: {{v}};
+}
+@keyframes volar {
+  to { offset-distance: 100%; }
+}`}
+  opciones={[
+    { v: 'auto', dice: 'Mira hacia donde va.' },
+    { v: '0deg', dice: 'Siempre recto. Para una foto o un texto.' },
+    { v: 'reverse', dice: 'Marcha atrás.' },
+    { v: 'auto 90deg', dice: 'Hacia donde va, más un cuarto de vuelta. Para dibujos que miran hacia arriba.' },
+  ]}
+  repite
+  ancho={396}
+  describe="Un avión de papel que cruza en arco"
+/>
+
+## La idea
+
+Con `translate` un elemento va en **línea recta** entre fotogramas. Para una curva harían falta decenas. `offset-path` dibuja el camino una vez, y tú solo dices cuánto ha andado.
+
+```css
+.avion {
+  offset-path: path("M20 160 C120 160 …");
+  animation: volar 4s ease-in-out infinite;
+}
+@keyframes volar {
+  to { offset-distance: 100%; }
+}
+```
+
+### El camino
+
+- **`path("…")`**: copia el dibujo de un SVG. Sus números son **píxeles** fijos.
+- **`circle()`, `ellipse()`, `inset()`**: figuras cerradas, y aceptan `%`. Un planeta alrededor del sol, en una línea.
+- **`ray(45deg)`**: una recta desde un punto, para cosas que salen disparadas.
+
+### Cómo sacar los números
+
+Dibuja la línea en cualquier programa de dibujo, guárdala como SVG y copia lo que hay dentro de `d="…"`.
+
+### Desde dónde se mide
+
+Desde la esquina de arriba a la izquierda de su contenedor. Y lo que va por el camino es el **centro** del elemento. `offset-anchor` cambia ese punto.
+
+### Combina bien
+
+`offset` es aparte de `translate`, `rotate` y `scale`. Puedes recorrer una curva y a la vez crecer o balancearte.
+
+## El código
+
+Cambia `circle(80px …)` por `inset(20px round 40px)`.
+
+<Cuadro
+  titulo="Una luna en órbita"
+  html={`<div class="cielo">
+  <div class="tierra"></div>
+  <div class="luna"></div>
+</div>`}
+  css={`.cielo {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: auto;
+  border-radius: 20px;
+  background: midnightblue;
+}
+.tierra {
+  position: absolute;
+  inset: 80px;
+  border-radius: 50%;
+  background: mediumaquamarine;
+}
+.luna {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: lightyellow;
+  offset-path: circle(80px at 50% 50%);
+  animation: orbita 3s linear 2;
+}
+@keyframes orbita {
+  to { offset-distance: 100%; }
+}`}
+  alto={250}
+  repite
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+En una pantalla ancha va bien. En el teléfono, el avión se sale del camino.
+
+<Compara
+  html={`<div class="v"><i class="b"></i></div>`}
+  base={`.v{position:relative;width:120px;height:80px;margin:auto;border-radius:8px;background:#cfe6ff}.b{position:absolute;width:20px;height:20px;border-radius:50%;background:#ff5a36;offset-distance:100%}`}
+  lados={[
+    { titulo: 'En píxeles', css: `.b {
+  offset-path: path(
+    "M0 70 L135 10");
+}`, describe: 'La bola está fuera de la caja, a la derecha' },
+    { titulo: 'Caja a su medida', css: `.v { width: 150px; }
+.b {
+  offset-path: path(
+    "M0 70 L135 10");
+}`, describe: 'La bola está dentro de la caja, en la esquina' },
+  ]}
+/>
+
+`path()` no entiende de porcentajes: sus medidas son píxeles y no encogen. Da al contenedor el ancho que tenías al dibujarlo, y colócalo entero donde quieras.
+
+`shape()` sí admite porcentajes, pero hoy no todos los navegadores lo siguen igual como trayecto. Pruébalo antes de confiar en él.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+**Uno**: `to { offset-distance: 100% }`. La curva la dibuja `offset-path`, y el avión gira solo.
+
+<Resumen>
+
+## En resumen
+
+- `offset-path` es el camino; `offset-distance`, lo andado.
+- `offset-rotate: auto` mira hacia donde va; `0deg` va recto.
+- `path()` son píxeles; `circle()` y `ellipse()` aceptan `%`.
+- Se combina con `translate`, `rotate` y `scale`.
+
+<Ficha slot="dibujo" ancha html="<div><svg viewBox='0 0 240 90'><path d='M10 80Q120 -60 230 80'/></svg><i></i><i class='b'></i><i class='c'></i></div>" base="div{position:relative;width:240px;height:90px;margin:auto}svg{position:absolute;inset:0}path{fill:none;stroke:#cfe0f3;stroke-width:5}i{position:absolute;width:30px;height:24px;background:#ff5a36;clip-path:polygon(0 0,100% 50%,0 100%,25% 50%);offset-path:path('M10 80Q120 -60 230 80');offset-distance:14%}.b{offset-distance:50%}.c{offset-distance:86%}" valores={[{ v: 'offset-distance', css: '' }]} />
+
+</Resumen>

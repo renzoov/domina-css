@@ -1,0 +1,198 @@
+---
+minutos: 8
+pregunta: 'Un título enorme y un enlace pequeño en la misma fila. Los centras y aun así se ven descolocados. ¿Qué valor los apoya en el mismo renglón?'
+resumen: Alinea en el eje cruzado de flexbox con align-items y align-self. Stretch, center, baseline y por qué los hijos se estiran solos.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Centra el icono y el texto **a lo alto** de la barra.'
+    html: |-
+      <div class="barra"><div class="icono"></div><b class="texto">Reservar</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .barra { display: flex; gap: 12px; height: 90px; padding: 0 12px; background: lightblue; }
+      .icono { width: 44px; height: 44px; background: teal; }
+      .texto { background: gold; }
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        align-items: center;
+      }
+    elementos: ['.icono', '.texto']
+    alto: 120
+    bien: 'En una fila, el eje cruzado es el alto.'
+    mal: 'Es el eje cruzado: la propiedad empieza por `align-`.'
+  - id: detective
+    tipo: detective
+    enunciado: 'El botón sale tan alto como la fila. Haz que mida **lo suyo** y quede arriba, sin mover al texto.'
+    html: |-
+      <div class="fila"><p class="texto">Pan de masa madre, hecho cada noche con harina de la zona</p><button class="boton">Pedir</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.4 system-ui; }
+      .fila { display: flex; gap: 12px; }
+      .texto { margin: 0; width: 170px; background: gold; }
+      .boton { font: inherit; padding: 6px 12px; }
+    inicio: |-
+      .boton {
+
+      }
+    solucion: |-
+      .boton {
+        align-self: start;
+      }
+    elementos: ['.boton', '.texto']
+    alto: 120
+    bien: '`align-self` es la excepción de un solo hijo.'
+    mal: 'Es una propiedad del hijo, no del padre: termina en `-self`.'
+  - id: imagen
+    tipo: opciones
+    enunciado: 'Una foto dentro de un `flex` sale estirada a lo alto. ¿Por qué?'
+    opciones: ['El valor inicial de `align-items` es `stretch`', 'Las fotos no van en flexbox', 'Falta `gap`']
+    correcta: 0
+    bien: 'Se estira como los demás. Con `align-items: start` recupera su forma.'
+    mal: '¿Qué hacían los hijos con su alto sin pedirlo?'
+---
+
+## Míralo
+
+Tres hijos de distinto tamaño en la misma fila.
+
+<Ficha
+  html="<div class='p'><i>Pan</i><i class='g'>Pan</i><i>Pan</i></div>"
+  base=".p{display:flex;gap:6px;height:92px;padding:0 6px;border-radius:9px;background:#cfe6ff}i{padding:3px 6px;border-radius:6px;background:#ff9a80;font:700 14px system-ui}.g{font-size:30px}"
+  valores={[
+    { v: 'stretch', css: '.p{align-items:stretch}', nota: 'el inicial: llenan el alto' },
+    { v: 'center', css: '.p{align-items:center}', nota: 'centro con centro' },
+    { v: 'end', css: '.p{align-items:end}', nota: 'abajo' },
+    { v: 'baseline', css: '.p{align-items:baseline}', nota: 'apoyados en el mismo renglón' },
+  ]}
+/>
+
+## Pruébalo
+
+Ahora la excepción: cambia solo al segundo.
+
+<Prueba
+  titulo="align-self del segundo"
+  html={`<div class="p"><b>1</b><b class="dos">2</b><b>3</b></div>`}
+  base={`.p{display:flex;align-items:start;gap:10px;height:130px;padding:10px;border-radius:12px;background:#cfe6ff}b{padding:12px 24px;border-radius:9px;background:#ff9a80;font:700 20px system-ui}.dos{background:#ffd84d}`}
+  css={`.p {
+  align-items: start;
+}
+.dos {
+  align-self: {{v}};
+}`}
+  opciones={[
+    { v: 'auto', dice: 'El inicial: obedece al `align-items` del padre.' },
+    { v: 'center', dice: 'Solo él baja al centro.' },
+    { v: 'end', dice: 'Solo él va abajo.' },
+    { v: 'stretch', dice: 'Solo él llena el alto.' },
+  ]}
+  describe="Tres cajas; la segunda cambia de posición a lo alto"
+/>
+
+## La idea
+
+- **`align-items`** va en el padre y vale para todos.
+- **`align-self`** va en un hijo y es su excepción.
+
+Las dos trabajan en el eje **cruzado**: en una fila, a lo alto; en una columna, a lo ancho.
+
+### `stretch`, el que ya está puesto
+
+Por eso las tarjetas de una fila salen igual de altas. Solo estira a quien no tenga un alto escrito.
+
+Tiene dos sorpresas: las **fotos** se deforman y los **botones** salen gigantes. Con `align-items: start` o `center` se arregla.
+
+### `baseline`
+
+Apoya los textos en el mismo renglón, tengan el tamaño que tengan. Es lo que quieres para un título con un enlace al lado, o un precio grande con su «€» pequeño:
+
+<Ficha
+  html="<p><b>24</b><span>€ al mes</span></p>"
+  base="p{display:flex;gap:6px;justify-content:center;padding:4px;border-radius:9px;background:#fff1d6;font:16px system-ui}b{font-size:46px;line-height:1.2}"
+  valores={[
+    { v: 'center', css: 'p{align-items:center}', nota: 'flota' },
+    { v: 'baseline', css: 'p{align-items:baseline}', nota: 'se apoya' },
+  ]}
+/>
+
+Con `last baseline` se apoyan en la **última** línea.
+
+### ¿No existe `justify-self`?
+
+En flexbox, no. En el eje principal los hijos van seguidos y ninguno tiene un sitio propio donde moverse. Para apartar a uno solo se usan márgenes automáticos: la lección siguiente.
+
+## El código
+
+Cambia `baseline` por `center` y por `stretch`.
+
+<Cuadro
+  titulo="El mismo renglón"
+  html={`<header class="cabecera">
+  <h2>La carta</h2>
+  <a href="#todo">Ver todo</a>
+</header>`}
+  css={`.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background: lightblue;
+  font-family: system-ui;
+}
+h2 {
+  margin: 0;
+  font-size: 40px;
+}
+a {
+  background: gold;
+}`}
+  ver="ejes"
+  que={['.cabecera']}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `align-items: center` y no se centra a lo alto.
+
+<Compara
+  html={`<div class="p"><b>Hola</b></div>`}
+  base={`:host{min-height:130px}.p{display:flex;align-items:center;border-radius:9px;background:#cfe6ff}b{padding:9px 16px;border-radius:7px;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Mide lo justo', css: `.p {
+  align-items: center;
+}`, describe: 'El contenedor mide lo que su hijo: no hay dónde centrar' },
+    { titulo: 'Tiene alto', css: `.p {
+  align-items: center;
+  min-height: 120px;
+}`, describe: 'El hijo está en el centro a lo alto' },
+  ]}
+/>
+
+Sí está centrado: en un contenedor que mide lo mismo que él. Dale un alto al padre.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+`center` alinea las **cajas**, y una caja con letra grande tiene su texto en otro sitio. `baseline` alinea las **letras**. Para textos que se leen juntos, es el que buscas.
+
+<Resumen>
+
+## En resumen
+
+- `align-items`: todos, en el eje cruzado. `align-self`: uno.
+- De entrada se estiran (`stretch`).
+- `baseline` para textos de distinto tamaño.
+- Para centrar a lo alto, el padre necesita alto.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;gap:6px;height:70px;border-radius:7px;background:#cfe6ff}i{flex:1;border-radius:5px;background:#ff5a36}" valores={[{ v: 'stretch', css: '' }, { v: 'center', css: 'div{align-items:center}i{height:20px}i:nth-child(2){height:42px}' }]} />
+
+</Resumen>

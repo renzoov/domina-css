@@ -1,0 +1,185 @@
+---
+minutos: 8
+pregunta: '`2fr 1fr` debería dar una columna el doble que la otra. A veces no lo es. ¿Qué se está repartiendo?'
+resumen: Qué es la unidad fr en CSS grid y cómo reparte el espacio. La cuenta con medidas fijas y huecos, y su diferencia con los porcentajes.
+baseline: grid
+ejercicios:
+  - id: cuenta
+    tipo: opciones
+    enunciado: 'El contenedor mide 620 px, con `gap: 20px`. ¿Cuánto mide la segunda columna de `100px 1fr 1fr`?'
+    opciones: ['260 px', '240 px', '206 px']
+    correcta: 1
+    bien: '620 − 40 de huecos − 100 fijos = 480. Entre dos, 240.'
+    mal: 'Tres columnas tienen dos huecos. Réstalos junto con los 100 px antes de repartir.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La primera columna, **el doble** que la segunda. Usa `fr`.'
+    html: |-
+      <div class="pagina"><div class="a">Artículo</div><div class="b">Notas</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .pagina { display: grid; gap: 10px; }
+      .a { padding: 24px 0; background: gold; }
+      .b { padding: 24px 0; background: lightblue; }
+    inicio: |-
+      .pagina {
+
+      }
+    solucion: |-
+      .pagina {
+        grid-template-columns: 2fr 1fr;
+      }
+    elementos: ['.a', '.b']
+    alto: 130
+    bien: 'Tres partes: dos para una y una para otra.'
+    mal: 'Son partes: ¿cuántas para cada una?'
+  - id: fr100
+    tipo: opciones
+    enunciado: '¿Por qué `1fr 1fr` es mejor que `50% 50%`?'
+    opciones: ['Descuenta el `gap` antes de repartir', 'Es más rápido', 'Funciona sin `display: grid`']
+    correcta: 0
+    bien: 'Los porcentajes no saben que hay hueco, y se desbordan.'
+    mal: 'Suma dos mitades y un hueco. ¿Cuánto da?'
+---
+
+## Míralo
+
+Lo que se reparte es lo que **queda** después de las medidas fijas y los huecos.
+
+<Pestanas
+  titulo="100px 1fr 2fr en 520 px, con gap de 20px"
+  vistas={[
+    { v: '1. Lo fijo', html: `<div class="p"><i class="f">100</i></div><p>520 − 100 = 420</p>`, dice: 'Primero se apartan las columnas con medida.', css: '.p{grid-template-columns:100fr 420fr}', describe: 'Una columna de 100 y el resto vacío' },
+    { v: '2. Los huecos', html: `<div class="p"><i class="f">100</i><i class="g"></i><u></u><i class="g"></i><u></u></div><p>420 − 20 − 20 = 380</p>`, dice: 'Después, los dos huecos.', css: '.p{grid-template-columns:100fr 20fr 127fr 20fr 253fr}', describe: 'La columna de 100 y dos huecos marcados' },
+    { v: '3. Las partes', html: `<div class="p"><i class="f">100</i><i class="g"></i><i>127</i><i class="g"></i><i class="d">253</i></div><p>380 ÷ 3 partes = 126,7 cada una</p>`, dice: 'Lo que queda se corta en 1 + 2 = 3 partes.', css: '.p{grid-template-columns:100fr 20fr 127fr 20fr 253fr}', describe: 'Tres columnas de 100, 127 y 253 píxeles' },
+  ].map((v) => ({ ...v, base: `:host{padding:18px}.p{display:grid;border-radius:8px;overflow:hidden;background:#e6eef7;height:64px}i{display:grid;place-items:center;background:#ff9a80;font:700 17px system-ui;min-width:0}.f{background:#9fb0c4}.g{background:repeating-linear-gradient(45deg,#ffb3cd 0 5px,#ffe0ea 5px 10px)}.d{background:#ffd84d}p{margin-top:12px;text-align:center;font:700 18px 'Red Hat Mono Variable',monospace}`, codigo: `.pagina {\n  display: grid;\n  grid-template-columns: 100px 1fr 2fr;\n  gap: 20px;\n}` }))}
+/>
+
+## Pruébalo
+
+Cambia las partes de la primera. La segunda es siempre `1fr`.
+
+<Prueba
+  titulo="Partes de la primera"
+  html={`<div class="p"><b class="uno">uno</b><b class="dos">dos</b></div>`}
+  base={`.p{padding:8px;border-radius:10px;background:#cfe6ff}b{min-width:0;padding:14px 0;border-radius:7px;background:#ffd84d;font:700 17px system-ui;text-align:center}.uno{background:#ff9a80}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: {{v}} 1fr;
+  gap: 10px;
+}`}
+  rango={{ min: 0.5, max: 6, paso: 0.5, unidad: 'fr', dice: 'Se suman las partes de las dos y se reparte lo que queda.' }}
+  inicial="2"
+  mide="b"
+  describe="Dos columnas; la primera crece con sus partes"
+/>
+
+## La idea
+
+`fr` viene de *fraction*: una **parte del espacio libre**. El navegador hace esta cuenta:
+
+1. Aparta las pistas con medida fija y las `auto`.
+2. Aparta los huecos.
+3. Lo que queda lo divide entre la suma de los `fr`.
+
+Es el `flex-grow` de grid, pero aquí la partida es **cero**: por eso `1fr 1fr 1fr` son iguales sin nada más.
+
+### Las partes son relativas
+
+`1fr 1fr` y `5fr 5fr` dan lo mismo. Solo importa la proporción.
+
+### Mezclado con medidas
+
+```css
+grid-template-columns: 240px 1fr;        /* menú y contenido */
+grid-template-columns: 1fr 65ch 1fr;     /* columna centrada */
+grid-template-columns: auto 1fr auto;    /* icono, texto, botón */
+```
+
+### Cuando no es la proporción
+
+Una pista `1fr` tampoco baja de su contenido mínimo: la misma regla que en flexbox. Si dentro hay una palabra o una imagen grande, esa columna se planta y las demás se reparten lo que quede.
+
+<Ficha
+  html="<div class='p'><i class='a'>Té</i><i>Supercalifragilístico</i></div>"
+  base=".p{display:grid;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{padding:9px 3px;border-radius:5px;background:#ff9a80;font:700 13px system-ui}.a{background:#ffd84d}"
+  valores={[
+    { v: '2fr 1fr', css: '.p{grid-template-columns:2fr 1fr}', nota: 'la palabra no cabe: se planta' },
+    { v: '2fr 1fr', css: '.p{grid-template-columns:2fr 1fr}i{font-size:0}i::before{font-size:13px;content:"Té"}', nota: 'cabe: el doble exacto' },
+  ]}
+/>
+
+El arreglo tiene su propia lección, la 10.14.
+
+### En las filas
+
+`fr` reparte **alto** solo si el contenedor tiene un alto. Si no, no queda nada libre que repartir y cada fila mide lo que la mayor de las partes pida.
+
+## El código
+
+Cambia `200px` por `1fr`. Después sube el hueco a `60px`.
+
+<Cuadro
+  titulo="Lo que queda"
+  html={`<div class="pagina">
+  <nav>Menú</nav>
+  <main>Carta</main>
+  <aside>Notas</aside>
+</div>`}
+  css={`.pagina {
+  display: grid;
+  grid-template-columns: 100px 2fr 1fr;
+  gap: 12px;
+  font: 700 18px system-ui;
+}
+.pagina > * {
+  padding: 24px 0;
+  background: gold;
+  text-align: center;
+}`}
+  ver="cajas"
+  que={['nav', 'main', 'aside']}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Dos columnas al 50 % se salen del contenedor.
+
+<Compara
+  html={`<div class="p"><b>1</b><b>2</b></div>`}
+  base={`.p{display:grid;gap:24px;width:78%;border-radius:8px;background:#cfe6ff}b{padding:14px 0;border-radius:6px;background:#ff9a80;text-align:center}`}
+  lados={[
+    { titulo: 'No descuenta', css: `.p {
+  grid-template-columns:
+    50% 50%;
+}`, describe: 'La segunda columna sobresale del fondo azul' },
+    { titulo: 'Descuenta', css: `.p {
+  grid-template-columns:
+    1fr 1fr;
+}`, describe: 'Las dos columnas caben en el fondo azul' },
+  ]}
+/>
+
+50 % + 24 px + 50 % es más que 100 %. `fr` quita el hueco antes de repartir.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Se reparte **lo que queda**. El doble sale exacto cuando las dos columnas pueden medir lo que les toca. Si una tiene dentro algo que no cabe, se queda con más, y la otra con menos.
+
+<Resumen>
+
+## En resumen
+
+- `fr` es una parte de lo que **queda**.
+- Primero lo fijo, después los huecos, después las partes.
+- Descuenta el `gap`; el `%`, no.
+- No baja del contenido mínimo.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:grid;gap:5px;padding:6px;border-radius:7px;background:#cfe6ff}i{height:32px;border-radius:5px;background:#ff5a36}i+i{background:#ffb400}" valores={[{ v: '1fr 1fr', css: 'div{grid-template-columns:1fr 1fr}' }, { v: '2fr 1fr', css: 'div{grid-template-columns:2fr 1fr}' }]} />
+
+</Resumen>

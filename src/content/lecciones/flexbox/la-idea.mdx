@@ -1,0 +1,180 @@
+---
+minutos: 8
+pregunta: 'Tres botones uno debajo de otro. Escribes una sola línea y se ponen en fila, igual de altos y sin tocarlos. ¿En quién la escribiste?'
+resumen: Qué es flexbox y cómo empezar. Un contenedor con display flex coloca a sus hijos directos en una fila, y ellos se estiran y se encogen.
+baseline: flexbox
+ejercicios:
+  - id: quien
+    tipo: opciones
+    enunciado: '¿Dónde se escribe `display: flex`?'
+    opciones: ['En cada hijo', 'En el padre', 'En `body`, siempre']
+    correcta: 1
+    bien: 'El padre reparte. Los hijos solo pueden matizar.'
+    mal: '¿Quién decide cómo se sientan los demás?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Pon los días **en fila**, con `10px` entre ellos.'
+    html: |-
+      <div class="semana">
+        <div class="dia">Lunes</div>
+        <div class="dia">Martes</div>
+        <div class="dia">Jueves</div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .dia { padding: 10px 12px; background: gold; }
+    inicio: |-
+      .semana {
+
+      }
+    solucion: |-
+      .semana {
+        display: flex;
+        gap: 10px;
+      }
+    elementos: ['.dia:nth-child(1)', '.dia:nth-child(2)', '.dia:nth-child(3)']
+    alto: 130
+    bien: 'Dos líneas en el padre y ninguna en los hijos.'
+    mal: 'Las dos declaraciones van en `.semana`: una los pone en fila y otra los separa.'
+  - id: ancho
+    tipo: opciones
+    enunciado: 'Un `<div>` normal ocupa toda la fila. ¿Cuánto mide cuando su padre es `flex`?'
+    opciones: ['Lo que su contenido', 'Toda la fila', 'Nada']
+    correcta: 0
+    bien: 'Deja de portarse como un bloque: mide lo que necesita.'
+    mal: 'Si ocupara toda la fila, no cabrían los demás.'
+---
+
+## Míralo
+
+El mismo HTML, con y sin una línea.
+
+<Compara
+  html={`<div class="p"><b>Pan</b><b>Café con leche</b><b>Té</b></div>`}
+  base={`.p{padding:8px;border-radius:10px;background:#cfe6ff}b{display:block;margin:3px;padding:10px;border-radius:8px;background:#ff9a80;font:700 15px system-ui}`}
+  lados={[
+    { titulo: 'Sin nada', css: `.p {
+  display: block;
+}`, describe: 'Los tres están uno debajo de otro' },
+    { titulo: 'Una línea', css: `.p {
+  display: flex;
+}`, describe: 'Los tres están en fila, igual de altos' },
+  ]}
+/>
+
+## Pruébalo
+
+Estrecha el contenedor. Al principio se encogen; cuando ya no pueden más, se salen.
+
+<Prueba
+  titulo="width del contenedor"
+  html={`<div class="p"><b>Pan de centeno</b><b>Café con leche</b><b>Té de menta</b></div>`}
+  base={`.p{padding:8px;border-radius:10px;background:#cfe6ff}b{padding:10px;border-radius:8px;background:#ff9a80;font:700 16px system-ui}`}
+  css={`.p {
+  display: flex;
+  gap: 8px;
+  width: {{v}};
+}`}
+  rango={{ min: 180, max: 460, paso: 10, unidad: 'px', dice: 'Los tres miden siempre lo mismo de alto: el del más alto.' }}
+  inicial="440"
+  describe="Tres cajas en fila que se estrechan con su contenedor"
+/>
+
+## La idea
+
+Flexbox reparte cosas **a lo largo de una línea**: los botones de una barra, un icono con su texto, tres tarjetas.
+
+Hay dos papeles:
+
+- El **contenedor**, que lleva `display: flex`.
+- Los **hijos directos**. Los nietos no se enteran.
+
+### Qué pasa al escribirlo
+
+1. Los hijos se ponen **en fila**.
+2. Cada uno mide **lo que su contenido**, no toda la fila.
+3. Se **estiran** a lo alto hasta igualar al mayor.
+4. Si no caben, se **encogen**.
+5. **No saltan** de línea si no se lo pides.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2<br>2</i><i>3</i></div>"
+  base=".p{gap:6px;padding:7px;border-radius:8px;background:#cfe6ff}i{padding:6px 12px;border-radius:6px;background:#ff9a80;font:700 16px system-ui}"
+  valores={[
+    { v: 'igual de altos', css: '.p{display:flex}', nota: 'sin pedirlo' },
+    { v: 'se encogen', html: "<div class='p'><i>pan con tomate</i><i>café con leche</i></div>", css: '.p{display:flex;width:120px;box-sizing:border-box}i{padding:6px;font-size:13px}', nota: 'antes de salirse' },
+  ]}
+/>
+
+### Flexible, de verdad
+
+El nombre viene de ahí: los hijos **crecen y se encogen** según el sitio. En una maquetación con medidas fijas tú calculas; aquí dices qué quieres y el navegador hace la cuenta.
+
+### El texto suelto también cuenta
+
+Un texto sin etiqueta dentro del contenedor se convierte en un hijo más. Por eso `Hola <b>Ana</b>` dentro de un `flex` son **dos** piezas, y el `gap` las separa.
+
+## El código
+
+Añade un botón más en la pestaña HTML. Después borra `display: flex`.
+
+<Cuadro
+  titulo="Una fila"
+  html={`<div class="barra">
+  <button>Pan</button>
+  <button>Café</button>
+  <button>Tarta de queso</button>
+</div>`}
+  css={`.barra {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: lightblue;
+}
+button {
+  padding: 12px 16px;
+  font: 700 17px system-ui;
+}`}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `display: flex` y una palabra en negrita se separa de su frase.
+
+<Compara
+  html={`<p class="x">Cerramos los <b>lunes</b> y festivos</p>`}
+  base={`.x{padding:12px;border-radius:9px;background:#ffe9a3;font:16px/1.5 system-ui}`}
+  lados={[
+    { titulo: 'Tres piezas', css: `.x {
+  display: flex;
+  gap: 10px;
+}`, describe: 'La frase se parte en tres columnas' },
+    { titulo: 'Una frase', css: `.x {
+  display: block;
+}`, describe: 'La frase se lee seguida' },
+  ]}
+/>
+
+Cada trozo de texto y cada etiqueta se han vuelto hijos independientes. Flexbox es para **cajas**. Si necesitas un icono y un texto, envuelve el texto entero en un `<span>`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La escribiste en el **padre**. Los botones no saben nada de flexbox: alguien por encima decidió que fueran en fila, y con eso vinieron la altura igual y la flexibilidad.
+
+<Resumen>
+
+## En resumen
+
+- `display: flex` va en el padre y coloca a los hijos directos.
+- En fila, igual de altos, y cada uno según su contenido.
+- Se encogen antes de salirse; no saltan solos.
+- El texto suelto cuenta como un hijo.
+
+<Ficha slot="dibujo" ancha html="<div class='p'><i></i><i></i><i></i></div>" base=".p{display:flex;gap:9px;padding:10px;border:4px solid #04213f;border-radius:11px;background:#cfe6ff}i{height:44px;border-radius:6px;background:#ff5a36}i:nth-child(1){width:40px}i:nth-child(2){width:90px}i:nth-child(3){width:58px}" valores={[{ v: 'display: flex', css: '' }]} />
+
+</Resumen>

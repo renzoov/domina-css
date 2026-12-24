@@ -1,0 +1,36 @@
+---
+// Un globo pegado a su botón con anclas de verdad: se mueve con él y cambia de lado cuando no cabe.
+---
+<div class="panel" data-globo>
+  <div class="gl-c" role="img" aria-label="Un botón que se mueve dentro de una caja y un globo que lo sigue y cambia de lado"><i class="gl-b">?</i><b class="gl-g">Horneado hoy</b></div>
+  <div class="gl-m">
+    <label><span>Botón, a lo ancho</span><input type="range" min="0" max="100" value="50" data-x /></label>
+    <label><span>Botón, a lo alto</span><input type="range" min="0" max="100" value="60" data-y /></label>
+    <div class="seg" role="group" aria-label="Si no cabe"><button type="button" data-f="1" aria-pressed="true">Cambia de lado</button><button type="button" data-f="0" aria-pressed="false">Siempre arriba</button></div>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .gl-c{--x:.5;--y:.6;position:relative;height:270px;overflow:hidden;background:var(--hondo)}
+  .gl-b{anchor-name:--duda;position:absolute;left:calc(var(--x)*(100% - 52px));top:calc(var(--y)*(100% - 52px));width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--a1);color:var(--tinta);font:700 1.5rem var(--fh)}
+  .gl-g{position:absolute;position-anchor:--duda;position-area:top;margin:10px;padding:10px 16px;border-radius:14px;background:var(--a2);color:var(--tinta);font:700 1.05rem var(--fh);white-space:nowrap}
+  .gl-c.cambia .gl-g{position-try-fallbacks:flip-block,right,left}
+  .gl-m{display:grid;gap:12px;padding:16px}.gl-m label{font-weight:600}.gl-m label span{display:block}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-globo]').forEach((c) => {
+    const caja = uno('.gl-c', c), b = uno('.gl-b', c), g = uno('.gl-g', c), dice = uno('[data-dice]', c), bs = todos<HTMLButtonElement>('button', c);
+    let cambia = true;
+    const pinta = () => {
+      caja.style.setProperty('--x', String(+uno<HTMLInputElement>('[data-x]', c).value / 100)); caja.style.setProperty('--y', String(+uno<HTMLInputElement>('[data-y]', c).value / 100)); caja.classList.toggle('cambia', cambia);
+      if (!CSS.supports('position-area: top')) { dice.textContent = 'Tu navegador todavía no entiende las anclas.'; return; }
+      const r = b.getBoundingClientRect(), q = g.getBoundingClientRect();
+      const lado = q.bottom <= r.top + 1 ? 'arriba' : q.top >= r.bottom - 1 ? 'abajo' : q.left >= r.right - 1 ? 'a la derecha' : 'a la izquierda', tapa = q.bottom > r.top + 1 && q.top < r.bottom - 1 && q.right > r.left + 1 && q.left < r.right - 1;
+      dice.innerHTML = tapa ? 'Arriba no cabe, y nadie le ha dado otra opción: <b>tapa el botón</b>.' : lado === 'arriba' ? 'Cabe arriba, su sitio preferido.' : `Arriba no cabe: se ha puesto <b>${lado}</b>.`;
+    };
+    todos('input', c).forEach((i) => { i.oninput = pinta; });
+    bs.forEach((x) => { x.onclick = () => { cambia = x.dataset.f === '1'; bs.forEach((y) => y.setAttribute('aria-pressed', String(y === x))); pinta(); }; });
+    pinta(); addEventListener('resize', pinta);
+  });
+</script>

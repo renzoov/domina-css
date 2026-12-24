@@ -1,0 +1,164 @@
+---
+minutos: 14
+pregunta: 'Te dan un diseño y una hoja en blanco. ¿Por dónde empiezas?'
+resumen: Reto para practicar flexbox y grid juntos. Elige la herramienta, arregla una barra, alinea tarjetas y monta una página completa.
+ejercicios:
+  - id: elige
+    tipo: opciones
+    enunciado: 'Un horario: los días en columnas y las horas en filas, todo alineado. ¿Qué eliges?'
+    opciones: ['flexbox', 'grid', '`position: absolute`']
+    correcta: 1
+    bien: 'Filas y columnas a la vez. Y si son datos que se consultan, piensa también en una `<table>`.'
+    mal: '¿Tienen que coincidir filas y columnas?'
+  - id: pie
+    tipo: iguala
+    enunciado: 'El contenido **llena** y el pie queda abajo. Usa grid.'
+    html: |-
+      <div class="pagina"><header>Luna</header><main>Carta</main><footer>Plaza Mayor</footer></div>
+    base: |-
+      body { margin: 0; font: 700 17px system-ui; }
+      .pagina { min-height: 200px; background: lightblue; }
+      header, footer { padding: 10px; background: gold; }
+      main { padding: 10px; }
+    inicio: |-
+      .pagina {
+
+      }
+    solucion: |-
+      .pagina {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+    elementos: ['header', 'main', 'footer']
+    alto: 200
+    bien: 'Dos líneas y el pie no vuelve a flotar.'
+    mal: 'Tres filas: lo suyo, lo que sobre, lo suyo.'
+  - id: barra
+    tipo: detective
+    enunciado: 'En un ancho pequeño la barra se sale. Dale una **salida**: que pueda bajar de línea.'
+    html: |-
+      <div class="barra"><b class="logo">Café Luna</b><a class="uno">Carta</a><a class="dos">Mesas</a><button class="entrar">Entrar</button></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .barra { display: flex; gap: 10px 16px; width: 230px; padding: 10px; background: lightblue; }
+      .logo { white-space: nowrap; font-size: 24px; }
+      .entrar { margin-left: auto; font: inherit; }
+    inicio: |-
+      .barra {
+        align-items: center;
+      }
+    solucion: |-
+      .barra {
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    elementos: ['.logo', '.uno', '.dos', '.entrar']
+    alto: 130
+    bien: 'Ahora aguanta cualquier texto.'
+    mal: 'Flexbox no salta si no le das permiso.'
+  - id: titular
+    tipo: iguala
+    enunciado: 'El titular, **encima** de la foto y pegado abajo a la izquierda, con grid.'
+    html: |-
+      <div class="portada"><div class="foto"></div><b class="titular">Pan de luna</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 22px system-ui; }
+      .foto { height: 130px; background: linear-gradient(gold, coral); }
+      .titular { padding: 8px 14px; background: midnightblue; color: white; }
+    inicio: |-
+      .portada {
+
+      }
+
+      .foto, .titular {
+
+      }
+
+      .titular {
+
+      }
+    solucion: |-
+      .portada {
+        display: grid;
+      }
+
+      .foto, .titular {
+        grid-area: 1 / 1;
+      }
+
+      .titular {
+        place-self: end start;
+      }
+    elementos: ['.foto', '.titular', '.portada']
+    alto: 160
+    bien: 'La misma celda, y cada uno alineado a su manera.'
+    mal: 'Grid en el padre, los dos en la primera celda y `place-self` con dos valores: alto y ancho.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La lista: **dos columnas iguales** con `12px`. La tarjeta: una **columna flex** con `10px`. La fila de abajo: precio y botón en los extremos, centrados a lo alto, y siempre **al fondo**.'
+    html: |-
+      <div class="lista">
+        <article class="tarjeta"><b>Pan</b><div class="abajo"><span class="precio">3 €</span><button class="pedir">Pedir</button></div></article>
+        <article class="tarjeta dos"><b>Tarta de queso con frutos rojos y galleta</b><div class="abajo"><span class="precio">18 €</span><button class="pedir">Pedir</button></div></article>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 16px/1.4 system-ui; }
+      .tarjeta { padding: 10px; background: lightblue; }
+      .abajo { background: gold; }
+      .pedir { padding: 6px 8px; font: inherit; }
+    inicio: |-
+      .lista {
+
+      }
+
+      .tarjeta {
+
+      }
+
+      .abajo {
+
+      }
+    solucion: |-
+      .lista {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .tarjeta {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .abajo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+      }
+    elementos: ['.tarjeta', '.dos', '.precio', '.pedir', '.dos .precio', '.dos .pedir', '.abajo']
+    alto: 210
+    bien: 'Tres capas, cada una con su herramienta. Así se construye una web.'
+    mal: 'Ve de fuera adentro: grid, flex en columna, flex en fila. Y un margen automático.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'En flexbox, ¿quién manda?', opciones: ['El contenido', 'La estructura', 'La pantalla'], correcta: 0, repasa: 'flexbox-y-grid-en-la-practica/flexbox-o-grid-el-mapa-para-decidir' },
+  { t: '¿Qué le pones a una barra en vez de `height`?', opciones: ['`padding`', '`overflow`', '`float`'], correcta: 0, repasa: 'flexbox-y-grid-en-la-practica/una-barra-superior-que-no-se-rompe' },
+  { t: '¿Qué alinea también los **textos** de varias tarjetas?', opciones: ['`margin-top: auto`', '`subgrid`', '`height: 100%`'], correcta: 1, repasa: 'flexbox-y-grid-en-la-practica/tarjetas-con-titulos-y-botones-alineados' },
+  { t: '¿Quién separa una tarjeta de sus vecinas?', opciones: ['Ella, con un margen', 'Su padre, con `gap`', 'El `body`'], correcta: 1, repasa: 'flexbox-y-grid-en-la-practica/combinarlos' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** Empieza siempre por la caja de fuera.
+
+## Lo que viene
+
+Tus diseños ya se colocan solos. La sección 12 va más lejos: que se **adapten** a la pantalla, a su hueco y a la persona que mira.

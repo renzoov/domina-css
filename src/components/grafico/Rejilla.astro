@@ -1,0 +1,48 @@
+---
+// La cuadrícula se dibuja línea por línea y las piezas se acomodan en ella.
+import Mandos from './Mandos.astro';
+---
+<div class="panel" data-rejilla>
+  <div class="rj-v" role="img" aria-label="Cinco piezas que pasan de una pila a una cuadrícula de tres columnas y dos filas">
+    <div class="rj-c">
+      {[1, 2, 3, 4].map((n) => <u class="rj-l" data-col><b>{n}</b></u>)}{[1, 2, 3].map((n) => <u class="rj-l h" data-fil><b>{n}</b></u>)}
+      {[1, 2, 3, 4, 5].map((n) => <i>{n}</i>)}
+    </div>
+  </div>
+  <Mandos>Pulsa «Reproducir» o avanza paso a paso.</Mandos>
+</div>
+<style>
+  .rj-v{padding:44px 22px 20px 44px;background:var(--hondo)}.rj-c{position:relative;height:290px;border-radius:6px;background:color-mix(in oklab,var(--a4) 13%,transparent)}
+  .rj-c i{position:absolute;left:0;top:0;width:100%;height:44px;box-sizing:border-box;display:grid;place-items:center;border-radius:12px;border:3px solid var(--hondo);background:var(--a1);color:var(--tinta);font:700 1.4rem var(--fh)}.rj-c i:first-of-type{background:var(--a2)}
+  .rj-l{position:absolute;top:0;width:3px;height:100%;margin-left:-1.5px;background:var(--a3);transform-origin:top;opacity:0;text-decoration:none}.rj-l.h{left:0;top:0;width:100%;height:3px;margin:-1.5px 0 0;transform-origin:left}
+  .rj-l b{position:absolute;top:-32px;left:50%;translate:-50%;color:var(--a3);font:700 1rem var(--fm)}.rj-l.h b{left:-22px;top:-10px}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { reproductor } from '../../guiones/reproductor';
+  const T = [
+    '<b>1. Sin grid.</b> Cinco bloques, uno debajo de otro.',
+    '<b>2. <code>display: grid</code>.</b> Casi nada cambia: hay cuadrícula, pero de una sola columna. Las filas se reparten el alto.',
+    '<b>3. <code>grid-template-columns: 1fr 1fr 1fr</code>.</b> Tres columnas. El navegador traza cuatro líneas y las numera.',
+    '<b>4. Las piezas se acomodan.</b> Una por celda, en el orden del HTML. Al llenar una fila, empieza otra.',
+    '<b>5. <code>gap: 12px</code>.</b> Se abre un hueco entre las pistas, nunca por fuera.',
+    '<b>6. <code>grid-column: 1 / 3</code>.</b> La primera va de la línea 1 a la 3. Las demás se recolocan solas.',
+  ];
+  todos('[data-rejilla]').forEach((c) => {
+    const ps = todos('i', c), cols = todos('[data-col]', c), fils = todos('[data-fil]', c), H = 290, g = 12;
+    reproductor(c, {
+      pasos: T.length, texto: (i) => T[i],
+      pinta(i, mueve) {
+        const gap = i > 3 ? g : 0, W = uno('.rj-c', c).clientWidth, por = (x: number) => `${(x / W) * 100}%`;
+        const cw = (W - 2 * gap) / 3, ch = (H - gap) / 2;
+        const sitios = i < 5 ? [[0, 0, 1], [1, 0, 1], [2, 0, 1], [0, 1, 1], [1, 1, 1]] : [[0, 0, 2], [2, 0, 1], [0, 1, 1], [1, 1, 1], [2, 1, 1]];
+        ps.forEach((p, k) => {
+          const [x, y, s] = sitios[k];
+          mueve(p, i < 3 ? { left: 0, width: '100%', top: k * (i ? H / 5 : 47), height: i ? H / 5 : 44, opacity: i === 2 ? 0.45 : 1 } : { left: por(x * (cw + gap)), width: por(cw * s + gap * (s - 1)), top: y * (ch + gap), height: ch, opacity: 1 });
+        });
+        cols.forEach((l, k) => mueve(l, { left: por(k === 0 ? 0 : k === 3 ? W : k * (cw + gap) - gap / 2), opacity: i > 1 ? 1 : 0, scaleY: i > 1 ? 1 : 0, delay: i === 2 ? k * 0.15 : 0 }));
+        fils.forEach((l, k) => mueve(l, { top: k === 0 ? 0 : k === 2 ? H : ch + gap / 2, opacity: i > 2 ? 1 : 0, scaleX: i > 2 ? 1 : 0 }));
+      },
+    });
+  });
+</script>

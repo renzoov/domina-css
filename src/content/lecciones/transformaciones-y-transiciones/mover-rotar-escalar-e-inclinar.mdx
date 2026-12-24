@@ -1,0 +1,207 @@
+---
+minutos: 9
+pregunta: 'Giras una tarjeta 10 grados y sus vecinas ni se mueven. La agrandas al doble y tampoco. ¿Dónde está de verdad la tarjeta?'
+resumen: Transformaciones en CSS con translate, rotate, scale y skew. Mueve y gira sin empujar a nadie, y entiende por qué importa el orden.
+baseline: individual-transforms
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Mueve la caja `60px` a la derecha y `20px` hacia abajo, **sin** empujar a la otra. Usa `translate`.'
+    html: |-
+      <div class="caja">A</div><div class="otra">B</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 18px system-ui; }
+      .caja, .otra { width: 90px; padding: 14px; background: gold; }
+      .otra { background: lightblue; }
+    inicio: |-
+      .caja {
+
+      }
+    solucion: |-
+      .caja {
+        translate: 60px 20px;
+      }
+    elementos: ['.caja', '.otra']
+    alto: 140
+    bien: 'B sigue en su sitio: para la página, A no se ha movido.'
+    mal: 'Dos valores en la misma propiedad: a los lados y hacia abajo.'
+  - id: porciento
+    tipo: opciones
+    enunciado: '¿El 100 % de **qué** es `translate: 100% 0`?'
+    opciones: ['De su padre', 'De su propio ancho', 'De la pantalla']
+    correcta: 1
+    bien: 'Por eso sirve para esconder un panel, mida lo que mida.'
+    mal: 'No es como `left`. Aquí el elemento se mide a sí mismo.'
+  - id: origen
+    tipo: iguala
+    enunciado: 'La aguja gira desde su centro. Haz que gire desde **abajo**.'
+    html: |-
+      <div class="reloj"><i class="aguja"></i></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .reloj { position: relative; width: 140px; height: 140px; border-radius: 50%; background: lightblue; }
+      .aguja { position: absolute; left: 66px; top: 15px; width: 8px; height: 55px; background: crimson; }
+    inicio: |-
+      .aguja {
+        rotate: 60deg;
+      }
+    solucion: |-
+      .aguja {
+        rotate: 60deg;
+        transform-origin: bottom;
+      }
+    elementos: ['.aguja']
+    alto: 170
+    bien: 'El punto de giro es el alfiler que la sujeta.'
+    mal: 'Hay una propiedad para el **origen** de la transformación, y admite palabras como `top` o `bottom`.'
+---
+
+## Míralo
+
+El hueco punteado es el sitio de verdad. Lo que ves es solo el dibujo.
+
+<Ficha
+  html="<div><i></i></div>"
+  base="div{width:74px;height:54px;margin:16px auto;outline:3px dashed #9fb0c4}i{display:block;height:100%;background:#ffb400cc;border-radius:4px}"
+  valores={[
+    { v: 'translate: 20px 10px', css: 'i{translate:20px 10px}', nota: 'mover' },
+    { v: 'rotate: 20deg', css: 'i{rotate:20deg}', nota: 'girar' },
+    { v: 'scale: 1.3', css: 'i{scale:1.3}', nota: 'agrandar' },
+    { v: 'transform: skewX(-20deg)', css: 'i{transform:skewX(-20deg)}', nota: 'inclinar' },
+  ]}
+/>
+
+## Pruébalo
+
+<Prueba
+  titulo="rotate"
+  html={`<div class="f"><b>Pan</b><b class="caja">Tarta</b><b>Café</b></div>`}
+  base={`:host{padding:46px 18px!important}.f{display:flex;gap:10px;justify-content:center}b{padding:22px 20px;border-radius:10px;background:#cfe6ff;font:700 19px system-ui}.caja{background:#ffd84d;transition:rotate .2s}`}
+  css={`.caja {
+  rotate: {{v}};
+}`}
+  rango={{ min: -90, max: 90, paso: 5, unidad: 'deg', dice: 'Tapa a sus vecinas, pero no las aparta.' }}
+  inicial="15"
+  describe="La caja central gira y pasa por encima de las otras"
+/>
+
+## La idea
+
+Transformar es coger el dibujo **ya hecho** y moverlo, girarlo o estirarlo. La página no se entera. El sitio reservado sigue siendo el de antes.
+
+```css
+.tarjeta {
+  translate: 20px 10px;   /* a los lados, hacia abajo */
+  rotate: 10deg;          /* como las agujas del reloj */
+  scale: 1.1;             /* 1 es el tamaño normal */
+}
+```
+
+Para inclinar no hay propiedad propia: `transform: skewX(-10deg)`.
+
+### `transform`: la forma antigua
+
+Verás mucho `transform: translate(20px) rotate(10deg)`. Hace lo mismo en una sola línea. Tiene un problema: si otra regla escribe `transform`, borra **todo** lo anterior. Con las propiedades sueltas, cada una va por su lado.
+
+### El orden, en `transform`
+
+Se leen de izquierda a derecha, y cada función trabaja sobre los ejes que dejó la anterior:
+
+<Ficha
+  html="<div><i></i></div>"
+  base="div{position:relative;height:120px}div::before{content:'';position:absolute;left:10px;top:36px;width:34px;height:34px;outline:3px dashed #9fb0c4}i{position:absolute;left:10px;top:36px;width:34px;height:34px;background:#ff5a36;border-radius:4px}"
+  valores={[
+    { v: 'translate(60px) rotate(45deg)', css: 'i{transform:translate(60px) rotate(45deg)}', nota: 'va recto y gira al llegar' },
+    { v: 'rotate(45deg) translate(60px)', css: 'i{transform:rotate(45deg) translate(60px)}', nota: 'gira, y «recto» ya es en diagonal' },
+  ]}
+/>
+
+Con las propiedades sueltas, el orden es siempre el mismo: mover, girar, escalar.
+
+### El alfiler: `transform-origin`
+
+El punto que no se mueve. De entrada, el centro. `transform-origin: top left` lo lleva a la esquina.
+
+### Los porcentajes hablan de uno mismo
+
+`translate: -50% -50%` retrocede la mitad de **su** tamaño. `translate: 100% 0` lo saca justo de lo que mide.
+
+### Para qué sirve
+
+Para lo **temporal** y lo decorativo: un botón que crece un poco, un panel que entra, una etiqueta torcida. Para colocar, usa flexbox, grid o `position`.
+
+Es además lo más barato de animar: el navegador no recoloca nada.
+
+## El código
+
+Añade `translate: 0 -20px`. Después cambia `transform-origin` a `top left`.
+
+<Cuadro
+  titulo="Una etiqueta torcida"
+  html={`<div class="tarjeta">Tarta de queso
+  <b class="etiqueta">Nueva</b>
+</div>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  font: 700 22px system-ui;
+}
+.tarjeta {
+  position: relative;
+  padding: 50px 60px;
+  background: lightblue;
+}
+.etiqueta {
+  position: absolute;
+  top: -12px;
+  right: -20px;
+  padding: 8px 18px;
+  background: coral;
+  rotate: 12deg;
+  transform-origin: center;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El enlace no se gira.
+
+<Compara
+  html={`<p>Hoy hay <a class="a">pan de luna</a>.</p>`}
+  base={`:host{padding-block:28px!important}p{font-size:17px}.a{color:#d9431f;font-weight:700;text-decoration:underline}`}
+  lados={[
+    { titulo: 'En línea', css: `.a {
+  rotate: -8deg;
+}`, describe: 'El enlace está recto' },
+    { titulo: 'En bloque', css: `.a {
+  display: inline-block;
+  rotate: -8deg;
+}`, describe: 'El enlace está girado' },
+  ]}
+/>
+
+Un elemento **en línea** no se puede transformar: puede estar partido en dos renglones y no es una caja entera. Con `inline-block`, sí.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La tarjeta está **donde estaba**. Lo que gira es el dibujo, que se pinta después de repartir el sitio. Por eso nadie se aparta.
+
+<Resumen>
+
+## En resumen
+
+- `translate`, `rotate` y `scale` son propiedades sueltas; `skew`, dentro de `transform`.
+- Mueven el dibujo, no el sitio.
+- En `transform`, el orden cambia el resultado.
+- `transform-origin` es el alfiler; los `%` son de uno mismo.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{width:66px;height:48px;margin:18px auto;outline:3px dashed #9fb0c4}i{display:block;height:100%;background:#ffb400;border-radius:4px}" valores={[{ v: 'rotate', css: 'i{rotate:18deg}' }, { v: 'translate', css: 'i{translate:18px 12px}' }]} />
+
+</Resumen>

@@ -1,0 +1,146 @@
+---
+minutos: 14
+pregunta: 'Una galería que se adapta, una foto destacada y una página dibujada con palabras. ¿Las montas sin mirar atrás?'
+resumen: Reto de CSS grid. Calcula fr, monta una galería con auto-fill, coloca con span, alinea tarjetas con subgrid y dibuja una página.
+ejercicios:
+  - id: cuenta
+    tipo: opciones
+    enunciado: 'El contenedor mide 500 px. ¿Cuánto mide la columna `2fr`?'
+    codigo: |-
+      .pagina {
+        display: grid;
+        grid-template-columns: 100px 2fr 1fr;
+        gap: 20px;
+      }
+    opciones: ['240 px', '267 px', '333 px']
+    correcta: 0
+    bien: '500 − 100 − 40 = 360. Dos partes de tres son 240.'
+    mal: 'Quita lo fijo **y** los dos huecos antes de repartir.'
+  - id: galeria
+    tipo: iguala
+    enunciado: 'Tantas columnas como quepan, de **al menos 80px**, que se repartan el ancho. Filas de `50px` y hueco de `8px`. Usa `auto-fill`.'
+    html: |-
+      <div class="galeria"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .galeria { display: grid; }
+      i { background: gold; }
+    inicio: |-
+      .galeria {
+
+      }
+    solucion: |-
+      .galeria {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        grid-auto-rows: 50px;
+        gap: 8px;
+      }
+    elementos: ['i:nth-child(1)', 'i:nth-child(2)', 'i:nth-child(6)']
+    alto: 190
+    bien: 'Y sin una sola media query.'
+    mal: 'Tres declaraciones: columnas con `repeat()`, filas automáticas y hueco.'
+  - id: sale
+    tipo: detective
+    enunciado: 'El código largo ensancha la página. Arréglalo **en las columnas**: el menú sigue en `80px`.'
+    html: |-
+      <div class="pagina"><nav>Menú</nav><main class="carta"><pre class="codigo">hornear({ harina: 'centeno', horas: 12 })</pre></main></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .pagina { display: grid; gap: 8px; width: 270px; }
+      nav { padding: 10px; background: gold; }
+      .codigo { margin: 0; padding: 10px; overflow-x: auto; background: lightblue; }
+    inicio: |-
+      .pagina {
+        grid-template-columns: 80px 1fr;
+      }
+    solucion: |-
+      .pagina {
+        grid-template-columns: 80px minmax(0, 1fr);
+      }
+    elementos: ['nav', '.carta', '.codigo']
+    alto: 100
+    bien: 'Sin suelo, la columna se queda en su parte y el código se desplaza dentro.'
+    mal: '`1fr` tiene un mínimo escondido. ¿Con qué función le pones cero?'
+  - id: tapa
+    tipo: iguala
+    enunciado: 'El precio, encima de la foto y pegado **abajo a la derecha**. Sin `position`.'
+    html: |-
+      <div class="tarjeta"><div class="foto"></div><b class="precio">3 €</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .tarjeta { display: grid; width: 220px; }
+      .foto { height: 120px; background: linear-gradient(gold, coral); }
+      .precio { padding: 8px 14px; background: white; }
+    inicio: |-
+      .foto, .precio {
+
+      }
+
+      .precio {
+
+      }
+    solucion: |-
+      .foto, .precio {
+        grid-area: 1 / 1;
+      }
+
+      .precio {
+        place-self: end;
+      }
+    elementos: ['.foto', '.precio']
+    alto: 150
+    bien: 'La misma celda para los dos y un `place-self` para la esquina.'
+    mal: 'Primero, los dos en la fila 1 y la columna 1. Después, alinea solo el precio.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Dibuja la página con **áreas**. `cabeza` y `pie`, a todo el ancho; en medio, `menu` de `80px` y `carta` con el resto. La fila de en medio **llena el alto** y el hueco es de `8px`. Los nombres ya están puestos.'
+    html: |-
+      <div class="pagina"><header>Luna</header><nav>Menú</nav><main>Carta</main><footer>Plaza Mayor</footer></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 16px system-ui; }
+      .pagina { height: 230px; }
+      .pagina > * { padding: 8px; background: gold; }
+      header { grid-area: cabeza; }
+      nav { grid-area: menu; }
+      main { grid-area: carta; }
+      footer { grid-area: pie; }
+    inicio: |-
+      .pagina {
+        display: grid;
+      }
+    solucion: |-
+      .pagina {
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+          "cabeza cabeza"
+          "menu   carta"
+          "pie    pie";
+        gap: 8px;
+      }
+    elementos: ['header', 'nav', 'main', 'footer']
+    alto: 260
+    bien: 'Una página entera en cinco declaraciones, y se lee como un plano.'
+    mal: 'Columnas, filas (`auto`, lo que llena, `auto`), el dibujo y el hueco.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Cuántas líneas tienen 4 columnas?', opciones: ['4', '5', '3'], correcta: 1, repasa: 'grid/el-vocabulario' },
+  { t: 'Un solo hijo y no quieres que se estire a todo el ancho. ¿Cuál?', opciones: ['`auto-fit`', '`auto-fill`', '`auto-flow`'], correcta: 1, repasa: 'grid/auto-fit-y-auto-fill' },
+  { t: '¿Qué mueve la cuadrícula entera a lo ancho?', opciones: ['`justify-items`', '`justify-content`', '`align-content`'], correcta: 1, repasa: 'grid/alinear' },
+  { t: '¿Qué necesita una tarjeta de 3 partes para usar `subgrid`?', opciones: ['`grid-row: span 3`', '`height: 100%`', '`gap: 0`'], correcta: 0, repasa: 'grid/subgrid' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es el plano de una página completa.
+
+## Lo que viene
+
+Ya tienes las dos herramientas. La sección 11 trata de **elegir**: flexbox, grid o las dos, con seis diseños de verdad.

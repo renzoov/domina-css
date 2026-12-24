@@ -40,6 +40,7 @@ function cuadro(caja: HTMLElement) {
   tabs.forEach((t, i) => { t.onclick = () => abre(t.dataset.tab as 'css'); t.onkeydown = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const o = tabs[1 - i]; abre(o.dataset.tab as 'css'); o.focus(); } }; });
   todos('[data-signo]', caja).forEach((b) => { b.onpointerdown = (e) => e.preventDefault(); b.onclick = () => editores[activa]?.mete(b.dataset.signo!); });
   uno('[data-reinicia]', caja).onclick = () => { editores.css?.poner(d.css); editores.html?.poner(d.html); void alDia(true); };
+  caja.querySelector<HTMLButtonElement>('[data-repite]')?.addEventListener('click', () => void alDia(true));
   const copia = uno('[data-copia]', caja);
   copia.onclick = async () => { let bien = true; try { await navigator.clipboard.writeText(texto(activa)); } catch { bien = false; } copia.textContent = bien ? 'Copiado' : 'No se pudo'; setTimeout(() => { copia.textContent = 'Copiar'; }, 1600); };
 

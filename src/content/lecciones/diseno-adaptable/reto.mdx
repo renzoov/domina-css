@@ -1,0 +1,151 @@
+---
+minutos: 14
+pregunta: 'Un componente que se ve bien en un reloj, en una barra lateral y en un televisor. ¿Te atreves?'
+resumen: Reto de diseño adaptable. Rangos, clamp, flex-wrap, container queries y unidades de contenedor en un componente que cabe en cualquier sitio.
+ejercicios:
+  - id: elige
+    tipo: opciones
+    enunciado: 'Un calendario pequeño que va en la portada y también en una barra lateral. En estrecho debe mostrar solo el día. ¿Qué usas?'
+    opciones: ['`@media (width < 600px)`', '`@container (width < 300px)`', '`@media (orientation: portrait)`']
+    correcta: 1
+    bien: 'Depende de su hueco, no de la pantalla.'
+    mal: 'En la portada y en la barra, la pantalla es la misma.'
+  - id: titulo
+    tipo: iguala
+    enunciado: 'El título: ideal `12cqi`, sin bajar de `18px` ni pasar de `30px`.'
+    html: |-
+      <div class="hueco"><b class="titulo">Pan de luna</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font-family: system-ui; }
+      .hueco { container-type: inline-size; width: 290px; background: lightblue; }
+    inicio: |-
+      .titulo {
+        font-size: 16px;
+      }
+    solucion: |-
+      .titulo {
+        font-size: clamp(18px, 12cqi, 30px);
+      }
+    elementos: ['.titulo']
+    propiedades: [font-size]
+    alto: 80
+    bien: 'El 12 % de 290 son casi 35: manda el techo.'
+    mal: 'Suelo, ideal, techo, separados por comas.'
+  - id: sin
+    tipo: iguala
+    enunciado: 'Sin preguntar nada: que las tres quepan de dos en dos y la última **llene su fila**. Parten de `100px`.'
+    html: |-
+      <div class="lista"><b>Pan</b><b>Café</b><b>Tarta</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .lista { display: flex; gap: 8px; width: 260px; }
+      b { padding: 12px 0; background: gold; text-align: center; }
+    inicio: |-
+      .lista {
+
+      }
+
+      b {
+
+      }
+    solucion: |-
+      .lista {
+        flex-wrap: wrap;
+      }
+
+      b {
+        flex: 1 1 100px;
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(3)']
+    alto: 140
+    bien: 'En 260 caben dos de 100. La tercera baja y crece.'
+    mal: 'Permiso para bajar en la lista y el atajo `flex` en los hijos: crece, cede, parte de 100.'
+  - id: contenedor
+    tipo: detective
+    enunciado: 'La consulta debería ponerlos en fila: el hueco mide 280. Falta **una** declaración.'
+    html: |-
+      <div class="hueco"><div class="ficha"><div class="foto"></div><b class="nombre">Tarta</b></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .hueco { width: 280px; background: lightblue; }
+      .ficha { gap: 10px; padding: 8px; }
+      .foto { width: 90px; height: 60px; background: teal; }
+      @container (width >= 200px) { .ficha { display: flex; } }
+    inicio: |-
+      .hueco {
+
+      }
+    solucion: |-
+      .hueco {
+        container-type: inline-size;
+      }
+    elementos: ['.foto', '.nombre']
+    alto: 130
+    bien: 'El paso que siempre se olvida.'
+    mal: '¿A quién le pregunta la consulta? Nadie se ha ofrecido.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Las **dos** tarjetas llevan el mismo CSS. Haz contenedor a `.hueco`. Desde **180px**, la tarjeta pasa a dos columnas: `80px` y el resto. El nombre mide `10cqi`, entre `16px` y `28px`.'
+    html: |-
+      <div class="hueco"><div class="tarjeta"><div class="foto"></div><b class="nombre">Tarta</b></div></div>
+      <div class="hueco chico"><div class="tarjeta"><div class="foto"></div><b class="nombre">Pan</b></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font-family: system-ui; }
+      .hueco { width: 280px; margin-bottom: 10px; }
+      .chico { width: 120px; }
+      .tarjeta { display: grid; gap: 8px; padding: 8px; background: lightblue; }
+      .foto { height: 50px; background: teal; }
+    inicio: |-
+      .hueco {
+
+      }
+
+      .nombre {
+
+      }
+
+      @container (width >= 180px) {
+        .tarjeta {
+
+        }
+      }
+    solucion: |-
+      .hueco {
+        container-type: inline-size;
+      }
+
+      .nombre {
+        font-size: clamp(16px, 10cqi, 28px);
+      }
+
+      @container (width >= 180px) {
+        .tarjeta {
+          grid-template-columns: 80px 1fr;
+        }
+      }
+    elementos: ['.foto', '.nombre', '.chico .foto', '.chico .nombre']
+    propiedades: [font-size]
+    alto: 230
+    bien: 'Un solo CSS y dos formas. Ese componente cabe en cualquier página.'
+    mal: 'Tres piezas: quién es el contenedor, el tamaño con `clamp()` y las columnas dentro de la consulta.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué significa `(width >= 40rem)`?', opciones: ['Hasta 40rem', '40rem o más', 'Exactamente 40rem'], correcta: 1, repasa: 'diseno-adaptable/media-queries-con-rangos' },
+  { t: '¿Dónde pones una animación grande?', opciones: ['Dentro de `prefers-reduced-motion: no-preference`', 'Suelta', 'En `@media print`'], correcta: 0, repasa: 'diseno-adaptable/preferencias-del-usuario' },
+  { t: '¿Quién cambia con una consulta de contenedor?', opciones: ['El contenedor', 'Sus descendientes', 'Toda la página'], correcta: 1, repasa: 'diseno-adaptable/container-queries' },
+  { t: '¿Qué hace falta para que `object-fit` se note?', opciones: ['Una caja de otra proporción', 'Un `z-index`', 'Una foto grande'], correcta: 0, repasa: 'diseno-adaptable/imagenes-adaptables-y-object-fit' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una tarjeta que vive en dos huecos.
+
+## Lo que viene
+
+Tus piezas ya miran a su alrededor. En la sección 13 aprenderán a **seguirse**: un globo pegado a su botón, esté donde esté.

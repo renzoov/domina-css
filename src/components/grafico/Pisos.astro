@@ -1,0 +1,44 @@
+---
+// La página se inclina y enseña en qué orden se apilan las cajas según z-index y los contextos.
+---
+<div class="panel" data-pisos>
+  <div class="caja3">
+    <div class="vista" role="img" aria-label="Tres cajas apiladas en tres dimensiones: la tarjeta, su globo y el menú"><div class="ps">
+      <i class="ps-p">página</i><i class="ps-t">tarjeta</i><i class="ps-m">menú</i><i class="ps-g">globo</i>
+    </div></div>
+    <div class="lado">
+      <label><span>z-index del globo<output>99</output></span><input type="range" min="1" max="99" value="99" /></label>
+      <p class="pu-t">La tarjeta</p><div class="seg" role="group" aria-label="La tarjeta"><button type="button" data-c="0" aria-pressed="false">sin z-index</button><button type="button" data-c="1" aria-pressed="true">z-index: 1</button></div>
+      <div class="seg" role="group" aria-label="Vista"><button type="button" data-s="0" aria-pressed="false">De frente</button><button type="button" data-s="1" aria-pressed="true">Inclinada</button></div>
+    </div>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .ps{--s:1;position:relative;width:240px;height:200px;transform-style:preserve-3d;transform:rotateX(calc(var(--s)*52deg)) rotateZ(calc(var(--s)*-32deg)) translateZ(calc(var(--s)*-60px));transition:transform .7s}
+  .ps i{position:absolute;box-sizing:border-box;padding:8px 12px;border-radius:12px;color:var(--tinta);font:700 .95rem var(--fh);transform:translateZ(calc(var(--s)*var(--z)*46px + var(--z)*.1px));transition:transform .7s}
+  .ps-p{--z:0;inset:0;background:#dbe7f4}.ps-t{--z:1;left:18px;top:42px;width:130px;height:112px;background:var(--a4)}.ps-m{--z:2;left:92px;top:66px;width:132px;height:112px;display:grid;align-items:end;background:var(--a2)}.ps-g{--z:3;left:58px;top:88px;width:112px;height:44px;background:var(--a1)}
+  .lado .seg{display:grid;grid-template-columns:1fr;gap:6px}.lado .seg button{border-radius:99px}.lado label span{display:flex;justify-content:space-between;gap:10px}.lado .pu-t{margin:0}.lado label span::before{display:none}.lado output{white-space:nowrap}
+  @media(max-width:700px){.ps{zoom:.85}}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-pisos]').forEach((c) => {
+    const r = uno<HTMLInputElement>('input', c), ctx = todos<HTMLButtonElement>('[data-c]', c), ver = todos<HTMLButtonElement>('[data-s]', c);
+    let cerrado = true;
+    const pinta = () => {
+      const z = +r.value, arriba = !cerrado && z > 5;
+      uno('output', c).textContent = r.value;
+      // Con contexto, el globo va pegado a su tarjeta (1) y el menú (5) queda por encima de los dos.
+      const pisos = cerrado ? { t: 1, g: 2, m: 3 } : arriba ? { t: 1, m: 2, g: 3 } : { t: 1, g: 2, m: 3 };
+      Object.entries(pisos).forEach(([k, v]) => uno(`.ps-${k}`, c).style.setProperty('--z', String(v)));
+      uno('[data-dice]', c).innerHTML = cerrado
+        ? `La tarjeta vale 1 y el menú, 5. El globo tiene <b>${z}</b>, pero ese número solo cuenta <b>dentro de su tarjeta</b>: el menú lo tapa.`
+        : arriba ? `La tarjeta no encierra a nadie. El globo compite de tú a tú con el menú: <b>${z}</b> contra 5, y gana.` : `Compiten de tú a tú: <b>${z}</b> contra los 5 del menú. Pierde el globo.`;
+    };
+    r.oninput = pinta;
+    ctx.forEach((b) => { b.onclick = () => { cerrado = b.dataset.c === '1'; ctx.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pinta(); }; });
+    ver.forEach((b) => { b.onclick = () => { ver.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); uno('.ps', c).style.setProperty('--s', b.dataset.s!); }; });
+    pinta();
+  });
+</script>

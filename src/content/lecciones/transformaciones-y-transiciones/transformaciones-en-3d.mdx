@@ -1,0 +1,193 @@
+---
+minutos: 9
+pregunta: 'Giras una carta 180 grados para ver el dorso y solo ves su cara del revés. ¿Cuántas líneas faltan para que sea una carta de verdad?'
+resumen: Transformaciones 3D en CSS. Perspective, rotateY, preserve-3d y backface-visibility explicados con una carta que se da la vuelta.
+baseline: transforms3d
+ejercicios:
+  - id: quien
+    tipo: opciones
+    enunciado: '¿Dónde se pone `perspective`?'
+    opciones: ['En el elemento que gira', 'En su **padre**', 'En `:root` y ya está']
+    correcta: 1
+    bien: 'El padre es el escenario: dice a qué distancia está quien mira.'
+    mal: 'La perspectiva es del **sitio desde donde miras**, no del objeto.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El dorso está del revés encima de la cara. Haz que **no se vea** cuando mira hacia atrás.'
+    html: |-
+      <div class="carta"><div class="cara">Pan</div><div class="dorso">3 €</div></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .carta { display: grid; width: 120px; height: 90px; transform-style: preserve-3d; font: 700 24px system-ui; }
+      .cara, .dorso { grid-area: 1 / 1; display: grid; place-items: center; background: gold; }
+      .dorso { background: coral; rotate: y 180deg; }
+    inicio: |-
+      .cara, .dorso {
+
+      }
+    solucion: |-
+      .cara, .dorso {
+        backface-visibility: hidden;
+      }
+    elementos: ['.cara', '.dorso']
+    propiedades: [backface-visibility]
+    alto: 120
+    bien: 'Cada lado solo se ve de frente.'
+    mal: '*Backface* es la cara de atrás. ¿Qué valor la esconde?'
+  - id: numero
+    tipo: opciones
+    enunciado: '¿Qué hace un número **menor** en `perspective`?'
+    opciones: ['El efecto es más exagerado', 'El efecto es más suave', 'Se ve más pequeño']
+    correcta: 0
+    bien: 'Es la distancia a los ojos. Más cerca, más deformación.'
+    mal: 'Acerca mucho la mano a la cara y muévela.'
+---
+
+## Míralo
+
+La misma tarjeta girada 50 grados. Solo cambia la distancia desde la que miras.
+
+<Ficha
+  html="<div><i>Pan</i></div>"
+  base="div{padding:12px 0}i{display:grid;place-items:center;width:104px;height:84px;margin:auto;border-radius:8px;background:linear-gradient(90deg,#ffd84d,#ff7f66);color:#04213f;font:700 24px system-ui;rotate:y 50deg}"
+  valores={[
+    { v: 'sin perspective', css: '', nota: 'parece solo más estrecha' },
+    { v: '900px', css: 'div{perspective:900px}', nota: 'desde lejos' },
+    { v: '300px', css: 'div{perspective:300px}', nota: 'desde cerca' },
+    { v: '130px', css: 'div{perspective:130px}', nota: 'con la nariz pegada' },
+  ]}
+/>
+
+## Pruébalo
+
+Da la vuelta a la carta. Pasa por el punto medio despacio.
+
+<Prueba
+  titulo="rotate"
+  html={`<div class="escena"><div class="carta"><b class="cara">Pan de luna</b><b class="dorso">3,50 €</b></div></div>`}
+  base={`:host{padding:26px!important}.carta{display:grid;width:190px;height:130px;margin:auto}.carta b{grid-area:1/1;display:grid;place-items:center;border-radius:14px;font:800 24px system-ui}.cara{background:#ffd84d;color:#04213f}.dorso{background:#0a3a68;color:#fff;rotate:y 180deg}`}
+  css={`.escena { perspective: 700px; }
+.carta {
+  transform-style: preserve-3d;
+  rotate: y {{v}};
+}
+.cara, .dorso { backface-visibility: hidden; }`}
+  rango={{ min: 0, max: 180, paso: 5, unidad: 'deg', dice: 'A 90 está de canto. Después aparece el dorso.' }}
+  inicial="40"
+  describe="Una carta que gira y enseña su dorso"
+/>
+
+## La idea
+
+Además de a los lados (**X**) y hacia abajo (**Y**), hay un tercer eje, **Z**, que sale de la pantalla hacia ti.
+
+- `rotate: x 40deg`: como una persiana.
+- `rotate: y 40deg`: como una puerta.
+- `rotate: 40deg`: como un reloj. Es el eje Z, el de siempre.
+- `translate: 0 0 40px`: se acerca a ti.
+
+### `perspective`: dónde están tus ojos
+
+Sin ella no hay lejos ni cerca, y girar solo estrecha. Va en el **padre**. Entre 600 y 1200 px suele quedar natural.
+
+### La carta: cuatro ingredientes
+
+```css
+.escena { perspective: 700px; }        /* 1. los ojos */
+.carta  { transform-style: preserve-3d; } /* 2. los hijos, en 3D */
+.dorso  { rotate: y 180deg; }          /* 3. el dorso, ya girado */
+.cara, .dorso { backface-visibility: hidden; } /* 4. solo de frente */
+```
+
+Después basta con girar `.carta`.
+
+### `preserve-3d` se rompe con facilidad
+
+De entrada, cada elemento **aplana** a sus hijos, como una foto. `preserve-3d` lo evita. Pero si el mismo elemento tiene `overflow: hidden`, `filter`, `opacity` menor que 1 o `clip-path`, vuelve a aplanarlos.
+
+### El dorso y las personas
+
+El texto del dorso está ahí siempre, también para el lector de pantalla. Y una carta que solo se gira al pasar por encima no se puede leer en un teléfono. Que se gire con un **botón**.
+
+## El código
+
+Marca la casilla. Después borra `perspective`, y luego `transform-style`.
+
+<Cuadro
+  titulo="Se da la vuelta"
+  html={`<label class="escena">
+  <input type="checkbox"> Dar la vuelta
+  <span class="carta">
+    <b class="cara">Pan</b>
+    <b class="dorso">3 €</b>
+  </span>
+</label>`}
+  css={`.escena {
+  display: block;
+  perspective: 700px;
+  font: 700 20px system-ui;
+}
+.carta {
+  display: grid;
+  width: 200px;
+  height: 130px;
+  margin: 16px;
+  transform-style: preserve-3d;
+  transition: rotate 0.7s;
+}
+.cara, .dorso {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  background: gold;
+  backface-visibility: hidden;
+}
+.dorso {
+  background: coral;
+  rotate: y 180deg;
+}
+:checked + .carta {
+  rotate: y 180deg;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La carta gira, pero el dorso no aparece nunca.
+
+<Compara
+  html={`<div class="e"><div class="carta"><b class="cara">Pan</b><b class="dorso">3 €</b></div></div>`}
+  base={`.e{perspective:600px}.carta{display:grid;width:110px;height:76px;margin:auto;transform-style:preserve-3d;rotate:y 180deg}.carta b{grid-area:1/1;display:grid;place-items:center;border-radius:9px;backface-visibility:hidden}.cara{background:#ffd84d}.dorso{background:#ff9a80;rotate:y 180deg}`}
+  lados={[
+    { titulo: 'Se aplana', css: `.carta {
+  overflow: hidden;
+}`, describe: 'La carta girada enseña su contenido del revés o vacío' },
+    { titulo: 'En 3D', css: `.carta {
+  overflow: visible;
+}`, describe: 'La carta girada enseña el dorso' },
+  ]}
+/>
+
+`overflow: hidden` obliga a aplanar a los hijos, y anula `preserve-3d`. Redondea las esquinas en la cara y en el dorso, no en la carta.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Faltan tres: `preserve-3d`, para que el dorso viva en 3D; el dorso ya girado; y `backface-visibility: hidden`, para que cada lado se vea solo de frente. Con `perspective`, además, parece de verdad.
+
+<Resumen>
+
+## En resumen
+
+- `perspective` va en el padre: es la distancia a tus ojos.
+- `rotate: y …` como una puerta; `rotate: x …` como una persiana.
+- `preserve-3d` mantiene a los hijos en 3D; `overflow` lo anula.
+- `backface-visibility: hidden` para cartas.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{perspective:240px;padding:8px 0}i{display:block;width:78px;height:64px;margin:auto;border-radius:7px;background:linear-gradient(135deg,#ffb400,#ff5a36)}" valores={[{ v: 'rotate: y', css: 'i{rotate:y 48deg}' }, { v: 'rotate: x', css: 'i{rotate:x 48deg}' }]} />
+
+</Resumen>

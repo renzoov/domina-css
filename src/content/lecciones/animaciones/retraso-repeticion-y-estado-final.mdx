@@ -1,0 +1,198 @@
+---
+minutos: 8
+pregunta: 'Un título entra desde abajo y, al llegar, **vuelve de golpe** al principio. La animación terminó bien. ¿Quién lo ha devuelto?'
+resumen: Controla una animación CSS con delay, iteration-count, direction y fill-mode. Por qué vuelve al principio al acabar y cómo pararla.
+baseline: animations-css
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Que se repita **sin fin** y vaya de ida **y de vuelta**.'
+    html: |-
+      <div class="luz">Abierto</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .luz { width: fit-content; padding: 14px 24px; background: gold; font: 700 20px system-ui; animation-name: apagar; animation-duration: 1s; }
+      @keyframes apagar { to { background: white; } }
+    inicio: |-
+      .luz {
+
+      }
+    solucion: |-
+      .luz {
+        animation-iteration-count: infinite;
+        animation-direction: alternate;
+      }
+    elementos: ['.luz']
+    propiedades: [animation-iteration-count, animation-direction]
+    alto: 90
+    bien: 'Con `alternate`, los turnos pares van al revés y no hay salto.'
+    mal: 'Son dos propiedades: cuántas veces (`animation-iteration-count`) y en qué dirección (`animation-direction`).'
+  - id: final
+    tipo: opciones
+    enunciado: '¿Qué valor de `animation-fill-mode` hace que se **quede** como en el último fotograma?'
+    opciones: ['`backwards`', '`forwards`', '`none`']
+    correcta: 1
+    bien: '*Forwards*: hacia delante, después de acabar.'
+    mal: 'Uno mira hacia antes de empezar y otro, hacia después de acabar.'
+  - id: negativo
+    tipo: opciones
+    enunciado: '¿Qué hace `animation-delay: -2s`?'
+    opciones: ['Da error', 'Empieza como si ya llevara 2 segundos', 'Va marcha atrás']
+    correcta: 1
+    bien: 'Muy útil para que varias iguales no vayan a la vez.'
+    mal: 'Si `2s` es «espera dos segundos», ¿qué será lo contrario?'
+---
+
+## Míralo
+
+Pulsa «Reproducir» en cada una y mira **dónde se queda** la bola.
+
+<Prueba
+  titulo="animation-fill-mode"
+  html={`<div class="v"><i></i><b class="bola"></b></div>`}
+  base={`.v{container-type:inline-size;position:relative;height:96px}.v::before,.v::after{position:absolute;bottom:0;font:600 13px system-ui;color:#55708c}.v::before{content:'0 %';left:106px}.v::after{content:'100 %';right:16px}.bola{position:absolute;left:0;top:6px;width:60px;height:60px;border-radius:50%;background:#ff5a36;animation:va 1.2s ease-in-out .8s}.v i{position:absolute;left:0;top:6px;width:54px;height:54px;border-radius:50%;border:3px dashed #9fb0c4}@keyframes va{from{translate:90px;background:#ffb400}to{translate:calc(100cqi - 60px);background:#0f8f7e}}`}
+  css={`.bola {
+  animation: va 1.2s 0.8s;  /* espera 0.8 */
+  animation-fill-mode: {{v}};
+}`}
+  opciones={[
+    { v: 'none', dice: 'Espera en su sitio normal, salta al 0 %, llega… y **vuelve** a su sitio.' },
+    { v: 'forwards', dice: 'Al acabar, se queda en el 100 %.' },
+    { v: 'backwards', dice: 'Durante la espera ya está en el 0 %. Al acabar, vuelve.' },
+    { v: 'both', dice: 'Las dos cosas.' },
+  ]}
+  repite
+  describe="Una bola que espera, cruza y se queda o vuelve"
+/>
+
+## Pruébalo
+
+Tres repeticiones. Cambia la dirección.
+
+<Prueba
+  titulo="animation-direction"
+  html={`<div class="v"><b class="bola"></b></div>`}
+  base={`.v{container-type:inline-size;height:70px;border-radius:99px;background:#e6eef7}.bola{display:block;width:70px;height:70px;border-radius:50%;background:#ff5a36}@keyframes va{to{translate:calc(100cqi - 70px)}}`}
+  css={`.bola {
+  animation: va 1s 3;
+  animation-direction: {{v}};
+}`}
+  opciones={[
+    { v: 'normal', dice: 'Ida, ida, ida. Salta al empezar cada vuelta.' },
+    { v: 'reverse', dice: 'Vuelta, vuelta, vuelta.' },
+    { v: 'alternate', dice: 'Ida, vuelta, ida. Sin saltos.' },
+  ]}
+  repite
+  describe="Una bola que cruza tres veces"
+/>
+
+## La idea
+
+Una animación es un **préstamo**. Mientras dura, cambia el elemento. Antes y después, el elemento tiene su estilo de siempre.
+
+### `animation-fill-mode`: qué pasa fuera
+
+- **`none`**: nada. Es lo de entrada.
+- **`backwards`**: durante la espera, ya se pone el primer fotograma.
+- **`forwards`**: al acabar, se queda con el último.
+- **`both`**: las dos.
+
+### Mejor sin `forwards`
+
+Hay una forma más limpia: que el **estilo normal sea el final** y animar solo **desde** dónde viene.
+
+```css
+.titulo {
+  animation: entrar 0.6s backwards;
+}
+@keyframes entrar {
+  from { opacity: 0; translate: 0 30px; }
+}
+```
+
+No hay nada que retener al acabar. Y si la animación falla, el título se ve igual. Con `forwards`, la animación sigue mandando para siempre sobre ese elemento.
+
+### `animation-delay`
+
+Cuánto espera. En **negativo**, empieza ya empezada. Con cinco puntos iguales y cinco retrasos negativos distintos, parecen vivos desde el primer segundo.
+
+### `animation-iteration-count`
+
+Un número o `infinite`. Admite decimales: `0.5` se para a la mitad.
+
+La espera solo ocurre **una vez**, al principio. Si quieres una pausa entre repeticiones, ponla dentro de los fotogramas: `0%, 70% { … }`.
+
+### `animation-direction`
+
+`normal`, `reverse`, `alternate` y `alternate-reverse`. Con `alternate` describes solo la ida.
+
+### `animation-play-state`
+
+`running` o `paused`. Ideal para parar algo al pasar por encima, y obligatorio ofrecerlo si algo se mueve más de **cinco segundos**.
+
+## El código
+
+Pasa por encima para pararlo. Después quita `alternate`.
+
+<Cuadro
+  titulo="Se para si lo tocas"
+  html={`<div class="cartel" tabindex="0">Abierto</div>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.cartel {
+  padding: 24px 40px;
+  border-radius: 14px;
+  background: gold;
+  font: 700 28px system-ui;
+  transform-origin: top;
+  animation: mecer 1.5s ease-in-out 6 alternate;
+}
+@keyframes mecer {
+  from { rotate: -6deg; }
+  to { rotate: 6deg; }
+}
+.cartel:is(:hover, :focus) {
+  animation-play-state: paused;
+}`}
+  alto={190}
+  repite
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Con una espera, el título se ve un instante, desaparece y luego entra.
+
+```css
+/* Durante la espera está en su estilo normal: visible */
+.titulo { animation: entrar 0.6s 0.5s; }
+
+/* Durante la espera ya está en el primer fotograma */
+.titulo { animation: entrar 0.6s 0.5s backwards; }
+```
+
+La animación aún no ha empezado, así que no manda. `backwards` adelanta su primer fotograma a la espera.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Nadie: es que la animación **se ha acabado**. El título vuelve a su estilo de siempre. Haz que ese estilo sea el final y anima solo el `from`.
+
+<Resumen>
+
+## En resumen
+
+- Al acabar, el elemento vuelve a su estilo normal.
+- `backwards` cubre la espera; `forwards`, el después.
+- Lo más limpio: anima solo desde `from`.
+- `infinite`, `alternate` y un retraso negativo.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b></div>" base="div{position:relative;height:66px}i,b{position:absolute;top:10px;width:44px;height:44px;border-radius:50%}i{border:3px dashed #9fb0c4;box-sizing:border-box}b{background:#ff5a36}" valores={[{ v: 'none', css: 'i{right:0}b{left:0}' }, { v: 'forwards', css: 'i{left:0}b{right:0}' }]} />
+
+</Resumen>

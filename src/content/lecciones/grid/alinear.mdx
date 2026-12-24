@@ -1,0 +1,198 @@
+---
+minutos: 9
+pregunta: 'Hay seis propiedades para alinear en grid y se parecen todas. Con dos preguntas sabes siempre cuál es. ¿Qué preguntas?'
+resumen: Alinea en CSS grid sin confundirte. Justify y align, items, content y self, con un mapa de dibujos y los atajos place-items y place-content.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Cada pieza, en el **centro de su celda**, a lo ancho y a lo alto. Una declaración.'
+    html: |-
+      <div class="cuadro"><i></i><i></i><i></i><i></i></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .cuadro { display: grid; grid-template: 70px 70px / 1fr 1fr; gap: 6px; background: lightblue; }
+      i { width: 40px; height: 40px; background: teal; }
+    inicio: |-
+      .cuadro {
+
+      }
+    solucion: |-
+      .cuadro {
+        place-items: center;
+      }
+    elementos: ['i:nth-child(1)', 'i:nth-child(4)']
+    alto: 175
+    bien: '`place-items` escribe `align-items` y `justify-items`.'
+    mal: 'Son las piezas (*items*) en los dos ejes: el atajo empieza por `place-`.'
+  - id: content
+    tipo: opciones
+    enunciado: 'Tres columnas de 80 px en un contenedor de 600. Quieres llevar **toda la cuadrícula** al centro. ¿Cuál?'
+    opciones: ['`justify-items: center`', '`justify-content: center`', '`justify-self: center`']
+    correcta: 1
+    bien: '*Content* mueve las pistas enteras. Hace algo porque sobra ancho.'
+    mal: 'No quieres mover cada pieza en su celda, sino todas las columnas a la vez.'
+  - id: self
+    tipo: iguala
+    enunciado: 'Solo el **2** va abajo a la derecha de su celda.'
+    html: |-
+      <div class="cuadro"><b class="uno">1</b><b class="dos">2</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .cuadro { display: grid; grid-template: 110px / 1fr 1fr; gap: 6px; background: lightblue; }
+      b { padding: 8px 14px; background: gold; }
+    inicio: |-
+      .dos {
+
+      }
+    solucion: |-
+      .dos {
+        justify-self: end;
+        align-self: end;
+      }
+    elementos: ['.uno', '.dos']
+    alto: 140
+    bien: 'En grid sí existe `justify-self`: cada pieza tiene una celda donde moverse.'
+    mal: 'Dos propiedades de la pieza, una por eje, terminadas en `-self`.'
+---
+
+## Míralo
+
+El fondo rayado es la celda. La pieza se mueve dentro.
+
+<Ficha
+  html="<div class='p'><i></i></div>"
+  base=".p{display:grid;height:78px;border-radius:7px;background:repeating-linear-gradient(45deg,#cfe0f3 0 6px,#e6eef7 6px 12px)}i{min-width:34px;min-height:24px;border-radius:5px;background:#ff7f66}"
+  valores={[
+    { v: 'stretch', css: '', nota: 'el inicial: la llena' },
+    { v: 'justify: center', css: '.p{justify-items:center}', nota: 'a lo ancho' },
+    { v: 'align: center', css: '.p{align-items:center}', nota: 'a lo alto' },
+    { v: 'place: center', css: '.p{place-items:center}', nota: 'los dos' },
+  ]}
+/>
+
+## Pruébalo
+
+Las columnas miden 70 px y sobra sitio. Aquí se mueve la **cuadrícula** entera.
+
+<Prueba
+  titulo="justify-content"
+  html={`<div class="p"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>`}
+  base={`.p{gap:6px;padding:8px 0;border-radius:9px;background:repeating-linear-gradient(45deg,#ffd3e2 0 6px,#ffe8ef 6px 12px)}b{padding:9px 0;border-radius:6px;background:#3d74d6;color:#fff;font:700 17px system-ui;text-align:center}`}
+  css={`.p {
+  display: grid;
+  grid-template-columns: repeat(3, 70px);
+  justify-content: {{v}};
+}`}
+  opciones={[
+    { v: 'start', dice: 'Todas las columnas al principio.' },
+    { v: 'center', dice: 'La cuadrícula entera, en el centro.' },
+    { v: 'space-between', dice: 'Lo que sobra se reparte entre las columnas.' },
+    { v: 'end', dice: 'Todas al final.' },
+  ]}
+  describe="Una cuadrícula de tres columnas que se mueve dentro de su contenedor"
+/>
+
+## La idea
+
+Los nombres parecen muchos, pero son **dos preguntas**.
+
+### 1. ¿A lo ancho o a lo alto?
+
+- `justify-` → a lo **ancho**.
+- `align-` → a lo **alto**.
+- `place-` → los **dos**: primero alto, después ancho.
+
+En grid no giran nunca.
+
+### 2. ¿Qué mueves?
+
+- `-items` → **todas** las piezas, cada una en su celda. En el padre.
+- `-self` → **una** pieza en su celda. En ella.
+- `-content` → la **cuadrícula** entera dentro del contenedor. En el padre.
+
+<Ficha
+  html="<div class='p'><i></i><i class='x'></i><i></i><i></i></div>"
+  base=".p{display:grid;grid-template:32px 32px/38px 38px;gap:4px;height:92px;border-radius:7px;background:#e6eef7}i{border-radius:4px;background:#9fb0c4;min-width:16px;min-height:14px}"
+  valores={[
+    { v: 'items: center', css: '.p{place-items:center;outline:0}i{background:#ff7f66}', nota: 'cada una en su celda' },
+    { v: 'self: end', css: '.x{place-self:end;background:#ff7f66}', nota: 'solo una' },
+    { v: 'content: center', css: '.p{place-content:center}i{background:#ff7f66}', nota: 'todas las pistas' },
+  ]}
+/>
+
+### Cuándo `-content` no hace nada
+
+Cuando no sobra sitio. Con una sola columna `1fr`, las pistas ya ocupan todo el ancho.
+
+### Si pones `center`, deja de estirarse
+
+Las piezas se estiran por el valor inicial, `stretch`. Al alinearlas miden lo que su contenido. Por eso una tarjeta con `place-items: center` se encoge de golpe.
+
+## El código
+
+Cambia `place-items` por `place-content` y mira la diferencia.
+
+<Cuadro
+  titulo="Piezas o pistas"
+  html={`<div class="cuadro">
+  <div>1</div><div>2</div>
+  <div>3</div><div>4</div>
+</div>`}
+  css={`.cuadro {
+  display: grid;
+  grid-template: 60px 60px / 90px 90px;
+  gap: 8px;
+  place-items: center;
+  height: 200px;
+  background: lightblue;
+}
+.cuadro > div {
+  padding: 6px 14px;
+  background: gold;
+  font: 700 20px system-ui;
+}`}
+  ver="cajas"
+  que={['.cuadro']}
+  alto={225}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres centrar la galería y solo se centran las piezas.
+
+<Compara
+  html={`<div class="p"><b>1</b><b>2</b></div>`}
+  base={`.p{display:grid;grid-template-columns:50px 50px;gap:6px;padding:8px 0;border-radius:9px;background:#cfe6ff}b{padding:6px 9px;border-radius:6px;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Las piezas', css: `.p {
+  justify-items: center;
+}`, describe: 'La cuadrícula sigue a la izquierda' },
+    { titulo: 'La cuadrícula', css: `.p {
+  justify-content: center;
+}`, describe: 'La cuadrícula está en el centro' },
+  ]}
+/>
+
+`-items` trabaja dentro de cada celda, y las celdas siguen a la izquierda. Lo que hay que mover son las pistas: `-content`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+¿A lo ancho o a lo alto? ¿Las piezas, una sola o la cuadrícula? La primera respuesta da la mitad del nombre y la segunda, la otra mitad.
+
+<Resumen>
+
+## En resumen
+
+- `justify`: ancho. `align`: alto. `place`: los dos.
+- `items`: todas en su celda. `self`: una. `content`: la cuadrícula.
+- De entrada, las piezas llenan su celda.
+- `content` necesita que sobre sitio.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:grid;grid-template:44px/40px 40px;gap:4px;border-radius:7px;background:#cfe6ff;padding:5px 0}i{min-width:20px;min-height:18px;border-radius:4px;background:#ff5a36}" valores={[{ v: 'items', css: 'div{place-items:center}' }, { v: 'content', css: 'div{place-content:center}' }]} />
+
+</Resumen>

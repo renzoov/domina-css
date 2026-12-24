@@ -1,0 +1,174 @@
+---
+minutos: 7
+pregunta: 'Un periódico reparte un artículo largo en columnas y el texto salta de una a otra. ¿Hay que cortar el texto en trozos?'
+resumen: Reparte un texto en columnas con CSS. Column-width y column-count, separadores, elementos que cruzan todas y cómo evitar cortes feos.
+baseline: multi-column
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Reparte el texto en **2 columnas** con `24px` entre ellas.'
+    html: |-
+      <p class="texto">El horno se enciende a las dos de la mañana, cuando la plaza está vacía. A las seis, la calle huele a pan y los vecinos esperan en la puerta.</p>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .texto { margin: 0; font: 15px/1.5 system-ui; background: lightblue; }
+    inicio: |-
+      .texto {
+
+      }
+    solucion: |-
+      .texto {
+        column-count: 2;
+        column-gap: 24px;
+      }
+    elementos: ['.texto']
+    propiedades: [column-count, column-gap]
+    alto: 150
+    bien: 'El navegador iguala el alto de las dos.'
+    mal: 'Una propiedad cuenta las columnas y otra pone el hueco: las dos empiezan por `column-`.'
+  - id: ancho
+    tipo: opciones
+    enunciado: '¿Qué hace `column-width: 200px` en una caja de 650 px?'
+    opciones: ['Tres columnas de unos 200 px o más', 'Una columna de 200 px', 'Doscientas columnas']
+    correcta: 0
+    bien: 'Mete todas las que quepan de **al menos** 200 y las estira para llenar.'
+    mal: '¿Cuántas de 200 caben en 650?'
+  - id: corte
+    tipo: opciones
+    enunciado: 'Una tarjeta queda partida entre dos columnas. ¿Cómo lo evitas?'
+    opciones: ['`break-inside: avoid` en la tarjeta', '`overflow: hidden` en la tarjeta', '`column-span: all`']
+    correcta: 0
+    bien: 'Le pide que no se parta: pasa entera a la siguiente.'
+    mal: 'Hay que prohibir el corte **dentro** de ella: *break inside*.'
+---
+
+## Míralo
+
+Un solo párrafo en el HTML. El navegador lo reparte e iguala los altos.
+
+<Muestra
+  html={`<div class="t"><h4>El pan de las seis</h4><p>El horno se enciende a las dos de la mañana, cuando la plaza está vacía. A las tres entra la primera masa, la que lleva toda la noche reposando. A las seis, la calle entera huele a pan y los primeros vecinos esperan en la puerta con la bolsa en la mano. A las diez ya casi no queda nada, y toca volver a empezar.</p></div>`}
+  css={`.t{columns:3 130px;column-gap:26px;column-rule:2px solid #ffb39f;font:16px/1.5 Georgia,serif}h4{column-span:all;margin-bottom:10px;font-size:25px}`}
+  describe="Un titular a todo el ancho y debajo el texto en columnas separadas por una línea"
+/>
+
+```css
+.articulo {
+  columns: 130px 3;
+  column-rule: 2px solid coral;
+}
+h2 { column-span: all; }
+```
+
+## Pruébalo
+
+Cambia el ancho mínimo de cada columna. La cantidad la decide el navegador.
+
+<Prueba
+  titulo="column-width"
+  html={`<p class="t">El horno se enciende a las dos de la mañana, cuando la plaza está vacía. A las tres entra la primera masa. A las seis, la calle entera huele a pan y los primeros vecinos esperan en la puerta con la bolsa en la mano.</p>`}
+  base={`.t{column-gap:20px;column-rule:2px solid #ff9a80;font:15px/1.5 Georgia,serif}`}
+  css={`.t {
+  column-width: {{v}};
+}`}
+  rango={{ min: 80, max: 420, paso: 10, unidad: 'px', dice: 'Es un mínimo: caben las que caben, y se reparten lo que sobra.' }}
+  inicial="150"
+  describe="Un texto que pasa de muchas columnas a una sola"
+/>
+
+## La idea
+
+- **`column-width: 15rem`**: tantas columnas como quepan, de al menos ese ancho. Se adapta sola a la pantalla.
+- **`column-count: 3`**: tres, quepan o no.
+- **`columns: 3 15rem`**: las dos a la vez. Como mucho tres, y nunca más estrechas que 15rem. Es la que más conviene.
+
+Entre ellas, `column-gap` para el hueco y `column-rule` para la línea. La línea no ocupa sitio.
+
+### Cruzar todas
+
+`column-span: all` hace que un título ocupe el ancho entero. El texto de antes y el de después se reparten por separado.
+
+### Que no se parta
+
+Una foto con su pie, una tarjeta o una cita quedan mal cortadas:
+
+<Ficha
+  html="<div class='c'><i>1</i><i>2</i></div>"
+  base=".c{columns:2;column-gap:9px;height:112px;column-fill:auto}i{display:block;height:66px;margin-bottom:9px;border-radius:8px;background:#ff9a80;box-shadow:inset 0 0 0 3px #d9431f;font:700 18px system-ui;text-align:center}"
+  valores={[
+    { v: 'normal', css: '', nota: 'el 2 sale partido' },
+    { v: 'break-inside: avoid', css: 'i{break-inside:avoid}', nota: 'pasa entero' },
+  ]}
+/>
+
+### Cuándo usarlas
+
+Para textos **cortos**, listas de nombres o un índice. En un artículo largo obligan a bajar hasta el final y volver a subir. En el papel se ve la página entera; en la pantalla, no.
+
+Y no sirven para maquetar: el orden va **de arriba abajo** y después a la derecha. Para una galería por filas, grid.
+
+## El código
+
+Quita el `3` de `columns` y estrecha el resultado.
+
+<Cuadro
+  titulo="Un índice en columnas"
+  html={`<h3>Lo que horneamos</h3>
+<ul class="lista">
+  <li>Barra de trigo</li><li>Centeno</li><li>Espelta</li>
+  <li>Palmera</li><li>Ensaimada</li><li>Cruasán</li>
+  <li>Tarta de queso</li><li>Bizcocho</li><li>Rosca</li>
+</ul>`}
+  css={`.lista {
+  columns: 3 120px;
+  column-gap: 24px;
+  column-rule: 2px solid lightgray;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 18px/1.8 system-ui;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das un alto fijo a la caja y aparecen columnas fuera de ella.
+
+<Compara
+  html={`<p class="t">El horno se enciende a las dos de la mañana, cuando la plaza está vacía. A las seis, la calle entera huele a pan y los vecinos esperan.</p>`}
+  base={`:host{padding:12px}.t{width:62%;column-gap:12px;background:#cfe6ff;font:13px/1.4 Georgia,serif}`}
+  lados={[
+    { titulo: 'Se sale de lado', css: `.t {
+  columns: 2;
+  height: 60px;
+}`, describe: 'Hay más columnas a la derecha, fuera del fondo azul' },
+    { titulo: 'Crece hacia abajo', css: `.t {
+  columns: 2;
+  height: auto;
+}`, describe: 'Dos columnas dentro del fondo azul' },
+  ]}
+/>
+
+Si no cabe a lo alto, el navegador no alarga la caja: añade columnas **al lado**. Deja el alto en `auto`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El texto sigue siendo uno. El navegador calcula cuánto mide, lo reparte en alturas iguales y salta de columna cuando se acaba el sitio. Nadie corta nada.
+
+<Resumen>
+
+## En resumen
+
+- `columns: 3 15rem`: como mucho tres, nunca muy estrechas.
+- `column-gap` y `column-rule` las separan.
+- `column-span: all` para los títulos.
+- `break-inside: avoid` para lo que no se debe partir.
+
+<Ficha slot="dibujo" ancha html="<div class='c'><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>" base=".c{columns:3;column-gap:20px;column-rule:3px solid #ff5a36}i{display:block;break-inside:avoid;height:9px;margin-bottom:8px;border-radius:9px;background:#9fb0c4}" valores={[{ v: 'columns: 3', css: '' }]} />
+
+</Resumen>

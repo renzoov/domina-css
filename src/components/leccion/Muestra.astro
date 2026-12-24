@@ -1,10 +1,10 @@
 ---
 // HTML y CSS del curso dibujados de verdad, aislados en su propia sombra. No necesita JavaScript.
 // «mide» escribe debajo el ancho real de esos elementos.
-interface Props { html: string; css: string; /** Selector de los elementos que se miden */ mide?: string; /** Descripción para lectores de pantalla */ describe?: string; class?: string; fondo?: string; estilo?: string }
-const { html, css, mide, describe, class: clase, fondo = '#fff', estilo } = Astro.props;
+interface Props { html: string; css: string; /** Selector de los elementos que se miden */ mide?: string; /** Descripción para lectores de pantalla */ describe?: string; /** Ancho que necesita el dibujo: si hay menos sitio, se encoge entero */ ancho?: number; class?: string; fondo?: string; estilo?: string }
+const { html, css, mide, describe, ancho, class: clase, fondo = '#fff', estilo } = Astro.props;
 const BASE = `:host{all:initial;display:block;box-sizing:border-box;overflow:hidden;padding:18px;border-radius:18px;background:${fondo};color:#1b1b1f;font:16px/1.45 system-ui,sans-serif}*{margin:0}`;
 const contenido = `<style>${BASE}</style><style id="r">${css}</style>${html}`;
 ---
-<div class:list={['mu', clase]} style={estilo}><div class="mu-h" data-mide={mide} role={describe ? 'img' : undefined} aria-label={describe} inert><template shadowrootmode="open" set:html={contenido} /></div></div>
+<div class:list={['mu', clase]} style={estilo}><div class="mu-h" data-mide={mide} data-ancho={ancho} role={describe ? 'img' : undefined} aria-label={describe} inert><template shadowrootmode="open" set:html={contenido} /></div></div>
 <script>import '../../guiones/muestra';</script>

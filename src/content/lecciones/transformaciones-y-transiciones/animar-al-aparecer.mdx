@@ -1,0 +1,227 @@
+---
+minutos: 8
+pregunta: 'Un aviso pasa de no existir a existir. Le pones `transition: opacity` y aparece de golpe. ¿Desde qué opacidad tenía que empezar?'
+resumen: Anima un elemento cuando aparece, solo con CSS. Qué hace @starting-style, cómo se usa con popover y dialog, y cómo animar también la salida.
+baseline: starting-style
+ejercicios:
+  - id: que
+    tipo: opciones
+    enunciado: '¿Qué escribes dentro de `@starting-style`?'
+    opciones: ['El estilo **final**', 'El estilo **antes** de aparecer', 'La duración']
+    correcta: 1
+    bien: 'El punto de partida. El final es el estilo normal.'
+    mal: '*Starting* es «de comienzo».'
+  - id: orden
+    tipo: opciones
+    enunciado: 'Pones `@starting-style` y sigue apareciendo de golpe. ¿Qué puede faltar?'
+    opciones: ['Una `transition` en el elemento', 'Un `z-index`', 'Un `@keyframes`']
+    correcta: 0
+    bien: '`@starting-style` solo da el principio. Quien mueve es `transition`.'
+    mal: 'Hay un punto de partida y uno de llegada. ¿Quién rellena el camino?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El aviso ya tiene su punto de partida. Añade la transición de **opacidad** y de **translate**, `0.4s` cada una.'
+    html: |-
+      <div class="aviso">Tu mesa está lista</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .aviso { width: fit-content; padding: 16px 22px; background: gold; font: 700 18px system-ui; }
+      @starting-style { .aviso { opacity: 0; translate: 0 20px; } }
+    inicio: |-
+      .aviso {
+
+      }
+    solucion: |-
+      .aviso {
+        transition: opacity 0.4s, translate 0.4s;
+      }
+    elementos: ['.aviso']
+    propiedades: [transition-property, transition-duration]
+    alto: 90
+    bien: 'Dos transiciones, separadas por una coma.'
+    mal: 'Una sola propiedad `transition` con dos partes: `opacity 0.4s, translate 0.4s`.'
+---
+
+## Míralo
+
+Abre el aviso. Entra desde abajo y se va igual.
+
+<Cuadro
+  titulo="Entra y sale"
+  html={`<button popovertarget="aviso">Avisar</button>
+<div id="aviso" popover>Tu mesa está lista</div>`}
+  css={`#aviso {
+  padding: 24px 32px;
+  border: 0;
+  border-radius: 16px;
+  background: gold;
+  font: 700 22px system-ui;
+
+  /* 3. El final, al irse */
+  opacity: 0;
+  translate: 0 40px;
+  transition:
+    opacity 0.4s,
+    translate 0.4s,
+    display 0.4s allow-discrete,
+    overlay 0.4s allow-discrete;
+}
+/* 2. Abierto */
+#aviso:popover-open {
+  opacity: 1;
+  translate: 0 0;
+}
+/* 1. El principio, al llegar */
+@starting-style {
+  #aviso:popover-open {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+button {
+  padding: 12px 20px;
+  font: 700 18px system-ui;
+}`}
+  alto={230}
+/>
+
+## Pruébalo
+
+Tres puntos de partida. Pulsa «Reproducir».
+
+<Prueba
+  titulo="Desde dónde"
+  html={`<div class="aviso">Tu mesa está lista</div>`}
+  base={`:host{padding:40px 18px!important;min-height:150px}.aviso{width:fit-content;margin:auto;padding:20px 28px;border-radius:14px;background:#ffd84d;font:700 21px system-ui;animation:entra .6s ease-out backwards}`}
+  css={`/* lo que iría en @starting-style */
+@keyframes entra {
+  from { {{v}} }
+}`}
+  opciones={[
+    { v: 'opacity: 0;', t: 'opacidad', dice: 'Se funde. Lo más discreto.' },
+    { v: 'opacity: 0; translate: 0 40px;', t: 'desde abajo', dice: 'Dice **de dónde** viene.' },
+    { v: 'opacity: 0; scale: 0.7;', t: 'desde pequeño', dice: 'Crece hacia ti: para algo que pide atención.' },
+  ]}
+  repite
+  describe="Un aviso que aparece de tres formas"
+/>
+
+## La idea
+
+Una transición va de un valor **anterior** a uno nuevo. Cuando un elemento acaba de aparecer no hay anterior: es su primer fotograma. No hay camino que rellenar.
+
+`@starting-style` se lo inventa:
+
+```css
+.aviso {
+  opacity: 1;
+  transition: opacity 0.4s;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+```
+
+«La primera vez que te dibujes, haz como si vinieras de aquí.»
+
+### Cuándo cuenta como «aparecer»
+
+- Cuando el elemento **se añade** a la página.
+- Cuando pasa de `display: none` a cualquier otro: un popover, un `<dialog>`, un `hidden` que se quita.
+
+### El orden importa
+
+`@starting-style` **no da puntos**. Con la misma especificidad gana lo último, así que escríbelo **después** de la regla del estado abierto, o anidado dentro.
+
+### La salida
+
+Al cerrar, el popover vuelve a `display: none` al instante, y no da tiempo a ver nada. Hay que pedir dos cosas más:
+
+- `display 0.4s allow-discrete`: espera a que acabe para esconderse.
+- `overlay 0.4s allow-discrete`: sigue en la capa superior mientras se va.
+
+Los tres estados son **principio**, **abierto** y **final**. Pueden ser distintos: entrar desde abajo e irse hacia arriba.
+
+### Hoy
+
+Está en todos los navegadores desde agosto de 2024. En uno más antiguo, aparece de golpe y funciona igual.
+
+## El código
+
+Cambia la distancia en `@starting-style` a `-60px`: entra por arriba y se va por abajo.
+
+<Cuadro
+  titulo="Un cuadro de diálogo"
+  html={`<button commandfor="d" command="show-modal">Reservar</button>
+<dialog id="d">
+  <p>¿Reservamos para dos?</p>
+  <button commandfor="d" command="close">Cerrar</button>
+</dialog>`}
+  css={`dialog {
+  padding: 24px;
+  border: 0;
+  border-radius: 16px;
+  font: 20px system-ui;
+  opacity: 0;
+  translate: 0 30px;
+  transition: 0.35s allow-discrete;
+  transition-property: opacity, translate, display, overlay;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 30px;
+    }
+  }
+}
+button {
+  padding: 10px 18px;
+  font: 700 18px system-ui;
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+`@starting-style` está bien escrito y no hace nada.
+
+```css
+/* Va antes: la regla de abajo la tapa */
+@starting-style {
+  .aviso { opacity: 0; }
+}
+.aviso { opacity: 1; transition: opacity 0.4s; }
+
+/* Va después */
+.aviso { opacity: 1; transition: opacity 0.4s; }
+@starting-style {
+  .aviso { opacity: 0; }
+}
+```
+
+Con los mismos puntos gana la última. El navegador calcula el estilo de partida, ve que la regla de abajo pone `opacity: 1` y empieza… en 1.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Desde **ninguna**: antes no existía, y sin un valor anterior no hay transición. `@starting-style` le da un pasado.
+
+<Resumen>
+
+## En resumen
+
+- `@starting-style` es el punto de partida de lo que aparece.
+- Necesita una `transition`, y va **después** del estado normal.
+- Para la salida: `display` y `overlay` con `allow-discrete`.
+- Principio, abierto y final.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base="div{display:flex;justify-content:space-around;align-items:start;height:92px}i{width:70px;height:44px;border-radius:9px;background:#ffb400}i:nth-child(1){translate:0 38px;opacity:.25}i:nth-child(2){translate:0 18px;opacity:.6}" valores={[{ v: 'principio → abierto', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,188 @@
+---
+minutos: 8
+pregunta: 'Un menú de cristal esmerilado: se ve borroso lo que hay detrás, pero el texto está nítido. ¿Cómo desenfocas solo lo de detrás?'
+resumen: Filtros en CSS con filter y backdrop-filter. Desenfoque, grises, contraste y el efecto de cristal esmerilado sin perder legibilidad.
+baseline: backdrop-filter
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La foto agotada: en **grises** del todo y a la **mitad** de opacidad, con una sola propiedad.'
+    html: |-
+      <div class="foto"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .foto { width: 150px; height: 90px; background: linear-gradient(135deg, gold, crimson); }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        filter: grayscale(1) opacity(0.5);
+      }
+    elementos: ['.foto']
+    propiedades: [filter]
+    alto: 120
+    bien: 'Los filtros van en fila, separados por espacios.'
+    mal: 'Dos funciones seguidas: la de los grises, con 1, y la de la opacidad, con 0.5.'
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Cuál desenfoca **lo que hay detrás** y deja nítido el texto?'
+    opciones: ['`filter: blur(8px)`', '`backdrop-filter: blur(8px)`', '`opacity: 0.5`']
+    correcta: 1
+    bien: '*Backdrop* es el telón de fondo.'
+    mal: '`filter` afecta al elemento entero, con su texto.'
+  - id: fondo
+    tipo: opciones
+    enunciado: 'Pones `backdrop-filter` y no se nota nada. ¿Qué falta casi siempre?'
+    opciones: ['Que el fondo del elemento sea **transparente** en parte', 'Un `z-index`', 'Un borde']
+    correcta: 0
+    bien: 'Con un fondo opaco no se ve lo de detrás, ni borroso ni nítido.'
+    mal: '¿Se puede ver a través de un fondo blanco del todo?'
+---
+## Míralo
+
+La misma foto con un filtro distinto cada vez.
+
+<Ficha
+  html="<div></div>"
+  base="div{height:74px;border-radius:8px;background:radial-gradient(circle at 50% 44%,#ffd84d 0 24%,#0000 25%),radial-gradient(ellipse 85% 46% at 50% 100%,#0f8f7e 0 99%,#0000),linear-gradient(#0a5c8c,#8fd3f0)}"
+  valores={[
+    { v: 'blur(4px)', css: 'div{filter:blur(4px)}', nota: 'desenfoque' },
+    { v: 'grayscale(1)', css: 'div{filter:grayscale(1)}', nota: 'sin color' },
+    { v: 'saturate(2)', css: 'div{filter:saturate(2)}', nota: 'más color' },
+    { v: 'brightness(0.6)', css: 'div{filter:brightness(.6)}', nota: 'más oscura' },
+    { v: 'hue-rotate(120deg)', css: 'div{filter:hue-rotate(120deg)}', nota: 'gira los colores' },
+    { v: 'sepia(1)', css: 'div{filter:sepia(1)}', nota: 'foto antigua' },
+  ]}
+/>
+
+## Pruébalo
+
+Un menú de cristal. Mira la foto **detrás** del menú.
+
+<Prueba
+  titulo="backdrop-filter"
+  html={`<div class="f"><div class="menu">Pan · Café · Tarta</div></div>`}
+  base={`.f{display:grid;align-items:end;height:190px;padding:14px;border-radius:14px;background:repeating-linear-gradient(60deg,#0000 0 18px,#ffffff55 18px 22px),linear-gradient(120deg,#0a5c8c,#ff7f66 60%,#ffd84d)}.menu{padding:18px;border-radius:12px;border:1px solid #ffffff99;color:#04213f;font:700 18px system-ui;text-align:center}`}
+  css={`.menu {
+  background: rgb(255 255 255 / 55%);
+  backdrop-filter: {{v}};
+}`}
+  opciones={[
+    { v: 'none', dice: 'Transparente y ya: las rayas pasan por debajo de las letras y molestan.' },
+    { v: 'blur(3px)', dice: 'Se adivinan las rayas.' },
+    { v: 'blur(14px) saturate(1.6)', dice: 'Solo quedan manchas de color. El texto se lee, y `saturate` devuelve la viveza.' },
+  ]}
+  describe="Un menú semitransparente sobre un fondo de rayas"
+/>
+
+## La idea
+
+`filter` pasa el elemento **ya dibujado**, con su texto y sus hijos, por un filtro como los de una cámara. Puedes encadenar varios. El orden importa: cada uno recibe lo que deja el anterior.
+
+```css
+.agotado { filter: grayscale(1) opacity(0.5); }
+```
+
+### `drop-shadow()`: la sombra que sigue la forma
+
+`box-shadow` siempre hace la sombra de una **caja**. `filter: drop-shadow()` hace la del **dibujo**, con sus huecos:
+
+<Ficha
+  html="<svg viewBox='0 0 100 70'><path d='M50 4 62 30 92 32 69 50 77 68H23L31 50 8 32 38 30Z' fill='#ffb400'/></svg>"
+  base="svg{display:block;width:104px;margin:4px auto 14px}"
+  valores={[
+    { v: 'box-shadow', css: 'svg{box-shadow:0 8px 8px #04213f80}', nota: 'la de su caja' },
+    { v: 'drop-shadow()', css: 'svg{filter:drop-shadow(0 8px 5px #04213f80)}', nota: 'la de la estrella' },
+  ]}
+/>
+
+### `backdrop-filter`: lo de detrás
+
+Usa los mismos filtros, pero sobre lo que hay **debajo** del elemento. Necesita un fondo con transparencia.
+
+### Que se lea
+
+El cristal depende de lo que pase por debajo. Con una foto clara y otra oscura, el mismo texto puede dejar de leerse. Pon un fondo con bastante color, del 60 % o más, y prueba con lo peor. Hay personas que piden **menos transparencia** en su sistema: un fondo casi opaco siempre es buena base.
+
+### Cuesta
+
+Desenfocar mucho y muy grande es de lo más caro que hay en CSS. Evítalo en listas largas y no lo animes.
+
+## El código
+
+Cambia `blur(12px)` por `blur(0)`. Después desplaza la página dentro del resultado.
+
+<Cuadro
+  titulo="Cabecera de cristal"
+  html={`<header>Café Luna</header>
+<main>
+  <p>Pan de masa madre</p>
+  <p>Café de altura</p>
+  <p>Tarta de queso</p>
+  <p>Té de menta</p>
+</main>`}
+  css={`body {
+  margin: 0;
+  font: 700 26px system-ui;
+}
+header {
+  position: sticky;
+  top: 0;
+  padding: 16px;
+  background: rgb(255 255 255 / 60%);
+  backdrop-filter: blur(12px);
+}
+p {
+  margin: 12px;
+  padding: 24px;
+  background: coral;
+}
+p:nth-child(even) {
+  background: gold;
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Desenfocas la foto de fondo y el título también sale borroso.
+
+<Compara
+  html={`<div class="c"><i class="foto"></i><b>Café Luna</b></div>`}
+  base={`.c{display:grid;height:86px;border-radius:9px;overflow:clip}.c>*{grid-area:1/1}.foto{background:repeating-linear-gradient(60deg,#0a5c8c 0 14px,#0f8f7e 14px 28px)}b{position:relative;place-self:center;color:#fff;font-size:21px}`}
+  lados={[
+    { titulo: 'En el padre', css: `.c {
+  filter: blur(3px);
+}`, describe: 'Se ve borroso el fondo y también el texto' },
+    { titulo: 'En la foto', css: `.foto {
+  filter: blur(3px);
+}`, describe: 'El fondo está borroso y el texto se lee bien' },
+  ]}
+/>
+
+`filter` coge **todo** lo que hay dentro, y un hijo no puede librarse. Ponlo en una capa aparte. Si entonces el texto desaparece, es que la foto ha pasado a pintarse **por encima**: un filtro la sube como si tuviera `position`. Dale `position: relative` al texto.
+
+Otro efecto escondido: un padre con `filter` o `backdrop-filter` se vuelve la referencia de sus hijos `fixed`, que dejan de pegarse a la pantalla.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Con `backdrop-filter: blur()` y un fondo a medias. El desenfoque se aplica a lo que hay **debajo**, y el texto se dibuja después, encima.
+
+<Resumen>
+
+## En resumen
+
+- `filter` actúa sobre el elemento entero, con sus hijos.
+- `backdrop-filter`, sobre lo que hay detrás; necesita transparencia.
+- `drop-shadow()` sigue la forma; `box-shadow`, la caja.
+- Un desenfoque grande cuesta: úsalo poco.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{height:84px;border-radius:9px;background:repeating-linear-gradient(60deg,#0a5c8c 0 9px,#ffb400 9px 18px);display:grid;place-items:center}i{width:70%;height:50%;border-radius:8px;background:#fff8}" valores={[{ v: 'none', css: '' }, { v: 'blur()', css: 'i{backdrop-filter:blur(7px)}' }]} />
+
+</Resumen>

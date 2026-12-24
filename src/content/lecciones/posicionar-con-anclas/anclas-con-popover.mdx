@@ -1,0 +1,221 @@
+---
+minutos: 9
+pregunta: 'Un menú que se abre con un botón, va encima de todo, se pega a él, cambia de lado y se cierra con Escape. ¿Cuántas líneas de JavaScript?'
+resumen: Une popover y anclas en CSS. Un menú desplegable completo sin JavaScript, con una base que funciona en navegadores sin anclas.
+baseline: anchor-positioning
+ejercicios:
+  - id: reparto
+    tipo: opciones
+    enunciado: 'En un menú con `popover` y anclas, ¿qué pone el **popover**?'
+    opciones: ['Ir encima de todo y cerrarse con Escape', 'Pegarse al botón', 'El color']
+    correcta: 0
+    bien: 'Y las anclas, el sitio. Cada uno hace la mitad.'
+    mal: 'Repasa la lección de la capa superior.'
+  - id: margen
+    tipo: iguala
+    enunciado: 'Este menú trae los estilos de un `popover`: centrado con `margin: auto`. Pégalo al botón: debajo, creciendo a la derecha, y **sin margen**.'
+    html: |-
+      <button class="boton">Menú</button><div class="lista">Pan<br>Café</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px system-ui; }
+      .boton { anchor-name: --menu; padding: 8px 16px; font: inherit; }
+      .lista { position: fixed; inset: 0; width: fit-content; height: fit-content; margin: auto; padding: 8px 30px; background: gold; }
+    inicio: |-
+      .lista {
+        position-anchor: --menu;
+      }
+    solucion: |-
+      .lista {
+        position-anchor: --menu;
+        position-area: bottom span-right;
+        margin: 0;
+      }
+    elementos: ['.lista', '.boton']
+    alto: 150
+    bien: 'Quitar lo que trae el navegador y elegir la zona.'
+    mal: 'La zona de abajo que crece a la derecha, y el margen a cero.'
+  - id: base
+    tipo: opciones
+    enunciado: '¿Qué ve quien tiene un navegador sin anclas?'
+    opciones: ['Nada', 'El menú en el centro de la pantalla, y funciona', 'Un error']
+    correcta: 1
+    bien: 'El popover sigue abriéndose. Solo pierde el sitio.'
+    mal: 'El popover y las anclas son cosas separadas. ¿Dónde se pone un popover si nadie le dice nada?'
+---
+
+## Míralo
+
+Pulsa el botón. Pulsa fuera, o Escape. Después cambia el **Ancho**.
+
+<Cuadro
+  titulo="Un menú completo"
+  html={`<button class="boton" popovertarget="menu">Carta ▾</button>
+<ul id="menu" class="lista" popover>
+  <li><a href="#pan">Pan</a></li>
+  <li><a href="#cafe">Café</a></li>
+  <li><a href="#tarta">Tarta de queso</a></li>
+</ul>`}
+  css={`body {
+  font: 18px system-ui;
+}
+.boton {
+  anchor-name: --menu;
+  padding: 10px 18px;
+  font: inherit;
+}
+.lista {
+  position-anchor: --menu;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin: 6px 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: gold;
+  list-style: none;
+}
+.lista a {
+  display: block;
+  padding: 8px 14px;
+  color: black;
+}`}
+  alto={240}
+/>
+
+## Pruébalo
+
+Quita una pieza y mira qué se pierde.
+
+<Pestanas
+  titulo="Cada pieza hace algo"
+  vistas={[
+    { v: 'todo', css: '.l{left:20px;top:62px}', codigo: `.lista {\n  position-anchor: --menu;\n  position-area: bottom span-right;\n  position-try-fallbacks: flip-block;\n  margin: 6px 0;\n}`, dice: 'Encima de todo, pegado al botón.', describe: 'El menú está debajo del botón, por encima de la tarjeta' },
+    { v: 'sin ancla', css: '.l{inset:0;margin:auto;width:fit-content;height:fit-content}', codigo: `/* solo el popover */\n.lista {\n  margin: auto;\n}`, dice: 'Funciona, pero en el **centro**. Es lo que ve un navegador sin anclas.', describe: 'El menú está en el centro de la página' },
+    { v: 'sin popover', css: '.l{left:20px;top:62px;clip-path:inset(0 0 48px 0)}.t{z-index:2}', codigo: `.lista {\n  position: absolute;\n  position-anchor: --menu;\n  position-area: bottom span-right;\n}`, dice: 'En su sitio, pero otra vez dentro de la página: algo puede **taparlo o cortarlo**.', describe: 'El menú está tapado por la tarjeta de debajo' },
+  ].map((x) => ({ ...x, html: `<div class="v"><i>Carta ▾</i><div class="t">Tarjeta de la página</div><div class="l">Pan<br>Café<br>Tarta de queso</div></div>`, base: `:host{padding:12px}.v{position:relative;isolation:isolate;height:200px;border-radius:12px;background:#e6eef7;font:700 16px system-ui}i{position:absolute;left:20px;top:16px;padding:9px 16px;border-radius:9px;background:#0a3a68;color:#fff;font-style:normal}.t{position:absolute;left:20px;right:20px;top:108px;height:74px;padding:14px;box-sizing:border-box;border-radius:12px;background:#8fb8ff;text-align:end}.l{position:absolute;z-index:1;padding:12px 18px;border-radius:12px;background:#ffd84d;line-height:1.6}` }))}
+/>
+
+## La idea
+
+Son dos mitades que encajan:
+
+- **`popover`** decide **si se ve**: abre, cierra, va en la capa superior y cuida el teclado.
+- Las **anclas** deciden **dónde**.
+
+### La receta
+
+```html
+<button popovertarget="menu">Carta</button>
+<ul id="menu" popover>…</ul>
+```
+
+```css
+[popovertarget] { anchor-name: --menu; }
+#menu {
+  position-anchor: --menu;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin: 6px 0;
+}
+```
+
+No hay que escribir `position`: un popover ya es `fixed`.
+
+### Quita lo que trae puesto
+
+El navegador da a los popovers `margin: auto` para centrarlos, y también borde y relleno. Escribe siempre tu `margin`, o el menú puede quedar descolocado.
+
+### El nombre a veces sobra
+
+El botón con `popovertarget` es ya, por su cuenta, el ancla de su popover. Si solo hay uno, puedes no ponerles nombre. Ponerlo se lee mejor.
+
+### Una base para los demás
+
+Sin anclas, el menú sale **centrado** en la pantalla. Se usa igual de bien. No hace falta más; si lo quieres distinto, `@supports`:
+
+```css
+@supports not (position-area: top) {
+  #menu { margin: 15vh auto; }
+}
+```
+
+### Globo o menú
+
+Un **menú** se abre al pulsar. Un **globo de ayuda** que solo sale al pasar por encima no existe en el teléfono. Si la información importa, que se pueda pulsar.
+
+## El código
+
+Este aviso se abre hacia arriba. Cámbialo a `right`.
+
+<Cuadro
+  titulo="Una ayuda que se pulsa"
+  html={`<p>Pan de masa madre
+<button class="duda" popovertarget="ayuda" aria-label="¿Qué es la masa madre?">?</button></p>
+<div id="ayuda" popover>Harina y agua que fermentan solas durante días.</div>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  font: 20px system-ui;
+}
+.duda {
+  anchor-name: --duda;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font: 700 18px system-ui;
+}
+#ayuda {
+  position-anchor: --duda;
+  position-area: top;
+  position-try-fallbacks: flip-block;
+  width: 200px;
+  margin: 8px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: gold;
+}`}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El menú está siempre abierto, sin haber pulsado nada.
+
+<Compara
+  html={`<i>Carta ▾</i><div class="m" popover="manual">Pan<br>Café</div>`}
+  base={`:host{min-height:110px}i{display:inline-block;padding:8px 14px;border-radius:8px;background:#0a3a68;color:#fff;font:700 15px system-ui}.m{position:static;margin:8px 0 0;padding:8px 14px;border:0;border-radius:9px;background:#ffd84d;font:700 15px/1.5 system-ui}`}
+  lados={[
+    { titulo: 'display propio', css: `.m {
+  display: grid;
+}`, describe: 'El menú se ve sin haberlo abierto' },
+    { titulo: 'Solo abierto', css: `.m:popover-open {
+  display: grid;
+}`, describe: 'Solo se ve el botón' },
+  ]}
+/>
+
+Lo viste en la capa superior: tu `display` tapa el `display: none` que lo mantiene cerrado.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+**Cero.** El atributo `popover` abre, cierra y lo pone encima de todo. Las anclas lo pegan y le cambian el lado.
+
+<Resumen>
+
+## En resumen
+
+- `popover`: si se ve. Anclas: dónde.
+- Escribe siempre tu `margin`.
+- `flip-block, flip-inline` para que quepa.
+- Sin anclas, sale centrado: también sirve.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><b></b><u></u></div>" base="div{position:relative;height:104px;border-radius:10px;background:#cfe6ff}i{position:absolute;left:14px;top:12px;width:70px;height:24px;border-radius:6px;background:#ff5a36}b{position:absolute;z-index:1;left:14px;top:42px;width:110px;height:52px;border-radius:8px;background:#ffb400}u{position:absolute;left:14px;right:14px;bottom:10px;height:30px;border-radius:7px;background:#8fb8ff}" valores={[{ v: 'encima y pegado', css: '' }]} />
+
+</Resumen>

@@ -197,6 +197,10 @@ var Cascada = (() => {
           case 'CSSSupportsRule':
             if (doc.defaultView.CSS.supports(regla.conditionText)) recorrer(regla.cssRules, ctx);
             break;
+          case 'CSSContainerRule':
+            // Depende de cada elemento: se apunta la condición y `cumplen` pregunta al navegador.
+            recorrer(regla.cssRules, { ...ctx, contenedores: [...(ctx.contenedores ?? []), `${regla.containerName ?? ''} ${regla.containerQuery ?? regla.conditionText}`.trim()] });
+            break;
           case 'CSSLayerStatementRule':
             for (const nombre of regla.nameList) capa(ctx.capa, nombre);
             break;
@@ -223,6 +227,19 @@ var Cascada = (() => {
       recorrer(hoja.cssRules, {});
     }
     return lista;
+  }
+
+  /** De las condiciones de `@container`, cuáles se cumplen en este elemento. Lo contesta el navegador, con una hoja de sondeo. */
+  function cumplen(el, bloques) {
+    const todas = [...new Set(bloques.flatMap((b) => b.contenedores ?? []))];
+    if (!todas.length) return new Set();
+    const doc = el.ownerDocument, hoja = new doc.defaultView.CSSStyleSheet(), antes = [...doc.adoptedStyleSheets];
+    hoja.replaceSync(todas.map((c, i) => `*{--sonda-${i}:0!important}@container ${c}{*{--sonda-${i}:1!important}}`).join(''));
+    doc.adoptedStyleSheets = [...antes, hoja];
+    const estilo = doc.defaultView.getComputedStyle(el);
+    const si = new Set(todas.filter((_, i) => estilo.getPropertyValue(`--sonda-${i}`).trim() === '1'));
+    doc.adoptedStyleSheets = antes;
+    return si;
   }
 
   /** Selector suelto dentro de @scope. Sin `&` ni `:scope` busca descendientes: la raíz misma no entra. */
@@ -386,9 +403,11 @@ var Cascada = (() => {
     }
 
     const candidatas = [];
-    for (const bloque of leerReglas(doc, avisos)) {
-      const d = leer(bloque.estilo, nombres);
-      if (!d) continue;
+    const bloques = leerReglas(doc, avisos).map((b) => ({ ...b, d: leer(b.estilo, nombres) })).filter((b) => b.d);
+    const si = cumplen(el, bloques);
+    for (const bloque of bloques) {
+      const { d } = bloque;
+      if (bloque.contenedores?.some((c) => !si.has(c))) continue;
       const elegida = elegir(el, bloque);
       if (!elegida) continue;
       candidatas.push({

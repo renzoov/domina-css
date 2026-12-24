@@ -1,0 +1,249 @@
+---
+minutos: 9
+pregunta: 'Un acordeón que se abre con `height: 0` a `height: auto`. Llevas veinte años sin poder animarlo. ¿Por qué, y qué ha cambiado?'
+resumen: Anima display y height auto en CSS. Transition-behavior con allow-discrete, el truco de grid 0fr a 1fr y la novedad interpolate-size.
+baseline: transition-behavior
+ejercicios:
+  - id: auto
+    tipo: opciones
+    enunciado: '¿Por qué no se anima de `0` a `auto`?'
+    opciones: ['`auto` no es un número: no hay nada en medio', 'Es demasiado lento', 'Falta `!important`']
+    correcta: 0
+    bien: 'No se puede calcular la mitad de «lo que haga falta».'
+    mal: '¿Cuánto sería la mitad de `auto`?'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El truco que va en todos los navegadores. **Cerrado**: la fila de la cuadrícula mide cero partes.'
+    html: |-
+      <div class="caja"><div class="dentro">Harina, agua y sal.<br>Nada más.</div></div><b class="pie">Siguiente</b>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px/1.5 system-ui; }
+      .caja { display: grid; transition: grid-template-rows 0.4s; background: lightblue; }
+      .dentro { overflow: hidden; }
+      .pie { display: block; background: gold; }
+    inicio: |-
+      .caja {
+        grid-template-rows: 1fr;
+      }
+    solucion: |-
+      .caja {
+        grid-template-rows: 0fr;
+      }
+    elementos: ['.caja', '.pie']
+    alto: 120
+    bien: 'De `0fr` a `1fr` hay números en medio. Y `1fr` mide lo que el contenido.'
+    mal: 'La misma unidad que ya está, con otro número.'
+  - id: discreta
+    tipo: opciones
+    enunciado: '¿Qué hace `allow-discrete` con `display`?'
+    opciones: ['Lo hace medio visible', 'Espera a que termine la transición para esconderlo', 'Lo borra de la página']
+    correcta: 1
+    bien: '`display` sigue cambiando de golpe, pero en el momento que conviene.'
+    mal: 'No hay nada entre `block` y `none`. Lo que se elige es **cuándo** salta.'
+---
+
+## Míralo
+
+Abre y cierra. Es una cuadrícula de una fila.
+
+<Cuadro
+  titulo="Abre hasta donde haga falta"
+  html={`<label class="titulo"><input type="checkbox"> ¿Qué lleva el pan?</label>
+<div class="caja">
+  <div class="dentro">
+    <p>Harina, agua, sal y tiempo. La masa madre fermenta doce horas y no lleva nada más.</p>
+  </div>
+</div>
+<p class="pie">¿A qué hora abrís?</p>`}
+  css={`body {
+  font: 19px/1.5 system-ui;
+}
+.titulo, .pie {
+  display: block;
+  margin: 0;
+  padding: 12px;
+  background: gold;
+}
+.caja {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s;
+}
+.titulo:has(:checked) + .caja {
+  grid-template-rows: 1fr;
+}
+.dentro {
+  overflow: hidden;
+}
+.dentro p {
+  margin: 0;
+  padding: 12px;
+}`}
+  alto={260}
+/>
+
+## Pruébalo
+
+De `0fr` a `1fr` sí hay puntos intermedios.
+
+<Prueba
+  titulo="grid-template-rows"
+  html={`<div class="caja"><div class="dentro">Harina, agua, sal y tiempo. La masa madre fermenta doce horas y no lleva nada más.</div></div><b>¿A qué hora abrís?</b>`}
+  base={`:host{min-height:170px}.caja{width:min(300px,100%);margin:auto;background:#cfe6ff;font:18px/1.45 system-ui}.dentro{overflow:hidden}b{display:block;width:min(300px,100%);margin:auto;padding:10px 0;background:#ffd84d;font:700 18px system-ui;text-indent:10px}`}
+  css={`.caja {
+  display: grid;
+  grid-template-rows: {{v}};
+}
+.dentro { overflow: hidden; }`}
+  rango={{ min: 0, max: 1, paso: 0.05, unidad: 'fr', dice: 'A mitad de camino, medio contenido. Nadie ha tenido que medir nada.' }}
+  inicial="0.5"
+  mide=".caja"
+  describe="Un panel abierto a medias con el siguiente título debajo"
+/>
+
+## La idea
+
+Hay dos cosas que no se dejaban animar, y por el mismo motivo: **no tienen nada en medio**.
+
+### `display`
+
+Entre `none` y `block` no hay valores intermedios. Se llama una propiedad **discreta**: salta. Con `transition-behavior: allow-discrete` eliges **cuándo** salta:
+
+- Al aparecer, salta al **principio**: se ve durante toda la animación.
+- Al desaparecer, al **final**: espera a que acabe.
+
+```css
+.panel {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s, display 0.3s allow-discrete;
+}
+.panel.abierto {
+  display: block;
+  opacity: 1;
+  @starting-style { opacity: 0; }
+}
+```
+
+### `height: auto`
+
+`auto` no es una medida: es «lo que haga falta». El navegador no sabe la mitad de eso. Hay dos salidas.
+
+**1. La cuadrícula, hoy en todos.** Una fila de `0fr` a `1fr`. El padre es `grid` y el hijo lleva `overflow: hidden`, para poder encogerse del todo.
+
+**2. `interpolate-size`, lo que viene.** Una línea en `:root` y `auto` se vuelve animable:
+
+```css
+:root { interpolate-size: allow-keywords; }
+.caja { height: 0; overflow: clip; transition: height 0.4s; }
+.caja.abierta { height: auto; }
+```
+
+<Soporte si="interpolate-size: allow-keywords" />
+
+Hoy solo está en Chrome y Edge. En los demás abre de golpe, que tampoco es grave.
+
+### Con `<details>`
+
+El acordeón de HTML ya sabe abrir y cerrar. Su contenido se llama `::details-content`:
+
+```css
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.4s, content-visibility 0.4s allow-discrete;
+}
+details[open]::details-content { height: auto; }
+```
+
+Donde no se pueda animar, sigue siendo un acordeón, con teclado y todo.
+
+### Lo cerrado, cerrado
+
+Con el truco de la cuadrícula, el texto escondido **sigue ahí** para el teclado y el lector de pantalla. Si dentro hay enlaces, añade `visibility: hidden` en el estado cerrado, con su transición.
+
+## El código
+
+Un acordeón de verdad. Borra la línea de `interpolate-size`: sigue funcionando, pero salta.
+
+<Cuadro
+  titulo="Con details"
+  html={`<details>
+  <summary>¿Qué lleva el pan?</summary>
+  <p>Harina, agua, sal y tiempo. Doce horas de reposo.</p>
+</details>
+<details>
+  <summary>¿A qué hora abrís?</summary>
+  <p>A las seis, todos los días menos el lunes.</p>
+</details>`}
+  css={`:root {
+  interpolate-size: allow-keywords;
+}
+body {
+  font: 19px/1.5 system-ui;
+}
+details {
+  margin-bottom: 8px;
+  background: lightblue;
+}
+summary {
+  padding: 12px;
+  background: gold;
+  font-weight: 700;
+}
+p {
+  margin: 0;
+  padding: 12px;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.4s,
+    content-visibility 0.4s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}`}
+  alto={270}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Con la fila a `0fr`, el panel no se cierra del todo.
+
+<Compara
+  html={`<div class="c"><div class="d"><p>Harina, agua y sal.</p></div></div><b>Siguiente</b>`}
+  base={`.c{display:grid;grid-template-rows:0fr;width:150px;background:#cfe6ff}.d{overflow:hidden}p{font-size:15px}b{display:block;width:150px;padding:6px 0;background:#ffd84d;font-size:15px;text-indent:8px}`}
+  lados={[
+    { titulo: 'Con relleno', css: `.d {
+  padding: 14px;
+}`, describe: 'Queda una franja azul sin cerrar' },
+    { titulo: 'Relleno dentro', css: `p {
+  padding: 14px;
+}`, describe: 'El panel está cerrado del todo' },
+  ]}
+/>
+
+El hijo no puede medir menos que su **relleno**. Pon el `padding` un nivel más adentro.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Porque `auto` no es un número, y sin números no hay mitad. Ahora hay dos caminos: `0fr` a `1fr`, que ya va en todos, e `interpolate-size`, que le enseña a contar.
+
+<Resumen>
+
+## En resumen
+
+- `display … allow-discrete` elige cuándo salta.
+- `grid-template-rows` de `0fr` a `1fr`: altura automática, en todos.
+- `interpolate-size: allow-keywords`: lo mismo con `auto`, aún no en todos.
+- El `padding`, en el hijo de dentro.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b></div>" base="div{height:92px}i{display:block;border-radius:7px 7px 0 0;background:#cfe6ff}b{display:block;height:26px;background:#ffb400;border-radius:0 0 7px 7px}" valores={[{ v: '0fr', css: 'i{height:0}b{border-radius:7px}' }, { v: '1fr', css: 'i{height:62px}' }]} />
+
+</Resumen>

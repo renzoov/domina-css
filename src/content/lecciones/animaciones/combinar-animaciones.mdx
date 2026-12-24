@@ -1,0 +1,212 @@
+---
+minutos: 8
+pregunta: 'Un barco avanza y, a la vez, se balancea. Dos animaciones, las dos con `transform`, y solo funciona una. ¿Se pueden sumar?'
+resumen: Une varias animaciones CSS en un elemento. Listas con comas, propiedades sueltas y animation-composition para sumar en lugar de sustituir.
+baseline: animation-composition
+ejercicios:
+  - id: coma
+    tipo: iguala
+    enunciado: 'Añade la segunda animación, `teñir`, de `2s`, **sin perder** la primera.'
+    html: |-
+      <div class="caja">Pan</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .caja { width: fit-content; padding: 14px 24px; background: gold; color: black; font: 700 20px system-ui; }
+      @keyframes apagar { to { opacity: 0.4; } }
+      @keyframes teñir { to { background: coral; } }
+    inicio: |-
+      .caja {
+        animation: apagar 1s;
+      }
+    solucion: |-
+      .caja {
+        animation: apagar 1s, teñir 2s;
+      }
+    elementos: ['.caja']
+    propiedades: [animation-name, animation-duration]
+    alto: 90
+    bien: 'Una lista con comas, y cada una con su tiempo.'
+    mal: 'En la misma línea, después de una coma: nombre y duración.'
+  - id: suma
+    tipo: iguala
+    enunciado: 'La caja está en `40px` y la animación, parada a la mitad, la llevaría a `50px`. Haz que se **sumen**.'
+    html: |-
+      <div class="caja">Pan</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .caja { width: 70px; padding: 14px 0; background: gold; font: 700 18px system-ui; text-align: center; translate: 40px; animation: va 1s linear -0.5s paused both; }
+      @keyframes va { from { translate: 0px; } to { translate: 100px; } }
+    inicio: |-
+      .caja {
+        animation-composition: replace;
+      }
+    solucion: |-
+      .caja {
+        animation-composition: add;
+      }
+    elementos: ['.caja']
+    alto: 90
+    bien: '40 suyos y 50 de la animación: 90.'
+    mal: 'Está en «sustituir». ¿Cómo se dice «añadir» en inglés?'
+  - id: gana
+    tipo: opciones
+    enunciado: 'Dos animaciones cambian la **misma** propiedad a la vez. ¿Cuál se ve?'
+    opciones: ['La primera de la lista', 'La última de la lista', 'La media de las dos']
+    correcta: 1
+    bien: 'La de más a la derecha tapa a las demás.'
+    mal: 'En CSS, cuando hay empate, ¿quién suele ganar?'
+---
+
+## Míralo
+
+El barco avanza con una animación y se balancea con otra. Quita una.
+
+<Prueba
+  titulo="animation"
+  html={`<div class="v"><b class="barco"><i></i></b></div>`}
+  base={`:host{padding:0!important;background:#cfe6ff!important}.v{container-type:inline-size;position:relative;height:170px;overflow:clip;background:linear-gradient(#cfe6ff 66%,#1f8fd0 0)}.barco{position:absolute;left:10px;top:58px;width:92px;height:70px;transform-origin:50% 80%}.barco::before{content:'';position:absolute;inset:44px 0 0;background:#ff7f66;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}.barco i{position:absolute;left:30px;top:0;width:36px;height:40px;background:#ffd84d;clip-path:polygon(0 0,100% 100%,0 100%)}@keyframes avanzar{to{translate:calc(100cqi - 112px)}}@keyframes balancear{from{rotate:-9deg}to{rotate:9deg}}`}
+  css={`.barco {
+  animation: {{v}};
+}`}
+  opciones={[
+    { v: 'avanzar 4s ease-in-out both,\n    balancear 0.8s ease-in-out 5 alternate', t: 'las dos', dice: 'Una mueve `translate` y la otra, `rotate`. No se molestan.' },
+    { v: 'avanzar 4s ease-in-out both', t: 'solo avanzar', dice: 'Un barco sobre raíles.' },
+    { v: 'balancear 0.8s ease-in-out 5 alternate', t: 'solo balancear', dice: 'Un barco amarrado.' },
+  ]}
+  repite
+  describe="Un barco que cruza el agua balanceándose"
+/>
+
+## Pruébalo
+
+La caja ya está movida 60 px por su cuenta. La animación va de 0 a 120.
+
+<Prueba
+  titulo="animation-composition"
+  html={`<div class="v"><b class="caja"></b></div>`}
+  base={`.v{height:84px;background:repeating-linear-gradient(90deg,#9fb0c4 0 2px,#0000 2px 60px)}.caja{display:block;width:60px;height:60px;border-radius:12px;background:#ff5a36;translate:60px}@keyframes mover{from{translate:0px}to{translate:120px}}`}
+  css={`.caja {
+  translate: 60px;
+  animation: mover 1.2s both;  /* 0 → 120 */
+  animation-composition: {{v}};
+}`}
+  opciones={[
+    { v: 'replace', dice: 'Sustituye: de 0 a 120. Los 60 suyos se olvidan.' },
+    { v: 'add', dice: 'Suma: de 60 a 180. Cada raya son 60 px.' },
+  ]}
+  repite
+  describe="Una caja que se mueve desde cero o desde donde estaba"
+/>
+
+## La idea
+
+### Varias, con comas
+
+```css
+.barco {
+  animation:
+    avanzar 4s ease-in-out both,
+    balancear 0.8s ease-in-out infinite alternate;
+}
+```
+
+Cada una con su duración, su curva y sus repeticiones.
+
+### Si tocan cosas distintas, no hay problema
+
+Este es el gran motivo para usar `translate`, `rotate` y `scale` **sueltas**. Antes todo iba en `transform`, y dos animaciones de `transform` se pisan: gana la última.
+
+### Si tocan la misma, `animation-composition`
+
+- **`replace`**: la nueva tapa lo que había. Es lo de entrada.
+- **`add`**: se suma a lo que había.
+- **`accumulate`**: parecida a `add`, pero junta los valores del mismo tipo. Con números sale igual; cambia con `blur()` o `scale()`.
+
+Con `add`, una animación de «temblor» sirve para cualquier elemento, esté donde esté.
+
+### O reparte el trabajo
+
+A veces es más claro usar **dos cajas**: el padre avanza y el hijo se balancea. No hay nada que combinar.
+
+### Listas de distinto largo
+
+Con `animation-name: a, b, c` y `animation-duration: 1s, 2s`, la lista corta se repite: la tercera dura 1s. Con el atajo no pasa.
+
+## El código
+
+Añade una tercera: `teñir 2s infinite alternate`.
+
+<Cuadro
+  titulo="Una hoja que cae"
+  html={`<div class="hoja">🍂</div>`}
+  css={`body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.hoja {
+  width: fit-content;
+  font-size: 60px;
+  animation:
+    caer 4s linear both,
+    mecer 1s ease-in-out 4 alternate,
+    girar 4s linear;
+}
+@keyframes caer {
+  from { top: -80px; }
+  to { top: 100%; }
+}
+.hoja {
+  position: relative;
+  left: 40%;
+}
+@keyframes mecer {
+  from { translate: -40px; }
+  to { translate: 40px; }
+}
+@keyframes girar {
+  to { rotate: 1turn; }
+}
+@keyframes teñir {
+  to { filter: hue-rotate(90deg); }
+}`}
+  alto={260}
+  repite
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Las dos animaciones usan `transform` y el barco no avanza.
+
+```css
+/* balancear tapa a avanzar */
+@keyframes avanzar   { to { transform: translateX(200px); } }
+@keyframes balancear { to { transform: rotate(9deg); } }
+
+/* cada una, su propiedad */
+@keyframes avanzar   { to { translate: 200px; } }
+@keyframes balancear { to { rotate: 9deg; } }
+```
+
+`transform` es **una** propiedad: la última animación de la lista se la queda entera. Con las sueltas, cada una tiene la suya.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Sí. Lo más fácil es que no compitan: `translate` para avanzar y `rotate` para balancear. Y si de verdad es la misma propiedad, `animation-composition: add`.
+
+<Resumen>
+
+## En resumen
+
+- Varias animaciones, separadas por comas.
+- Usa `translate`, `rotate` y `scale` sueltas: no se pisan.
+- En la misma propiedad gana la última.
+- `animation-composition: add` suma.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{height:66px;background:repeating-linear-gradient(90deg,#cfe0f3 0 3px,#0000 3px 32px)}i{display:block;width:32px;height:44px;border-radius:7px;background:#ff5a36;translate:32px}" valores={[{ v: 'replace', css: 'i{translate:32px}' }, { v: 'add', css: 'i{translate:64px}' }]} />
+
+</Resumen>

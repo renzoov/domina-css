@@ -1,0 +1,179 @@
+---
+minutos: 8
+pregunta: 'Pones una sombra negra debajo de una tarjeta y parece sucia. Las de las aplicaciones buenas casi no se ven, y funcionan. ¿Qué hacen distinto?'
+resumen: Sombras en CSS con box-shadow y text-shadow. Qué hace cada número, cómo unir varias capas y cómo lograr una sombra natural.
+baseline: box-shadow
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Una sombra sin mover a los lados, bajada `8px`, con desenfoque de `16px` y color `gray`.'
+    html: |-
+      <div class="tarjeta">Pan</div>
+    base: |-
+      body { margin: 0; padding: 24px; font: 18px system-ui; }
+      .tarjeta { width: 160px; padding: 20px; background: gold; }
+    inicio: |-
+      .tarjeta {
+        box-shadow: 8px 8px 0 gray;
+      }
+    solucion: |-
+      .tarjeta {
+        box-shadow: 0 8px 16px gray;
+      }
+    elementos: ['.tarjeta']
+    propiedades: [box-shadow]
+    alto: 130
+    bien: 'La luz viene de arriba, y la sombra cae debajo.'
+    mal: 'El orden es: a los lados, hacia abajo, desenfoque, color.'
+  - id: cuarto
+    tipo: opciones
+    enunciado: 'En `box-shadow: 0 10px 20px -5px`, ¿qué hace el `-5px`?'
+    opciones: ['Sube la sombra', 'Encoge la sombra por los cuatro lados', 'Quita desenfoque']
+    correcta: 1
+    bien: 'Así solo asoma por abajo.'
+    mal: 'Es el cuarto número: el **tamaño** de la sombra respecto a la caja.'
+  - id: dentro
+    tipo: opciones
+    enunciado: '¿Con qué palabra se dibuja la sombra **dentro** de la caja?'
+    opciones: ['`inside`', '`inset`', '`inner`']
+    correcta: 1
+    bien: 'Parece un hueco en lugar de algo que flota.'
+    mal: 'Es la misma palabra que usa el posicionamiento.'
+---
+import Efectos from '../../../components/grafico/Efectos.astro';
+
+## Míralo
+
+Los efectos de esta sección se suman. Enciéndelos de uno en uno y después separa las capas.
+
+<Efectos />
+
+## Pruébalo
+
+Sube los números de golpe: cuanto más alta está la tarjeta, más abajo y más borrosa cae su sombra.
+
+<Prueba
+  titulo="Altura"
+  html={`<div class="tarjeta">Pan de centeno</div>`}
+  base={`:host{padding:26px 26px 60px!important;background:#eef3f9!important}.tarjeta{width:200px;margin:auto;padding:28px 0;border-radius:14px;background:#fff;color:#04213f;font:700 19px system-ui;text-align:center}`}
+  css={`.tarjeta {
+  --alto: {{v}};
+  box-shadow: 0 var(--alto) calc(var(--alto) * 2) #04213f40;
+}`}
+  rango={{ min: 0, max: 24, paso: 1, unidad: 'px', dice: 'El desenfoque es el doble de lo que baja. Con esa relación, parece luz de verdad.' }}
+  inicial="8"
+  describe="Una tarjeta que flota más o menos según su sombra"
+/>
+
+## La idea
+
+`box-shadow` tiene cuatro medidas y un color:
+
+```css
+box-shadow: 0 8px 16px -4px #04213f40;
+/*          │ │   │    │    └ color
+            │ │   │    └ tamaño: crece o encoge
+            │ │   └ desenfoque
+            │ └ hacia abajo
+            └ a los lados */
+```
+
+Las dos últimas medidas son opcionales.
+
+### Tres reglas para que no parezca sucia
+
+- **Que caiga hacia abajo.** La luz suele venir de arriba. A los lados, 0.
+- **Poca opacidad.** Entre el 10 y el 25 %.
+- **No uses negro.** Usa el tono más oscuro de tu diseño, con transparencia.
+
+### Varias a la vez
+
+Separadas por comas. Una sombra real tiene una parte pequeña y nítida, pegada al objeto, y otra grande y difusa:
+
+```css
+box-shadow:
+  0 1px 2px #04213f33,
+  0 10px 24px #04213f26;
+```
+
+### `inset`
+
+Dibuja la sombra por dentro. Sirve para campos y huecos.
+
+### Un borde que no ocupa
+
+Sin desenfoque y con tamaño, la sombra es un **anillo**: `box-shadow: 0 0 0 3px gold`. No mueve nada, porque las sombras no ocupan sitio.
+
+### `text-shadow`
+
+Lo mismo para las letras, sin tamaño y sin `inset`. Úsala poco: sirve para que un título se lea sobre una foto.
+
+### Sombra no es borde
+
+Con colores forzados y en papel, las sombras desaparecen. Si la sombra es lo único que separa la tarjeta del fondo, añade un borde.
+
+## El código
+
+Borra una de las dos líneas de la sombra. Después borra la otra.
+
+<Cuadro
+  titulo="Dos capas"
+  html={`<article class="tarjeta">Pan de centeno</article>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: #eef3f9;
+}
+.tarjeta {
+  padding: 32px 40px;
+  border-radius: 16px;
+  background: white;
+  font: 700 22px system-ui;
+  box-shadow:
+    0 1px 3px #04213f40,
+    0 16px 32px #04213f26;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La sombra sale cortada en seco.
+
+<Compara
+  html={`<div class="p"><div class="t">Pan</div></div>`}
+  base={`.p{width:130px;border-radius:8px;background:#eef3f9}.t{padding:14px;border-radius:8px;background:#ffd84d;font-weight:700;box-shadow:0 10px 14px #04213f80}`}
+  lados={[
+    { titulo: 'El padre esconde', css: `.p {
+  overflow: hidden;
+}`, describe: 'No se ve ninguna sombra' },
+    { titulo: 'Con sitio', css: `.p {
+  padding: 0 12px 24px;
+}`, describe: 'La sombra se ve entera' },
+  ]}
+/>
+
+La sombra se dibuja **fuera** de la caja, y un padre con `overflow: hidden` o `auto` corta lo que se sale. Dale `padding` al padre para que quepa. Es muy típico en los carruseles.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Usan **poca** opacidad, caen hacia abajo, llevan más desenfoque que distancia y a menudo son dos capas. La sombra no se mira: se nota la altura.
+
+<Resumen>
+
+## En resumen
+
+- `box-shadow: x y desenfoque tamaño color`.
+- Hacia abajo, suave y con color oscuro transparente.
+- Varias, separadas por comas; `inset` la mete dentro.
+- No ocupa sitio, y un `overflow` la corta.
+
+<Ficha slot="dibujo" html="<div></div>" base="div{width:74px;height:50px;margin:6px auto 22px;border-radius:10px;background:#ffb400}" valores={[{ v: 'dura', css: 'div{box-shadow:9px 9px 0 #04213f}' }, { v: 'suave', css: 'div{box-shadow:0 10px 18px #04213f66}' }]} />
+
+</Resumen>

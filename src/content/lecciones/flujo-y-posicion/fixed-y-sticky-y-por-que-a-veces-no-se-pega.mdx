@@ -1,0 +1,221 @@
+---
+minutos: 10
+pregunta: 'Has escrito `position: sticky; top: 0`, tal como en el ejemplo. Bajas por la página y la cabecera se va con todo lo demás. ¿Qué la está soltando?'
+resumen: Position fixed y sticky en CSS. En qué se diferencian, por qué sticky a veces no se pega y las tres causas que casi siempre lo rompen.
+baseline: sticky-positioning
+ejercicios:
+  - id: falta
+    tipo: detective
+    enunciado: 'La cabecera debería quedarse arriba al bajar. Le falta decir **a qué distancia** se pega: a `0` del borde de arriba.'
+    html: |-
+      <div class="caja">
+        <div class="cabecera">Carta</div>
+        <p>Pan</p><p>Café</p><p>Tarta</p><p>Té</p><p>Zumo</p>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .caja { height: 130px; overflow: auto; background: lightblue; }
+      .cabecera { padding: 8px; background: gold; font-weight: 700; }
+      p { margin: 0; padding: 12px 8px; }
+    inicio: |-
+      .cabecera {
+        position: sticky;
+      }
+    solucion: |-
+      .cabecera {
+        position: sticky;
+        top: 0;
+      }
+    elementos: ['.cabecera']
+    propiedades: [position, top]
+    alto: 160
+    bien: 'Sin una distancia, `sticky` no sabe cuándo pegarse. Baja por la caja y compruébalo.'
+    mal: '¿Desde qué borde y a cuántos píxeles?'
+  - id: limite
+    tipo: opciones
+    enunciado: '¿Hasta dónde acompaña un elemento `sticky`?'
+    opciones: ['Hasta el final de la página', 'Hasta el final de su padre', 'Un solo pantallazo']
+    correcta: 1
+    bien: 'Nunca sale de su padre. Cuando el padre se va, se lo lleva.'
+    mal: 'Tiene un límite más cercano que la página.'
+  - id: fixed
+    tipo: opciones
+    enunciado: 'Una barra `fixed` arriba tapa el principio de la página. ¿Por qué?'
+    opciones: ['Está fuera del flujo: nadie le guarda sitio', 'Le falta `z-index`', '`fixed` solo va abajo']
+    correcta: 0
+    bien: 'Con `sticky` no pasa, porque su hueco sigue en el flujo.'
+    mal: 'Piensa en `absolute`: ¿alguien le guardaba el sitio?'
+---
+
+## Míralo
+
+Baja dentro de la caja. Cada letra se queda arriba hasta que llega la siguiente y la empuja.
+
+<Cuadro
+  titulo="Cabeceras que se relevan"
+  html={`<section>
+  <h3>P</h3>
+  <p>Pan</p><p>Palmera</p><p>Pastel</p>
+</section>
+<section>
+  <h3>T</h3>
+  <p>Té</p><p>Tarta</p><p>Tostada</p>
+</section>
+<section>
+  <h3>Z</h3>
+  <p>Zumo</p><p>Zanahoria</p><p>Zarzamora</p>
+</section>`}
+  css={`body {
+  margin: 0;
+  font: 18px system-ui;
+}
+h3 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 8px 12px;
+  background: gold;
+}
+p {
+  margin: 0;
+  padding: 14px 12px;
+}`}
+  alto={190}
+/>
+
+## Pruébalo
+
+La página ya ha bajado un poco. Cambia cómo se porta la cabecera.
+
+<Pestanas
+  titulo="position"
+  vistas={['static', 'fixed', 'sticky'].map((v) => ({
+    v,
+    html: `<div class="v"><div class="c"><b class="cab">Carta</b><p>Pan</p><p>Café</p><p>Tarta</p><p>Té</p></div></div>`,
+    base: `:host{padding:14px}.v{position:relative;overflow:hidden;height:150px;width:230px;margin:auto;border:4px solid #04213f;border-radius:14px;background:#e6eef7}.c{position:absolute;inset:auto 0 auto;top:${v === 'fixed' ? '-10px' : '-34px'};font:17px system-ui}.cab{display:block;padding:7px 10px;background:#ffd84d}p{padding:12px 10px;border-bottom:1px solid #b9c8da}`,
+    css: { static: '', fixed: '.cab{position:absolute;top:10px;left:0;right:0;opacity:.88}', sticky: '.cab{position:relative;top:34px}.cab+p{opacity:.35}' }[v],
+    codigo: `.cabecera {\n  position: ${v};${v === 'static' ? '' : '\n  top: 0;'}\n}`,
+    dice: { static: 'Se va con la página.', fixed: 'Pegada a la pantalla, pase lo que pase. Está fuera del flujo, así que «Pan» empieza debajo de ella y queda tapado.', sticky: 'Tiene su hueco en el flujo, y se pega cuando iba a salirse.' }[v],
+    describe: { static: 'Una lista desplazada cuya cabecera ya no se ve', fixed: 'La cabecera arriba, encima del primer elemento', sticky: 'La cabecera pegada arriba de la lista' }[v],
+  }))}
+/>
+
+## La idea
+
+### `fixed`
+
+Sale del flujo, como `absolute`, pero se mide desde la **pantalla**. No se mueve al bajar. Va bien para un botón flotante o un aviso.
+
+Como nadie le guarda sitio, tapa lo que tenga debajo. Compénsalo con un `padding` en la página.
+
+### `sticky`
+
+Es una mezcla. Vive en el flujo, con su hueco, y cuando va a salirse de la vista **se pega** a la distancia que le digas. Con dos límites: su zona de desplazamiento y **su padre**.
+
+```css
+.cabecera {
+  position: sticky;
+  top: 0;
+}
+```
+
+### ¿Por qué no se pega?
+
+Casi siempre es una de estas tres:
+
+**1. Falta la distancia.** Sin `top`, `bottom`, `left` o `right`, se porta como `relative`.
+
+**2. Un padre tiene `overflow`.** Con `hidden`, `auto` o `scroll`, el elemento se pega **a ese padre** y no a la página. Si ese padre no se desplaza, no se nota nada. Cambia `hidden` por `clip`, que corta sin crear una zona de desplazamiento.
+
+**3. El padre es demasiado corto.** No puede salir de él. Si el padre mide lo mismo que la cabecera, no hay recorrido.
+
+<Ficha
+  html="<div class='g'><div class='p'><i></i></div><u></u></div>"
+  base=".g{position:relative;height:120px}.p{position:absolute;left:0;right:0;top:0;border-radius:7px;background:#cfe6ff;box-shadow:inset 0 0 0 3px #3d74d6}i{position:absolute;left:8px;width:46%;height:26px;border-radius:5px;background:#ffb400}u{position:absolute;right:10px;width:5px;border-radius:9px;background:#ff5a36}"
+  valores={[
+    { v: 'padre corto', css: '.p{height:40px}i{top:7px}u{top:7px;height:26px}', nota: 'no tiene recorrido' },
+    { v: 'padre largo', css: '.p{height:120px}i{top:60px}u{top:7px;height:106px}', nota: 'baja hasta el final' },
+  ]}
+/>
+
+El caso típico es una columna lateral dentro de un `flex`: los hijos se estiran hasta el alto de la fila, y la caja ya mide todo el recorrido. Con `align-self: start` recupera su alto y se puede mover.
+
+### Un `fixed` que no se fija
+
+Si un padre tiene `transform`, `filter` o `backdrop-filter`, pasa a ser la referencia y el `fixed` se queda dentro de él. Ocurre mucho con menús dentro de una cabecera animada.
+
+## El código
+
+Baja por el resultado. Después descomenta la línea de `.pagina` y vuelve a bajar.
+
+<Cuadro
+  titulo="Una cabecera que se pega"
+  html={`<div class="pagina">
+  <header>Café Luna</header>
+  <p>Pan de masa madre.</p>
+  <p>Café de altura.</p>
+  <p>Tarta de zanahoria.</p>
+  <p>Zumo de naranja.</p>
+  <p>Té de menta.</p>
+  <p>Chocolate a la taza.</p>
+</div>`}
+  css={`body {
+  margin: 0;
+  font: 18px system-ui;
+}
+.pagina {
+  /* overflow: hidden; */
+}
+header {
+  position: sticky;
+  top: 0;
+  padding: 12px;
+  background: gold;
+}
+p {
+  margin: 0;
+  padding: 18px 12px;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones `sticky` al título, pero el título va solo dentro de su `<header>`.
+
+```css
+/* El padre mide lo mismo que él: no hay recorrido */
+header h1 {
+  position: sticky;
+  top: 0;
+}
+
+/* El padre es la página: hay recorrido de sobra */
+header {
+  position: sticky;
+  top: 0;
+}
+```
+
+Mira siempre **quién es el padre** y cuánto mide. Ponle un color de fondo un momento: esa es la zona por la que se puede mover.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La estaba soltando un padre. O tenía un `overflow` que la ataba a una zona sin desplazamiento, o era tan corto que se la llevó consigo. La cabecera estaba bien; la culpa casi nunca es suya.
+
+<Resumen>
+
+## En resumen
+
+- `fixed`: pegado a la pantalla y fuera del flujo.
+- `sticky`: en el flujo, y se pega al ir a salirse.
+- No se pega si falta la distancia, si un padre tiene `overflow` o si el padre es corto.
+- Un padre con `transform` atrapa a un `fixed`.
+
+<Ficha slot="dibujo" html="<div class='v'><i></i><b></b><b></b><b></b></div>" base=".v{position:relative;overflow:hidden;height:84px;border:4px solid #04213f;border-radius:10px;padding:5px}i{position:relative;z-index:1;display:block;height:16px;margin-bottom:6px;border-radius:4px;background:#ffb400}b{display:block;height:18px;margin-bottom:6px;border-radius:4px;background:#9fb0c4}" valores={[{ v: 'arriba del todo', css: '' }, { v: 'al bajar', css: 'b{translate:0 -16px}', nota: 'se queda' }]} />
+
+</Resumen>

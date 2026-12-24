@@ -1,0 +1,152 @@
+---
+minutos: 8
+pregunta: 'Casi todo se puede hacer con los dos. Entonces, ¿cómo sabes cuál elegir antes de escribir la primera línea?'
+resumen: Flexbox o grid, cómo decidir. Un mapa con tres preguntas y el mismo diseño resuelto con cada uno para ver cuál es más sencillo.
+baseline: grid
+ejercicios:
+  - id: etiquetas
+    tipo: opciones
+    enunciado: 'Una lista de etiquetas de distinto largo que bajan de línea. ¿Qué eliges?'
+    opciones: ['flexbox', 'grid', 'Da igual']
+    correcta: 0
+    bien: 'Cada una mide su palabra. No quieres columnas.'
+    mal: '¿Quieres que formen columnas?'
+  - id: formulario
+    tipo: opciones
+    enunciado: 'Un formulario con las etiquetas en una columna y los campos en otra, todos alineados. ¿Qué eliges?'
+    opciones: ['flexbox', 'grid', 'float']
+    correcta: 1
+    bien: 'Filas **y** columnas que coinciden: grid.'
+    mal: 'Con flexbox, cada fila calcularía su propia etiqueta.'
+  - id: icono
+    tipo: opciones
+    enunciado: 'Un icono y su texto, centrados a lo alto dentro de un botón. ¿Qué eliges?'
+    opciones: ['flexbox', 'grid con áreas', '`position: absolute`']
+    correcta: 0
+    bien: 'Dos piezas en una línea: `display: flex; align-items: center; gap`.'
+    mal: 'Son dos cosas en una sola línea.'
+---
+import Duelo from '../../../components/grafico/Duelo.astro';
+
+## Míralo
+
+El mismo diseño con los dos. Cambia de diseño y mira quién lo tiene más fácil.
+
+<Duelo />
+
+## Pruébalo
+
+Un texto más largo aparece en la segunda pieza. Mira quién se adapta al **contenido** y quién mantiene la **estructura**.
+
+<Prueba
+  titulo="Texto de la segunda pieza"
+  html={`<div class="f"><b>Pan</b><b class="x"></b><b>Té</b></div><div class="g"><b>Pan</b><b class="x"></b><b>Té</b></div>`}
+  base={`.f{display:flex;gap:7px;padding:8px;border-radius:10px 10px 0 0;background:#ffe1d9}.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px;padding:8px;border-radius:0 0 10px 10px;background:#cfe6ff}b{padding:11px;border-radius:7px;background:#ffd84d;font:700 16px system-ui}.g b{background:#8fb8ff}`}
+  css={`.f { display: flex; }
+.g {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.x::before { content: "{{v}}"; }`}
+  opciones={[
+    { v: 'Café', dice: 'Arriba, flexbox: cada pieza mide lo suyo. Abajo, grid: tres partes iguales.' },
+    { v: 'Café con leche y canela', t: 'Café con leche…', dice: 'En flexbox la pieza crece y empuja. En grid las columnas no se mueven: el texto dobla.' },
+  ]}
+  describe="La misma fila hecha con flexbox y con grid"
+/>
+
+## La idea
+
+La diferencia de fondo es **quién manda**:
+
+- En **flexbox** manda el **contenido**. Las piezas dicen cuánto quieren, y la fila se adapta.
+- En **grid** manda la **estructura**. Tú dibujas las líneas, y las piezas se acomodan.
+
+### Tres preguntas
+
+**1. ¿Tienen que coincidir filas y columnas?** Sí → grid.
+
+**2. ¿Es una sola línea, y cada pieza mide lo suyo?** Sí → flexbox.
+
+**3. ¿Quieres decidir tú el ancho de cada parte?** Sí → grid, aunque sea una sola fila.
+
+### Los casos de siempre
+
+- Barra de navegación, botones, icono con texto, etiquetas → **flexbox**.
+- Galería, página entera, formulario, tarjetas alineadas → **grid**.
+- Centrar una cosa → **cualquiera**. Grid es más corto.
+
+### No hay que casarse con ninguno
+
+Se mezclan en cada página: grid fuera, flexbox dentro. Y si eliges mal, son dos líneas: el HTML no cambia.
+
+### Una pista de que elegiste mal
+
+Con flexbox, si empiezas a escribir **anchos en porcentaje** para que algo coincida, querías grid. Con grid, si estás **contando columnas** para una lista de cosas sueltas, querías flexbox.
+
+## El código
+
+Cambia `flex` por `grid`, y añade `grid-template-columns: repeat(3, 1fr)`.
+
+<Cuadro
+  titulo="Prueba los dos"
+  html={`<div class="lista">
+  <span>Centeno</span><span>Maíz</span><span>Espelta integral</span>
+  <span>Trigo</span><span>Avena</span>
+</div>`}
+  css={`.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+span {
+  padding: 10px 16px;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Haces una lista de precios con flexbox y los números no quedan en columna.
+
+<Compara
+  html={`<div class="l"><div class="f"><b>Pan</b><i>Centeno</i><u>3</u></div><div class="f"><b>Ensaimada</b><i>Dulce</i><u>2</u></div></div>`}
+  base={`.l{padding:8px;border-radius:9px;background:#cfe6ff;font:14px system-ui}b,i,u{padding:5px;border-radius:5px;background:#ffd84d;font-style:normal;text-decoration:none}.f{margin-bottom:5px}`}
+  lados={[
+    { titulo: 'Cada fila, la suya', css: `.f {
+  display: flex;
+  gap: 6px;
+}`, describe: 'Las columnas no coinciden entre las dos filas' },
+    { titulo: 'Una estructura', css: `.f {
+  display: grid;
+  grid-template-columns:
+    2fr 2fr 1fr;
+  gap: 6px;
+}`, describe: 'Las columnas coinciden' },
+  ]}
+/>
+
+Cada fila flex se reparte según **su** texto. En cuanto algo debe coincidir de una fila a otra, hace falta una estructura.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Pregunta quién debe mandar. Si es el contenido, flexbox. Si es la estructura, grid. Con eso aciertas casi siempre, y cuando no, cambiarlo cuesta dos líneas.
+
+<Resumen>
+
+## En resumen
+
+- Flexbox: una línea, y manda el contenido.
+- Grid: filas y columnas, y manda la estructura.
+- ¿Porcentajes en flexbox para que coincidan? Era grid.
+- Grid fuera, flexbox dentro.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i><i></i></div>" base="div{gap:5px;padding:6px;border-radius:7px;background:#cfe6ff}i{height:18px;border-radius:4px;background:#ff5a36}" valores={[{ v: 'flexbox', css: 'div{display:flex;flex-wrap:wrap}i:nth-child(1){width:46px}i:nth-child(2){width:24px}i:nth-child(3){width:30px}i:nth-child(4){width:58px}i:nth-child(5){width:34px}' }, { v: 'grid', css: 'div{display:grid;grid-template-columns:repeat(3,1fr)}' }]} />
+
+</Resumen>

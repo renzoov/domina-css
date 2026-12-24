@@ -1,0 +1,197 @@
+---
+minutos: 7
+pregunta: 'Con una línea has puesto el botón «Enviar» el primero. Alguien usa tu página con el teclado y llega a él el último. ¿Qué ha pasado?'
+resumen: Qué hacen order y row-reverse en flexbox, por qué no cambian el orden del teclado ni del lector de pantalla y cuándo se pueden usar bien.
+baseline: flexbox
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'La foto es un adorno. Ponla la **primera** sin tocar el HTML.'
+    html: |-
+      <div class="ficha"><h3 class="nombre">Tarta</h3><div class="foto"></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .ficha { display: flex; gap: 10px; }
+      .nombre { margin: 0; padding: 10px; background: gold; }
+      .foto { width: 80px; height: 56px; background: teal; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        order: -1;
+      }
+    elementos: ['.foto', '.nombre']
+    alto: 90
+    bien: 'Los demás valen 0, así que −1 va delante de todos.'
+    mal: 'Todos parten de `order: 0`. ¿Qué número va antes?'
+  - id: tab
+    tipo: opciones
+    enunciado: 'Tres botones A, B, C en el HTML, y `order: -1` en C. ¿En qué orden los recorre la tecla Tab?'
+    opciones: ['C, A, B', 'A, B, C', 'C, B, A']
+    correcta: 1
+    bien: 'El teclado sigue el HTML. El foco saltará por la pantalla.'
+    mal: '`order` solo cambia dónde se **dibujan**.'
+  - id: cual
+    tipo: opciones
+    enunciado: 'Quieres que «Aceptar» vaya antes que «Cancelar» para todo el mundo. ¿Qué haces?'
+    opciones: ['`order: -1`', '`flex-direction: row-reverse`', 'Cambiar el orden en el HTML']
+    correcta: 2
+    bien: 'Se ve, se oye y se recorre igual.'
+    mal: 'Dos de esas solo cambian lo que se ve.'
+---
+
+## Míralo
+
+Los números dicen el orden del HTML, que es el del teclado.
+
+<Ficha
+  html="<div class='p'><i>1</i><i>2</i><i class='x'>3</i></div>"
+  base=".p{display:flex;gap:6px;padding:7px;border-radius:8px;background:#cfe6ff}i{flex:1;padding:9px 0;border-radius:6px;background:#9fb0c4;font:700 17px system-ui;text-align:center}.x{background:#ff9a80}"
+  valores={[
+    { v: 'como el HTML', css: '', nota: 'se ve y se recorre igual' },
+    { v: 'order: -1', css: '.x{order:-1}', nota: 'el 3 se ve primero' },
+    { v: 'row-reverse', css: '.p{flex-direction:row-reverse}', nota: 'todo al revés' },
+  ]}
+/>
+
+## Pruébalo
+
+Pulsa dentro del resultado y recorre los botones con la tecla **Tab**.
+
+<Cuadro
+  titulo="Sigue el foco"
+  html={`<div class="fila">
+  <button>Uno</button>
+  <button>Dos</button>
+  <button class="tres">Tres</button>
+  <button>Cuatro</button>
+</div>`}
+  css={`.fila {
+  display: flex;
+  gap: 10px;
+}
+.tres {
+  order: -1;
+}
+button {
+  padding: 14px;
+  font: 700 17px system-ui;
+}
+button:focus-visible {
+  outline: 5px solid tomato;
+}`}
+  alto={100}
+/>
+
+Pon `order: 0` y vuelve a recorrerlos.
+
+## La idea
+
+`order` cambia el orden en que se **dibujan** los hijos. Todos parten de `0`; los menores van antes y, con el mismo número, manda el HTML.
+
+Hay tres órdenes en una página:
+
+- El que se **ve**.
+- El que recorre el **teclado**.
+- El que **lee** un lector de pantalla.
+
+Los dos últimos salen del HTML. Si el primero no coincide, el foco salta de un lado a otro, y quien ve la pantalla y escucha a la vez se pierde.
+
+### Cuándo sí
+
+Cuando lo que mueves **no se pulsa** y el sentido no cambia: una foto decorativa, un icono que va antes o después del texto.
+
+### Cuándo no
+
+Botones, enlaces, campos de un formulario, pasos numerados. Ahí se cambia el **HTML**.
+
+### Escribe el HTML en el orden en que se cuenta
+
+Primero el título, después el texto, después las acciones. Con ese HTML, CSS casi nunca necesita `order`.
+
+### Lo que viene
+
+`reading-flow` permitirá decirle al navegador que recorra los hijos en el orden en que **se ven**. Va en el contenedor:
+
+```css
+.fila {
+  reading-flow: flex-visual;
+}
+```
+
+<Soporte si="reading-flow: flex-visual" />
+
+Todavía no está en todos los navegadores, así que no te apoyes en él.
+
+## El código
+
+Pasa la foto detrás con `order: 1`.
+
+<Cuadro
+  titulo="Un adorno que se mueve"
+  html={`<article class="ficha">
+  <h3>Tarta de queso</h3>
+  <p>Horneada esta mañana.</p>
+  <div class="foto"></div>
+</article>`}
+  css={`.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 240px;
+  padding: 12px;
+  background: lightblue;
+  font-family: system-ui;
+}
+.foto {
+  order: -1;
+  height: 80px;
+  background: linear-gradient(gold, coral);
+}
+h3, p {
+  margin: 0;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones `order: 1` para que sea el **primero** y se va al final.
+
+<Compara
+  html={`<div class="p"><b>A</b><b>B</b><b class="x">C</b><b>D</b></div>`}
+  base={`.p{display:flex;gap:6px;padding:8px;border-radius:9px;background:#cfe6ff}b{flex:1;padding:9px 0;border-radius:6px;background:#9fb0c4;text-align:center}.x{background:#ff9a80}`}
+  lados={[
+    { titulo: 'Al final', css: `.x {
+  order: 1;
+}`, describe: 'La C está la última' },
+    { titulo: 'Al principio', css: `.x {
+  order: -1;
+}`, describe: 'La C está la primera' },
+  ]}
+/>
+
+No es un puesto en la fila. Los demás valen **0**, y 1 es mayor que 0. Para ir delante, un número negativo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Has cambiado lo que se ve, no lo que **es**. Para el teclado, «Enviar» sigue siendo el último del HTML. CSS pinta; el orden de verdad se escribe en el documento.
+
+<Resumen>
+
+## En resumen
+
+- `order` y `reverse` cambian solo el dibujo.
+- El teclado y los lectores siguen el HTML.
+- Para mover adornos, bien. Para lo que se pulsa, cambia el HTML.
+- Todos parten de `0`; para ir delante, `-1`.
+
+<Ficha slot="dibujo" html="<div><i>1</i><i>2</i><i class='x'>3</i></div>" base="div{display:flex;gap:5px}i{flex:1;padding:8px 0;border-radius:6px;background:#9fb0c4;font:700 16px system-ui;text-align:center}.x{background:#ff5a36}" valores={[{ v: 'HTML', css: '' }, { v: 'order: -1', css: '.x{order:-1}' }]} />
+
+</Resumen>

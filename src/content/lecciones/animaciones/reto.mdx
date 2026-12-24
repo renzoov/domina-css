@@ -1,0 +1,120 @@
+---
+minutos: 14
+pregunta: 'Cinco animaciones que no van, que van dos veces o que vuelven solas. ¿Encuentras qué les falta?'
+resumen: Reto de animaciones CSS. Fotogramas clave, repeticiones, estado final, trayectos y escalonado con sibling-index en cinco pruebas.
+ejercicios:
+  - id: vuelve
+    tipo: opciones
+    enunciado: 'Un título entra y al acabar vuelve abajo. ¿Cuál es el arreglo más limpio?'
+    opciones: ['Que su estilo normal sea el final, y animar solo `from`', '`infinite`', '`animation-delay: -1s`']
+    correcta: 0
+    bien: 'No queda nada que retener.'
+    mal: 'Al terminar, vuelve a su estilo normal. ¿Y si ese estilo ya fuera el bueno?'
+  - id: pasos
+    tipo: iguala
+    enunciado: 'La animación está parada **a la mitad**. Añade el fotograma del `50%`: `translate: 90px 30px`.'
+    html: |-
+      <div class="caja">Pan</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .caja { width: 70px; padding: 14px 0; background: gold; font: 700 18px system-ui; text-align: center; animation: va 1s linear -0.5s paused both; }
+    inicio: |-
+      @keyframes va {
+        to {
+          translate: 200px;
+        }
+      }
+    solucion: |-
+      @keyframes va {
+        50% {
+          translate: 90px 30px;
+        }
+        to {
+          translate: 200px;
+        }
+      }
+    elementos: ['.caja']
+    alto: 120
+    bien: 'Pasa por donde tú le digas.'
+    mal: 'Un bloque nuevo dentro de `@keyframes`, con el porcentaje como nombre.'
+  - id: escalera
+    tipo: iguala
+    enunciado: 'Una escalera que empieza **pegada** a la izquierda: el primero no se mueve y cada uno avanza `25px` más.'
+    html: |-
+      <div class="lista"><b>Uno</b><b>Dos</b><b>Tres</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px system-ui; }
+      b { display: block; width: 80px; margin-bottom: 6px; padding: 6px 12px; background: gold; }
+    inicio: |-
+      b {
+        translate: calc(sibling-index() * 25px);
+      }
+    solucion: |-
+      b {
+        translate: calc((sibling-index() - 1) * 25px);
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)', 'b:nth-child(3)']
+    alto: 150
+    bien: 'La cuenta empieza en 1; tú, en 0.'
+    mal: 'Resta uno antes de multiplicar, con su paréntesis.'
+  - id: scroll
+    tipo: opciones
+    enunciado: 'Una barra de lectura con `scroll()` no se mueve. El código es `animation-timeline: scroll(); animation: llenar linear;`. ¿Qué cambias?'
+    opciones: ['El orden: primero `animation`', '`linear` por `ease`', 'Añadir `2s`']
+    correcta: 0
+    bien: 'El atajo borra la línea de tiempo si va después.'
+    mal: '¿Qué hace un atajo con lo que ya estaba escrito encima?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'La luna está parada **al 50 %** de su animación. Dale un trayecto circular de `60px` de radio con el centro en `85px 85px`. En los fotogramas, que llegue al `100%` de la distancia. Y que **no gire** con la curva.'
+    html: |-
+      <div class="cielo"><i class="luna"></i></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .cielo { position: relative; width: 170px; height: 170px; background: midnightblue; }
+      .luna { position: absolute; width: 40px; height: 24px; background: gold; animation: orbita 4s linear -2s paused both; }
+    inicio: |-
+      .luna {
+
+      }
+
+      @keyframes orbita {
+
+      }
+    solucion: |-
+      .luna {
+        offset-path: circle(60px at 85px 85px);
+        offset-rotate: 0deg;
+      }
+
+      @keyframes orbita {
+        to {
+          offset-distance: 100%;
+        }
+      }
+    elementos: ['.luna']
+    propiedades: [offset-rotate]
+    alto: 200
+    bien: 'Una órbita entera con un solo fotograma clave.'
+    mal: 'En la luna: el camino y su giro. En los fotogramas: la distancia al final.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué es imprescindible en `animation`?', opciones: ['Nombre y duración', 'Nombre e `infinite`', 'Solo el nombre'], correcta: 0, repasa: 'animaciones/keyframes' },
+  { t: '¿Qué hace `backwards`?', opciones: ['Va al revés', 'Pone el primer fotograma durante la espera', 'Se queda en el último'], correcta: 1, repasa: 'animaciones/retraso-repeticion-y-estado-final' },
+  { t: 'Dos animaciones de `transform` a la vez…', opciones: ['Se suman', 'Gana la última', 'Dan error'], correcta: 1, repasa: 'animaciones/combinar-animaciones' },
+  { t: '¿Qué se tiene que poder parar?', opciones: ['Lo que se mueve solo más de 5 segundos', 'Todo', 'Nada'], correcta: 0, repasa: 'animaciones/movimiento-con-sentido-y-cuando-no-animar' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una luna en órbita.
+
+## Lo que viene
+
+Queda el último movimiento: el de la propia página. En la sección 17, desplazarse con buen tacto y pasar de una vista a otra sin saltos.

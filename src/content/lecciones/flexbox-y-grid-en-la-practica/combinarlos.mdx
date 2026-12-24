@@ -1,0 +1,202 @@
+---
+minutos: 8
+pregunta: 'Abre cualquier web grande e inspecciónala. ¿Cuántos grid y cuántos flex hay dentro de otros?'
+resumen: Combina flexbox y grid en la misma página. Grid para la estructura, flexbox para las piezas pequeñas, y cómo leer una página como cajas dentro de cajas.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Fuera, **grid** de dos columnas iguales con `10px`. Dentro de cada fila de precio, **flex** con el nombre a un lado y el número al otro.'
+    html: |-
+      <div class="lista">
+        <div class="precio"><b>Pan</b><span class="numero">2 €</span></div>
+        <div class="precio dos"><b>Café</b><span class="numero">1 €</span></div>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .precio { padding: 12px; background: lightblue; }
+      .numero { background: gold; }
+    inicio: |-
+      .lista {
+
+      }
+
+      .precio {
+
+      }
+    solucion: |-
+      .lista {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .precio {
+        display: flex;
+        justify-content: space-between;
+      }
+    elementos: ['.precio', '.dos', '.numero', '.dos .numero']
+    alto: 90
+    bien: 'La estructura con uno, la pieza con el otro.'
+    mal: 'La lista: columnas y hueco. El precio: en fila, y el espacio entre los dos.'
+  - id: hijo
+    tipo: opciones
+    enunciado: 'Una tarjeta es hija de un grid y lleva `display: flex`. ¿Qué es?'
+    opciones: ['Solo hija del grid', 'Hija del grid **y** contenedor flex', 'Un error']
+    correcta: 1
+    bien: 'Hacia fuera obedece al grid; hacia dentro coloca a los suyos.'
+    mal: '`display` habla de los hijos. Su padre sigue siendo quien era.'
+  - id: capa
+    tipo: opciones
+    enunciado: '¿Dónde escribes `gap` para separar el icono de su texto, dentro de un botón de una tarjeta de una lista?'
+    opciones: ['En la lista', 'En la tarjeta', 'En el botón']
+    correcta: 2
+    bien: 'El hueco lo pone el padre **directo**.'
+    mal: '¿Quién es el padre del icono y del texto?'
+---
+
+## Míralo
+
+La misma página, pintada por capas.
+
+<Pestanas
+  titulo="Cajas dentro de cajas"
+  vistas={[
+    { v: 'la página', css: '.g{outline:4px solid #3d74d6;outline-offset:3px}.t{outline:3px dashed #3d74d6}', dice: '**Grid**: la lista de tarjetas. Las columnas tienen que coincidir.', codigo: `.lista {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fill, minmax(200px, 1fr));\n}` },
+    { v: 'la tarjeta', css: '.t{outline:4px solid #d9431f}.t>*{outline:2px dashed #d9431f}', dice: '**Flex en columna**: para mandar la fila de abajo al fondo.', codigo: `.tarjeta {\n  display: flex;\n  flex-direction: column;\n}` },
+    { v: 'la fila de abajo', css: '.a{outline:4px solid #0f8f7e}.a>*{outline:2px dashed #0f8f7e}', dice: '**Flex en fila**: el precio a un lado y el botón al otro.', codigo: `.abajo {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}` },
+  ].map((x) => ({ ...x, describe: `La lista de tarjetas con ${x.v} marcada`, html: `<div class="g">${['Pan', 'Tarta de queso con frutos rojos'].map((n, i) => `<div class="t"><b>${n}</b><div class="a"><span>${i ? 18 : 3} €</span><u>Pedir</u></div></div>`).join('')}</div>`, base: `:host{padding:20px}.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:390px;margin:auto;border-radius:4px}.t{display:flex;flex-direction:column;gap:12px;padding:12px;background:#e6eef7;font:16px/1.3 system-ui}.a{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-top:auto}span{font-weight:700}u{padding:5px 12px;border-radius:99px;background:#ffd84d;font-weight:700;text-decoration:none}` }))}
+/>
+
+## Pruébalo
+
+Rompe una capa y mira que las demás aguantan.
+
+<Prueba
+  titulo="Quita una capa"
+  html={`<div class="lista"><div class="tarjeta"><b>Pan</b><div class="abajo"><span>3 €</span><u>Pedir</u></div></div><div class="tarjeta"><b>Tarta de queso y frutos rojos</b><div class="abajo"><span>18 €</span><u>Pedir</u></div></div></div>`}
+  base={`.lista{gap:12px;max-width:400px;margin:auto}.lista:not(.z){display:grid;grid-template-columns:1fr 1fr}.tarjeta{gap:10px;padding:12px;border-radius:12px;background:#cfe6ff;font:16px/1.3 system-ui;display:flex;flex-direction:column}b{font-size:18px}.abajo{display:flex;justify-content:space-between;align-items:center;margin-top:auto}span{font-weight:700}u{padding:6px 12px;border-radius:99px;background:#ff9a80;font-weight:700;text-decoration:none}`}
+  css={`{{v}}`}
+  opciones={[
+    { v: '/* las tres capas puestas */', t: 'ninguna', dice: 'Todo en su sitio.' },
+    { v: '.lista:not(.z) { display: block; }', t: 'la lista', dice: 'Una debajo de otra. Por dentro siguen perfectas.' },
+    { v: '.tarjeta { display: block; }', t: 'la tarjeta', dice: 'La fila del precio ya no baja al fondo. Lo demás aguanta.' },
+    { v: '.abajo { display: block; }', t: 'la fila de abajo', dice: 'Solo se junta el precio con el botón.' },
+  ]}
+  describe="Dos tarjetas con una de sus tres capas quitada"
+/>
+
+## La idea
+
+Una página se lee como cajas dentro de cajas. En cada una haces la misma pregunta: **¿cómo se colocan sus hijos directos?** Y respondes con una sola herramienta.
+
+- La página → grid.
+- La cabecera → flex.
+- La lista de tarjetas → grid.
+- La tarjeta → flex en columna, o `subgrid`.
+- Su fila de abajo → flex.
+- El botón → flex: icono y texto.
+
+### Un elemento puede ser las dos cosas
+
+Hijo de un grid **y** contenedor flex. Hacia fuera obedece a su padre; hacia dentro, manda él. Es lo normal.
+
+### Cada cosa en su sitio
+
+- **El hueco**: en el padre directo.
+- **La posición de una pieza**: en la pieza, con `grid-column` o `margin: auto`.
+- **Nada de márgenes** en una tarjeta. No sabe dónde la van a poner; quien la coloca es quien la separa.
+
+Con eso puedes mover la tarjeta a otra página sin tocarla.
+
+### Cuándo parar
+
+No hace falta un `display` en cada caja. Un texto con sus párrafos ya está bien en flujo normal.
+
+### Inspecciona
+
+En las DevTools, junto a cada etiqueta sale «grid» o «flex». Pulsa varias a la vez y verás las capas pintadas, como en el dibujo de arriba.
+
+## El código
+
+Hay un grid, dos flex y cero márgenes. Búscalos.
+
+<Cuadro
+  titulo="Tres capas"
+  html={`<div class="lista">
+  <article class="tarjeta">
+    <h3>Pan</h3>
+    <div class="abajo"><b>3 €</b><button>Pedir</button></div>
+  </article>
+  <article class="tarjeta">
+    <h3>Tarta de queso con frutos rojos</h3>
+    <div class="abajo"><b>18 €</b><button>Pedir</button></div>
+  </article>
+</div>`}
+  css={`.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  font: 18px system-ui;
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: lightblue;
+}
+h3 {
+  margin: 0;
+}
+.abajo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+button {
+  font: inherit;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `gap` en la lista y las **partes** de la tarjeta siguen pegadas.
+
+<Compara
+  html={`<div class="l"><div class="t"><b>Pan</b><u>Pedir</u></div><div class="t"><b>Té</b><u>Pedir</u></div></div>`}
+  base={`.l{display:grid;grid-template-columns:1fr 1fr;gap:4px}.t{display:flex;flex-direction:column;padding:7px;border-radius:8px;background:#cfe6ff}b,u{padding:5px;background:#ffd84d;text-decoration:none;font-weight:700}`}
+  lados={[
+    { titulo: 'En el abuelo', css: `.l {
+  gap: 16px;
+}`, describe: 'Las tarjetas se separan, y sus partes siguen pegadas' },
+    { titulo: 'En el padre', css: `.t {
+  gap: 16px;
+}`, describe: 'Las partes de cada tarjeta se separan' },
+  ]}
+/>
+
+`gap` separa a los hijos **directos**. Cada capa tiene el suyo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Muchos, unos dentro de otros. No es desorden: cada caja responde solo por sus hijos. Por eso puedes arreglar una sin tocar las demás.
+
+<Resumen>
+
+## En resumen
+
+- En cada caja, una pregunta: ¿cómo van sus hijos directos?
+- Grid para la estructura; flex para las piezas.
+- El hueco lo pone el padre directo.
+- Los componentes, sin márgenes por fuera.
+
+<Ficha slot="dibujo" ancha html="<div><i><b></b><u></u></i><i><b></b><u></u></i><i><b></b><u></u></i></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:9px;border:4px solid #3d74d6;border-radius:10px}i{display:flex;gap:5px;padding:6px;border:3px solid #ff5a36;border-radius:7px}b,u{height:26px;border-radius:4px;background:#ffb400}b{flex:1}u{width:14px;background:#0f8f7e}" valores={[{ v: 'grid fuera, flex dentro', css: '' }]} />
+
+</Resumen>

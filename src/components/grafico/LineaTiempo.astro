@@ -1,0 +1,44 @@
+---
+// La animación abierta como una partitura: tres propiedades, sus fotogramas clave y el cabezal que las recorre.
+const PISTAS = [
+  { p: 'translate', k: [[0, '0'], [50, '100%'], [100, '0']] },
+  { p: 'rotate', k: [[0, '0deg'], [50, '180deg'], [100, '360deg']] },
+  { p: 'background', k: [[0, 'gold'], [50, 'coral'], [100, 'gold']] },
+] as const;
+---
+<div class="panel" data-tiempo>
+  <div class="lt-v" role="img" aria-label="Un cuadrado que va y vuelve girando mientras el cabezal recorre la línea de tiempo"><div><b><i></i></b></div></div>
+  <div class="lt-p" aria-hidden="true">
+    {PISTAS.map((x) => <div class="lt-f"><code>{x.p}</code><div>{x.k.map(([t, v]) => <span style={`left:${t}%`} data-t={t} title={v}></span>)}</div></div>)}
+    <div class="lt-f"><code></code><div class="lt-n"><b style="left:0">0%</b><b style="left:50%">50%</b><b style="left:100%">100%</b><u></u></div></div>
+  </div>
+  <div class="lt-m"><button type="button" class="bt" data-va>Reproducir</button><label><span>Momento <output></output></span><input type="range" min="0" max="100" value="25" /></label></div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style>
+  .lt-v{padding:22px;background:#fff}.lt-v div{position:relative;height:76px;border-bottom:3px solid #04213f}.lt-v b{position:absolute;inset:0;margin-right:64px}.lt-v i{position:absolute;left:0;bottom:6px;width:64px;height:64px;border-radius:12px;background:gold}
+  .lt-v i::after{content:"";position:absolute;left:12px;top:12px;width:14px;height:14px;border-radius:50%;background:#04213f}
+  .lt-p{display:grid;gap:8px;padding:18px 24px 6px 16px}.lt-f{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px}.lt-f>code{font-size:.86rem;color:var(--a2);background:none;padding:0}.lt-f>div{position:relative;height:26px;border-radius:99px;background:color-mix(in oklab,var(--a4) 22%,transparent)}
+  .lt-f span{position:absolute;top:50%;width:16px;height:16px;translate:-50% -50%;rotate:45deg;border-radius:3px;background:var(--a4)}.lt-f span.ya{background:var(--a2)}
+  .lt-f>.lt-n{height:22px;background:none}.lt-n b{position:absolute;translate:-50%;font:700 .84rem var(--fm)}.lt-n u{position:absolute;bottom:0;left:var(--t);width:3px;height:148px;margin-left:-1.5px;border-radius:9px;background:var(--a1);text-decoration:none}
+  .lt-m{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 16px}.lt-m label{flex:1 1 200px;font-weight:600}.lt-m label span{display:block}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { quieto } from '../../guiones/lienzo';
+  todos('[data-tiempo]').forEach((c) => {
+    const rango = uno<HTMLInputElement>('input', c), dice = uno('[data-dice]', c), D = 2400;
+    const as = [uno('.lt-v b', c).animate({ translate: ['0', '100%', '0'] }, { duration: D, fill: 'both' }), uno('.lt-v i', c).animate({ rotate: ['0deg', '180deg', '360deg'], backgroundColor: ['gold', 'coral', 'gold'] }, { duration: D, fill: 'both' })];
+    as.forEach((a) => a.pause());
+    let id = 0;
+    const lleva = (t: number) => {
+      as.forEach((a) => { a.currentTime = (t / 100) * D; }); rango.value = String(t); uno('output', c).textContent = `${Math.round(t)} %`;
+      uno('.lt-n', c).style.setProperty('--t', `${t}%`); todos('[data-t]', c).forEach((s) => s.classList.toggle('ya', +s.dataset.t! <= t + 0.01));
+      const donde = t < 1 ? 'Primer fotograma clave: <code>0%</code>.' : t > 99 ? 'Último: <code>100%</code>. Es igual que el primero, así que puede repetirse sin saltos.' : Math.abs(t - 50) < 2 ? 'Fotograma clave: <code>50%</code>.' : `Entre <code>${t < 50 ? '0%' : '50%'}</code> y <code>${t < 50 ? '50%' : '100%'}</code>, el navegador calcula lo que falta.`;
+      if (dice.dataset.v !== donde) { dice.dataset.v = donde; dice.innerHTML = donde; }
+    };
+    rango.oninput = () => { cancelAnimationFrame(id); lleva(+rango.value); };
+    uno('[data-va]', c).onclick = () => { cancelAnimationFrame(id); if (quieto) return lleva(50); const t0 = performance.now(); const paso = () => { const t = Math.min(100, Math.max(0, ((performance.now() - t0) / D) * 100)); lleva(t); if (t < 100) id = requestAnimationFrame(paso); }; paso(); };
+    lleva(25);
+  });
+</script>

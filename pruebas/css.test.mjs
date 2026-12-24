@@ -8,7 +8,7 @@ import { RUTAS, servir } from './servidor.mjs';
 
 const LECCIONES = RUTAS.filter((r) => r.split('/').length === 4 && r.includes(process.env.SECCION ?? ''));
 /** Fallos a propósito y novedades que aún no entienden todos: la lección lo avisa. */
-const APOSTA = [[/variables\/reto/, /0\.5em\+4px/], [/anatomia-de-una-regla/, /punto y coma/], [/por-que-css-no-da-errores|antes-de-empezar\/reto/, /./], [/quien-gana$/, /backgroud/], [/\/random$/, /random/], [/text-wrap|tipografia\/reto/, /pretty/], [/capital/, /initial-letter/]];
+const APOSTA = [[/formas-de-esquina$/, /corner-shape/], [/altura-automatica$/, /interpolate-size/], [/animar-con-el-scroll$|animaciones\/reto/, /animation-(timeline|range)|scroll\(|view\(/], [/barras-de-desplazamiento/, /scrollbar-color/], [/carruseles/, /scroll-(marker|button)/], [/desplazamiento-suave|barras-de/, /overscroll-behavior/], [/auto-fit-y-auto-fill$/, /auto-fit, 1fr/], [/definir-columnas-y-filas$/, /1fr, 1fr/], [/mamposteria$/, /grid-lanes/], [/variables\/reto/, /0\.5em\+4px/], [/anatomia-de-una-regla/, /punto y coma/], [/por-que-css-no-da-errores|antes-de-empezar\/reto/, /./], [/quien-gana$/, /backgroud/], [/\/random$/, /random/], [/text-wrap|tipografia\/reto/, /pretty/], [/capital/, /initial-letter/]];
 /** Comparaciones que se ven iguales a propósito. */
 const IGUALES = /quien-gana$|nombres-hex|inherit-initial/;
 let web;
@@ -52,12 +52,13 @@ for (const nombre of NAVEGADORES) describe(nombre, () => {
 
   if (nombre === 'chromium') test('cada control cambia el dibujo', async () => {
     const fallos = await enPaginas(nav, 3, async (p, ruta, falla) => {
-      const foto = async (l) => createHash('md5').update(await l.screenshot({ animations: 'disabled' })).digest('hex');
+      // Lo que se mueve acaba igual con casi todos los valores: ahí se comparan los estilos del movimiento
+      const foto = async (l, mueve) => createHash('md5').update(mueve ? await l.evaluate((h) => { h.dataset.va = ''; return JSON.stringify([...h.shadowRoot.querySelectorAll('*:not(style)')].map((x) => { const s = getComputedStyle(x); return Object.values(s).filter((k) => /^(animation|transition|offset|transform)/.test(k)).map((k) => s.getPropertyValue(k)); })) + [...h.shadowRoot.querySelector('#r').sheet.cssRules].filter((r) => r.type === 7).map((r) => r.cssText); }) : await l.screenshot({ animations: 'disabled' })).digest('hex');
       for (const e of await p.locator('[data-prueba]').all()) {
-        const que = await e.locator('.pu-t').first().innerText(), m = e.locator('.mu-h'), vistas = [await foto(m)], r = e.locator('input[type=range]');
-        if (await r.count()) { for (const k of ['min', 'max']) { await r.fill(await r.getAttribute(k)); vistas.push(await foto(m)); } if (new Set(vistas).size < 2) falla(`el deslizador «${que}» no cambia nada`); continue; }
+        const que = await e.locator('.pu-t').first().innerText(), m = e.locator('.mu-h'), mueve = await e.getAttribute('data-repite') !== null, vistas = [await foto(m, mueve)], r = e.locator('input[type=range]');
+        if (await r.count()) { for (const k of ['min', 'max']) { await r.fill(await r.getAttribute(k)); vistas.push(await foto(m, mueve)); } if (new Set(vistas).size < 2) falla(`el deslizador «${que}» no cambia nada`); continue; }
         const bs = await e.locator('[data-v]').all(), fotos = [];
-        for (const b of bs) { await b.click(); fotos.push(await foto(m)); }
+        for (const b of bs) { await b.click(); fotos.push(await foto(m, mueve)); }
         if (new Set(fotos).size < 2) falla(`«${que}» no cambia nada`);
       }
       for (const [q, que] of [['.compara', 'Compara'], ['.predice', 'Predice'], ['.imagenes', 'opciones con imagen'], ['.ficha', 'Ficha']]) for (const e of await p.locator(q).all()) {

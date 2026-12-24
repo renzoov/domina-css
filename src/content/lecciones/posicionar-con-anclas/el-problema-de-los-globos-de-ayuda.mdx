@@ -1,0 +1,171 @@
+---
+minutos: 7
+pregunta: 'Un globo de ayuda encima de un botón. Parece un ejercicio de primer día, y hay bibliotecas de miles de líneas solo para eso. ¿Dónde está la dificultad?'
+resumen: Por qué los tooltips y menús eran difíciles en CSS. El recorte del padre, el borde de la pantalla y cómo lo resuelven las anclas.
+baseline: anchor-positioning
+ejercicios:
+  - id: corta
+    tipo: opciones
+    enunciado: 'Un globo `absolute` dentro de una caja con `overflow: hidden`. ¿Qué pasa si se sale?'
+    opciones: ['Se corta', 'Se mueve solo', 'La caja crece']
+    correcta: 0
+    bien: 'Por eso se saca fuera de la caja, y entonces pierde a su referencia.'
+    mal: 'La caja esconde todo lo que se sale.'
+  - id: dos
+    tipo: opciones
+    enunciado: '¿Qué dos cosas querrías a la vez?'
+    opciones: ['Que el globo esté **fuera** de la caja y siga **pegado** al botón', 'Que sea grande y redondo', 'Que tenga `z-index` y `float`']
+    correcta: 0
+    bien: 'Con `position` a solas hay que elegir una.'
+    mal: 'Repasa: dentro se corta; fuera, no sabe dónde está el botón.'
+  - id: clasico
+    tipo: iguala
+    enunciado: 'La forma clásica: el globo **encima** del botón, a `8px`, sin salirse a los lados. Su padre ya es la referencia.'
+    html: |-
+      <div class="grupo"><button class="boton">Pan</button><b class="globo">Hoy</b></div>
+    base: |-
+      body { margin: 0; padding: 70px 30px 12px; font: 17px system-ui; }
+      .grupo { position: relative; width: fit-content; }
+      .boton { padding: 10px 20px; font: inherit; }
+      .globo { padding: 6px 12px; background: gold; }
+    inicio: |-
+      .globo {
+        position: absolute;
+      }
+    solucion: |-
+      .globo {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        margin-bottom: 8px;
+      }
+    elementos: ['.globo', '.boton']
+    alto: 140
+    bien: '`bottom: 100%` es «empieza donde acaba mi padre por arriba».'
+    mal: 'Mide desde abajo: al 100 % de la altura del padre, y con un margen de 8.'
+---
+import Globo from '../../../components/grafico/Globo.astro';
+
+## Míralo
+
+Mueve el botón hacia una esquina. El globo lo sigue y, si no cabe, cambia de lado. Es solo CSS.
+
+<Globo />
+
+## Pruébalo
+
+Así se intentaba antes. Cada solución estropea otra cosa.
+
+<Pestanas
+  titulo="Tres intentos"
+  vistas={[
+    { v: 'dentro', html: `<div class="v"><div class="t">Tarjeta<i>Pan</i><b>Horneado hoy</b></div></div>`, css: '.t{overflow:hidden}b{left:110px;top:-12px}', codigo: `.grupo { position: relative; }\n.globo {\n  position: absolute;\n  bottom: 100%;\n}`, dice: 'Pegado al botón, pero la tarjeta lo **corta**.', describe: 'El globo está cortado por el borde de la tarjeta' },
+    { v: 'fuera', html: `<div class="v"><div class="t">Tarjeta<i>Pan</i></div><b>Horneado hoy</b></div>`, css: 'b{left:12px;top:8px}', codigo: `/* el globo, al final del HTML */\n.globo {\n  position: absolute;\n  top: 0; left: 0;  /* ¿dónde está el botón? */\n}`, dice: 'Nadie lo corta, pero ya **no sabe** dónde está su botón.', describe: 'El globo está en una esquina, lejos del botón' },
+    { v: 'con JavaScript', html: `<div class="v"><div class="t">Tarjeta<i>Pan</i></div><b>Horneado hoy</b></div>`, css: 'b{left:130px;top:22px}', codigo: `const r = boton.getBoundingClientRect();\nglobo.style.top  = r.top - globo.offsetHeight + 'px';\nglobo.style.left = r.left + 'px';\n/* …y otra vez al bajar, al girar, al cambiar la letra */`, lenguaje: 'js', dice: 'Funciona, a base de medir en **cada** cambio.', describe: 'El globo está encima del botón, sin cortar' },
+  ].map((x) => ({ ...x, base: `:host{padding:14px}.v{position:relative;height:150px;font:700 16px system-ui}.t{position:absolute;left:20px;right:20px;top:44px;height:92px;padding:10px;border-radius:12px;background:#cfe6ff}i{position:absolute;left:110px;top:30px;padding:9px 18px;border-radius:9px;background:#0a3a68;color:#fff;font-style:normal}b{position:absolute;padding:8px 14px;border-radius:10px;background:#ffd84d}` }))}
+/>
+
+## La idea
+
+Un globo tiene que cumplir **tres** cosas a la vez:
+
+1. Estar **pegado** a su botón.
+2. Que **nadie lo corte**: ni una caja con `overflow` ni otro `z-index`.
+3. **Caber** en la pantalla, y si no, cambiar de lado.
+
+Con lo que ya sabes puedes tener la 1 (poniéndolo dentro) o la 2 (sacándolo fuera, o con `popover`). Nunca las dos. Y la 3 no la sabía hacer CSS.
+
+### La pieza que faltaba
+
+`position: absolute` se mide desde un **padre**. Las anclas permiten medirse desde **cualquier elemento**, esté donde esté:
+
+```css
+.boton { anchor-name: --duda; }
+.globo {
+  position: absolute;
+  position-anchor: --duda;
+  position-area: top;
+}
+```
+
+El botón se pone un nombre. El globo dice a quién sigue y en qué lado. El navegador lo recalcula solo, al bajar y al cambiar de tamaño.
+
+### Qué más se resuelve igual
+
+Menús desplegables, listas de sugerencias, avisos junto a un campo, notas al margen. Todo lo que va **pegado a algo** sin formar parte de ello.
+
+### Hoy
+
+Está en todos los navegadores desde diciembre de 2026. Es muy reciente: mira la lección 13.4 para dejar una base que funcione en los anteriores.
+
+## El código
+
+Cambia `top` por `right`, por `bottom` y por `left`.
+
+<Cuadro
+  titulo="El globo más corto"
+  html={`<button class="boton">Pan de centeno</button>
+<div class="globo">Horneado hoy</div>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  font: 700 18px system-ui;
+}
+.boton {
+  anchor-name: --duda;
+  padding: 12px 20px;
+  font: inherit;
+}
+.globo {
+  position: absolute;
+  position-anchor: --duda;
+  position-area: top;
+  margin: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: gold;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Con la forma clásica, el globo es más estrecho de lo que debería y dobla el texto.
+
+<Compara
+  html={`<div class="g"><i>Pan</i><b class="t">Horneado hoy</b></div>`}
+  base={`:host{padding-top:66px!important;display:flex!important;justify-content:center}.g{position:relative}i{display:block;padding:9px 14px;border-radius:9px;background:#0a3a68;color:#fff;font:700 16px system-ui}.t{position:absolute;bottom:calc(100% + 7px);left:0;padding:6px 10px;border-radius:9px;background:#ffd84d;font-size:15px}`}
+  lados={[
+    { titulo: 'Se dobla', css: `.t {
+  white-space: normal;
+}`, describe: 'El texto del globo ocupa dos líneas' },
+    { titulo: 'En una línea', css: `.t {
+  width: max-content;
+}`, describe: 'El texto del globo ocupa una línea' },
+  ]}
+/>
+
+El sitio que tiene es el de su **referencia**: el botón, que es pequeño. `width: max-content` le deja medir lo que su texto. Con anclas, el sitio es el de su contenedor y no hace falta.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La dificultad es querer estar **dentro** para seguir al botón y **fuera** para que no te corten. Las anclas separan las dos cosas: vive donde quieras y sigue a quien quieras.
+
+<Resumen>
+
+## En resumen
+
+- Un globo debe estar pegado, entero y dentro de la pantalla.
+- `position` a solas no da las tres.
+- Las anclas miden desde cualquier elemento.
+- `anchor-name`, `position-anchor` y `position-area`.
+
+<Ficha slot="dibujo" ancha html="<div><b></b><i></i></div>" base="div{display:grid;justify-items:center;gap:7px}b{width:110px;height:32px;border-radius:9px;background:#ffb400}i{width:44px;height:44px;border-radius:50%;background:#ff5a36}" valores={[{ v: 'uno sigue al otro', css: '' }]} />
+
+</Resumen>

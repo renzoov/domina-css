@@ -1,0 +1,38 @@
+---
+// La misma tarjeta en tres contenedores a la vez. Con @container cada una mira su hueco; con @media, todas miran la pantalla.
+const tarjeta = '<div class="hueco"><article class="t"><div class="f"></div><div><h5>Pan de centeno</h5><p>Doce horas de reposo.</p><b>Pedir</b></div></article></div>';
+---
+<div class="panel" data-contenedores>
+  <div class="cn-v" role="img" aria-label="La misma tarjeta en tres huecos de distinto ancho">
+    <Fragment set:html={`<div class="cn-r" data-modo="hueco">${tarjeta.repeat(3)}</div>`} />
+  </div>
+  <div class="cn-m">
+    <div class="seg" role="group" aria-label="La tarjeta mira…"><button type="button" data-m="pantalla" aria-pressed="false">Mira la pantalla</button><button type="button" data-m="hueco" aria-pressed="true">Mira su hueco</button></div>
+    <label><span>Reparto de los huecos</span><input type="range" min="0" max="100" value="85" /></label>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style is:global>
+  .cn-v{padding:20px;background:var(--hondo)}.cn-r{display:grid;gap:12px}
+  .cn-r{grid-template-columns:repeat(12,minmax(0,1fr))}.cn-r .hueco{min-width:0;padding:8px;border:2px dashed var(--a4);border-radius:18px;container-type:inline-size}
+  .cn-r .hueco:nth-child(1){grid-column:1/-1}.cn-r .hueco:nth-child(2){grid-column:1/span var(--n,8)}.cn-r .hueco:nth-child(3){grid-column:calc(var(--n,8) + 1)/-1}
+  .cn-r .t{display:grid;gap:10px;padding:10px;border-radius:12px;background:#fff;color:#04213f}.cn-r .f{min-height:64px;border-radius:8px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}
+  .cn-r h5{margin:0;font:700 clamp(.78rem,16cqi,1rem)/1.2 var(--fh);color:inherit;overflow-wrap:anywhere}.cn-r p{margin:4px 0 8px;font-size:.86rem;line-height:1.35;color:#33506e}.cn-r .t b{display:inline-block;padding:3px 12px;border-radius:99px;background:#0a3a68;color:#fff;font-size:.86rem}
+  @container (width<170px){.cn-r[data-modo=hueco] p{display:none}}
+  @container (width>=270px){.cn-r[data-modo=hueco] .t{grid-template-columns:110px minmax(0,1fr);align-items:center}}
+  @container (width>=430px){.cn-r[data-modo=hueco] .t{grid-template-columns:44% minmax(0,1fr)}.cn-r[data-modo=hueco] .f{min-height:130px}.cn-r[data-modo=hueco] h5{font-size:1.6rem}}
+  .cn-r[data-modo=pantalla] .t{grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .cn-m{display:grid;gap:12px;padding:16px}.cn-m label{font-weight:600}.cn-m label span{display:block}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  todos('[data-contenedores]').forEach((c) => {
+    const r = uno('.cn-r', c), bs = todos<HTMLButtonElement>('button', c), rango = uno<HTMLInputElement>('input', c), dice = uno('[data-dice]', c);
+    const pinta = () => {
+      r.style.setProperty('--n', String(3 + Math.round((+rango.value / 100) * 6)));
+      dice.innerHTML = r.dataset.modo === 'hueco' ? 'Con <code>@container</code>, cada tarjeta mira <b>su hueco</b> y elige su forma. Es el mismo CSS en las tres.' : 'Con <code>@media</code>, las tres ven la misma pantalla y eligen <b>la misma forma</b>, quepa o no.';
+    };
+    bs.forEach((b) => { b.onclick = () => { r.dataset.modo = b.dataset.m!; bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pinta(); }; });
+    rango.oninput = pinta; pinta();
+  });
+</script>

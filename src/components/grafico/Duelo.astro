@@ -1,0 +1,42 @@
+---
+// El mismo diseño resuelto con flexbox y con grid, lado a lado, con el código de cada uno y quién lo hace mejor.
+const n = (k: number, c = '') => Array.from({ length: k }, (_, i) => `<i class="${c}${i + 1}">${i + 1}</i>`).join('');
+const barra = '<i class="k">Luna</i><i>Carta</i><i class="u">Entrar</i>';
+const pagina = '<i class="ca">cabeza</i><i class="me">menú</i><i class="co">carta</i><i class="pi">pie</i>';
+const D = [
+  { v: 'Una barra', html: [barra, barra], css: ['display:flex;gap:6px', 'display:grid;grid-template-columns:auto 1fr auto;gap:6px'], hijo: ['.u{margin-left:auto}', '.k+i{justify-self:start}'],
+    cod: ['.barra { display: flex; }\n.entrar { margin-left: auto; }', '.barra {\n  display: grid;\n  grid-template-columns:\n    auto 1fr auto;\n}'], g: 0, d: 'Las piezas mandan: cada una mide lo suyo. Con grid hay que contar columnas, y si añades un enlace hay que contarlas otra vez.' },
+  { v: 'Unas etiquetas', html: ['centeno,maíz,espelta,trigo,avena', 'centeno,maíz,espelta,trigo,avena'].map((t) => t.split(',').map((x) => `<i>${x}</i>`).join('')), css: ['display:flex;flex-wrap:wrap;gap:6px', 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px'], hijo: ['', ''],
+    cod: ['.lista {\n  display: flex;\n  flex-wrap: wrap;\n}', '.lista {\n  display: grid;\n  grid-template-columns:\n    repeat(3, 1fr);\n}'], g: 0, d: 'Cada etiqueta debe medir lo que su palabra y caer donde quepa. Grid las obliga a formar columnas.' },
+  { v: 'Una galería', html: [n(5), n(5)], css: ['display:flex;flex-wrap:wrap;gap:6px', 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px'], hijo: ['i{flex:1 1 28%;height:38px;box-sizing:border-box}', 'i{height:38px;box-sizing:border-box}'],
+    cod: ['.galeria {\n  display: flex;\n  flex-wrap: wrap;\n}\n.foto { flex: 1 1 28%; }', '.galeria {\n  display: grid;\n  grid-template-columns:\n    repeat(3, 1fr);\n}'], g: 1, d: 'Las columnas tienen que coincidir. Con flexbox, la última fila se estira por su cuenta.' },
+  { v: 'Una página', html: ['<i class="ca">cabeza</i><div><i class="me">menú</i><i class="co">carta</i></div><i class="pi">pie</i>', pagina], css: ['display:flex;flex-direction:column;gap:6px', 'display:grid;grid-template-columns:70px 1fr;gap:6px'], hijo: ['div{display:flex;gap:6px}.me{width:70px;box-sizing:border-box}.co{flex:1;height:70px;box-sizing:border-box}', '.ca,.pi{grid-column:1/-1}.co{height:70px;box-sizing:border-box}'],
+    cod: ['/* hace falta un div más\n   para la fila del medio */\n.pagina {\n  display: flex;\n  flex-direction: column;\n}\n.medio { display: flex; }', '.pagina {\n  display: grid;\n  grid-template-areas:\n    "cabeza cabeza"\n    "menu   carta"\n    "pie    pie";\n}'], g: 1, d: 'Hay filas y columnas a la vez. Grid lo dibuja sin cajas de más en el HTML.' },
+];
+const base = 'i{display:grid;place-items:center;padding:8px 9px;border-radius:7px;background:#ffd84d;color:#04213f;font:700 14px system-ui}.k,.ca{background:#ff9a80}.u,.pi{background:#93efe1}.me{background:#8fb8ff}';
+---
+<div class="panel" data-duelo>
+  <div class="du-m seg" role="group" aria-label="Diseño">{D.map((d, i) => <button type="button" aria-pressed={i ? 'false' : 'true'}>{d.v}</button>)}</div>
+  {D.map((d, i) => <div class="du" hidden={i > 0} data-d>
+    {[0, 1].map((k) => <section class:list={['du-l', { gana: d.g === k }]}>
+      <h4>{k ? 'grid' : 'flexbox'}{d.g === k && <span>mejor aquí</span>}</h4>
+      <div class="du-v" role="img" aria-label={`${d.v} con ${k ? 'grid' : 'flexbox'}`}><Fragment set:html={`<template shadowrootmode="open"><style>:host{all:initial;display:block}*{margin:0}${base}.p{${d.css[k]}}${d.hijo[k]}</style><div class="p">${d.html[k]}</div></template>`} /></div>
+      <pre tabindex="0">{d.cod[k]}</pre>
+    </section>)}
+    <p class="pu-d">{d.d}</p>
+  </div>)}
+</div>
+<style>
+  .du-m{padding:16px 16px 0}.du{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}.du[hidden]{display:none}.du .pu-d{grid-column:1/-1;margin:0}
+  .du-l{display:grid;grid-template-rows:auto auto 1fr;gap:10px;padding:14px;border:3px solid var(--borde);border-radius:22px}.du-l.gana{border-color:var(--a3)}
+  .du-l h4{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:0;font:700 1.15rem var(--fh)}.du-l h4 span{padding:1px 10px;border-radius:99px;background:var(--a3);color:var(--tinta);font-size:.82rem;line-height:1.7}
+  .du-v{padding:10px;border-radius:14px;background:#fff;min-height:64px}.du-l pre{margin:0;padding:12px;border-radius:14px;background:var(--hondo);font:500 .86rem/1.55 var(--fm);white-space:pre-wrap;overflow-wrap:anywhere}
+  @media(max-width:560px){.du{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+  import { todos } from '../../guiones/comun';
+  todos('[data-duelo]').forEach((c) => {
+    const bs = todos<HTMLButtonElement>('.du-m button', c), ds = todos('[data-d]', c);
+    bs.forEach((b, i) => { b.onclick = () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ds.forEach((d, k) => { d.hidden = k !== i; }); }; });
+  });
+</script>

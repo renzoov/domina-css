@@ -1,0 +1,123 @@
+---
+minutos: 14
+pregunta: 'El último Reto de la ruta: una galería que se para, una página que no salta y una foto que viaja. ¿Lo cierras?'
+resumen: Reto de scroll y transiciones de vista en CSS. Scroll snap, márgenes de desplazamiento, barras estables y nombres para que una foto viaje.
+ejercicios:
+  - id: salto
+    tipo: opciones
+    enunciado: 'Al abrir un cuadro de diálogo, el contenido se mueve unos píxeles a la derecha. ¿Qué escribes en `html`?'
+    opciones: ['`scrollbar-gutter: stable`', '`overflow: hidden`', '`width: 100vw`']
+    correcta: 0
+    bien: 'El sitio de la barra queda reservado.'
+    mal: 'La que empuja es la barra, al desaparecer.'
+  - id: enlace
+    tipo: iguala
+    enunciado: 'La cabecera fija mide `60px`. Arréglalo **una sola vez**, en `html`, para todos los enlaces.'
+    html: |-
+      <h2>Horario</h2>
+    base: |-
+      body { margin: 0; padding: 14px; font-family: system-ui; }
+      h2 { margin: 0; background: gold; }
+    inicio: |-
+      html {
+
+      }
+    solucion: |-
+      html {
+        scroll-padding-top: 60px;
+      }
+    elementos: ['html']
+    propiedades: [scroll-padding-top]
+    alto: 80
+    bien: 'Un relleno que solo cuenta al desplazarse.'
+    mal: 'En el que llega sería un `scroll-margin`. En la caja que se desplaza es…'
+  - id: nombres
+    tipo: opciones
+    enunciado: 'Veinte tarjetas deben viajar a su sitio nuevo. ¿Cómo las nombras?'
+    opciones: ['`view-transition-name: tarjeta` en todas', '`view-transition-name: match-element`', '`view-transition-name: none`']
+    correcta: 1
+    bien: 'Un nombre distinto para cada una, sin escribirlos.'
+    mal: 'Un nombre repetido cancela la transición.'
+  - id: tira
+    tipo: detective
+    enunciado: 'La tira debería desplazarse, pero las fotos se **encogen** para caber. Arréglalo en la foto con `flex`: que no crezca, que no ceda y que parta de `140px`.'
+    html: |-
+      <div class="tira"><b class="foto">1</b><b class="foto">2</b><b class="foto">3</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .tira { display: flex; gap: 10px; width: 240px; overflow-x: auto; }
+      .foto { min-width: 0; height: 80px; background: gold; font: 700 26px system-ui; }
+    inicio: |-
+      .foto {
+        flex: 0 1 140px;
+      }
+    solucion: |-
+      .foto {
+        flex: 0 0 140px;
+      }
+    elementos: ['.foto', '.foto:nth-child(2)', '.foto:nth-child(3)']
+    alto: 130
+    bien: 'Un solo número: el de ceder.'
+    mal: 'Crecer, ceder, partida. ¿Cuál de los tres sobra?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Una galería completa. La tira: en fila, se desplaza a lo ancho y con paradas obligatorias. Las fotos: `160px` sin ceder, alineadas al **centro**. La primera se llama `portada`.'
+    html: |-
+      <div class="tira"><b class="foto primera">1</b><b class="foto">2</b><b class="foto">3</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .tira { gap: 10px; width: 250px; }
+      .foto { height: 90px; background: gold; font: 700 26px system-ui; }
+    inicio: |-
+      .tira {
+
+      }
+
+      .foto {
+
+      }
+
+      .primera {
+
+      }
+    solucion: |-
+      .tira {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+      }
+
+      .foto {
+        flex: 0 0 160px;
+        scroll-snap-align: center;
+      }
+
+      .primera {
+        view-transition-name: portada;
+      }
+    elementos: ['.tira', '.foto', '.foto:nth-child(2)', '.foto:nth-child(3)']
+    propiedades: [overflow-x, scroll-snap-type, scroll-snap-align, view-transition-name]
+    alto: 140
+    bien: 'Has terminado la segunda ruta. Ya sabes colocar cualquier cosa y moverla con sentido.'
+    mal: 'Tres líneas en la tira, dos en la foto y una en la primera.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Dónde va `scroll-snap-align`?', opciones: ['En los hijos', 'En la caja que se desplaza', 'En `html`'], correcta: 0, repasa: 'scroll-y-transiciones-de-vista/desplazamiento-suave-y-scroll-snap' },
+  { t: '¿Qué reserva `scrollbar-gutter: stable`?', opciones: ['El color de la barra', 'Su sitio', 'Su altura'], correcta: 1, repasa: 'scroll-y-transiciones-de-vista/barras-de-desplazamiento-y-scrollbar-gutter' },
+  { t: 'Dos piezas con el mismo `view-transition-name` en una página…', opciones: ['Viajan juntas', 'Cancelan la transición', 'Se funden'], correcta: 1, repasa: 'scroll-y-transiciones-de-vista/transiciones-de-vista-en-la-misma-pagina' },
+  { t: '¿Cuánto JavaScript pide una transición entre páginas?', opciones: ['Ninguno', 'Una línea', 'Una biblioteca'], correcta: 0, repasa: 'scroll-y-transiciones-de-vista/transiciones-entre-paginas' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una galería entera.
+
+## Lo que viene
+
+Has terminado la **segunda ruta**: colocar, adaptar, vestir y mover. La tercera trata de lo que pasa cuando el proyecto **crece**: capas, organización, rendimiento y herramientas.

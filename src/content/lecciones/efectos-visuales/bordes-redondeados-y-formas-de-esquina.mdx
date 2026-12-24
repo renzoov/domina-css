@@ -1,0 +1,193 @@
+---
+minutos: 8
+pregunta: 'Una tarjeta de esquinas redondas con otra caja redonda dentro. Las dos tienen 16 px de radio y algo se ve torcido. ¿Qué?'
+resumen: Border-radius a fondo en CSS. Círculos, pastillas, elipses, radios que encajan uno dentro de otro y formas de esquina con corner-shape.
+baseline: border-radius
+ejercicios:
+  - id: circulo
+    tipo: iguala
+    enunciado: 'Haz un **círculo** con esta foto cuadrada.'
+    html: |-
+      <div class="foto"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .foto { width: 90px; height: 90px; background: teal; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        border-radius: 50%;
+      }
+    elementos: ['.foto']
+    propiedades: [border-top-left-radius]
+    alto: 120
+    bien: 'La mitad de cada lado: las cuatro curvas se tocan.'
+    mal: 'El radio, en porcentaje: ¿qué parte del lado?'
+  - id: dentro
+    tipo: opciones
+    enunciado: 'La tarjeta tiene `24px` de radio y `10px` de relleno. ¿Qué radio encaja en la caja de dentro?'
+    opciones: ['24px', '14px', '34px']
+    correcta: 1
+    bien: 'El de fuera menos el relleno.'
+    mal: 'Las dos curvas deben compartir el centro. ¿Cuánto se ha acercado la de dentro?'
+  - id: pastilla
+    tipo: opciones
+    enunciado: '¿Con qué se hace un botón en forma de **pastilla**, mida lo que mida?'
+    opciones: ['`border-radius: 50%`', '`border-radius: 999px`', '`border-radius: 1em`']
+    correcta: 1
+    bien: 'Un número enorme se queda en la mitad del lado corto.'
+    mal: 'Con 50 % en una caja alargada sale un óvalo.'
+---
+
+## Míralo
+
+<Ficha
+  html="<div></div>"
+  base="div{width:100%;height:58px;background:linear-gradient(135deg,#ffb400,#ff5a36)}"
+  valores={[
+    { v: '14px', css: 'div{border-radius:14px}', nota: 'cuatro iguales' },
+    { v: '50%', css: 'div{border-radius:50%}', nota: 'un óvalo' },
+    { v: '999px', css: 'div{border-radius:999px}', nota: 'una pastilla' },
+    { v: '30px 0', css: 'div{border-radius:30px 0}', nota: 'en diagonal' },
+  ]}
+/>
+
+## Pruébalo
+
+La tarjeta tiene 28 px de radio y 12 de relleno. Busca el radio de dentro que hace que la franja sea **igual de gruesa** en la esquina.
+
+<Prueba
+  titulo="Radio de dentro"
+  html={`<div class="fuera"><div class="dentro"></div></div>`}
+  base={`.fuera{width:230px;margin:auto;padding:12px;border-radius:28px;background:#0a3a68}.dentro{height:110px;background:#ffd84d}`}
+  css={`.fuera {
+  border-radius: 28px;
+  padding: 12px;
+}
+.dentro { border-radius: {{v}}; }`}
+  rango={{ min: 0, max: 40, paso: 2, unidad: 'px', dice: '28 − 12 = **16**. Ahí las dos curvas van en paralelo.' }}
+  inicial="28"
+  describe="Una caja redondeada dentro de otra"
+/>
+
+## La idea
+
+`border-radius` es el radio del **círculo** que cabe en la esquina. Como con `padding`, puedes dar uno o cuatro valores, empezando por arriba a la izquierda y siguiendo las agujas del reloj.
+
+### Círculo, óvalo, pastilla
+
+- **Círculo**: `50%` en una caja **cuadrada**.
+- **Óvalo**: `50%` en una alargada.
+- **Pastilla**: un número enorme, `999px`. Si los radios no caben, el navegador los reduce a la vez hasta que encajan.
+
+### Uno dentro de otro
+
+Dos curvas con el mismo radio no van en paralelo. La regla: **radio de dentro = radio de fuera − relleno**.
+
+```css
+.tarjeta {
+  --radio: 28px;
+  --relleno: 12px;
+  border-radius: var(--radio);
+  padding: var(--relleno);
+}
+.tarjeta img { border-radius: calc(var(--radio) - var(--relleno)); }
+```
+
+### Dos radios por esquina
+
+Con una barra, `radio horizontal / radio vertical`. Así salen formas orgánicas:
+
+```css
+border-radius: 60% 40% 45% 55% / 55% 45% 60% 40%;
+```
+
+### Lados lógicos
+
+`border-start-start-radius` es la esquina donde **empieza** el texto. En árabe pasa sola a la derecha.
+
+### Esquinas que no son redondas: `corner-shape`
+
+Cambia la forma de la curva. El tamaño lo sigue dando `border-radius`:
+
+<Ficha
+  html="<div></div>"
+  base="div{width:100%;height:70px;border-radius:26px;background:linear-gradient(135deg,#ffb400,#ff5a36)}"
+  valores={[
+    { v: 'squircle', css: 'div{corner-shape:squircle}', nota: 'más suave, como los iconos del teléfono' },
+    { v: 'bevel', css: 'div{corner-shape:bevel}', nota: 'cortada en recto' },
+    { v: 'scoop', css: 'div{corner-shape:scoop}', nota: 'hacia dentro' },
+    { v: 'notch', css: 'div{corner-shape:notch}', nota: 'una muesca' },
+  ]}
+/>
+
+<Soporte si="corner-shape: bevel" />
+
+Aún no está en todos los navegadores. No pasa nada: donde falta, la esquina sale **redonda**. Es una mejora que puedes poner hoy.
+
+## El código
+
+Cambia los valores de `.gota`. Prueba con `50%` y con `80% 0`.
+
+<Cuadro
+  titulo="Una gota"
+  html={`<div class="gota">Té</div>`}
+  css={`body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.gota {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border-radius: 0 50% 50% 50%;
+  background: mediumaquamarine;
+  font: 700 32px system-ui;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Redondeas la tarjeta y la foto de dentro sigue con esquinas.
+
+<Compara
+  html={`<div class="t"><i></i><b>Pan</b></div>`}
+  base={`.t{width:130px;border-radius:22px;background:#cfe6ff}i{display:block;height:54px;background:linear-gradient(135deg,#ffb400,#ff5a36)}b{display:block;padding:8px 16px 12px}`}
+  lados={[
+    { titulo: 'La foto se sale', css: `.t {
+  overflow: visible;
+}`, describe: 'La foto tiene las esquinas de arriba rectas' },
+    { titulo: 'Recortada', css: `.t {
+  overflow: clip;
+}`, describe: 'Las esquinas de la foto siguen a la tarjeta' },
+  ]}
+/>
+
+`border-radius` redondea el **fondo** de la caja, no a sus hijos. Con `overflow: clip` o `hidden`, los hijos se recortan con la misma curva.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Las dos curvas no comparten centro, y la franja engorda en la esquina. Resta el relleno: si fuera hay 16 y el relleno es 8, dentro van **8**.
+
+<Resumen>
+
+## En resumen
+
+- `50%` en un cuadrado es un círculo; `999px`, una pastilla.
+- Radio de dentro = radio de fuera − relleno.
+- Para recortar a los hijos, `overflow: clip`.
+- `corner-shape` cambia la forma; donde falta, queda redonda.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base="div{padding:10px;border-radius:26px;background:#0a3a68}i{display:block;height:56px;background:#ffb400}" valores={[{ v: 'iguales', css: 'i{border-radius:26px}' }, { v: 'fuera − relleno', css: 'i{border-radius:16px}' }]} />
+
+</Resumen>

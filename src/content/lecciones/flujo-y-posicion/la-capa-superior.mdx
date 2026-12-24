@@ -1,0 +1,208 @@
+---
+minutos: 10
+pregunta: 'Una ventana que se abre encima de todo, sin `z-index`, sin JavaScript y que se cierra con Escape. ¿Qué etiqueta la trae de fábrica?'
+resumen: La capa superior del navegador. Ventanas con dialog y menús con popover que van encima de todo sin z-index, y cómo darles estilo en CSS.
+baseline: popover
+ejercicios:
+  - id: cual
+    tipo: opciones
+    enunciado: 'Un aviso que **obliga a responder** antes de seguir con la página. ¿Qué usas?'
+    opciones: ['`popover`', '`<dialog>` modal', 'Un `<div>` con `z-index`']
+    correcta: 1
+    bien: 'El modal bloquea lo de detrás y guarda el foco dentro.'
+    mal: 'Uno de ellos se cierra al pulsar fuera. Aquí no debe.'
+  - id: fondo
+    tipo: opciones
+    enunciado: '¿Cómo se oscurece la página que queda detrás de un `<dialog>` modal?'
+    opciones: ['`dialog::backdrop`', '`body::before`', '`dialog + *`']
+    correcta: 0
+    bien: 'Es una pieza propia de la capa superior: va justo debajo de la ventana.'
+    mal: '*Backdrop* es el telón de fondo.'
+  - id: centra
+    tipo: iguala
+    enunciado: 'El reinicio `* { margin: 0 }` ha descolocado la ventana. Devuélvela al **centro**.'
+    html: |-
+      <dialog class="ventana" open>¿Borrar la mesa?</dialog>
+    base: |-
+      * { margin: 0; }
+      body { font: 700 17px system-ui; }
+      .ventana { position: fixed; inset: 0; width: fit-content; height: fit-content; padding: 20px; border: 4px solid teal; }
+    inicio: |-
+      .ventana {
+
+      }
+    solucion: |-
+      .ventana {
+        margin: auto;
+      }
+    elementos: ['.ventana']
+    alto: 160
+    bien: 'La ventana se centra con márgenes automáticos, y el reinicio se los había quitado.'
+    mal: 'Lo que centraba era un margen. ¿Qué valor?'
+---
+
+## Míralo
+
+El menú está dentro de una caja que corta todo lo que se sale. Pulsa el botón.
+
+<Cuadro
+  titulo="Encima de todo"
+  html={`<div class="caja">
+  <button popovertarget="menu">Abrir menú</button>
+  <div id="menu" popover>Me salgo de la caja, y nadie me corta.</div>
+</div>`}
+  css={`.caja {
+  overflow: hidden;
+  height: 60px;
+  padding: 10px;
+  background: lightblue;
+}
+[popover] {
+  width: 220px;
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: gold;
+  font: 700 18px system-ui;
+}`}
+  alto={190}
+/>
+
+Se cierra con Escape, o pulsando fuera. Eso tampoco lo ha escrito nadie.
+
+## Pruébalo
+
+Así se ve la misma ventana según dónde viva.
+
+<Pestanas
+  titulo="¿Dónde está la ventana?"
+  vistas={[
+    { v: 'en su caja', html: `<div class="v"><div class="t">Tarjeta<b class="w">¿Seguro?</b></div><div class="m">Menú</div></div>`, base: `:host{padding:14px}.v{position:relative;isolation:isolate;height:150px;border-radius:10px;background:#e6eef7;font:700 16px system-ui}.t{position:absolute;z-index:1;left:16px;top:14px;width:130px;height:82px;padding:8px;overflow:hidden;border-radius:9px;background:#8fb8ff}.m{position:absolute;z-index:5;left:110px;top:52px;width:130px;height:70px;padding:10px;border-radius:9px;background:#0f8f7e;color:#fff}.w{position:absolute;left:34px;top:40px;width:150px;padding:18px;border-radius:9px;background:#ffd84d}`, css: ``, codigo: `.ventana {\n  position: absolute;\n  z-index: 9999;\n}`, dice: 'La corta el `overflow` de su tarjeta y la tapa el menú.', describe: 'La ventana está cortada y casi no se ve' },
+    { v: 'en la capa superior', html: `<div class="v"><div class="t">Tarjeta</div><div class="m">Menú</div><u></u><b class="w">¿Seguro?</b></div>`, base: `:host{padding:14px}.v{position:relative;isolation:isolate;height:150px;border-radius:10px;overflow:hidden;background:#e6eef7;font:700 16px system-ui}.t{position:absolute;left:16px;top:14px;width:130px;height:82px;padding:8px;border-radius:9px;background:#8fb8ff}.m{position:absolute;left:110px;top:52px;width:130px;height:70px;padding:10px;border-radius:9px;background:#0f8f7e;color:#fff}u{position:absolute;inset:0;background:rgb(4 33 63/60%)}.w{position:absolute;inset:0;margin:auto;width:150px;height:fit-content;padding:22px;border-radius:9px;background:#ffd84d;text-align:center}`, css: ``, codigo: `<dialog class="ventana">¿Seguro?</dialog>`, lenguaje: 'html', dice: 'Por encima de todo y centrada, con la página oscurecida detrás.', describe: 'La ventana está en el centro, encima de una capa oscura' },
+  ]}
+/>
+
+## La idea
+
+La **capa superior** es una hoja transparente que el navegador pone encima de toda la página. Lo que entra en ella no compite con nadie: no hay `z-index` que le gane ni `overflow` que la corte.
+
+Hay dos formas principales de entrar.
+
+### `popover`: algo ligero
+
+Para menús, globos y avisos. Se abre con un botón, sin JavaScript:
+
+```html
+<button popovertarget="menu">Abrir</button>
+<div id="menu" popover>…</div>
+```
+
+Se cierra al pulsar fuera o con Escape. La página sigue viva por detrás. Con `popover="manual"` no se cierra solo.
+
+### `<dialog>`: una pregunta
+
+Para lo que pide una respuesta. Abierto como **modal**, bloquea el resto de la página y mantiene el foco dentro:
+
+```html
+<button commandfor="borrar" command="show-modal">Borrar</button>
+<dialog id="borrar">
+  <p>¿Borrar la reserva?</p>
+  <button commandfor="borrar" command="close">No</button>
+</dialog>
+```
+
+Los botones `command` son recientes. Durante años se ha hecho con `dialog.showModal()` en JavaScript, que sigue igual de bien.
+
+### El estilo
+
+El navegador los centra con `margin: auto` y les pone borde y relleno. Es CSS normal, así que cámbialo:
+
+```css
+dialog {
+  border: 0;
+  border-radius: 16px;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+```
+
+- **`::backdrop`** es el telón que queda detrás.
+- **`:popover-open`** y **`:modal`** los eligen cuando están abiertos.
+
+### No les des `display`
+
+Cerrados, son `display: none`. Si escribes `display: flex` en la regla general, se verán **siempre**. Ponlo solo al abrir:
+
+```css
+dialog[open] { display: grid; }
+[popover]:popover-open { display: grid; }
+```
+
+## El código
+
+Pulsa «Borrar» y cambia el color del telón.
+
+<Cuadro
+  titulo="Una ventana"
+  html={`<button commandfor="borrar" command="show-modal">Borrar</button>
+<dialog id="borrar">
+  <p>¿Borrar la reserva?</p>
+  <button commandfor="borrar" command="close">Volver</button>
+</dialog>`}
+  css={`dialog {
+  border: 0;
+  border-radius: 16px;
+  padding: 20px 28px;
+  font: 700 18px system-ui;
+}
+dialog::backdrop {
+  background: rgb(0 0 80 / 60%);
+}
+button {
+  padding: 10px 18px;
+  font: inherit;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La ventana aparece abierta desde el principio.
+
+<Compara
+  html={`<p>Mi página</p><dialog class="v">¿Seguro?</dialog>`}
+  base={`:host{min-height:80px}.v{position:static;margin:8px 0 0;padding:12px;border:3px solid #0f8f7e;font-weight:700}`}
+  lados={[
+    { titulo: 'Siempre a la vista', css: `.v {
+  display: grid;
+}`, describe: 'La ventana se ve aunque nadie la ha abierto' },
+    { titulo: 'Solo abierta', css: `.v[open] {
+  display: grid;
+}`, describe: 'La ventana no se ve' },
+  ]}
+/>
+
+Tu `display` gana al `display: none` del navegador. El mismo caso que el atributo `hidden`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La etiqueta es `<dialog>`, y el atributo, `popover`. Traen la capa superior, el cierre con Escape y el cuidado del foco. Todo lo que antes se peleaba con `z-index: 99999` ya no es un problema de números.
+
+<Resumen>
+
+## En resumen
+
+- La capa superior va encima de todo, sin `z-index`.
+- `popover`: menús y globos. `<dialog>` modal: preguntas.
+- `::backdrop` es el telón de detrás.
+- `display`, solo cuando están abiertos.
+
+<Ficha slot="dibujo" ancha html="<div class='v'><i></i><i></i><u></u><b></b></div>" base=".v{position:relative;height:96px;overflow:hidden;border-radius:10px;background:#cfe6ff}i{display:block;height:20px;margin:10px;border-radius:5px;background:#8fb8ff}u{position:absolute;inset:0;background:rgb(4 33 63/62%)}b{position:absolute;inset:0;margin:auto;width:110px;height:48px;border-radius:9px;background:#ffd84d}" valores={[{ v: 'página · telón · ventana', css: '' }]} />
+
+</Resumen>

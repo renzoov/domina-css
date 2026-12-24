@@ -1,0 +1,167 @@
+---
+minutos: 7
+pregunta: 'Fotos de distinto alto, encajadas como ladrillos y sin huecos. Durante años ha hecho falta JavaScript. ¿Qué cambia ahora?'
+resumen: Mampostería en CSS con display grid-lanes, qué hace, qué navegadores la entienden hoy y qué usar mientras llega a todos.
+baseline: grid-lanes
+ejercicios:
+  - id: que
+    tipo: opciones
+    enunciado: '¿Dónde cae la siguiente pieza en `grid-lanes`?'
+    opciones: ['En la siguiente columna, siempre', 'En la columna que va más corta', 'En una fila nueva']
+    correcta: 1
+    bien: 'Por eso no quedan huecos.'
+    mal: 'Piensa en ladrillos: ¿dónde hay sitio más arriba?'
+  - id: hoy
+    tipo: opciones
+    enunciado: 'Quieres usarla **hoy** sin dejar a nadie fuera. ¿Cómo?'
+    opciones: ['Primero un grid normal y dentro de `@supports`, `grid-lanes`', 'Solo `grid-lanes`', 'Con `!important`']
+    correcta: 0
+    bien: 'Quien la entiende ve la mampostería; quien no, una galería ordenada.'
+    mal: '¿Qué ve quien tiene un navegador que no la conoce?'
+  - id: columnas
+    tipo: opciones
+    enunciado: 'Con `columns: 3` también sale una mampostería. ¿Qué tiene de malo?'
+    opciones: ['El orden va de arriba abajo, no por filas', 'Deja huecos', 'No admite fotos']
+    correcta: 0
+    bien: 'La segunda foto queda debajo de la primera, y las nuevas cambian toda la galería.'
+    mal: 'Recuerda cómo se llenan las columnas de texto.'
+---
+
+## Míralo
+
+Las mismas ocho piezas, con altos distintos.
+
+<Ficha
+  html="<div class='p'><i style='--a:44'>1</i><i style='--a:26'>2</i><i style='--a:60'>3</i><i style='--a:52'>4</i><i style='--a:30'>5</i><i style='--a:28'>6</i></div>"
+  base=".p{gap:5px;padding:6px;border-radius:8px;background:#cfe6ff;height:122px;box-sizing:border-box}i{height:calc(var(--a)*1px);border-radius:5px;background:#ff9a80;font:700 14px system-ui;text-align:center}"
+  valores={[
+    { v: 'grid', css: '.p{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;align-items:start}', nota: 'filas, con huecos' },
+    { v: 'grid-lanes', html: "<div class='p'><div><i style='--a:44'>1</i><i style='--a:30'>5</i></div><div><i style='--a:26'>2</i><i style='--a:52'>4</i></div><div><i style='--a:60'>3</i><i style='--a:28'>6</i></div></div>", css: '.p{display:grid;grid-template-columns:repeat(3,1fr)}div div{display:grid;gap:5px;align-content:start}', nota: 'cada una, donde hay sitio' },
+  ]}
+/>
+
+<Soporte si="display: grid-lanes" />
+
+## Pruébalo
+
+Tres formas de hacer una galería de fotos desiguales. Mira los números.
+
+<Pestanas
+  titulo="El orden también cuenta"
+  vistas={[
+    { v: 'grid', cols: [[1, 4, 7], [2, 5, 8], [3, 6]], modo: 'grid', codigo: `.galeria {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n}`, dice: 'En orden y con huecos. Funciona en todas partes.' },
+    { v: 'columns', cols: [[1, 2, 3], [4, 5, 6], [7, 8]], modo: 'pila', codigo: `.galeria {\n  columns: 3;\n}`, dice: 'Sin huecos, pero se lee de arriba abajo: el 2 está debajo del 1.' },
+    { v: 'grid-lanes', cols: [[1, 5, 8], [2, 4], [3, 6, 7]], modo: 'pila', codigo: `.galeria {\n  display: grid-lanes;\n  grid-template-columns: repeat(3, 1fr);\n}`, dice: 'Sin huecos, y los primeros siguen arriba.' },
+  ].map(({ v, cols, modo, codigo, dice }) => { const alto = [0, 58, 34, 72, 66, 40, 36, 30, 34]; return { v, codigo, dice, describe: `Ocho piezas colocadas con ${v}`, css: '', html: `<div class="p">${modo === 'grid' ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<i style="height:${alto[n]}px">${n}</i>`).join('') : cols.map((c) => `<div>${c.map((n) => `<i style="height:${alto[n]}px">${n}</i>`).join('')}</div>`).join('')}</div>`, base: `:host{padding:14px}.p{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-items:start;min-height:200px;align-content:start}.p>div{display:grid;gap:7px}i{display:grid;place-items:center;border-radius:7px;background:#ff9a80;font:700 18px system-ui}` }; })}
+/>
+
+## La idea
+
+En la **mampostería**, las columnas son fijas y las piezas caen donde haya sitio más arriba, sin formar filas. Es la galería de Pinterest.
+
+```css
+.galeria {
+  display: grid-lanes;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+```
+
+*Lanes* son **carriles**. Las columnas se escriben igual que en grid, con `fr`, `repeat()` y `minmax()`. Y una pieza puede ocupar dos con `span 2`.
+
+### El orden
+
+Cada pieza va al carril más corto. Si la diferencia es pequeña, el navegador prefiere seguir el orden; `flow-tolerance` dice cuánta diferencia se perdona.
+
+### Hoy
+
+Es muy reciente: hasta diciembre de 2026 solo la trae Safari. Úsala como mejora, con una base que funcione:
+
+```css
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+@supports (display: grid-lanes) {
+  .galeria { display: grid-lanes; }
+}
+```
+
+Si las fotos llevan el mismo `aspect-ratio`, la versión de siempre ya queda bien, y muchas veces no hace falta nada más.
+
+### Verás otros nombres
+
+Durante la discusión se llamó `masonry`. Los artículos con `grid-template-rows: masonry` hablan de lo mismo, con una forma de escribirlo que no salió adelante.
+
+## El código
+
+Si tu navegador la entiende, verás las piezas encajadas. Si no, una cuadrícula normal.
+
+<Cuadro
+  titulo="Con una base que funciona"
+  html={`<div class="galeria">
+  <div style="height: 80px">1</div>
+  <div style="height: 40px">2</div>
+  <div style="height: 110px">3</div>
+  <div style="height: 90px">4</div>
+  <div style="height: 50px">5</div>
+  <div style="height: 40px">6</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+@supports (display: grid-lanes) {
+  .galeria {
+    display: grid-lanes;
+  }
+}
+.galeria > div {
+  background: coral;
+  font: 700 20px system-ui;
+}`}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La escribes sola y en otro navegador sale todo en una columna.
+
+```css
+/* Si no la entiende, se queda en bloque */
+.galeria {
+  display: grid-lanes;
+}
+
+/* Si no la entiende, se queda en grid */
+.galeria {
+  display: grid;
+  display: grid-lanes;
+}
+```
+
+Un valor desconocido se descarta. Si antes hay uno que sí conoce, usa ese. Dos líneas bastan cuando el resto de las propiedades es común.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El navegador calcula él solo dónde hay sitio. Lo que antes medía un programa foto a foto será una línea de CSS. Todavía no en todos, así que con red debajo.
+
+<Resumen>
+
+## En resumen
+
+- Columnas fijas; las piezas van al carril más corto.
+- `display: grid-lanes`, con las columnas de siempre.
+- Hoy es una mejora: deja un `grid` debajo.
+- `columns` también encaja, pero cambia el orden.
+
+<Ficha slot="dibujo" ancha html="<div class='p'><div><i style='height:40px'></i><i style='height:30px'></i></div><div><i style='height:22px'></i><i style='height:48px'></i></div><div><i style='height:52px'></i><i style='height:18px'></i></div></div>" base=".p{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.p>div{display:grid;gap:7px}i{border-radius:5px;background:#ff5a36}" valores={[{ v: 'display: grid-lanes', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,176 @@
+---
+minutos: 7
+pregunta: 'Tu galería tiene fotos grandes y pequeñas, y entre ellas quedan agujeros. Una palabra los rellena. ¿Cuál, y qué cuesta?'
+resumen: Cambia el orden de colocación automática de CSS grid con grid-auto-flow. Rellena huecos con dense y descubre qué le pasa al orden de lectura.
+baseline: grid
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Hay un agujero en la primera fila. **Rellénalo** con una sola declaración.'
+    html: |-
+      <div class="galeria"><b>1</b><b class="ancha">2</b><b class="ancha">3</b><b>4</b><b>5</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .galeria { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 50px; gap: 6px; }
+      b { background: gold; }
+      .ancha { grid-column: span 2; background: coral; }
+    inicio: |-
+      .galeria {
+
+      }
+    solucion: |-
+      .galeria {
+        grid-auto-flow: dense;
+      }
+    elementos: ['b:nth-child(3)', 'b:nth-child(4)', 'b:nth-child(5)']
+    alto: 140
+    bien: 'El 4 ha vuelto atrás a ocupar el hueco.'
+    mal: '`grid-auto-flow`, con la palabra que significa «denso».'
+  - id: columna
+    tipo: opciones
+    enunciado: '¿Qué hace `grid-auto-flow: column`?'
+    opciones: ['Rellena de arriba abajo y después pasa a la derecha', 'Pone una sola columna', 'Gira el texto']
+    correcta: 0
+    bien: 'Y si no hay más filas, crea columnas nuevas.'
+    mal: 'Cambia el **sentido** en que se rellenan las celdas.'
+  - id: coste
+    tipo: opciones
+    enunciado: '¿Dónde es mala idea `dense`?'
+    opciones: ['En una galería de fotos decorativas', 'En una lista de pasos de una receta', 'En un mosaico de logos']
+    correcta: 1
+    bien: 'El paso 4 se vería antes que el 3, y se leería después.'
+    mal: '¿En cuál importa el orden?'
+---
+
+## Míralo
+
+El mismo HTML. Mira dónde acaba el 4.
+
+<Ficha
+  html="<div class='p'><i>1</i><i class='a'>2</i><i class='a'>3</i><i>4</i><i class='a'>5</i><i>6</i></div>"
+  base=".p{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:34px;gap:5px;padding:6px;border-radius:8px;background:#cfe6ff}i{border-radius:5px;background:#ffd84d;font:700 15px/34px system-ui;text-align:center}.a{grid-column:span 2;background:#ff9a80}"
+  valores={[
+    { v: 'row', css: '.p{grid-auto-flow:row}', nota: 'en orden, con agujeros' },
+    { v: 'dense', css: '.p{grid-auto-flow:dense}', nota: 'sin agujeros, desordenado' },
+  ]}
+/>
+
+## Pruébalo
+
+<Prueba
+  titulo="grid-auto-flow"
+  html={`<div class="p"><b>1</b><b class="alta">2</b><b class="ancha">3</b><b>4</b><b>5</b><b>6</b></div>`}
+  base={`.p{gap:7px;padding:8px;border-radius:10px;background:#cfe6ff}b{display:grid;place-items:center;border-radius:7px;background:#ffd84d;font:700 18px system-ui}.alta{grid-row:span 2;background:#93efe1}.ancha{grid-column:span 2;background:#ff9a80}`}
+  css={`.p {
+  display: grid;
+  grid-template: repeat(4, 40px) / repeat(3, 1fr);
+  grid-auto-flow: {{v}};
+}`}
+  opciones={[
+    { v: 'row', dice: 'Llena filas, de izquierda a derecha. No vuelve atrás: el 3 no cabe en la primera y deja un hueco.' },
+    { v: 'row dense', dice: 'Llena filas y vuelve atrás a tapar huecos con lo que quepa.' },
+    { v: 'column', dice: 'Llena columnas, de arriba abajo.' },
+  ]}
+  describe="Seis cajas de distinto tamaño colocadas según el sentido elegido"
+/>
+
+## La idea
+
+Cuando no colocas a los hijos, el navegador los va poniendo con un **cursor** que avanza celda a celda. `grid-auto-flow` cambia cómo se mueve.
+
+- **`row`**, el inicial: fila a fila.
+- **`column`**: columna a columna.
+- **`dense`**: antes de cada pieza, vuelve al principio y busca el primer hueco en el que quepa.
+
+### De dónde salen los agujeros
+
+El cursor no retrocede. Si a una pieza ancha no le queda sitio en la fila, baja a la siguiente, y lo que deja atrás se queda vacío.
+
+### `column`, para una fila que no se acaba
+
+Con `grid-auto-columns` hace una tira horizontal, sin saber cuántos hay:
+
+```css
+.tira {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 200px;
+  overflow-x: auto;
+}
+```
+
+### El precio de `dense`
+
+Se ve un orden y se **lee** otro: el teclado y los lectores siguen el HTML. Úsalo solo si el orden da igual.
+
+## El código
+
+Quita `dense` y busca el hueco.
+
+<Cuadro
+  titulo="Rellenar huecos"
+  html={`<div class="galeria">
+  <div>1</div>
+  <div class="ancha">2</div>
+  <div class="ancha">3</div>
+  <div>4</div>
+  <div>5</div>
+  <div>6</div>
+</div>`}
+  css={`.galeria {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 56px;
+  grid-auto-flow: dense;
+  gap: 8px;
+}
+.galeria > div {
+  background: gold;
+  font: 700 22px system-ui;
+}
+.galeria > .ancha {
+  grid-column: span 2;
+  background: coral;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `dense` y el hueco sigue ahí.
+
+<Compara
+  html={`<div class="p"><b>1</b><b class="a">2</b><b class="a">3</b><b class="x">4</b></div>`}
+  base={`.p{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:34px;grid-auto-flow:dense;gap:5px;padding:7px;border-radius:9px;background:#cfe6ff}b{border-radius:5px;background:#ffd84d;line-height:34px;text-align:center}.a{grid-column:span 2;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Nadie cabe', css: `.x {
+  grid-column: span 2;
+}`, describe: 'Queda un hueco en la primera fila' },
+    { titulo: 'El 4 cabe', css: `.x {
+  grid-column: span 1;
+}`, describe: 'El 4 ocupa el hueco de la primera fila' },
+  ]}
+/>
+
+`dense` no cambia el tamaño de nadie: solo busca piezas que **quepan**. Sin piezas pequeñas, el agujero se queda.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La palabra es `dense`. Cuesta el **orden**: para llenar los huecos, saca piezas de su turno.
+
+<Resumen>
+
+## En resumen
+
+- `row` llena filas; `column`, columnas.
+- Los agujeros salen porque el cursor no retrocede.
+- `dense` vuelve atrás y los llena.
+- Solo si el orden no importa.
+
+<Ficha slot="dibujo" html="<div><i></i><i class='a'></i><i class='a'></i><i class='x'></i></div>" base="div{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:24px;gap:4px;padding:6px;border-radius:7px;background:#cfe6ff}i{border-radius:4px;background:#9fb0c4}.a{grid-column:span 2}.x{background:#ff5a36}" valores={[{ v: 'row', css: '' }, { v: 'dense', css: 'div{grid-auto-flow:dense}' }]} />
+
+</Resumen>

@@ -1,0 +1,230 @@
+---
+minutos: 9
+pregunta: 'Tres tarjetas perfectas en el diseño. Llegan los textos de verdad y los botones quedan a tres alturas distintas. ¿Cómo haces que aguanten?'
+resumen: Construye tarjetas en CSS con títulos, textos y botones alineados. Con flexbox y margin auto, o con grid y subgrid, y cuándo usar cada uno.
+baseline: subgrid
+ejercicios:
+  - id: boton
+    tipo: iguala
+    enunciado: 'Manda los botones **al fondo** de sus tarjetas.'
+    html: |-
+      <div class="lista">
+        <article class="tarjeta"><b>Pan</b><button class="pedir">Pedir</button></article>
+        <article class="tarjeta dos"><b>Tarta de queso con frutos rojos</b><button class="pedir">Pedir</button></article>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.4 system-ui; }
+      .lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 290px; }
+      .tarjeta { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: lightblue; }
+      .pedir { font: inherit; }
+    inicio: |-
+      .pedir {
+
+      }
+    solucion: |-
+      .pedir {
+        margin-top: auto;
+      }
+    elementos: ['.pedir', '.dos .pedir']
+    alto: 170
+    bien: 'Las tarjetas ya eran iguales de altas. Solo faltaba empujar el botón.'
+    mal: 'En una columna flex, ¿qué margen se queda con el espacio libre de arriba?'
+  - id: subgrid
+    tipo: iguala
+    enunciado: 'Ahora que coincidan también **los textos**. Cada tarjeta tiene tres partes: que ocupe tres filas y use las del padre.'
+    html: |-
+      <div class="lista">
+        <article class="tarjeta"><b>Pan</b><span class="texto">Centeno</span><button class="pedir">Pedir</button></article>
+        <article class="tarjeta dos"><b>Tarta de queso con frutos rojos</b><span class="texto">Hoy</span><button class="pedir">Pedir</button></article>
+      </div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.4 system-ui; }
+      .lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 290px; }
+      .tarjeta { display: grid; padding: 10px; background: lightblue; }
+      .texto { background: gold; }
+      .pedir { font: inherit; }
+    inicio: |-
+      .tarjeta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+      }
+    elementos: ['.texto', '.dos .texto', '.pedir', '.dos .pedir']
+    alto: 210
+    bien: 'Las tres partes, a la misma altura, digan lo que digan los textos.'
+    mal: 'Dos declaraciones: cuántas filas ocupa y de quién son.'
+  - id: enlace
+    tipo: opciones
+    enunciado: 'Quieres que **toda** la tarjeta lleve al producto. ¿Qué es lo mejor para quien usa un lector de pantalla?'
+    opciones: ['Meter la tarjeta entera dentro de un `<a>`', 'Un enlace en el título, con un `::after` que cubra la tarjeta', 'Un `onclick` en el `<div>`']
+    correcta: 1
+    bien: 'El enlace se anuncia corto, «Pan de centeno», y se pulsa en cualquier sitio.'
+    mal: 'En una se lee todo el contenido de golpe, y la otra no funciona con el teclado.'
+---
+
+## Míralo
+
+Los mismos textos, con tres formas de hacer la tarjeta.
+
+<Pestanas
+  titulo="Tres tarjetas"
+  vistas={[
+    { v: 'sin cuidar', css: '.t{align-self:start}', codigo: `.lista {\n  display: grid;\n  align-items: start;\n}`, dice: 'Cada tarjeta mide lo suyo. Nada coincide.' },
+    { v: 'botón al fondo', css: '.t{display:flex;flex-direction:column}u{margin-top:auto}', codigo: `.tarjeta {\n  display: flex;\n  flex-direction: column;\n}\n.pedir {\n  margin-top: auto;\n}`, dice: 'Tarjetas y botones coinciden. Los textos, no.' },
+    { v: 'subgrid', css: '.t{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}', codigo: `.tarjeta {\n  display: grid;\n  grid-row: span 3;\n  grid-template-rows: subgrid;\n}`, dice: 'Coincide todo: títulos, textos y botones.' },
+  ].map((x) => ({ ...x, describe: `Tres tarjetas, ${x.v}`, html: `<div class="l">${[['Pan', 'De centeno.'], ['Tarta de queso y frutos rojos', 'Hoy.'], ['Café', 'De altura, molido al momento.']].map(([a, b]) => `<div class="t"><b>${a}</b><p>${b}</p><u>Pedir</u></div>`).join('')}</div>`, base: `:host{padding:14px}.l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.t{padding:9px;border-radius:12px;background:#cfe6ff;font:14px/1.35 system-ui}b{display:block;font-size:17px;line-height:1.25}p{margin:7px 0;padding:4px;border-radius:5px;background:#ffe9a3}u{display:block;padding:7px;border-radius:99px;background:#ff9a80;font-weight:700;text-align:center;text-decoration:none}` }))}
+/>
+
+## Pruébalo
+
+Rompe las tarjetas con un título de verdad.
+
+<Prueba
+  titulo="Título de la primera"
+  html={`<div class="l"><div class="tarjeta"><b class="titulo"></b><p>Hecho hoy.</p><u>Pedir</u></div><div class="tarjeta"><b>Café</b><p>De altura.</p><u>Pedir</u></div></div>`}
+  base={`.l{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:380px;margin:auto}.tarjeta{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:8px;padding:12px;border-radius:13px;background:#cfe6ff;font:15px/1.4 system-ui}b{font-size:19px;line-height:1.25}p{padding:5px;border-radius:6px;background:#ffe9a3}u{padding:8px;border-radius:99px;background:#ff9a80;font-weight:700;text-align:center;text-decoration:none}`}
+  css={`.tarjeta {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+.titulo::before { content: "{{v}}"; }`}
+  opciones={[
+    { v: 'Pan', dice: 'Todo corto: cualquier técnica parece buena.' },
+    { v: 'Pan de masa madre', dice: 'Dos líneas. La fila de los títulos crece para las dos.' },
+    { v: 'Pan de masa madre con nueces, pasas y semillas', t: 'uno muy largo', dice: 'Y sigue coincidiendo.' },
+  ]}
+  describe="Dos tarjetas cuyos textos y botones siguen alineados"
+/>
+
+## La idea
+
+Una tarjeta se diseña con textos de ejemplo y se rompe con los de verdad. Pruébala siempre con un título de tres líneas y con uno de una palabra.
+
+### Tarjetas igual de altas
+
+Sale gratis: los hijos de grid y de flexbox se **estiran**. Si no lo hacen, alguien puso `align-items: start`.
+
+### Solo el botón al fondo
+
+```css
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pedir { margin-top: auto; }
+```
+
+Basta en la mayoría de los casos. El espacio que sobra se queda encima del botón.
+
+### Todo alineado
+
+```css
+.tarjeta {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+```
+
+Merece la pena cuando las tarjetas se **comparan** entre sí: planes de precios, fichas de producto.
+
+Pide una condición: que todas tengan las **mismas partes**. Si una no lleva texto, deja el elemento vacío o su botón subirá una fila.
+
+### Que se pulse entera
+
+```css
+.tarjeta { position: relative; }
+.tarjeta h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+```
+
+El enlace está solo en el título, y su `::after` cubre la tarjeta. Quien escucha oye un enlace corto.
+
+## El código
+
+Quita `margin-top: auto`. Después alarga el primer texto.
+
+<Cuadro
+  titulo="Con flexbox por dentro"
+  html={`<div class="lista">
+  <article class="tarjeta">
+    <h3>Pan</h3>
+    <p>De centeno.</p>
+    <button>Pedir</button>
+  </article>
+  <article class="tarjeta">
+    <h3>Tarta</h3>
+    <p>De queso, con frutos rojos y una base de galleta.</p>
+    <button>Pedir</button>
+  </article>
+</div>`}
+  css={`.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  font: 17px system-ui;
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: lightblue;
+}
+h3, p {
+  margin: 0;
+}
+button {
+  margin-top: auto;
+  padding: 8px;
+  font: inherit;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das un alto fijo a las tarjetas para igualarlas, y un texto largo se sale.
+
+<Compara
+  html={`<div class="l"><div class="t">Pan</div><div class="t">Tarta de queso con frutos rojos y galleta</div></div>`}
+  base={`:host{min-height:140px}.l{display:grid;grid-template-columns:1fr 1fr;gap:8px}.t{padding:9px;border-radius:9px;background:#cfe6ff;font:700 16px/1.35 system-ui}`}
+  lados={[
+    { titulo: 'Alto a ojo', css: `.t {
+  height: 50px;
+}`, describe: 'El texto de la segunda se sale por debajo' },
+    { titulo: 'Que se estiren', css: `.t {
+  height: auto;
+}`, describe: 'Las dos miden lo que la más alta' },
+  ]}
+/>
+
+Grid ya las iguala, y a la medida de la que más necesita. Un número a ojo solo sirve para los textos que tenías delante.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No confíes en los textos: confía en la estructura. Si solo importa el botón, `margin-top: auto`. Si tienen que coincidir todas las partes, `subgrid`.
+
+<Resumen>
+
+## En resumen
+
+- Se igualan de alto solas: no les pongas `height`.
+- El botón al fondo: `margin-top: auto`.
+- Todo alineado: `subgrid`.
+- Prueba con un título de tres líneas y con uno de una palabra.
+
+<Ficha slot="dibujo" ancha html="<div><i><b></b><u></u></i><i><b class='g'></b><u></u></i><i><b></b><u></u></i></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}i{display:flex;flex-direction:column;height:80px;padding:7px;border-radius:8px;background:#cfe6ff}b{height:10px;border-radius:9px;background:#3d74d6}.g{height:30px;border-radius:5px}u{margin-top:auto;height:16px;border-radius:99px;background:#ff5a36}" valores={[{ v: 'margin-top: auto', css: '' }]} />
+
+</Resumen>

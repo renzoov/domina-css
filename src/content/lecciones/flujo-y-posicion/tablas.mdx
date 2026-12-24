@@ -1,0 +1,236 @@
+---
+minutos: 9
+pregunta: 'Le pones `width: 100px` a una columna y mide 180. Nadie te avisa. ¿Quién manda en una tabla?'
+resumen: Cómo mide el navegador una tabla en CSS. Diferencia entre table-layout auto y fixed, bordes juntos, cabecera fija y tablas en el teléfono.
+baseline: table
+ejercicios:
+  - id: bordes
+    tipo: iguala
+    enunciado: 'Las celdas tienen doble borde. **Júntalos** en uno solo.'
+    html: |-
+      <table class="t">
+        <tr><td>Pan</td><td>2 €</td></tr>
+        <tr><td>Café</td><td>1 €</td></tr>
+      </table>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      td { padding: 8px 16px; border: 2px solid teal; }
+    inicio: |-
+      .t {
+
+      }
+    solucion: |-
+      .t {
+        border-collapse: collapse;
+      }
+    elementos: ['.t', 'tr:nth-child(2) td:nth-child(2)']
+    propiedades: [border-collapse]
+    alto: 120
+    bien: 'Es lo primero que se escribe en casi cualquier tabla.'
+    mal: 'La propiedad empieza por `border-` y significa juntar, colapsar.'
+  - id: fijo
+    tipo: opciones
+    enunciado: '¿Qué hace `table-layout: fixed`?'
+    opciones: ['Fija la cabecera al bajar', 'Hace caso a tus anchos sin mirar el contenido', 'Impide que se pueda editar']
+    correcta: 1
+    bien: 'Mira solo la primera fila y no espera a leer las demás.'
+    mal: 'Habla de cómo se calculan los anchos.'
+  - id: detective
+    tipo: detective
+    enunciado: 'Un nombre muy largo se come la tabla. Haz que las dos columnas midan **lo mismo**, pase lo que pase dentro.'
+    html: |-
+      <table class="t">
+        <tr><td>Ensaimadamallorquinagrande</td><td>9</td></tr>
+        <tr><td>Pan</td><td>2</td></tr>
+      </table>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .t { width: 100%; border-collapse: collapse; }
+      td { padding: 8px; border: 2px solid teal; overflow-wrap: anywhere; }
+    inicio: |-
+      .t {
+        table-layout: auto;
+      }
+    solucion: |-
+      .t {
+        table-layout: fixed;
+      }
+    elementos: ['td:nth-child(1)', 'td:nth-child(2)']
+    alto: 130
+    bien: 'Sin anchos escritos, reparte la tabla a partes iguales.'
+    mal: 'Con `auto` manda el contenido. ¿Cuál es el otro valor?'
+---
+
+## Míralo
+
+Las dos piden lo mismo: columnas al 50 %.
+
+<Compara
+  html={`<table><tr><td>Pan de masa madre integral</td><td>2</td></tr><tr><td>Ensaimadas</td><td>9</td></tr></table>`}
+  base={`table{width:100%;border-collapse:collapse;font:16px system-ui;overflow-wrap:anywhere}td{padding:7px;border:2px solid #0f8f7e}td:first-child{background:#fff1b8}`}
+  lados={[
+    { titulo: 'auto', css: `table {
+  table-layout: auto;
+}`, describe: 'La primera columna es mucho más ancha' },
+    { titulo: 'fixed', css: `table {
+  table-layout: fixed;
+}`, describe: 'Las dos columnas miden lo mismo' },
+  ]}
+/>
+
+## Pruébalo
+
+Cambia el ancho que pides para la primera columna. La tabla decide cuánto te da.
+
+<Prueba
+  titulo="width de la primera columna"
+  html={`<table><tr><td class="a">Ensaimada grande</td><td>Con azúcar</td></tr><tr><td class="a">Pan</td><td>Integral</td></tr></table>`}
+  base={`table{border-collapse:collapse;font:17px system-ui}td{padding:8px;border:2px solid #0f8f7e}.a{background:#ffd84d}`}
+  css={`td:first-child {
+  width: {{v}};
+}`}
+  rango={{ min: 10, max: 300, paso: 10, unidad: 'px', dice: 'Por debajo de su palabra más larga no baja: el contenido manda más que tu número.' }}
+  inicial="60"
+  mide=".a"
+  describe="Una tabla cuya primera columna no se estrecha más que su palabra más larga"
+/>
+
+## La idea
+
+En casi todo CSS decides tú los anchos. En una tabla, decide **la tabla**: tiene que alinear celdas de filas distintas, así que lee **todas** antes de repartir.
+
+### Los dos repartos
+
+- **`table-layout: auto`** (el normal): mira el contenido de cada celda y da más ancho a quien más tiene. Tus medidas son sugerencias.
+- **`table-layout: fixed`**: mira solo la **primera fila**, y tus anchos mandan. Es más rápido con muchas filas. Necesita un `width` en la tabla.
+
+Con `fixed`, añade `overflow-wrap: anywhere` para que lo largo no se salga.
+
+### Los bordes
+
+Cada celda trae el suyo, con 2 px entre ellas. Dos formas de tratarlos:
+
+<Ficha
+  html="<table><tr><td>Pan</td><td>2</td></tr><tr><td>Té</td><td>1</td></tr></table>"
+  base="table{margin:auto;font:16px system-ui}td{padding:6px 13px;border:2px solid #0f8f7e}"
+  valores={[
+    { v: 'separate', css: 'table{border-spacing:5px}td{border-radius:6px}', nota: 'separados, admiten esquinas redondas' },
+    { v: 'collapse', css: 'table{border-collapse:collapse}', nota: 'uno solo, compartido' },
+  ]}
+/>
+
+### Que se lea bien
+
+```css
+table { border-collapse: collapse; }
+th, td { padding: 10px 14px; text-align: start; }
+tr { border-bottom: 1px solid lightgray; }
+.numero {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+tbody tr:nth-child(even) { background: ghostwhite; }
+```
+
+Una línea fina por fila se lee mejor que una rejilla completa. Los números, al final y con cifras del mismo ancho.
+
+### Cabecera que se queda
+
+`position: sticky; top: 0` en los **`th`**, con un color de fondo para que no se transparente.
+
+### En el teléfono
+
+Una tabla ancha no se encoge. Lo más sencillo es dejar que se desplace **ella sola**, dentro de una caja:
+
+```html
+<div class="desplaza" tabindex="0" role="region" aria-label="Precios">
+  <table>…</table>
+</div>
+```
+
+```css
+.desplaza { overflow-x: auto; }
+```
+
+El `tabindex` permite moverla con el teclado.
+
+### ¿Tabla o grid?
+
+Si los datos tienen filas **y** columnas con sentido, es una tabla: el lector de pantalla dice «Pan, precio, 2». Si solo quieres cajas alineadas, grid.
+
+## El código
+
+Cambia `fixed` por `auto`. Después alarga un nombre en la pestaña HTML.
+
+<Cuadro
+  titulo="Una lista de precios"
+  html={`<table>
+  <thead>
+    <tr><th>Producto</th><th class="n">Precio</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Pan de centeno</td><td class="n">3,20</td></tr>
+    <tr><td>Café</td><td class="n">1,10</td></tr>
+    <tr><td>Tarta de zanahoria</td><td class="n">18,00</td></tr>
+  </tbody>
+</table>`}
+  css={`table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font: 18px system-ui;
+}
+th, td {
+  padding: 10px;
+  text-align: start;
+  border-bottom: 1px solid lightgray;
+}
+th {
+  background: gold;
+}
+.n {
+  width: 90px;
+  text-align: end;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le das `margin` a una celda y no se separa.
+
+<Compara
+  html={`<table><tr><td>Pan</td><td>Café</td></tr></table>`}
+  base={`td{padding:9px 14px;background:#ffd84d;font-weight:700}`}
+  lados={[
+    { titulo: 'No le hace caso', css: `td {
+  margin: 20px;
+}`, describe: 'Las celdas están casi pegadas' },
+    { titulo: 'La tabla decide', css: `table {
+  border-spacing: 20px;
+}`, describe: 'Las celdas están separadas 20 píxeles' },
+  ]}
+/>
+
+Las celdas no tienen margen. El hueco es cosa de la tabla: `border-spacing`. Y no hace nada si los bordes están juntos con `collapse`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+En una tabla manda el contenido. Tus 100 px eran una petición, y la palabra más larga necesitaba 180. Si quieres mandar tú, `table-layout: fixed`.
+
+<Resumen>
+
+## En resumen
+
+- `auto`: decide el contenido. `fixed`: decides tú.
+- `border-collapse: collapse` junta los bordes.
+- El hueco es `border-spacing`, no `margin`.
+- En el teléfono, dentro de una caja con `overflow-x: auto`.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:grid;gap:5px}i{height:44px;border-radius:5px;background:#ffb400}i+i{background:#0f8f7e}" valores={[{ v: 'auto', css: 'div{grid-template-columns:3fr 1fr}', nota: 'según el texto' }, { v: 'fixed', css: 'div{grid-template-columns:1fr 1fr}', nota: 'según tú' }]} />
+
+</Resumen>

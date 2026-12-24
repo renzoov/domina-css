@@ -1,0 +1,194 @@
+---
+minutos: 8
+pregunta: 'El globo sale arriba. Pero el botón está pegado al borde de la pantalla y arriba no hay sitio. ¿Cómo se entera el CSS?'
+resumen: Haz que un tooltip cambie de lado cuando no cabe, solo con CSS. Position-try-fallbacks con flip-block, flip-inline y opciones propias.
+baseline: anchor-positioning
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'El botón está arriba del todo, y el globo no cabe encima: lo **tapa**. Dile que, si no cabe, **pruebe el lado contrario**.'
+    html: |-
+      <div class="caja"><button class="boton">Pan</button><b class="globo">Horneado hoy</b></div>
+    base: |-
+      body { margin: 0; padding: 40px 12px 12px; font: 17px system-ui; }
+      .caja { position: relative; display: grid; justify-items: center; align-items: start; height: 110px; background: lightblue; }
+      .boton { anchor-name: --pan; padding: 8px 18px; font: inherit; }
+      .globo { position: absolute; position-anchor: --pan; position-area: top; padding: 6px 12px; background: gold; }
+    inicio: |-
+      .globo {
+
+      }
+    solucion: |-
+      .globo {
+        position-try-fallbacks: flip-block;
+      }
+    elementos: ['.globo', '.boton']
+    alto: 170
+    bien: 'Arriba no cabe; abajo, sí. Lo ha decidido el navegador.'
+    mal: 'Es la propiedad de las «alternativas a probar», con la palabra que voltea en vertical.'
+  - id: orden
+    tipo: opciones
+    enunciado: 'Con `position-try-fallbacks: flip-block, right`, ¿cuándo se pone a la derecha?'
+    opciones: ['Siempre', 'Si no cabe ni en su sitio ni en el contrario', 'Nunca']
+    correcta: 1
+    bien: 'Se prueban en orden, y se queda la primera que cabe.'
+    mal: 'Es una lista de alternativas. ¿En qué orden se leen?'
+  - id: ninguna
+    tipo: opciones
+    enunciado: '¿Qué pasa si no cabe en ninguna?'
+    opciones: ['Desaparece', 'Se queda en su sitio original', 'Se encoge hasta caber']
+    correcta: 1
+    bien: 'Vuelve a la que pediste primero, aunque tape el botón.'
+    mal: 'No se rinde ni se esconde. ¿Cuál era tu preferida?'
+---
+import Globo from '../../../components/grafico/Globo.astro';
+
+## Míralo
+
+Lleva el botón arriba del todo. Después prueba con «Siempre arriba».
+
+<Globo />
+
+## Pruébalo
+
+El botón está en la esquina de arriba a la izquierda. Elige las alternativas.
+
+<Prueba
+  titulo="position-try-fallbacks"
+  html={`<div class="v"><i class="boton">?</i><b class="globo">Horneado hoy</b></div>`}
+  base={`:host{padding-block:40px!important}.v{position:relative;height:130px;border-radius:12px;outline:3px solid #3d74d6}.boton{anchor-name:--q;position:absolute;left:6px;top:6px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0a3a68;color:#fff;font:700 20px system-ui}.globo{position:absolute;position-anchor:--q;margin:6px;padding:8px 14px;border-radius:9px;background:#ffd84d;font:700 16px system-ui;white-space:nowrap}`}
+  css={`.globo {
+  position-area: top span-right;
+  position-try-fallbacks: {{v}};
+}`}
+  opciones={[
+    { v: 'none', dice: 'Sin alternativas: arriba no hay sitio, y acaba **tapando** el botón.' },
+    { v: 'flip-block', dice: 'El lado contrario a lo alto: abajo.' },
+    { v: 'right', dice: 'Una zona concreta: a la derecha.' },
+  ]}
+  describe="Un globo que tapa su botón o cambia de lado"
+/>
+
+## La idea
+
+`position-try-fallbacks` es una lista de **alternativas**. El navegador coloca el elemento donde pediste. Si ahí no cabe, prueba la primera; si tampoco, la siguiente. Sin alternativas, lo empuja hacia dentro y acaba **encima del ancla**.
+
+```css
+.globo {
+  position-area: top;
+  position-try-fallbacks: flip-block, right, left;
+}
+```
+
+### Las palabras
+
+- **`flip-block`**: voltea arriba y abajo. La que más usarás.
+- **`flip-inline`**: voltea izquierda y derecha.
+- **`flip-block flip-inline`**, sin coma: las dos a la vez, a la esquina contraria.
+- **Una zona**: `right`, `bottom span-left`…
+
+El margen se voltea también: los 8 px siguen quedando entre los dos.
+
+### A medida: `@position-try`
+
+Si la alternativa necesita otro ancho u otro margen:
+
+```css
+@position-try --estrecho {
+  position-area: bottom;
+  width: 160px;
+  margin: 4px;
+}
+.globo {
+  position-try-fallbacks: flip-block, --estrecho;
+}
+```
+
+Solo admite medidas, márgenes y posición. No colores.
+
+### Donde haya más sitio
+
+`position-try-order: most-height` elige de entrada la alternativa con más alto libre. Sirve para listas largas.
+
+### Si el botón desaparece
+
+Si el botón sale de la vista dentro de una zona con desplazamiento, el globo se quedaría flotando solo. `position-visibility: anchors-visible` lo esconde con él.
+
+### ¿Y la flechita?
+
+El globo se voltea, pero su flecha no sabe hacia dónde apuntar. Preguntar por la alternativa elegida es más nuevo y todavía no está en todos los navegadores. Por ahora, un diseño **sin flecha** ahorra el problema.
+
+## El código
+
+Quita `position-try-fallbacks`. Después cambia `start` por `end` en `.caja`: arriba ya cabe.
+
+<Cuadro
+  titulo="Arriba, salvo que no quepa"
+  html={`<div class="caja">
+  <button class="boton">Pan</button>
+  <div class="globo">Horneado hoy</div>
+</div>`}
+  css={`.caja {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  height: 150px;
+  background: lightblue;
+  font: 700 18px system-ui;
+}
+.boton {
+  anchor-name: --pan;
+  padding: 10px 20px;
+  font: inherit;
+}
+.globo {
+  position: absolute;
+  position-anchor: --pan;
+  position-area: top;
+  position-try-fallbacks: flip-block;
+  margin: 8px;
+  padding: 8px 14px;
+  background: gold;
+}`}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Tienes `flip-block` y no cambia nunca de lado.
+
+<Compara
+  html={`<div class="v"><div class="g"><i>Pan</i><b class="t">Hoy</b></div></div>`}
+  base={`:host{padding-top:38px!important}.v{position:relative;height:104px;border-radius:9px;background:#cfe6ff;display:grid;place-items:start center}i{anchor-name:--b;display:block;padding:8px 16px;border-radius:8px;background:#0a3a68;color:#fff;font:700 15px system-ui}.t{position:absolute;position-anchor:--b;position-area:top;position-try-fallbacks:flip-block;margin:4px;padding:5px 12px;border-radius:8px;background:#ffd84d;font-size:15px}`}
+  lados={[
+    { titulo: 'Contenedor pequeño', css: `.g {
+  position: relative;
+}`, describe: 'El globo tapa el botón' },
+    { titulo: 'El grande', css: `.g {
+  position: static;
+}`, describe: 'El globo está debajo del botón, dentro de la caja' },
+  ]}
+/>
+
+«Caber» se mide contra su **contenedor**. Si el botón y el globo están en un grupo con `position: relative`, el contenedor mide lo que el botón: no cabe ni arriba ni abajo, y vuelve a la primera. Con anclas, ese `relative` de toda la vida **sobra**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El navegador lo coloca, comprueba si cabe y prueba tus alternativas en orden. Tú solo escribes la lista.
+
+<Resumen>
+
+## En resumen
+
+- `position-try-fallbacks: flip-block` cambia de lado si no cabe.
+- Es una lista: se queda la primera que cabe.
+- `@position-try` para alternativas a medida.
+- «Caber» es dentro de su contenedor: quita el `relative` de más.
+
+<Ficha slot="dibujo" html="<div><b></b><i></i></div>" base="div{position:relative;height:92px;border:4px solid #04213f;border-radius:10px;overflow:hidden}i,b{position:absolute;left:50%;translate:-50%}i{width:30px;height:30px;border-radius:50%;background:#ff5a36}b{width:74px;height:20px;border-radius:6px;background:#ffb400}" valores={[{ v: 'cabe', css: 'i{bottom:6px}b{bottom:42px}' }, { v: 'no cabe', css: 'i{top:6px}b{top:42px}' }]} />
+
+</Resumen>

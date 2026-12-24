@@ -1,0 +1,232 @@
+---
+minutos: 10
+pregunta: 'Escribes `@container (width > 400px)` y no pasa nada. La caja mide 600. ¿A quién se lo estás preguntando?'
+resumen: Container queries en CSS paso a paso. Cómo crear un contenedor con container-type, preguntar por su ancho y evitar el error más común.
+baseline: container-queries
+ejercicios:
+  - id: falta
+    tipo: detective
+    enunciado: 'La tarjeta debería ir en fila: su hueco mide 300. Falta decir **quién es el contenedor**.'
+    html: |-
+      <div class="hueco"><div class="tarjeta"><div class="foto"></div><b class="texto">Pan</b></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .hueco { width: 300px; background: lightblue; }
+      .tarjeta { display: grid; gap: 8px; padding: 8px; }
+      .foto { height: 60px; background: teal; }
+      @container (width > 200px) { .tarjeta { grid-template-columns: 90px 1fr; } }
+    inicio: |-
+      .hueco {
+
+      }
+    solucion: |-
+      .hueco {
+        container-type: inline-size;
+      }
+    elementos: ['.foto', '.texto']
+    alto: 130
+    bien: 'Ahora hay alguien a quien preguntarle el ancho.'
+    mal: 'La consulta está bien. Un padre tiene que ofrecerse como contenedor de su ancho.'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Cuando el contenedor tenga **250px o más**, la lista pasa a dos columnas iguales.'
+    html: |-
+      <div class="hueco"><div class="lista"><b>Pan</b><b>Café</b></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .hueco { container-type: inline-size; width: 290px; background: lightblue; }
+      .lista { display: grid; gap: 8px; padding: 8px; }
+      b { padding: 12px; background: gold; }
+    inicio: |-
+      @container (width >= 900px) {
+        .lista {
+
+        }
+      }
+    solucion: |-
+      @container (width >= 250px) {
+        .lista {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    elementos: ['b:nth-child(1)', 'b:nth-child(2)']
+    alto: 140
+    bien: 'La misma sintaxis de rangos que en `@media`.'
+    mal: 'Cambia el número de la condición y escribe las columnas dentro.'
+  - id: mismo
+    tipo: opciones
+    enunciado: '¿Puede el **propio contenedor** cambiar de estilo con su consulta?'
+    opciones: ['Sí', 'No: solo sus descendientes', 'Solo el color']
+    correcta: 1
+    bien: 'Si pudiera cambiar su ancho según su ancho, no acabaría nunca.'
+    mal: 'Imagina «si mides más de 400, mide 300». ¿Qué pasaría?'
+---
+import Contenedores from '../../../components/grafico/Contenedores.astro';
+
+## Míralo
+
+El mismo CSS en tres huecos. Cada tarjeta elige.
+
+<Contenedores />
+
+## Pruébalo
+
+Cambia el ancho del contenedor y cuenta las formas.
+
+<Prueba
+  titulo="width del contenedor"
+  html={`<div class="hueco"><article class="tarjeta"><i></i><div><b>Tarta de queso</b><p>Con frutos rojos y una base de galleta.</p><u>Pedir</u></div></article></div>`}
+  base={`.hueco{border-radius:14px;outline:3px dashed #3d74d6}.tarjeta{display:grid;gap:10px;padding:12px;font:15px/1.4 system-ui}i{min-height:70px;border-radius:9px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}b{font-size:18px}p{margin:3px 0 8px}u{display:inline-block;padding:4px 14px;border-radius:99px;background:#0a3a68;color:#fff;font-weight:700;text-decoration:none}`}
+  css={`.hueco {
+  container-type: inline-size;
+  width: {{v}};
+}
+@container (width >= 280px) {
+  .tarjeta { grid-template-columns: 110px 1fr; }
+}
+@container (width >= 400px) {
+  .tarjeta { grid-template-columns: 1fr 1fr; }
+  b { font-size: 26px; }
+}`}
+  rango={{ min: 150, max: 470, paso: 10, unidad: 'px', dice: 'A 280 pasa a fila. A 400, a mitades y con el título grande.' }}
+  inicial="340"
+  describe="Una tarjeta con tres formas según el ancho del contenedor"
+/>
+
+## La idea
+
+`@media` pregunta por la **pantalla**. `@container` pregunta por un **padre**.
+
+Son dos pasos, y el primero es el que se olvida.
+
+**1. Un padre se ofrece.**
+
+```css
+.hueco { container-type: inline-size; }
+```
+
+`inline-size` significa «podéis preguntarme el ancho».
+
+**2. Los de dentro preguntan.**
+
+```css
+@container (width >= 400px) {
+  .tarjeta { grid-template-columns: 1fr 1fr; }
+}
+```
+
+El navegador sube desde `.tarjeta` y pregunta al **primer** contenedor que encuentra.
+
+### El contenedor no se cambia a sí mismo
+
+Una consulta solo afecta a los **descendientes**. Por eso hace falta una caja alrededor de la tarjeta, o que lo sea la celda donde va.
+
+### Lo que cambia al ser contenedor
+
+Su ancho deja de depender de lo que tiene dentro. Si no, habría un círculo: el contenido cambia el ancho y el ancho cambia el contenido.
+
+En un bloque o en una celda de grid no se nota, porque ya toman el ancho de su padre. En algo que mide **lo que su contenido** se queda en cero.
+
+### Con nombre
+
+Si hay varios, ponles nombre para preguntar al que quieres:
+
+```css
+.pagina { container: pagina / inline-size; }
+.lateral { container: lateral / inline-size; }
+
+@container lateral (width < 200px) { … }
+```
+
+`container` es el atajo de nombre y tipo.
+
+### ¿Media o container?
+
+- La **estructura de la página** y las **preferencias** → `@media`.
+- Un **componente** que va en varios sitios → `@container`.
+
+## El código
+
+Mira en «¿Quién gana?» qué regla manda. Después mueve el **Ancho**.
+
+<Cuadro
+  titulo="Una tarjeta en dos huecos"
+  html={`<div class="pagina">
+  <div class="hueco"><article class="tarjeta">
+    <div class="foto"></div><h3>Tarta</h3>
+  </article></div>
+  <div class="hueco"><article class="tarjeta">
+    <div class="foto"></div><h3>Pan</h3>
+  </article></div>
+</div>`}
+  css={`.pagina {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 12px;
+}
+.hueco {
+  container-type: inline-size;
+}
+.tarjeta {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  background: lightblue;
+}
+.foto {
+  min-height: 60px;
+  background: coral;
+}
+h3 {
+  margin: 0;
+  font: 700 22px system-ui;
+}
+@container (width >= 220px) {
+  .tarjeta {
+    grid-template-columns: 120px 1fr;
+    background: gold;
+  }
+}`}
+  rayos={{ elementos: ['.tarjeta', '.hueco'], propiedades: ['background-color', 'grid-template-columns'] }}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones `container-type` a un botón y su texto se corta.
+
+<Compara
+  html={`<div class="p"><span class="b">Reservar</span></div>`}
+  base={`:host{min-height:76px}.p{display:flex}.b{padding:12px;border-radius:10px;background:#ffd84d;font:700 17px system-ui;white-space:nowrap;overflow:hidden}`}
+  lados={[
+    { titulo: 'Mide cero', css: `.b {
+  container-type: inline-size;
+}`, describe: 'El botón mide casi nada y corta su texto' },
+    { titulo: 'En un padre con ancho', css: `.p {
+  container-type: inline-size;
+}`, describe: 'El botón se ve entero' },
+  ]}
+/>
+
+El botón medía lo que su texto. Al ser contenedor, el texto deja de contar para el ancho y se queda solo el relleno. El contenedor debe ser alguien cuyo ancho venga **de fuera**.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+A nadie. Que la caja mida 600 no basta: tiene que **ofrecerse** con `container-type: inline-size`. Sin eso, el navegador sube por los padres, no encuentra ninguno y la condición no se cumple.
+
+<Resumen>
+
+## En resumen
+
+- El padre se ofrece: `container-type: inline-size`.
+- Los de dentro preguntan: `@container (width >= 400px)`.
+- Solo cambia a los descendientes.
+- El contenedor necesita un ancho que venga de fuera.
+
+<Ficha slot="dibujo" html="<div class='h'><div class='t'><i></i><u></u></div></div>" base=".h{container-type:inline-size;border:3px dashed #3d74d6;border-radius:9px;margin:auto}.t{display:grid;gap:5px;padding:6px}i{height:30px;border-radius:5px;background:#ffb400}u{height:14px;border-radius:5px;background:#9fb0c4}@container (width >= 90px){.t{grid-template-columns:1fr 1.4fr}u{height:30px}}" valores={[{ v: 'estrecho', css: '.h{width:62px}' }, { v: 'ancho', css: '.h{width:118px}' }]} />
+
+</Resumen>
