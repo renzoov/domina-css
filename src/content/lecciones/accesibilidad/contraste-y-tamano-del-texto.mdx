@@ -1,0 +1,199 @@
+---
+minutos: 9
+pregunta: 'Alguien pone la letra del navegador al doble y tu página se rompe. ¿Qué línea tiene la culpa?'
+resumen: Texto legible para todos con CSS. Contraste mínimo, tamaños en rem, cajas que crecen con la letra y espacio entre líneas, según las normas WCAG.
+ejercicios:
+  - id: crece
+    tipo: detective
+    enunciado: 'Con la letra grande, el texto se sale del aviso. Que la caja **mida al menos** `50px`, pero pueda crecer.'
+    html: |-
+      <p class="aviso">Mañana cerramos a las dos por el mercado.</p>
+    base: |-
+      body { margin: 0; padding: 14px; font: 24px/1.4 system-ui; }
+      .aviso { margin: 0; width: 220px; padding: 8px 12px; background: gold; }
+    inicio: |-
+      .aviso {
+        height: 50px;
+      }
+    solucion: |-
+      .aviso {
+        min-height: 50px;
+      }
+    elementos: ['.aviso']
+    alto: 170
+    bien: 'Una caja con texto nunca lleva un alto fijo.'
+    mal: 'No es quitar el número: es cambiar la propiedad.'
+  - id: rem
+    tipo: iguala
+    enunciado: 'Que el texto **respete la letra que eligió la persona**: `1.25rem` de tamaño, líneas de `1.6` y no más de `20rem` de ancho.'
+    html: |-
+      <p class="texto">La masa descansa doce horas en un sitio fresco, tapada con un paño.</p>
+    base: |-
+      body { margin: 0; padding: 14px; font-family: system-ui; }
+      .texto { margin: 0; background: lightblue; }
+    inicio: |-
+      .texto {
+        font-size: 14px;
+      }
+    solucion: |-
+      .texto {
+        font-size: 1.25rem;
+        line-height: 1.6;
+        max-width: 20rem;
+      }
+    elementos: ['.texto']
+    propiedades: [font-size, line-height]
+    alto: 150
+    bien: 'Con `rem`, si la persona sube su letra, sube todo.'
+    mal: 'Tamaño y ancho en `rem`; la línea, sin unidad.'
+  - id: minimo
+    tipo: opciones
+    enunciado: 'Texto normal con contraste **3.8**. ¿Pasa?'
+    opciones: ['Sí: el mínimo es 3', 'No: para texto normal hace falta 4.5', 'Depende del navegador']
+    correcta: 1
+    bien: 'El 3 solo vale para texto grande, iconos y bordes.'
+    mal: 'Hay dos mínimos. ¿Cuál es el del texto normal?'
+---
+
+## Míralo
+
+El mismo aviso con la letra que eligió cada persona.
+
+<Prueba
+  titulo="Letra del navegador"
+  html={`<div class="a"><b>Medido en px</b><p>Mañana cerramos a las dos.</p></div><div class="b"><b>Medido en rem</b><p>Mañana cerramos a las dos.</p></div>`}
+  base={`:host{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;align-items:start;min-height:200px}div{padding:10px;border-radius:12px;background:#e3eefa;overflow-wrap:anywhere}b{display:block;font:700 13px system-ui;color:#46566a;margin-bottom:5px}.a p{font:14px/1.45 system-ui}.b p{font:calc(var(--letra)*.95)/1.45 system-ui}`}
+  css={`:host { --letra: {{v}}; } /* la elige la persona */`}
+  rango={{ min: 14, max: 32, paso: 1, unidad: 'px', dice: 'El de la izquierda **no se entera**. Quien necesita letra grande no puede leerlo.' }}
+  inicial="24"
+  describe="Dos avisos: uno crece con la letra del navegador y el otro no"
+/>
+
+## Pruébalo
+
+Los mínimos, dibujados. El número es el contraste con el blanco.
+
+<Ficha html="<p>Pan de luna</p>" base=":host{display:grid!important;place-items:center;min-height:62px}p{font:600 19px system-ui}" valores={[
+  { v: '2.3', css: 'p{color:#a6adb5}', nota: 'no pasa' },
+  { v: '3.4', css: 'p{color:#858b93;font-size:27px}', nota: 'solo en letra grande' },
+  { v: '4.6', css: 'p{color:#6f757d}', nota: 'pasa' },
+  { v: '9', css: 'p{color:#434a53}', nota: 'cómodo' },
+]} />
+
+## La idea
+
+Leer es lo que más se hace en una página, y lo que más se estropea por estética: gris claro, letra pequeña, líneas apretadas.
+
+### Contraste
+
+**4.5** el texto normal, **3** el grande y los iconos. En la sección 6 viste cómo medirlo en DevTools. Los sitios donde más se olvida:
+
+- El texto de ejemplo de los campos (`::placeholder`).
+- El texto **encima de una foto**. Pon una capa oscura entre los dos.
+- El botón desactivado. La norma lo perdona; las personas, menos.
+
+### El tamaño lo decide la persona
+
+En los ajustes del navegador se elige la letra. `rem` parte de ella; `px`, no.
+
+```css
+html { /* sin font-size en px */ }
+body { font-size: 1rem; }
+h1   { font-size: clamp(1.8rem, 1.2rem + 3vw, 3rem); }
+```
+
+En un `clamp()`, mezcla siempre `rem` con `vw`. Solo con `vw`, el texto **no crece al ampliar** la página.
+
+### Las cajas tienen que ceder
+
+La norma pide que se pueda ampliar al **200 %** sin perder nada, y que a 320 px de ancho no haya que desplazarse de lado. Se rompe casi siempre por lo mismo:
+
+- `height` fijo en algo con texto → `min-height`.
+- `white-space: nowrap` en frases largas.
+- Columnas en `px` que no dejan bajar.
+
+### Aire
+
+Líneas de **1.5** o más en los párrafos y de 45 a 75 letras por línea. Hay quien necesita más y lo pone con una extensión: si tus cajas ceden, también le funciona.
+
+## El código
+
+Cambia `100%` por `200%`: es lo que hace quien necesita letra grande. Nada se rompe.
+
+<Cuadro
+  titulo="A prueba de letra grande"
+  html={`<article>
+  <h2>Pan de luna</h2>
+  <p>La masa descansa toda la noche y a las seis entra en el horno.</p>
+  <a href="#">Reservar uno</a>
+</article>`}
+  css={`html {
+  font-size: 100%; /* la persona elige */
+}
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui;
+  line-height: 1.55;
+}
+article {
+  max-width: 34rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: aliceblue;
+}
+h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+a {
+  display: inline-block;
+  min-height: 1.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  background: darkblue;
+  color: white;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El título usa `6vw`. La persona amplía la página al 200 % y el título **no crece**.
+
+<Compara
+  html={`<div class="v"><b>Pan</b><p>Harina y agua</p></div>`}
+  base={`:host{min-height:120px}.v{width:170px;height:100px;box-sizing:border-box;padding:10px;border:3px solid #3d74d6;border-radius:10px;font:28px/1.2 system-ui;overflow:hidden}b{display:block}p{font-size:22px}.v1 b{font-size:17px!important}.v2 b{font-size:38px!important}`}
+  lados={[
+    { titulo: 'Solo vw', css: `b {
+  font-size: 6vw;
+}`, html: `<div class="v v1"><b>Pan</b><p>Harina y agua</p></div>`, describe: 'Al ampliar, el título queda más pequeño que el párrafo' },
+    { titulo: 'rem y vw', css: `b {
+  font-size: calc(1rem + 3vw);
+}`, html: `<div class="v v2"><b>Pan</b><p>Harina y agua</p></div>`, describe: 'Al ampliar, el título crece con el párrafo' },
+  ]}
+/>
+
+`vw` depende del ancho de la ventana, y ampliar no la hace más ancha. Con una parte en `rem`, esa parte sí crece.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Un `height` fijo. La letra crece, la caja no, y el texto se sale. Con `min-height` y medidas en `rem`, la página crece con quien la lee.
+
+<Resumen>
+
+## En resumen
+
+- 4.5 para el texto, 3 para lo grande y los iconos.
+- `rem` respeta la letra que eligió la persona.
+- `min-height`, nunca `height`, donde hay texto.
+- `clamp()` siempre con algo de `rem`.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;gap:5px;padding:8px;border-radius:9px;background:#cfe6ff}i{height:11px;border-radius:4px;background:#0a3a68}" valores={[{ v: 'height', css: 'div{height:20px}i{background:#d9431f}' }, { v: 'min-height', css: 'div{min-height:20px}' }]} />
+
+</Resumen>

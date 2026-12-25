@@ -1,0 +1,215 @@
+---
+minutos: 11
+pregunta: 'Un botón tiene seis caras y casi siempre se diseña una. ¿Cuáles son las otras cinco?'
+resumen: Cómo hacer un botón completo con CSS. Reposo, hover, foco, pulsado, desactivado y cargando, con un tamaño cómodo y variantes con variables.
+baseline: focus-visible
+ejercicios:
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Un botón cómodo: **44px** de alto como mínimo, `20px` de relleno a los lados, sin borde y con la **letra de la página**.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 18px system-ui; }
+      .boton { background: gold; color: black; border-radius: 10px; }
+    inicio: |-
+      .boton {
+
+      }
+    solucion: |-
+      .boton {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        font: inherit;
+      }
+    elementos: ['.boton']
+    propiedades: [font-size, font-weight]
+    alto: 80
+    bien: 'Los botones no heredan la letra. Hay que pedirlo con `font: inherit`.'
+    mal: 'Son cuatro: alto mínimo, relleno, borde y `font: inherit`.'
+  - id: orden
+    tipo: cascada
+    enunciado: 'El dedo está **pulsando** el botón: también está encima. ¿Qué fondo se ve? Aquí los estados son clases.'
+    html: |-
+      <button class="boton encima pulsado">Ir</button>
+    css: |-
+      .boton.encima { background: orange; }
+      .boton.pulsado { background: tomato; }
+    elemento: .boton
+    propiedad: background-color
+    reglas: ['.boton.encima { background: orange; }', '.boton.pulsado { background: tomato; }']
+    gana: 1
+    porque: orden
+    bien: 'Pesan igual. Por eso `:active` se escribe después de `:hover`.'
+    mal: 'Las dos se cumplen y pesan lo mismo. ¿Qué decide entonces?'
+  - id: foco
+    tipo: opciones
+    enunciado: 'El diseño dice: «quita ese borde feo que sale al usar el teclado». ¿Qué haces?'
+    opciones: ['`outline: none`', 'Cambiarlo por un `outline` que combine, en `:focus-visible`', 'Quitar el botón del orden del teclado']
+    correcta: 1
+    bien: 'Se cambia, no se quita. Quien usa teclado necesita saber dónde está.'
+    mal: 'Sin esa señal, quien usa el teclado navega a ciegas.'
+---
+import Armado from '../../../components/grafico/Armado.astro';
+
+## Míralo
+
+El mismo botón, seis veces.
+
+<Ficha html="<b>Reservar</b>" base=":host{display:grid!important;place-items:center;min-height:92px}b{padding:12px 22px;border-radius:12px;background:#ffd84d;font:700 17px system-ui}" valores={[
+  { v: 'reposo', css: '' },
+  { v: ':hover', css: 'b{background:#ffc400}', nota: 'el ratón encima' },
+  { v: ':focus-visible', css: 'b{outline:3px solid #0a3a68;outline-offset:3px}', nota: 'llegó el teclado' },
+  { v: ':active', css: 'b{background:#ffb000;translate:0 3px}', nota: 'pulsado' },
+  { v: ':disabled', css: 'b{background:#dfe4ea;color:#66707c}', nota: 'no disponible' },
+  { v: 'cargando', css: 'b{color:#0000;background:radial-gradient(circle 4px,#04213f 95%,#0000) calc(50% - 14px)/14px 100% no-repeat,radial-gradient(circle 4px,#04213f 95%,#0000) 50%/14px 100% no-repeat,radial-gradient(circle 4px,#04213f 95%,#0000) calc(50% + 14px)/14px 100% no-repeat,#ffd84d}', nota: 'espera la respuesta' },
+]} />
+
+## Pruébalo
+
+Quita una pieza y mira qué estaba haciendo.
+
+<Armado
+  html={`<button>Reservar <span>→</span></button>`}
+  base={`:host{display:grid!important;place-items:center;min-height:150px;font:700 20px system-ui}`}
+  piezas={[
+    { v: 'letra', css: `button {\n  font: inherit;\n}`, dice: 'Un botón **no hereda** la letra de la página: usa la suya, pequeña.' },
+    { v: 'caja', css: `button {\n  min-height: 48px;\n  padding: 8px 24px;\n}`, dice: 'Sitio para el dedo. Con `min-height` y no `height`, crece si el texto dobla.' },
+    { v: 'fila', css: `button {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n}`, dice: 'Texto e icono centrados y separados, sin márgenes a mano.' },
+    { v: 'forma', css: `button {\n  border: 0;\n  border-radius: 12px;\n}`, dice: 'Fuera el borde que trae el navegador, y esquinas redondas.' },
+    { v: 'color', css: `button {\n  background: gold;\n  color: black;\n}`, dice: 'Los **dos** colores siempre juntos: así el contraste no depende de nadie.' },
+  ]}
+  describe="Un botón dorado con el texto Reservar y una flecha"
+/>
+
+## La idea
+
+Un botón es una conversación: dice «puedes pulsarme», «te he visto», «lo estoy haciendo». Cada **estado** es una de esas frases.
+
+### El orden importa
+
+Al pulsar con el ratón se cumplen `:hover` y `:active` a la vez, y pesan lo mismo. Gana la última. Por eso van de lo más suave a lo más fuerte:
+
+```css
+.boton:hover { background: orange; }
+.boton:focus-visible { outline: 3px solid navy; outline-offset: 3px; }
+.boton:active { translate: 0 2px; }
+.boton:disabled { background: silver; color: dimgray; }
+```
+
+### Hover, solo donde existe
+
+En una pantalla táctil, `:hover` se queda **pegado** después de tocar. Se evita preguntando:
+
+```css
+@media (hover: hover) {
+  .boton:hover { background: orange; }
+}
+```
+
+### Grande para el dedo
+
+Las normas de accesibilidad piden al menos **24 × 24 px**. Cómodo de verdad es **44**. Lo que cuenta es la zona que se pulsa: el relleno también vale.
+
+### Desactivado, con cuidado
+
+Un botón con `disabled` no recibe el foco y no explica nada. Si falta un dato, muchas veces es mejor dejarlo activo y decir **qué falta** al pulsar.
+
+### Variantes con variables
+
+En vez de repetir los seis estados por cada color, cambia solo el color:
+
+```css
+.boton { --fondo: gold; background: var(--fondo); }
+.boton:hover { background: color-mix(in oklch, var(--fondo), black 12%); }
+.boton.peligro { --fondo: tomato; }
+```
+
+La variante no sabe nada de estados. Los hereda todos.
+
+## El código
+
+Pasa el ratón, pulsa y llega con la tecla Tab. Después cambia `--fondo`.
+
+<Cuadro
+  titulo="Un botón completo"
+  html={`<button class="boton">Reservar</button>
+<button class="boton peligro">Cancelar</button>
+<button class="boton" disabled>Agotado</button>`}
+  css={`body {
+  padding: 24px;
+  font: 700 18px system-ui;
+}
+.boton {
+  --fondo: gold;
+  min-height: 48px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fondo);
+  color: black;
+  font: inherit;
+  transition: background 0.15s, translate 0.15s;
+}
+.peligro {
+  --fondo: salmon;
+}
+.boton:hover {
+  background: color-mix(in oklch, var(--fondo), black 14%);
+}
+.boton:focus-visible {
+  outline: 3px solid navy;
+  outline-offset: 3px;
+}
+.boton:active {
+  translate: 0 3px;
+}
+.boton:disabled {
+  background: lightgray;
+  color: dimgray;
+  translate: none;
+}`}
+  rayos={{ elementos: ['.boton', '.peligro', '.boton:disabled'], propiedades: ['background-color', 'color'] }}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El texto del botón mide 20 en la página y 13 en el botón.
+
+<Compara
+  html={`<p>Mesa para dos</p><button>Reservar</button>`}
+  base={`:host{min-height:130px;font:600 20px system-ui}p{margin-bottom:10px}button{padding:10px 18px;border:0;border-radius:10px;background:#ffd84d;color:#000}`}
+  lados={[
+    { titulo: 'Su propia letra', css: `button {
+  /* nada */
+}`, describe: 'El texto del botón es mucho más pequeño que el de la página' },
+    { titulo: 'La de la página', css: `button {
+  font: inherit;
+}`, describe: 'El texto del botón mide lo mismo que el de la página' },
+  ]}
+/>
+
+Los controles de formulario traen su letra en la hoja del navegador. Cualquier regla gana a la herencia, así que no les llega la tuya hasta que la pides.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Encima, con foco, pulsado, desactivado y cargando. Si solo diseñas el reposo, las otras cinco caras las decide el navegador, o nadie.
+
+<Resumen>
+
+## En resumen
+
+- Seis caras: reposo, `:hover`, `:focus-visible`, `:active`, `:disabled` y cargando.
+- `font: inherit` siempre.
+- 44 px de alto para que el dedo acierte.
+- El color, en una variable: cada variante es una línea.
+
+<Ficha slot="dibujo" html="<b></b>" base="b{display:block;height:34px;margin:6px;border-radius:10px;background:#ffb400}" valores={[{ v: 'reposo', css: '' }, { v: 'foco', css: 'b{outline:4px solid #0a3a68;outline-offset:3px}' }]} />
+
+</Resumen>

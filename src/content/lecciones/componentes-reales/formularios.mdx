@@ -1,0 +1,227 @@
+---
+minutos: 11
+pregunta: 'Una casilla del navegador es azul. La quieres coral y nada más. ¿Hay que dibujarla de cero?'
+resumen: Formularios con CSS moderno. accent-color para casillas y botones de opción, field-sizing para campos que crecen, y una rejilla que ordena etiquetas.
+baseline: field-sizing
+ejercicios:
+  - id: acento
+    tipo: iguala
+    enunciado: 'Pon la casilla y la barra en **`teal`** con una sola línea en `body`.'
+    html: |-
+      <p><input type="checkbox" checked class="casilla"> Con nueces</p>
+      <p><input type="range" value="60" class="barra"></p>
+    base: |-
+      p { margin: 0 0 8px; font: 18px system-ui; }
+      input { width: 24px; height: 24px; margin: 0; }
+      .barra { width: 200px; }
+    inicio: |-
+      body {
+        margin: 12px;
+      }
+    solucion: |-
+      body {
+        margin: 12px;
+        accent-color: teal;
+      }
+    elementos: ['.casilla', '.barra']
+    propiedades: [accent-color]
+    alto: 100
+    bien: '`accent-color` se hereda: basta con decirlo una vez.'
+    mal: 'La propiedad es `accent-color`, y se hereda.'
+  - id: rejilla
+    tipo: iguala
+    enunciado: 'Dos columnas: la de las etiquetas, **lo que midan**; la de los campos, **el resto**. Con `10px` de separación.'
+    html: |-
+      <form class="datos"><label class="uno">Nombre</label><input class="campo"><label class="dos">Teléfono</label><input class="otro"></form>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      input { min-width: 0; height: 36px; box-sizing: border-box; border: 2px solid steelblue; }
+    inicio: |-
+      .datos {
+        display: grid;
+      }
+    solucion: |-
+      .datos {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+      }
+    elementos: ['.uno', '.campo', '.dos', '.otro']
+    alto: 120
+    bien: 'La etiqueta más larga marca la columna y todos los campos empiezan juntos.'
+    mal: '`auto` es «lo que mida»; `1fr`, «el resto».'
+  - id: zoom
+    tipo: opciones
+    enunciado: 'En un iPhone, al tocar un campo la página se amplía sola. ¿Por qué?'
+    opciones: ['Su letra mide menos de 16px', 'Falta `accent-color`', 'El campo es muy ancho']
+    correcta: 0
+    bien: 'Safari acerca la página para que se lea. Con 16px o más, no hace falta.'
+    mal: 'El teléfono intenta ayudar a leer algo pequeño.'
+---
+
+## Míralo
+
+Tres controles y **una** línea.
+
+<Compara
+  html={`<p><input type="checkbox" checked>Con nueces</p><p><input type="radio" checked>Para llevar</p><p><input type="range" value="60"></p>`}
+  base={`:host{min-height:140px}p{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:18px system-ui}input{width:24px;height:24px;margin:0}[type=range]{width:100%}`}
+  lados={[
+    { titulo: 'Los del navegador', css: `form {
+  accent-color: auto;
+}`, describe: 'Casilla, botón de opción y barra con el color del navegador' },
+    { titulo: 'Los tuyos', css: `input {
+  accent-color: #d9431f;
+}`, describe: 'Los mismos controles en coral' },
+  ]}
+/>
+
+## Pruébalo
+
+La marca de dentro cambia sola a blanco o a negro para que se vea.
+
+<Prueba
+  titulo="accent-color"
+  html={`<p><input type="checkbox" checked><input type="radio" checked><input type="range" value="60"><progress value=".7"></progress></p>`}
+  base={`p{display:flex;flex-wrap:wrap;align-items:center;gap:18px;min-height:70px}input{width:34px;height:34px;margin:0}[type=range],progress{width:170px}`}
+  css={`input, progress {
+  accent-color: {{v}};
+}`}
+  opciones={['teal', 'gold', 'rebeccapurple', 'auto']}
+  describe="Una casilla, un botón de opción, una barra y un progreso que cambian de color"
+/>
+
+## La idea
+
+Un formulario se arregla en tres pasos: **ordenar, igualar y dar señales**.
+
+### 1. Ordenar
+
+Etiqueta encima del campo es lo que mejor se lee, sobre todo en el teléfono. Grid pone la separación:
+
+```css
+.campo { display: grid; gap: 6px; }
+form   { display: grid; gap: 18px; }
+```
+
+### 2. Igualar
+
+Los controles no heredan la letra. Con esta línea dejan de parecer de otra web:
+
+```css
+input, select, textarea, button { font: inherit; }
+```
+
+Y nunca menos de **16px** en los campos: por debajo, el iPhone amplía la página al tocarlos.
+
+### 3. Dar señales
+
+Un color no basta para decir que algo está mal: añade un texto. `:user-invalid` espera a que la persona haya terminado de escribir, así que no riñe antes de tiempo.
+
+### Casillas: tíñelas o dibújalas
+
+`accent-color` las tiñe y conserva todo lo que ya hacen. Si el diseño pide otra forma, `appearance: none` las deja en blanco y las dibujas tú, con `:checked` y un `outline` para el foco. Es bastante más trabajo.
+
+### `field-sizing: content`
+
+Un campo mide siempre lo mismo, tenga una letra o veinte. Con `field-sizing: content` mide **lo que escribes**. Ponle un mínimo y un máximo:
+
+```css
+textarea {
+  field-sizing: content;
+  min-height: 3lh;
+  max-height: 10lh;
+}
+```
+
+`lh` es el alto de una línea. El cuadro nace con tres y crece hasta diez.
+
+## El código
+
+Escribe varias líneas en el mensaje: crece contigo.
+
+<Cuadro
+  titulo="Un formulario corto"
+  html={`<form>
+  <label>Nombre <input value="Ana"></label>
+  <label>Mensaje <textarea>Una mesa junto a la ventana.</textarea></label>
+  <label class="fila"><input type="checkbox" checked> Avísame</label>
+</form>`}
+  css={`body {
+  padding: 18px;
+  font: 18px system-ui;
+  accent-color: tomato;
+}
+form, label {
+  display: grid;
+  gap: 6px;
+}
+form {
+  gap: 16px;
+}
+.fila {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+input, textarea {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid steelblue;
+  border-radius: 10px;
+  font: inherit;
+}
+input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+textarea {
+  field-sizing: content;
+  min-height: 3lh;
+  max-height: 8lh;
+  resize: none;
+}`}
+  alto={340}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El campo tiene `width: 100%` y se sale de su caja por la derecha.
+
+<Compara
+  html={`<div class="c"><input value="Ana"></div>`}
+  base={`:host{min-height:100px}.c{width:150px;padding:10px 0;background:#cfe6ff;border-radius:8px}input{display:block;padding:10px 14px;border:3px solid #3d74d6;border-radius:9px;background:#fff;font:17px system-ui}`}
+  lados={[
+    { titulo: 'Se sale', css: `input {
+  width: 100%;
+  box-sizing: content-box;
+}`, describe: 'El campo sobresale de su caja azul' },
+    { titulo: 'Encaja', css: `input {
+  width: 100%;
+  box-sizing: border-box;
+}`, describe: 'El campo mide justo lo que su caja' },
+  ]}
+/>
+
+`100%` más el relleno más el borde pasa de 100. Es la caja de siempre: `box-sizing: border-box`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No. `accent-color: coral` y ya. La casilla sigue siendo la del navegador, con su teclado, su foco y su lector de pantalla.
+
+<Resumen>
+
+## En resumen
+
+- `accent-color` tiñe casillas, opciones, barras y progreso.
+- `font: inherit` y 16px como mínimo en los campos.
+- `field-sizing: content` para que crezcan al escribir, con un máximo.
+- Los errores, con texto además de color.
+
+<Ficha slot="dibujo" html="<i></i>" base="i{display:grid;place-items:center;width:46px;height:46px;margin:auto;border-radius:11px}i::before{content:'';width:22px;height:11px;border:solid #fff;border-width:0 0 5px 5px;rotate:-45deg;translate:0 -4px}" valores={[{ v: 'auto', css: 'i{background:#3d74d6}' }, { v: 'coral', css: 'i{background:#ff5a36}' }]} />
+
+</Resumen>

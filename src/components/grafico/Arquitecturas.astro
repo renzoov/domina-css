@@ -1,0 +1,55 @@
+---
+// La misma página desarmada en piezas según cada arquitectura: qué grupo es cada pieza y qué clase lleva.
+type Pieza = [grupo: number, clase: string];
+interface Arq { n: string; grupos: [nombre: string, dice: string][]; p: Record<string, Pieza> }
+const ARQS: Record<string, Arq> = {
+  oocss: { n: 'OOCSS', grupos: [['Estructura', 'Tamaño, relleno y forma. Se repite en toda la web.'], ['Con apariencia', 'Lleva además una **piel**: colores y sombras que valen para cualquier estructura.']], p: { cab: [1, 'barra piel-noche'], logo: [0, 'marca'], act: [0, 'enlace'], tar: [1, 'caja piel-cielo'], foto: [0, 'medio'], tit: [0, 'titulo'], bot: [1, 'boton piel-noche'], ofe: [1, 'caja piel-oro'] } },
+  smacss: { n: 'SMACSS', grupos: [['Base', 'Etiquetas sueltas: cómo es un título o un enlace.'], ['Layout', 'Las zonas grandes de la página.'], ['Módulo', 'Las piezas que se reutilizan.'], ['Estado', 'Lo que cambia: activo, abierto, oculto.'], ['Tema', 'La cara que puede cambiar entera.']], p: { cab: [1, '.l-cabecera'], logo: [0, 'a'], act: [3, '.is-activo'], tar: [2, '.tarjeta'], foto: [2, '.tarjeta-foto'], tit: [2, '.tarjeta-titulo'], bot: [2, '.boton'], ofe: [4, '.tema-oferta'] } },
+  bem: { n: 'BEM', grupos: [['Bloque', 'Una pieza que se entiende sola.'], ['Elemento', 'Una parte que solo existe dentro de su bloque.'], ['Modificador', 'Una versión distinta del bloque o del elemento.']], p: { cab: [0, 'cabecera'], logo: [1, 'cabecera__logo'], act: [2, 'cabecera__enlace--activo'], tar: [0, 'tarjeta'], foto: [1, 'tarjeta__foto'], tit: [1, 'tarjeta__titulo'], bot: [0, 'boton'], ofe: [2, 'tarjeta--oferta'] } },
+  itcss: { n: 'ITCSS', grupos: [['Elementos', 'Etiquetas sin clase.'], ['Objetos', 'Colocación, sin adornos.'], ['Componentes', 'Las piezas con su diseño.'], ['Utilidades', 'Una sola cosa, y manda.']], p: { cab: [1, 'o-fila'], logo: [0, 'a'], act: [3, 'u-subrayado'], tar: [2, 'c-tarjeta'], foto: [0, 'img'], tit: [0, 'h3'], bot: [2, 'c-boton'], ofe: [3, 'u-fondo-oro'] } },
+  atomic: { n: 'Utilidades', grupos: [['Utilidad', 'Cada clase, una declaración. El diseño se escribe en el HTML.']], p: { cab: [0, 'flex p-3 bg-noche'], logo: [0, 'text-lg bold'], act: [0, 'underline'], tar: [0, 'p-3 rounded bg-cielo'], foto: [0, 'h-10 bg-coral'], tit: [0, 'bold mt-2'], bot: [0, 'p-2 bg-noche'], ofe: [0, 'p-3 rounded bg-oro'] } },
+  cube: { n: 'CUBE', grupos: [['Composición', 'Reparte el espacio y no sabe qué hay dentro.'], ['Utilidad', 'Una tarea: un ancho, un color de la marca.'], ['Bloque', 'Lo poco que queda por decir de esa pieza.'], ['Excepción', 'Un caso distinto, anotado en el HTML.']], p: { cab: [0, 'repartir'], logo: [1, 'texto-grande'], act: [3, 'aria-current'], tar: [2, 'tarjeta'], foto: [1, 'proporcion'], tit: [1, 'texto-2'], bot: [2, 'boton'], ofe: [3, 'data-tipo="oferta"'] } },
+  moderna: { n: '@layer y @scope', grupos: [['@layer base', 'Etiquetas y reinicio.'], ['@layer componentes', 'Cada pieza, encerrada en su `@scope`.'], ['@layer utilidades', 'Los últimos retoques: ganan por capa, sin `!important`.']], p: { cab: [1, '@scope (.cabecera)'], logo: [0, 'a'], act: [1, '[aria-current]'], tar: [1, '@scope (.tarjeta)'], foto: [1, 'img'], tit: [1, 'h3'], bot: [1, '.boton'], ofe: [2, '.fondo-oro'] } },
+};
+interface Props { inicial?: string; /** Solo esa, sin elegir otra */ sola?: boolean }
+const { inicial = 'bem', sola } = Astro.props;
+---
+<div class="panel" data-arquitecturas={JSON.stringify(ARQS)} data-a={inicial}>
+  {!sola && <div class="aq-m seg" role="group" aria-label="Arquitectura">{Object.entries(ARQS).map(([k, a]) => <button type="button" data-k={k} aria-pressed={k === inicial ? "true" : "false"}>{a.n}</button>)}</div>}
+  <div class="aq-v" role="img" aria-label="Una página de panadería con cada pieza marcada según su grupo">
+    <div class="aq-c" data-p="cab"><b data-p="logo">Luna</b><i data-p="act">Carta</i></div>
+    <div class="aq-l">{['tar', 'ofe'].map((t) => <div class="aq-t" data-p={t}><u data-p="foto"></u><b data-p="tit">{t === 'tar' ? 'Pan' : 'Tarta'}</b><i data-p="bot">Pedir</i></div>)}</div>
+  </div>
+  <div class="aq-g" role="group" aria-label="Grupos"></div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style is:global>
+  .aq-m{padding:16px 16px 0}.aq-m.seg button{flex:1 1 auto;padding:4px 14px}.aq-v{display:grid;gap:14px;margin:16px;padding:16px;border-radius:18px;background:#eef4fb;color:#04213f;font:16px/1.3 system-ui}
+  .aq-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}.aq-v [data-p]{position:relative;border:3px solid var(--c);border-radius:11px;font-style:normal;text-decoration:none;transition:border-color .2s}.aq-v .no{border-color:#0002}.aq-v .no>em{opacity:.25}
+  .aq-v em{display:block;width:fit-content;max-width:100%;padding:1px 7px;border-radius:6px;background:var(--c);color:#04213f;font:700 .78rem/1.5 var(--fm);overflow-wrap:anywhere}
+  .aq-c{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px;background:#fff}.aq-c>em{flex:0 0 auto;margin-right:auto}.aq-c b,.aq-c i{padding:6px 10px}.aq-t{display:grid;gap:8px;align-content:start;padding:9px;background:#fff}.aq-t u{min-height:44px;padding:5px;background:#dfe8f2}.aq-t b,.aq-t i{padding:6px 9px}
+  .aq-g{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}.aq-g button{min-height:42px;padding:4px 14px;border:0;border-radius:99px;background:var(--c);color:#04213f;font-weight:700}.aq-g button[aria-pressed=false]{background:none;color:#fff;box-shadow:inset 0 0 0 2px var(--c)}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { enLinea } from '../../util/resaltar';
+  const C = ['#ffd84d', '#ff9a80', '#6fe6d4', '#9dbfff', '#e3a8ff'];
+  todos('[data-arquitecturas]').forEach((a) => {
+    const D = JSON.parse(a.dataset.arquitecturas!) as Record<string, { grupos: string[][]; p: Record<string, [number, string]> }>, caja = uno('.aq-g', a), dice = uno('[data-dice]', a);
+    let solo = -1;
+    const pinta = () => {
+      const d = D[a.dataset.a!];
+      todos('[data-p]', a).forEach((e) => {
+        const [g, clase] = d.p[e.dataset.p!];
+        e.style.setProperty('--c', C[g]); e.classList.toggle('no', solo >= 0 && solo !== g);
+        let t = e.querySelector<HTMLElement>(':scope>em'); if (!t) e.prepend((t = document.createElement('em')));
+        t.textContent = clase;
+      });
+      caja.innerHTML = d.grupos.map(([n], i) => `<button type="button" style="--c:${C[i]}" aria-pressed="${solo < 0 || solo === i}">${n}</button>`).join('');
+      dice.innerHTML = enLinea(solo >= 0 ? `**${d.grupos[solo][0]}.** ${d.grupos[solo][1]}` : d.grupos.length > 1 ? 'Toca un grupo para ver solo sus piezas.' : d.grupos[0][1]);
+      [...caja.children].forEach((b, i) => { (b as HTMLElement).onclick = () => { solo = solo === i ? -1 : i; pinta(); (caja.children[i] as HTMLElement).focus(); }; });
+    };
+    todos<HTMLButtonElement>('[data-k]', a).forEach((b, _, bs) => { b.onclick = () => { a.dataset.a = b.dataset.k!; solo = -1; bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pinta(); }; });
+    pinta();
+  });
+</script>

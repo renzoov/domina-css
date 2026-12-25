@@ -1,0 +1,198 @@
+---
+minutos: 9
+pregunta: 'Si en CSS gana lo último, ¿por qué no escribir todo en el orden en que quieres que gane?'
+resumen: ITCSS, el triángulo invertido. Ordena el CSS de lo general a lo concreto en siete capas para que la cascada trabaje a tu favor.
+ejercicios:
+  - id: ordena
+    tipo: ordenar
+    enunciado: 'Pon estas piezas en el orden de ITCSS: de lo que toca **a todos** a lo que toca **a uno**.'
+    hechos:
+      - { t: '`* { box-sizing: border-box }`', cuando: 'genérico' }
+      - { t: '`a { color: navy }`', cuando: 'elementos' }
+      - { t: '`.o-fila { display: flex }`', cuando: 'objetos' }
+      - { t: '`.c-boton { … }`', cuando: 'componentes' }
+      - { t: '`.u-oculto { display: none }`', cuando: 'utilidades' }
+    bien: 'De arriba abajo, cada una alcanza a menos y manda más.'
+    mal: '¿Cuál de las que quedan afecta a más elementos?'
+  - id: gana
+    tipo: cascada
+    enunciado: 'El archivo respeta el triángulo. ¿Qué fondo sale?'
+    html: |-
+      <a class="c-boton u-fondo-oro">Pedir</a>
+    css: |-
+      .c-boton { background: teal; }
+      .u-fondo-oro { background: gold; }
+    elemento: .c-boton
+    propiedad: background-color
+    reglas: ['.c-boton { background: teal; }', '.u-fondo-oro { background: gold; }']
+    gana: 1
+    porque: orden
+    bien: 'Pesan igual. Gana porque las utilidades van al final, a propósito.'
+    mal: 'Las dos son una clase. ¿Cuál está escrita después?'
+  - id: donde
+    tipo: opciones
+    enunciado: 'Una rejilla que reparte tarjetas y no tiene ni un color. ¿Dónde va?'
+    opciones: ['Elementos', 'Objetos', 'Utilidades']
+    correcta: 1
+    bien: 'Los objetos colocan; los componentes visten.'
+    mal: 'Es una clase, pero sin aspecto propio.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+El triángulo. Arriba, lo que toca a **todos** y manda poco. Abajo, lo que toca a **uno** y manda mucho.
+
+<Pestanas
+  titulo="Las capas"
+  vistas={[
+    ['1 ajustes', 'Variables: colores, tamaños. No pinta nada.', ':root { --oro: gold; }'],
+    ['2 herramientas', 'Mezclas y funciones de Sass. Sin Sass, vacía.', '/* @mixin … */'],
+    ['3 genérico', 'El reinicio.', '*, ::before, ::after { box-sizing: border-box; }'],
+    ['4 elementos', 'Etiquetas sin clase.', 'h1 { font-size: 2.5rem; }'],
+    ['5 objetos', 'Colocación, sin adornos. Prefijo `o-`.', '.o-fila { display: flex; gap: 1rem; }'],
+    ['6 componentes', 'Las piezas. Aquí está casi todo el CSS. Prefijo `c-`.', '.c-boton { padding: 0.6rem 1.2rem; }'],
+    ['7 utilidades', 'Un retoque que siempre gana. Prefijo `u-`.', '.u-oculto { display: none !important; }'],
+  ].map(([v, dice, codigo], i) => ({ v, dice, codigo, describe: `Triángulo invertido con la capa ${v} encendida`, css: `i:nth-child(${i + 1}){background:#ffd84d}`, html: '<div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>', base: ':host{display:grid!important;place-items:center;min-height:230px}div{display:grid;gap:4px;width:min(100%,330px);height:210px;clip-path:polygon(0 0,100% 0,56% 100%,44% 100%)}i{background:#a9c4e4}' }))}
+/>
+
+## Pruébalo
+
+Tres clases de reglas para el mismo botón. Sube o baja la de utilidades.
+
+<Prueba
+  titulo="Dónde escribes la utilidad"
+  html={`<a class="c-boton u-fondo-oro">Reservar</a>`}
+  base={`:host{display:grid!important;place-items:center;min-height:110px;font:700 19px system-ui}a{padding:13px 24px;border-radius:12px;color:#000}`}
+  css={`{{v}}`}
+  opciones={[
+    { v: '.u-fondo-oro { background: gold; }\n.c-boton { background: lightskyblue; }', t: 'antes', dice: 'La utilidad está puesta en el HTML y **no hace nada**. Alguien acabará escribiendo `!important`.' },
+    { v: '.c-boton { background: lightskyblue; }\n.u-fondo-oro { background: gold; }', t: 'al final', dice: 'Ahora manda. No ha hecho falta más fuerza: solo **orden**.' },
+  ]}
+  describe="Un botón celeste o dorado según el orden de las reglas"
+/>
+
+## La idea
+
+**ITCSS** (*Inverted Triangle CSS*) la presentó Harry Roberts en 2014. Las demás nombran clases; esta **ordena el archivo**.
+
+Tres cosas cambian a la vez al bajar por el triángulo:
+
+- **Alcance:** de toda la página a un solo elemento.
+- **Especificidad:** de baja a alta.
+- **Detalle:** de «así son los enlaces» a «este botón, dorado».
+
+Si cada regla va en su piso, la cascada siempre baja. Nunca hay que subir a pelear con nadie.
+
+### En archivos
+
+```css
+@import "1-ajustes.css";
+@import "3-generico.css";
+@import "4-elementos.css";
+@import "5-objetos.css";
+@import "6-componentes.css";
+@import "7-utilidades.css";
+```
+
+Un archivo nuevo va en su piso. No hay que discutir dónde.
+
+### Hoy, con `@layer`
+
+ITCSS dependía de que nadie se equivocara de orden. Ahora el navegador lo garantiza:
+
+```css
+@layer generico, elementos, objetos, componentes, utilidades;
+```
+
+Con esa línea, da igual dónde escribas después. Y el `!important` de las utilidades **sobra**.
+
+### Así queda la página
+
+<Arquitecturas inicial="itcss" sola />
+
+### Lo bueno y lo malo
+
+- **A favor:** acaba con las peleas de especificidad. Se lleva bien con BEM: uno ordena y el otro nombra.
+- **En contra:** siete pisos son muchos para una web pequeña. Quédate con cuatro.
+
+## El código
+
+Mueve la línea de `@layer`: pon `utilidades` la primera y mira el botón.
+
+<Cuadro
+  titulo="El triángulo, con capas"
+  html={`<div class="o-fila">
+  <a href="#">Un enlace</a>
+  <a class="c-boton" href="#">Reservar</a>
+  <a class="c-boton u-fondo-oro" href="#">Oferta</a>
+</div>`}
+  css={`@layer generico, elementos, objetos, componentes, utilidades;
+
+@layer utilidades {
+  .u-fondo-oro { background: gold; }
+}
+@layer componentes {
+  .c-boton {
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: lightblue;
+    text-decoration: none;
+  }
+}
+@layer objetos {
+  .o-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+}
+@layer elementos {
+  body { padding: 24px; font: 700 18px system-ui; }
+  a { color: black; }
+}
+@layer generico {
+  * { box-sizing: border-box; }
+}`}
+  rayos={{ elementos: ['.u-fondo-oro', '.c-boton'], propiedades: ['background-color', 'color'] }}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El botón está bien hecho, pero sale con el texto azul y subrayado.
+
+<Compara
+  html={`<nav><a class="c-boton">Reservar</a></nav>`}
+  base={`:host{display:grid!important;place-items:center;min-height:86px}a{display:inline-block;padding:11px 20px;border-radius:11px;background:#0a3a68;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Un elemento con demasiada fuerza', css: `nav a:not(.x) { color: dodgerblue; text-decoration: underline; }
+.c-boton { color: white; text-decoration: none; }`, describe: 'El botón tiene el texto azul y subrayado' },
+    { titulo: 'Cada uno en su piso', css: `a { color: dodgerblue; text-decoration: underline; }
+.c-boton { color: white; text-decoration: none; }`, describe: 'El botón tiene el texto blanco' },
+  ]}
+/>
+
+Una regla de **elementos** no puede pesar más que un componente. `nav a:not(.x)` lleva escondida una clase y rompe el triángulo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Es justo la idea de ITCSS. Si lo general va arriba y lo concreto abajo, «gana lo último» deja de ser un problema y se convierte en la herramienta.
+
+<Resumen>
+
+## En resumen
+
+- De lo general a lo concreto, siempre bajando.
+- Siete capas; en proyectos pequeños, cuatro.
+- `o-`, `c-` y `u-` dicen el piso.
+- Hoy, con `@layer`, el orden está garantizado.
+
+<Ficha slot="dibujo" ancha html="<i></i><i></i><i></i><i></i>" base=":host{display:grid!important;justify-items:center}:host{gap:4px}i{height:17px;border-radius:4px}" valores={[{ v: 'general → concreto', css: 'i:nth-of-type(1){width:200px;background:#a9c4e4}i:nth-of-type(2){width:150px;background:#6fe6d4}i:nth-of-type(3){width:100px;background:#ffb400}i:nth-of-type(4){width:50px;background:#ff5a36}' }]} />
+
+</Resumen>

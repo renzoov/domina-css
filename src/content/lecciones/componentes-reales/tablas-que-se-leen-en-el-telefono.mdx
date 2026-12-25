@@ -1,0 +1,227 @@
+---
+minutos: 10
+pregunta: 'Seis columnas y 360 píxeles. ¿Aprietas la tabla, la deslizas o la desarmas?'
+resumen: Tablas legibles en pantallas pequeñas con CSS. Deslizar con la primera columna fija, convertir filas en tarjetas y alinear los números.
+ejercicios:
+  - id: fija
+    tipo: iguala
+    enunciado: 'Que la primera columna se **quede** al deslizar: pegada a la izquierda, a `0`, y con fondo `white`.'
+    html: |-
+      <div class="marco"><table><tr><th class="pan">Pan</th><td class="lun">12</td><td>15</td><td>9</td><td>21</td></tr></table></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .marco { width: 220px; overflow-x: auto; }
+      table { border-spacing: 0; }
+      th, td { min-width: 80px; padding: 10px; text-align: left; }
+      td { background: lightblue; }
+    inicio: |-
+      .pan {
+
+      }
+    solucion: |-
+      .pan {
+        position: sticky;
+        left: 0;
+        background: white;
+      }
+    elementos: ['.pan', '.lun']
+    propiedades: [position, left, background-color]
+    alto: 90
+    bien: 'Sin el fondo, los números pasarían por detrás de las letras.'
+    mal: '`position: sticky`, desde dónde se pega, y un fondo.'
+  - id: numeros
+    tipo: iguala
+    enunciado: 'Los precios se comparan mejor con las unidades una debajo de otra: **al final** y con cifras del **mismo ancho**.'
+    html: |-
+      <table><tr><td>Pan</td><td class="precio">1,10</td></tr><tr><td>Tarta</td><td class="precio">18,00</td></tr></table>
+    base: |-
+      body { margin: 0; padding: 12px; font: 20px system-ui; }
+      td { padding: 6px 12px; background: lightblue; }
+      .precio { width: 110px; }
+    inicio: |-
+      .precio {
+
+      }
+    solucion: |-
+      .precio {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+      }
+    elementos: ['.precio']
+    propiedades: [text-align, font-variant-numeric]
+    alto: 110
+    bien: 'Ahora se compara de un vistazo.'
+    mal: '`text-align` y `font-variant-numeric`.'
+  - id: cual
+    tipo: opciones
+    enunciado: 'Una tabla para **comparar** cuatro teléfonos por precio, peso y batería. ¿Qué haces en pantalla pequeña?'
+    opciones: ['Convertir cada fila en una tarjeta', 'Deslizar, con la primera columna fija', 'Reducir la letra a 9px']
+    correcta: 1
+    bien: 'Para comparar hacen falta las columnas. En tarjetas habría que recordar los números.'
+    mal: 'Si la gente compara, las columnas tienen que seguir juntas.'
+---
+
+## Míralo
+
+La misma tabla en un teléfono, con tres soluciones.
+
+<Pestanas
+  titulo="En 260 px"
+  vistas={[
+    { v: 'apretada', css: 'td,th{padding:3px 2px;font-size:10px;word-break:break-all}', codigo: `table { width: 100%; }`, dice: 'Cabe, y no se lee. **Es lo que pasa si no haces nada.**' },
+    { v: 'deslizar', css: '.m{overflow:hidden}table{width:460px}td,th{padding:9px 10px;white-space:nowrap}th:first-child{position:sticky;left:0;box-shadow:6px 0 8px -5px #04213f55}tr td:nth-child(n+2){translate:-46px}', codigo: `.marco { overflow-x: auto; }\nth:first-child { position: sticky; left: 0; background: white; }`, dice: 'Se desliza y el nombre no se va. Para **comparar**.' },
+    { v: 'tarjetas', css: 'table,tbody{display:grid;gap:9px}tr{display:grid;padding:7px 11px;border-radius:10px;background:#e8f1fb}tr:first-child{display:none}td,th{display:flex;justify-content:space-between;background:none;padding:2px 0;border:0}td::before{content:attr(data-t);color:#51657a}tr:nth-child(n+4){display:none}', codigo: `tr { display: grid; }\ntd::before { content: attr(data-t); }`, dice: 'Cada fila, una ficha. Para **mirar una cosa** cada vez.' },
+  ].map((a) => ({ ...a, describe: `Una tabla de panes en un teléfono: ${a.v}`, html: `<div class="m"><table><tr><th>Pan</th><th>Harina</th><th>Peso</th><th>Horas</th><th>Precio</th></tr><tr><th>Centeno</th><td data-t="Harina">Integral</td><td data-t="Peso">800 g</td><td data-t="Horas">12</td><td data-t="Precio">4,20 €</td></tr><tr><th>Espelta</th><td data-t="Harina">Blanca</td><td data-t="Peso">500 g</td><td data-t="Horas">8</td><td data-t="Precio">3,80 €</td></tr><tr><th>Trigo</th><td data-t="Harina">Blanca</td><td data-t="Peso">250 g</td><td data-t="Horas">4</td><td data-t="Precio">1,10 €</td></tr></table></div>`, base: `:host{display:grid!important;justify-items:center;align-content:center;min-height:250px}.m{box-sizing:border-box;width:260px;padding:10px;border:4px solid #04213f;border-radius:18px}table{width:100%;border-collapse:collapse;font:15px system-ui}th{text-align:left;background:#fff}td,th{border-bottom:1px solid #cfdbe8}` }))}
+/>
+
+## Pruébalo
+
+Arrastra la tabla: la primera columna espera.
+
+<Prueba
+  titulo="Desplazamiento"
+  html={`<div class="m"><table><tr><th>Centeno</th><td>Integral</td><td>800 g</td><td>12 h</td><td>4,20 €</td></tr><tr><th>Espelta</th><td>Blanca</td><td>500 g</td><td>8 h</td><td>3,80 €</td></tr><tr><th>Trigo</th><td>Blanca</td><td>250 g</td><td>4 h</td><td>1,10 €</td></tr></table></div>`}
+  base={`:host{display:grid!important;justify-items:center}.m{width:270px;overflow:hidden;border:3px solid #3d74d6;border-radius:12px}table{border-spacing:0;font:17px system-ui;translate:calc(var(--x)*-1px)}td,th{padding:11px 16px;white-space:nowrap;text-align:left}td{background:#cfe6ff}th{position:relative;z-index:1;background:#fff;translate:calc(var(--x)*1px);box-shadow:6px 0 8px -5px #04213f66}`}
+  css={`.marco { overflow-x: auto; }
+th {
+  position: sticky;
+  left: 0;
+  background: white;
+}
+.m { --x: {{v}}; } /* tu dedo */`}
+  rango={{ min: 0, max: 140, paso: 1, dice: 'Los datos pasan por debajo del nombre, que nunca se pierde.' }}
+  inicial="50"
+  describe="Una tabla que se desliza con la primera columna quieta"
+/>
+
+## La idea
+
+Una tabla no se arregla con CSS hasta que sabes **para qué la miran**.
+
+- **Comparar** (precios, horarios, resultados): deslizar.
+- **Mirar una fila** (mis pedidos, mis reservas): tarjetas.
+- **Dos o tres columnas cortas**: no hagas nada, ya cabe.
+
+### Deslizar bien
+
+El `overflow` va en una caja **alrededor**, no en la tabla. Ponle `tabindex="0"` y un nombre, para que se pueda mover con el teclado:
+
+```html
+<div class="marco" tabindex="0" role="region" aria-label="Precios">
+  <table>…</table>
+</div>
+```
+
+Que una columna quede **cortada por la mitad**: es la mejor pista de que hay más.
+
+### Tarjetas
+
+Las cabeceras desaparecen, así que cada dato debe decir qué es. Se escribe en el HTML y se saca con `attr()`:
+
+```css
+@media (width < 40rem) {
+  thead { display: none; }
+  tr { display: grid; }
+  td::before { content: attr(data-t); }
+}
+```
+
+Cuidado: al cambiar el `display` de una tabla, algunos lectores de pantalla dejan de leerla **como tabla**. Si es importante, repite los papeles con `role="table"`, `role="row"` y `role="cell"`.
+
+### Números
+
+Al final de la celda y con `font-variant-numeric: tabular-nums`: todas las cifras miden lo mismo y las unidades quedan alineadas.
+
+## El código
+
+Estrecha el resultado. A menos de 420 px, cada fila es una ficha.
+
+<Cuadro
+  titulo="De tabla a tarjetas"
+  html={`<table>
+  <thead><tr><th>Pan</th><th>Peso</th><th>Precio</th></tr></thead>
+  <tbody>
+    <tr><th>Centeno</th><td data-t="Peso">800 g</td><td data-t="Precio">4,20 €</td></tr>
+    <tr><th>Trigo</th><td data-t="Peso">250 g</td><td data-t="Precio">1,10 €</td></tr>
+  </tbody>
+</table>`}
+  css={`body {
+  padding: 14px;
+  font: 18px system-ui;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  padding: 10px;
+  border-bottom: 2px solid lightblue;
+  text-align: start;
+}
+td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+thead th:not(:first-child) {
+  text-align: end;
+}
+@media (width < 420px) {
+  thead {
+    display: none;
+  }
+  tr {
+    display: grid;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: aliceblue;
+  }
+  td {
+    display: flex;
+    justify-content: space-between;
+  }
+  td::before {
+    content: attr(data-t);
+  }
+}`}
+  alto={290}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Al deslizar, los números se ven **a través** del nombre.
+
+<Compara
+  html={`<div class="m"><table><tr><th>Centeno</th><td>Integral</td><td>800 g</td></tr><tr><th>Espelta</th><td>Blanca</td><td>500 g</td></tr></table></div>`}
+  base={`:host{min-height:110px}.m{width:180px;overflow:hidden;border:2px solid #3d74d6;border-radius:9px}table{border-spacing:0;font:16px system-ui;translate:-52px}td,th{padding:9px 10px;white-space:nowrap;text-align:left}th{position:relative;z-index:1;translate:52px}`}
+  lados={[
+    { titulo: 'Transparente', css: `th {
+  background: none;
+}`, describe: 'El nombre y el dato se montan y no se leen' },
+    { titulo: 'Con fondo', css: `th {
+  background: white;
+}`, describe: 'El nombre tapa el dato que pasa por debajo' },
+  ]}
+/>
+
+La celda pegada se queda, y las demás le pasan por debajo. Si no tiene fondo, se ven las dos.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Apretarla, nunca. Si la gente compara, se desliza con el nombre fijo. Si mira una fila, se desarma en tarjetas.
+
+<Resumen>
+
+## En resumen
+
+- Comparar → `overflow-x: auto` en una caja, y `sticky` con fondo.
+- Mirar una fila → tarjetas con `attr(data-t)`.
+- Números al final y con `tabular-nums`.
+- Que se note que hay más: una columna a medias.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;gap:4px;overflow:hidden;padding:7px;border:4px solid #04213f;border-radius:11px}i{height:15px;border-radius:3px;background:#9fb0c4}" valores={[{ v: 'deslizar', css: 'div{grid-template-columns:repeat(3,42px)}i:nth-child(3n+1){background:#ffb400}' }, { v: 'tarjetas', css: 'i:nth-child(3n+1){background:#ffb400}i{height:6px}i:nth-child(4){margin-top:6px}' }]} />
+
+</Resumen>

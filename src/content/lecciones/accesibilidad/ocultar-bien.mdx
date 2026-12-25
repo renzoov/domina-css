@@ -1,0 +1,198 @@
+---
+minutos: 9
+pregunta: 'Un botón que solo tiene un dibujo de una lupa. ¿Qué oye quien no lo ve?'
+resumen: Formas de ocultar en CSS y a quién afectan. display none, visibility, opacity y la clase solo para lectores de pantalla, con cuándo usar cada una.
+ejercicios:
+  - id: lector
+    tipo: iguala
+    enunciado: 'Escribe la clase que esconde a la vista y deja oír: `absolute`, `1px` por `1px`, lo que sobra **oculto** y `clip-path: inset(50%)`.'
+    html: |-
+      <button class="boton">⚲<span class="solo-lector">Buscar</span></button>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { position: relative; padding: 10px 18px; border: 0; background: gold; font: 700 24px system-ui; }
+    inicio: |-
+      .solo-lector {
+
+      }
+    solucion: |-
+      .solo-lector {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    elementos: ['.boton', '.solo-lector']
+    propiedades: [overflow-x, clip-path]
+    prohibe: { patron: 'display\s*:\s*none|visibility\s*:\s*hidden', mensaje: 'Así también desaparece para el lector de pantalla.', trampa: '.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); visibility: hidden; }' }
+    alto: 90
+    bien: 'Guárdala: la vas a usar en todos los proyectos.'
+    mal: 'Cinco líneas: posición, ancho, alto, `overflow` y `clip-path`.'
+  - id: cerrado
+    tipo: opciones
+    enunciado: 'Un menú cerrado con `opacity: 0`. ¿Qué pasa al pulsar Tab?'
+    opciones: ['Nada: no existe', 'El foco entra en enlaces que no se ven', 'El menú se abre']
+    correcta: 1
+    bien: 'Transparente no es ausente. Añade `visibility: hidden`.'
+    mal: '`opacity` solo cambia cómo se ve.'
+  - id: adorno
+    tipo: opciones
+    enunciado: 'Una estrella decorativa junto al título. ¿Cómo la callas **sin** ocultarla a la vista?'
+    opciones: ['`display: none`', '`aria-hidden="true"` en el HTML', '`opacity: 0`']
+    correcta: 1
+    bien: 'Es lo contrario de la clase de antes: se ve y no se oye.'
+    mal: 'Tiene que seguir viéndose.'
+---
+
+## Míralo
+
+Cinco maneras de esconder «Luna». Solo una deja **oírla** sin verla.
+
+<Ficha ancha html="<div><b>Hola</b><i>Luna</i><b>adiós</b></div><p><s></s><s></s><s></s></p>" base=":host{display:flex!important;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}div{display:flex;gap:8px;font:700 17px system-ui;position:relative}b,i{padding:7px 12px;border-radius:8px;background:#cfe6ff;font-style:normal}i{background:#ffd84d}p{display:flex;gap:6px;font:600 14px system-ui}s{text-decoration:none;padding:5px 9px;border-radius:99px;background:#dcf5e6;color:#0b5a3c}s:nth-child(1)::before{content:'✓ hueco'}s:nth-child(2)::before{content:'✓ Tab'}s:nth-child(3)::before{content:'✓ se oye'}" valores={[
+  { v: 'display: none', css: 'i{display:none}s{background:#fbe0db;color:#9a2716}s:nth-child(1)::before{content:"✕ hueco"}s:nth-child(2)::before{content:"✕ Tab"}s:nth-child(3)::before{content:"✕ se oye"}', nota: 'para nadie' },
+  { v: 'visibility: hidden', css: 'i{visibility:hidden}s:nth-child(n+2){background:#fbe0db;color:#9a2716}s:nth-child(2)::before{content:"✕ Tab"}s:nth-child(3)::before{content:"✕ se oye"}', nota: 'para nadie, pero guarda el sitio' },
+  { v: 'opacity: 0', css: 'i{opacity:0}', nota: 'solo es transparente: se puede pulsar sin verlo' },
+  { v: '.solo-lector', css: 'i{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}s:nth-child(1){background:#fbe0db;color:#9a2716}s:nth-child(1)::before{content:"✕ hueco"}', nota: 'para quien escucha' },
+]} />
+
+## Pruébalo
+
+La casilla del navegador está escondida y encima se dibuja otra. Según cómo la escondas, el teclado llega o no llega.
+
+<Pestanas
+  titulo="Cómo escondes la casilla"
+  vistas={[
+    { v: 'display: none', css: 'b{box-shadow:none}u::before{content:"Tab no llega. Con teclado no se puede marcar."}', codigo: `.casilla input { display: none; }`, dice: 'El error más común en las casillas hechas a mano.' },
+    { v: 'solo-lector', css: 'b{outline:4px solid #0a3a68;outline-offset:3px}u::before{content:"Tab llega, y Espacio la marca."}u{background:#dcf5e6;color:#0b5a3c}', codigo: `.casilla input { position: absolute; clip-path: inset(50%); }\n.casilla:has(:focus-visible) i { outline: 4px solid navy; }`, dice: 'La casilla de verdad sigue ahí. Lo que se ve la imita.' },
+  ].map((a) => ({ ...a, describe: `Una casilla dibujada, escondida con ${a.v}`, html: '<p><b>✓</b>Con nueces</p><u></u>', base: ':host{display:grid!important;justify-items:center;align-content:center;gap:16px;min-height:140px}p{display:flex;align-items:center;gap:14px;font:600 20px system-ui}b{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#d9431f;color:#fff}u{padding:7px 14px;border-radius:99px;background:#fbe0db;color:#9a2716;text-decoration:none;font:600 15px system-ui}' }))}
+/>
+
+## La idea
+
+Antes de esconder algo, contesta: **¿a quién?**
+
+- **A todos** → `display: none`, o el atributo `hidden`.
+- **A todos, guardando el hueco** → `visibility: hidden`.
+- **Solo a la vista** → la clase `.solo-lector`.
+- **Solo al oído** → `aria-hidden="true"`, en el HTML.
+
+### La clase que falta en CSS
+
+No hay una propiedad para «que se oiga y no se vea». Se hace con una caja de un píxel:
+
+```css
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+```
+
+`white-space: nowrap` evita que algunos lectores junten las palabras al estar tan apretadas.
+
+### Dónde se usa
+
+- El nombre de un botón que solo tiene un **icono**.
+- «Saltar al contenido», el primer enlace de la página. Ese **aparece** al recibir el foco.
+- La pista que completa un «Leer más»: «sobre el pan de centeno».
+
+### Lo que se anima al cerrar
+
+Con `opacity: 0` sola, lo invisible se sigue pulsando. Añade `visibility: hidden`: también se anima, y al terminar desaparece para todos.
+
+### `content` también se oye
+
+Lo que escribes en `::before` lo leen muchos lectores. Si es un adorno, cállalo con la barra: `content: "★" / "";`.
+
+## El código
+
+Pulsa Tab dentro del resultado: aparece un enlace escondido.
+
+<Cuadro
+  titulo="Saltar al contenido"
+  html={`<a class="saltar" href="#contenido">Saltar al contenido</a>
+<nav><a href="#">Inicio</a> <a href="#">Carta</a></nav>
+<main id="contenido">
+  <button>⚲ <span class="solo-lector">Buscar</span></button>
+</main>`}
+  css={`body {
+  padding: 18px;
+  font: 18px system-ui;
+}
+.solo-lector, .saltar:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.saltar:focus {
+  display: block;
+  padding: 12px;
+  background: gold;
+  color: black;
+}
+main {
+  margin-top: 16px;
+}
+button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: lightblue;
+  font: inherit;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El texto está escondido, pero la página tiene una barra de desplazamiento a los lados que nadie pidió.
+
+<Compara
+  html={`<div class="v"><b>⚲</b><i>Buscar en toda la carta de la panadería</i></div>`}
+  base={`:host{min-height:110px}.v{position:relative;width:150px;height:72px;box-sizing:border-box;padding:10px;border:3px solid #3d74d6;border-radius:10px;background:linear-gradient(#9fb0c4,#9fb0c4) 0 100%/var(--b,0) 9px no-repeat}b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#ffd84d;font:20px system-ui}i{font:14px system-ui}`}
+  lados={[
+    { titulo: 'Lejos', css: `i {
+  position: absolute;
+  left: 9999px;
+}
+.v { --b: 34%; } /* la barra */`, describe: 'La caja tiene una barra de desplazamiento' },
+    { titulo: 'Un píxel', css: `i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}`, describe: 'La caja no tiene barra' },
+  ]}
+/>
+
+Mandar el texto muy lejos lo saca de la vista, pero sigue ocupando un sitio lejano. La caja de un píxel se queda donde está.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Oye «botón» y nada más. Con un `span` de clase `solo-lector` oye «Buscar, botón», y a la vista sigue siendo una lupa.
+
+<Resumen>
+
+## En resumen
+
+- Pregunta primero **a quién** se lo escondes.
+- `display: none` lo quita para todos.
+- `.solo-lector` se oye y no se ve; `aria-hidden` se ve y no se oye.
+- `opacity: 0` no esconde: se puede pulsar.
+
+<Ficha slot="dibujo" html="<b>⚲</b><p>«Botón»</p>" base=":host{display:grid!important;justify-items:center;gap:8px}b{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:#ffb400;font:24px system-ui}p{padding:4px 9px;border-radius:9px;background:#fbe0db;color:#8c2414;font:700 13px system-ui}" valores={[{ v: 'solo icono', css: '' }, { v: '.solo-lector', html: '<b>⚲</b><p>«Buscar, botón»</p>', css: 'p{background:#dcf5e6;color:#0b5a3c}' }]} />
+
+</Resumen>

@@ -1,0 +1,191 @@
+---
+minutos: 9
+pregunta: 'Pones un adorno encima de un botón y el botón deja de funcionar. ¿Se puede pulsar a través de algo?'
+resumen: Las propiedades del puntero en CSS. cursor, user-select, pointer-events, touch-action y caret-color, para qué sirven y cuándo estorban.
+baseline: user-select
+ejercicios:
+  - id: detective
+    tipo: detective
+    enunciado: 'El brillo tapa el botón y se queda con los clics. Que los deje **pasar**, sin quitarlo.'
+    html: |-
+      <div class="caja"><button class="boton">Entrar</button><i class="brillo"></i></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .caja { position: relative; width: 160px; }
+      .boton { width: 160px; height: 60px; border: 0; background: gold; font: 700 20px system-ui; }
+    inicio: |-
+      .brillo {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 40%, white, transparent 60%);
+      }
+    solucion: |-
+      .brillo {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 40%, white, transparent 60%);
+        pointer-events: none;
+      }
+    elementos: ['.brillo', '.boton']
+    propiedades: [pointer-events, background-image]
+    alto: 90
+    bien: 'El brillo se ve, pero para el ratón no existe.'
+    mal: 'Hay una propiedad que decide si un elemento recibe los clics.'
+  - id: cursor
+    tipo: opciones
+    enunciado: 'Una tarjeta entera lleva `cursor: pointer`, pero no es un enlace ni un botón. ¿Qué pasa?'
+    opciones: ['Ya se puede pulsar', 'Promete algo que no hace: el cursor solo es un dibujo', 'También funciona con el teclado']
+    correcta: 1
+    bien: 'El cursor avisa. Lo que hace algo es el HTML.'
+    mal: '`cursor` solo cambia la forma de la flecha.'
+  - id: copiar
+    tipo: opciones
+    enunciado: '¿Dónde tiene sentido `user-select: none`?'
+    opciones: ['En los artículos, para que no los copien', 'En un botón que se pulsa muchas veces seguidas', 'En los correos y teléfonos de contacto']
+    correcta: 1
+    bien: 'Ahí evita que el texto se marque al pulsar rápido. No protege nada: el texto sigue en el HTML.'
+    mal: 'Piensa en quien quiere copiar una dirección.'
+---
+
+## Míralo
+
+Los dos botones tienen un brillo **encima**. La flecha dice cuál recibe el clic.
+
+<Compara
+  html={`<div class="c"><b>Entrar</b><i></i><u></u></div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:130px}.c{position:relative}b{display:block;padding:18px 34px;border-radius:14px;background:#ffd84d;font:700 20px system-ui}i{position:absolute;inset:0;border-radius:14px;background:linear-gradient(120deg,#fff0 35%,#fffc 50%,#fff0 65%)}u{position:absolute;right:18px;bottom:-14px;width:26px;height:34px;background:#04213f;clip-path:polygon(0 0,100% 62%,56% 64%,78% 96%,58% 100%,38% 70%,0 92%)}`}
+  lados={[
+    { titulo: 'Lo recibe el brillo', css: `i {
+  pointer-events: auto;
+  outline: 3px dashed crimson;
+}`, describe: 'Un botón cuyo brillo está marcado: se queda con el clic' },
+    { titulo: 'Lo recibe el botón', css: `i {
+  pointer-events: none;
+}
+b {
+  outline: 3px dashed teal;
+}`, describe: 'Un botón marcado: el clic atraviesa el brillo' },
+  ]}
+/>
+
+## Pruébalo
+
+Pasa el ratón por el cuadro de abajo: cada pieza cambia la flecha. Aquí están dibujadas las más útiles.
+
+<Ficha html="<b></b>" base=":host{display:grid!important;place-items:center;min-height:86px}b{font:700 40px/1 system-ui;color:#04213f}" valores={[
+  { v: 'pointer', css: 'b::before{content:"☝"}', nota: 'un enlace' },
+  { v: 'text', css: 'b::before{content:"I";font-family:Georgia,serif}', nota: 'aquí se escribe' },
+  { v: 'grab', css: 'b::before{content:"✋"}', nota: 'se puede arrastrar' },
+  { v: 'not-allowed', css: 'b::before{content:"⊘";color:#c2341a}', nota: 'no se puede' },
+  { v: 'zoom-in', css: 'b::before{content:"⊕"}', nota: 'se amplía' },
+  { v: 'ew-resize', css: 'b::before{content:"↔"}', nota: 'se estira a los lados' },
+]} />
+
+## La idea
+
+### `cursor`: una pista
+
+Cambia la forma de la flecha, y nada más. No convierte algo en botón. En el teléfono ni siquiera se ve.
+
+`pointer` es la mano de los **enlaces**. En los botones, los navegadores dejan la flecha normal; muchos equipos ponen la mano también. Elige una costumbre y mantenla.
+
+### `pointer-events: none`: el clic atraviesa
+
+El elemento se ve, pero el ratón y el dedo pasan de largo y le dan a lo que hay debajo. Perfecto para adornos.
+
+No sirve para **desactivar** un botón: con la tecla Tab se llega igual y con Intro se pulsa. Para eso está `disabled`.
+
+### `user-select`: qué se marca al arrastrar
+
+- `none`: no se marca. En botones que se pulsan rápido.
+- `all`: un clic lo marca **entero**. Muy cómodo en un código de descuento.
+- `text`: el normal.
+
+En Safari anterior a la 27.3 necesita el prefijo `-webkit-user-select`.
+
+### `touch-action`: qué hace el dedo
+
+Dice qué gestos se queda el navegador. En un mapa o un dibujo que mueves tú, `touch-action: none` evita que la página se deslice a la vez. En el resto, no lo toques: quitar el zoom deja fuera a quien lo necesita.
+
+### `caret-color`: el palito que parpadea
+
+El color del cursor al escribir. Un detalle de una línea.
+
+## El código
+
+Marca el texto con el ratón. El código se selecciona de un clic; el botón, nunca.
+
+<Cuadro
+  titulo="Pistas para el puntero"
+  html={`<p>Tu código: <code class="codigo">LUNA-2026</code></p>
+<button class="mas">Sumar uno</button>
+<p><input class="campo" value="Escribe aquí" aria-label="Nota"></p>`}
+  css={`body {
+  padding: 18px;
+  font: 20px system-ui;
+}
+.codigo {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: lightblue;
+  user-select: all;
+}
+.mas {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: gold;
+  font: inherit;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.campo {
+  padding: 10px;
+  font: inherit;
+  caret-color: crimson;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quieres que el cursor diga «no se puede», y además pones `pointer-events: none`. El cursor no cambia.
+
+<Compara
+  html={`<div class="c"><b>Agotado</b><u></u></div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:120px}.c{position:relative}b{display:block;padding:14px 26px;border-radius:12px;background:#dfe4ea;color:#4a545f;font:700 18px system-ui}u{position:absolute;right:12px;bottom:-18px;text-decoration:none;font:700 34px/1 system-ui}u::before{content:"⊘";color:crimson}.f::before{content:"➤";display:block;rotate:-120deg;color:#04213f}`}
+  lados={[
+    { titulo: 'Flecha normal', css: `b {
+  cursor: not-allowed;
+  pointer-events: none;
+}`, html: `<div class="c"><b>Agotado</b><u class="f"></u></div>`, describe: 'La flecha normal sobre un botón gris' },
+    { titulo: 'Señal de prohibido', css: `b {
+  cursor: not-allowed;
+}`, describe: 'La señal de prohibido sobre un botón gris' },
+  ]}
+/>
+
+Con `pointer-events: none` el ratón no ve el botón, así que tampoco lee su `cursor`. Las dos juntas se anulan.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Sí. `pointer-events: none` en el adorno, y el clic lo atraviesa como si fuera cristal. El botón nunca dejó de funcionar: el clic no le llegaba.
+
+<Resumen>
+
+## En resumen
+
+- `cursor` solo es una pista: no hace nada por sí mismo.
+- `pointer-events: none` en los adornos, no para desactivar botones.
+- `user-select: all` para códigos; `none`, solo en botones.
+- `touch-action: none` donde tú mueves algo con el dedo.
+
+<Ficha slot="dibujo" html="<div><b></b><i></i></div>" base="div{position:relative;height:56px}b{position:absolute;inset:20px 8px 0;border-radius:8px;background:#ffb400}i{position:absolute;left:50%;top:0;width:5px;margin-left:-2px;border-radius:3px;background:#ff5a36}" valores={[{ v: 'auto', css: 'i{height:14px}b::before{content:"";position:absolute;inset:-8px 0 auto;height:5px;border-radius:3px;background:#9fb0c4}', nota: 'se queda arriba' }, { v: 'none', css: 'i{height:36px}', nota: 'llega abajo' }]} />
+
+</Resumen>

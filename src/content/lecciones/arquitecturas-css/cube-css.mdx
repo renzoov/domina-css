@@ -1,0 +1,208 @@
+---
+minutos: 9
+pregunta: 'BEM, OOCSS y compañía intentan frenar la cascada. ¿Y si la dejas trabajar?'
+resumen: CUBE CSS explicado con ejemplos. Composición, utilidad, bloque y excepción, una forma de escribir menos CSS aprovechando la cascada y la herencia.
+ejercicios:
+  - id: excepcion
+    tipo: caza
+    enunciado: 'Enciende solo la tarjeta que es una **excepción**. En CUBE se anota con un atributo.'
+    html: |-
+      <div class="tarjeta">Pan</div><div class="tarjeta" data-tipo="oferta">Tarta</div><div class="tarjeta">Café</div>
+    css: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .tarjeta { margin-bottom: 8px; padding: 10px; background: lightblue; }
+    solucion: '.tarjeta[data-tipo="oferta"]'
+    alto: 160
+    bien: 'Un atributo solo puede tener **un** valor: no hay dos excepciones que choquen.'
+    mal: 'Los corchetes buscan por atributo.'
+  - id: pila
+    tipo: iguala
+    enunciado: 'La composición más útil: `.pila` separa a **sus hijos**, sean lo que sean. `16px` de margen arriba, menos en el primero.'
+    html: |-
+      <div class="pila"><b class="a">Título</b><p class="b">Texto</p><i class="c">Botón</i></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .pila > * { display: block; margin: 0; background: lightblue; }
+    inicio: |-
+      .pila > * + * {
+
+      }
+    solucion: |-
+      .pila > * + * {
+        margin-top: 16px;
+      }
+    elementos: ['.a', '.b', '.c']
+    alto: 140
+    bien: '`* + *` es «cualquiera que tenga otro delante».'
+    mal: 'Una sola línea. El selector ya salta al primero.'
+  - id: orden
+    tipo: opciones
+    enunciado: 'En CUBE, ¿qué parte suele tener **menos** CSS?'
+    opciones: ['El bloque', 'La composición', 'Lo global']
+    correcta: 0
+    bien: 'Cuando llegas al bloque, casi todo está ya resuelto.'
+    mal: 'Es la que en BEM lo tenía todo.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+La misma tarjeta, sumando capas. El bloque llega **casi al final**, y le queda poco por hacer.
+
+<Pestanas
+  titulo="Por capas"
+  vistas={[
+    ['CSS global', 'body{}', 'Letra, colores y tamaños para **toda** la página. La herencia los reparte.', 'body { font: 1.1rem/1.5 system-ui; color: #12304f; }\nh3   { font-size: 1.6rem; line-height: 1.2; }'],
+    ['Composición', '.t{display:grid;gap:14px}', '`.pila` separa lo que tenga dentro. No sabe si son tarjetas o recetas.', '.pila > * + * { margin-top: 1rem; }'],
+    ['Utilidad', '.t{display:grid;gap:14px;background:#cfe6ff;padding:16px}', 'Una tarea cada una, sacada de los valores de la marca.', '.fondo-cielo { background: var(--cielo); }\n.relleno     { padding: 1rem; }'],
+    ['Bloque', '.t{display:grid;gap:14px;background:#cfe6ff;padding:16px;border-radius:18px;box-shadow:0 8px 22px #04213f33}', 'Lo que falta para que sea **esta** tarjeta. Dos líneas.', '.tarjeta {\n  border-radius: 18px;\n  box-shadow: 0 8px 22px #04213f33;\n}'],
+    ['Excepción', '.t{display:grid;gap:14px;background:#ffe48a;padding:16px;border-radius:18px;box-shadow:0 8px 22px #04213f33}', 'Un caso distinto, anotado en el HTML con `data-`.', '.tarjeta[data-tipo="oferta"] {\n  background: var(--oro);\n}'],
+  ].map(([v, css, dice, codigo]) => ({ v, css, dice, codigo, describe: `Una tarjeta en la capa ${v}`, html: '<div class="t"><h3>Pan de luna</h3><p>De centeno, doce horas de reposo.</p><b>Pedir</b></div>', base: ':host{display:grid!important;place-items:center;min-height:205px}.t{width:min(100%,270px);box-sizing:border-box;font:17px/1.5 system-ui;color:#12304f}h3{font:700 25px/1.2 system-ui}' }))}
+/>
+
+## Pruébalo
+
+`.pila` no sabe qué hay dentro. Cambia el hueco y se separa todo.
+
+<Prueba
+  titulo="--hueco"
+  html={`<div class="pila"><b>Pan de luna</b><p>De centeno</p><i>Pedir</i></div>`}
+  base={`:host{min-height:220px}.pila>*{display:block;padding:10px 14px;border-radius:9px;background:#cfe6ff;font:17px system-ui}`}
+  css={`.pila { --hueco: {{v}}; }
+.pila > * + * {
+  margin-top: var(--hueco);
+}`}
+  rango={{ min: 0, max: 40, paso: 2, unidad: 'px', dice: 'Los hijos no llevan margen. La distancia la pone **quien los reúne**.' }}
+  inicial="12"
+  describe="Tres cajas apiladas que se separan a la vez"
+/>
+
+## La idea
+
+**CUBE CSS** la propuso Andy Bell en 2020. Las iniciales son *Composition, Utility, Block, Exception*.
+
+Las anteriores ven la cascada como un peligro. CUBE la ve como **la herramienta**: si `body` dice la letra y el color, ninguna pieza tiene que repetirlo.
+
+### Las capas
+
+1. **Global.** Letra, colores, títulos. Hace la mayor parte del trabajo.
+2. **Composición.** Reparte el espacio: `.pila`, `.fila`, `.rejilla`. Ni un color.
+3. **Utilidad.** Una tarea, con los valores de la marca.
+4. **Bloque.** Lo que falta. Pocas líneas.
+5. **Excepción.** Una variación, con un atributo: `data-tipo="oferta"`.
+
+### Se lee en grupos
+
+Hay quien separa los grupos con corchetes. El navegador los ignora y el ojo lo agradece:
+
+```html
+<article class="[ tarjeta ] [ pila ] [ fondo-cielo relleno ]" data-tipo="oferta">
+```
+
+### Atributo mejor que clase
+
+Con clases se puede escribir `tarjeta--oferta tarjeta--agotada`, y se pelean. `data-tipo` solo admite **un** valor. Además, JavaScript lo lee y lo cambia muy fácil.
+
+### Así queda la página
+
+<Arquitecturas inicial="cube" sola />
+
+### Lo bueno y lo malo
+
+- **A favor:** muy poco CSS, y aprovecha todo lo que has aprendido en la primera ruta.
+- **En contra:** hay que entender bien la cascada. En un equipo que no la domina, BEM es más seguro.
+
+## El código
+
+Añade una cuarta línea dentro de la tarjeta: queda separada sin tocar el CSS.
+
+<Cuadro
+  titulo="CUBE en pequeño"
+  html={`<div class="rejilla">
+  <article class="tarjeta pila fondo-cielo">
+    <h3>Pan</h3>
+    <p>De centeno.</p>
+  </article>
+  <article class="tarjeta pila fondo-cielo" data-tipo="oferta">
+    <h3>Tarta</h3>
+    <p>De queso.</p>
+  </article>
+</div>`}
+  css={`/* global */
+body {
+  margin: 0;
+  padding: 18px;
+  font: 17px/1.5 system-ui;
+}
+h3, p {
+  margin: 0;
+}
+
+/* composicion */
+.pila > * + * {
+  margin-top: 10px;
+}
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+/* utilidad */
+.fondo-cielo {
+  background: lightblue;
+}
+
+/* bloque */
+.tarjeta {
+  padding: 16px;
+  border-radius: 16px;
+}
+
+/* excepcion */
+.tarjeta[data-tipo="oferta"] {
+  background: gold;
+}`}
+  rayos={{ elementos: ['[data-tipo]', 'p'], propiedades: ['background-color', 'margin-top'] }}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El primer hijo de la pila también se separa, y el título queda descolgado.
+
+<Compara
+  html={`<div class="pila"><b>Pan</b><p>De centeno</p></div>`}
+  base={`:host{min-height:130px}.pila{display:flow-root;border-radius:10px;background:#cfe6ff}.pila>*{display:block;padding:7px 12px;background:#ffffffa0;font:17px system-ui}`}
+  lados={[
+    { titulo: 'Todos', css: `.pila > * {
+  margin-top: 20px;
+}`, describe: 'Hay un hueco encima del título' },
+    { titulo: 'Los que tienen otro delante', css: `.pila > * + * {
+  margin-top: 20px;
+}`, describe: 'El hueco solo está entre los dos' },
+  ]}
+/>
+
+`> *` son todos los hijos. `> * + *` empieza en el segundo. Con flex o grid no hace falta nada de esto: `gap` ya va solo **entre** ellos.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Entonces escribes mucho menos. Lo común se hereda, el espacio lo pone la composición y al bloque le quedan dos líneas.
+
+<Resumen>
+
+## En resumen
+
+- Global, composición, utilidad, bloque, excepción.
+- La composición separa; los hijos no llevan margen.
+- La excepción es un atributo `data-`: un solo valor.
+- Menos CSS, a cambio de entender la cascada.
+
+<Ficha slot="dibujo" ancha html="<i></i><i></i><i></i><i></i><i></i>" base=":host{display:flex!important;align-items:end;justify-content:center;gap:8px;height:92px;box-sizing:border-box}i{width:34px;border-radius:6px 6px 0 0}i:nth-of-type(1){height:66px;background:#9fb0c4}i:nth-of-type(2){height:40px;background:#ffd84d}i:nth-of-type(3){height:30px;background:#ff9a80}i:nth-of-type(4){height:15px;background:#6fe6d4}i:nth-of-type(5){height:7px;background:#9dbfff}" valores={[{ v: 'cuánto CSS lleva cada capa', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,211 @@
+---
+minutos: 8
+pregunta: 'En algunas computadoras, tu botón naranja pierde el fondo y se queda en una palabra suelta. ¿Quién se lo ha quitado?'
+resumen: Colores forzados y alto contraste en CSS. Qué cambia forced-colors, el truco del borde transparente, los colores del sistema y prefers-contrast.
+baseline: forced-colors
+ejercicios:
+  - id: borde
+    tipo: iguala
+    enunciado: 'Prepara el botón para los colores forzados: un borde de `2px` que en la página normal **no se vea**.'
+    html: |-
+      <b class="boton">Reservar</b>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .boton { display: inline-block; padding: 12px 20px; border-radius: 10px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .boton {
+        border: 0;
+      }
+    solucion: |-
+      .boton {
+        border: 2px solid transparent;
+      }
+    elementos: ['.boton']
+    propiedades: [border-top-width, border-top-style, border-top-color]
+    alto: 90
+    bien: 'Con colores forzados, ese borde se pinta y vuelve a parecer un botón.'
+    mal: 'Hay un color que ocupa sitio y no se ve.'
+  - id: queda
+    tipo: opciones
+    enunciado: 'Con los colores forzados, ¿qué **sobrevive**?'
+    opciones: ['`box-shadow`', '`background-color`', 'El ancho y el estilo del borde']
+    correcta: 2
+    bien: 'El borde sigue ahí, con un color del sistema.'
+    mal: 'Fondos y sombras son justo lo que se cambia o se quita.'
+  - id: sistema
+    tipo: opciones
+    enunciado: 'Un icono de SVG con `fill: black` no se ve sobre el fondo negro forzado. ¿Qué escribes?'
+    opciones: ['`fill: white`', '`fill: currentColor`', '`forced-color-adjust: none` en toda la página']
+    correcta: 1
+    bien: 'Así toma el color del texto, sea cual sea.'
+    mal: 'No sabes qué fondo ha elegido la persona. ¿Qué color sabes que sí se lee?'
+---
+
+## Míralo
+
+Dos interruptores. En la página normal son iguales.
+
+<Pestanas
+  titulo="Colores"
+  vistas={[
+    { v: 'los tuyos', css: '', dice: 'Los dos se ven bien.' },
+    { v: 'forzados', css: ':host{background:#000}p{color:#fff}i{background:#000;box-shadow:none}i::before{background:#000}.ok{border-color:#fff}.ok::before{border-color:#fff}', dice: 'El de la izquierda **ha desaparecido**: solo era fondo y sombra. El de la derecha tenía bordes transparentes.', fondo: '#000' },
+  ].map((a) => ({ ...a, describe: `Dos interruptores con ${a.v} colores`, html: '<p>Solo fondo<i></i></p><p>Con borde<i class="ok"></i></p>', base: ':host{display:grid!important;grid-template-columns:1fr 1fr;place-items:center;min-height:150px}p{display:grid;justify-items:center;gap:14px;font:600 17px system-ui}i{position:relative;width:88px;height:46px;border-radius:99px;box-sizing:border-box;background:#0b8f6f;box-shadow:inset 0 2px 5px #0004;border:3px solid #0000}i::before{content:"";position:absolute;right:3px;top:3px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:#fff;border:3px solid #0000}' }))}
+/>
+
+## Pruébalo
+
+El truco de siempre: un borde que no se ve… hasta que hace falta.
+
+<Prueba
+  titulo="border del botón"
+  html={`<div><b>Reservar</b></div><div class="f"><b>Reservar</b></div>`}
+  base={`:host{padding:0;display:grid!important;grid-template-columns:1fr 1fr}div{display:grid;place-items:center;height:130px}b{padding:12px 20px;border-radius:10px;font:700 18px system-ui;background:#ffd84d;color:#1b1b1f;--forzado:#0000}.f{background:#000}.f b{background:#000!important;color:#fff!important;border-color:var(--forzado)!important}`}
+  css={`b {
+  border: {{v}};
+}`}
+  opciones={[
+    { v: '0', dice: 'A la derecha, con colores forzados, es una palabra suelta.' },
+    { v: '3px solid transparent; --forzado: white', t: '3px solid transparent', dice: 'A la izquierda no se nota. A la derecha, el sistema lo **pinta**.' },
+  ]}
+  describe="Un botón con colores normales y el mismo con colores forzados"
+/>
+
+## La idea
+
+En Windows hay **temas de contraste**: la persona elige cuatro o cinco colores que sí distingue, y el sistema los pone en todas partes. También en tu página.
+
+### Qué cambia
+
+- `color`, `background-color` y el color de los bordes pasan a ser los del sistema.
+- `box-shadow` y `text-shadow` **desaparecen**.
+- Los degradados de fondo, también. Las fotos se quedan.
+
+Todo lo que tenga tamaño y forma sigue igual.
+
+### Qué haces tú
+
+Casi nada. Es una paleta que alguien ha elegido para poder leer: **no luches contra ella**.
+
+1. Lo que se distingue **solo por el fondo** (botones, etiquetas, el elegido de una lista) lleva un borde transparente.
+2. El foco, con `outline`, no con `box-shadow`.
+3. Los iconos, con `currentColor`.
+
+### Los colores del sistema
+
+Dentro de la consulta puedes usar sus nombres:
+
+```css
+@media (forced-colors: active) {
+  .pestana[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+```
+
+`Canvas` es el fondo, `CanvasText` el texto, `ButtonText` el de los botones, `LinkText` los enlaces y `Highlight` lo elegido.
+
+### Cuando el color es el contenido
+
+Una muestra de pintura o un mapa necesitan sus colores. Solo ahí:
+
+```css
+.muestra-de-pintura { forced-color-adjust: none; }
+```
+
+### `prefers-contrast: more`
+
+Es otra petición: «con tus colores, pero más fuertes». Está en teléfonos y computadoras de todas las marcas. Quita grises suaves y transparencias, y engorda los bordes.
+
+```css
+@media (prefers-contrast: more) {
+  :root { --texto-suave: black; --borde: black; }
+}
+```
+
+Con los colores en variables, son dos líneas.
+
+## El código
+
+La pestaña elegida se distingue por fondo **y** por una raya. Borra el borde y piensa quién deja de verla.
+
+<Cuadro
+  titulo="Pestañas para cualquiera"
+  html={`<div class="pestanas">
+  <button class="pestana">Panes</button>
+  <button class="pestana elegida">Tartas</button>
+  <button class="pestana">Café</button>
+</div>`}
+  css={`body {
+  padding: 20px;
+}
+.pestanas {
+  display: flex;
+  gap: 6px;
+}
+.pestana {
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 10px 10px 0 0;
+  background: aliceblue;
+  color: black;
+  font: 600 17px system-ui;
+}
+.elegida {
+  border-bottom-color: crimson;
+  background: lightblue;
+}
+.pestana:focus-visible {
+  outline: 3px solid navy;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .elegida {
+    border-bottom-color: Highlight;
+  }
+}`}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El foco se ve perfecto en tu pantalla. Con colores forzados, no hay foco.
+
+<Compara
+  html={`<b>Reservar</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:110px;background:#000}b{padding:11px 18px;border:2px solid #fff;border-radius:9px;background:#000;color:#fff;font:700 17px system-ui}.f{outline:4px solid #ffe14d;outline-offset:4px}`}
+  lados={[
+    { titulo: 'Con sombra', css: `b:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px navy;
+}`, describe: 'Un botón sin ninguna señal de foco' },
+    { titulo: 'Con contorno', css: `b:focus-visible {
+  outline: 4px solid navy;
+}`, html: '<b class="f">Reservar</b>', describe: 'Un botón con un contorno amarillo' },
+  ]}
+/>
+
+Las sombras se quitan. El `outline` se queda y toma un color del sistema. Si quieres usar una sombra, deja al menos `outline: 3px solid transparent`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La propia persona, para poder leer. El sistema cambia los colores por los suyos. Si tu botón tiene un borde, aunque sea transparente, sigue siendo un botón.
+
+<Resumen>
+
+## En resumen
+
+- Los colores forzados quitan fondos, sombras y degradados.
+- Borde o contorno `transparent`: reaparece cuando hace falta.
+- `currentColor` en los iconos.
+- `prefers-contrast: more` pide tus colores, más fuertes.
+
+<Ficha slot="dibujo" html="<b></b>" base=":host{display:grid!important;place-items:center;min-height:76px}b{width:78px;height:34px;border-radius:9px;box-sizing:border-box;border:3px solid #0000}" valores={[{ v: 'normal', css: 'b{background:#ffb400}' }, { v: 'forzados', css: ':host{background:#000}b{border-color:#fff}' }]} />
+
+</Resumen>

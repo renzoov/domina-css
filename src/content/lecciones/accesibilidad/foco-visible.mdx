@@ -1,0 +1,199 @@
+---
+minutos: 9
+pregunta: 'Desconecta el ratón y entra en tu propia página. ¿Sabes en qué botón estás?'
+resumen: El foco visible en CSS. Cómo hacer un contorno que se vea sobre cualquier fondo con outline, outline-offset y focus-visible, y que nada lo tape.
+baseline: focus-visible
+ejercicios:
+  - id: contorno
+    tipo: iguala
+    enunciado: 'La clase `foco` hace de `:focus-visible`. Dale un contorno de `4px`, `solid` y `navy`, **separado** `4px`.'
+    html: |-
+      <button class="boton">Uno</button> <button class="boton foco">Dos</button>
+    base: |-
+      body { margin: 0; padding: 18px; }
+      .boton { padding: 12px 20px; border: 0; border-radius: 10px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .foco {
+        outline: none;
+      }
+    solucion: |-
+      .foco {
+        outline: 4px solid navy;
+        outline-offset: 4px;
+      }
+    elementos: ['.foco']
+    propiedades: [outline-width, outline-style, outline-color, outline-offset]
+    alto: 90
+    bien: 'Se ve de lejos y no mueve nada de sitio.'
+    mal: 'Dos líneas: `outline` y `outline-offset`.'
+  - id: tapado
+    tipo: iguala
+    enunciado: 'Al saltar a un título, la barra fija de `60px` lo tapa. Dale **`70px`** de margen de desplazamiento a los títulos.'
+    html: |-
+      <header class="barra">Luna</header><h2 class="titulo">Carta</h2>
+    base: |-
+      body { margin: 0; font: 18px system-ui; }
+      .barra { position: sticky; top: 0; height: 60px; background: lightblue; }
+      .titulo { margin: 14px; }
+    inicio: |-
+      .titulo {
+
+      }
+    solucion: |-
+      .titulo {
+        scroll-margin-top: 70px;
+      }
+    elementos: ['.titulo']
+    propiedades: [scroll-margin-top]
+    alto: 120
+    bien: 'El navegador deja ese hueco al desplazarse hasta él.'
+    mal: 'La propiedad empieza por `scroll-margin`.'
+  - id: porque
+    tipo: opciones
+    enunciado: '¿Por qué `outline` y no `border` para el foco?'
+    opciones: ['Porque `border` no admite color', 'Porque `outline` no ocupa sitio: nada se mueve', 'Porque `outline` es más nuevo']
+    correcta: 1
+    bien: 'Un borde nuevo empujaría a los vecinos cada vez que pulsas Tab.'
+    mal: 'Fíjate en qué les pasa a los elementos de al lado.'
+---
+import Miradas from '../../../components/grafico/Miradas.astro';
+
+## Míralo
+
+Una misma pantalla y seis formas de vivirla. Empieza por **Con teclado**.
+
+<Miradas />
+
+## Pruébalo
+
+El contorno sobre dos fondos. Con un solo color, en alguno se pierde.
+
+<Prueba
+  titulo="El contorno"
+  html={`<div class="a"><b>Reservar</b></div><div class="n"><b>Reservar</b></div>`}
+  base={`:host{padding:0;display:grid!important;grid-template-columns:1fr 1fr}div{display:grid;place-items:center;height:150px}.n{background:#0a2a4d}b{padding:12px 20px;border-radius:10px;background:#3d74d6;color:#fff;font:700 18px system-ui}`}
+  css={`:focus-visible {
+  outline: {{v}};
+  outline-offset: 3px;
+}`.replace(':focus-visible', 'b')}
+  opciones={[
+    { v: 'none', dice: 'Nada. Quien usa el teclado está perdido.' },
+    { v: '1px dotted gray', dice: 'Existe, pero no se ve.' },
+    { v: '3px solid navy', dice: 'Bien en lo claro. En lo oscuro desaparece.' },
+    { v: '3px solid gold; box-shadow: 0 0 0 9px #04213f', dice: '**Dos colores**, uno claro y uno oscuro: se ve en cualquier sitio.' },
+  ]}
+  inicial="3px solid navy"
+  describe="Dos botones con contorno, uno sobre fondo claro y otro sobre fondo oscuro"
+/>
+
+## La idea
+
+El **foco** es el cursor de quien usa el teclado. Dice dónde va a caer la próxima tecla. Lo usan personas que no ven la pantalla, que no pueden mover un ratón, o que simplemente van más rápido así.
+
+### Tres medidas para que se vea
+
+- **Grueso:** 2 px o más.
+- **Con contraste:** 3 a 1 frente a lo que tiene al lado.
+- **Separado:** `outline-offset` lo despega del botón y deja ver los dos.
+
+### `:focus-visible`
+
+El navegador decide cuándo hace falta. Con el teclado, sí. Al hacer clic en un botón, no. Por eso ya no hay motivo para quitarlo.
+
+```css
+:focus-visible {
+  outline: 3px solid navy;
+  outline-offset: 3px;
+}
+```
+
+Una sola regla sirve para toda la web.
+
+### El contorno de dos colores
+
+Si tu página tiene zonas claras y oscuras, suma un anillo con `box-shadow`. Uno de los dos siempre destaca.
+
+### Que nada lo tape
+
+Una barra fija puede esconder lo que tiene el foco. `scroll-padding-top` en `html`, con el alto de la barra, deja siempre ese hueco.
+
+### Nunca `tabindex` con números altos
+
+`tabindex="0"` mete algo en el recorrido. `tabindex="5"` lo **cuela** delante de todo lo demás, y el orden deja de tener sentido.
+
+## El código
+
+Haz clic dentro del resultado y ve pulsando **Tab**.
+
+<Cuadro
+  titulo="Un foco que se ve"
+  html={`<a href="#">Inicio</a>
+<a href="#">Carta</a>
+<button>Reservar</button>
+<div class="noche"><button>Entrar</button></div>`}
+  css={`body {
+  padding: 20px;
+  font: 700 18px system-ui;
+}
+a, button {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: lightblue;
+  color: black;
+  font: inherit;
+}
+.noche {
+  margin-top: 16px;
+  padding: 20px;
+  background: midnightblue;
+}
+:focus-visible {
+  outline: 3px solid gold;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px black;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El contorno está bien escrito y aun así sale cortado.
+
+<Compara
+  html={`<div class="c"><b>Uno</b><b class="f">Dos</b><b>Tres</b></div>`}
+  base={`:host{min-height:92px}.c{display:flex;gap:9px;background:#e3eefa;border-radius:6px}b{padding:10px 13px;border-radius:9px;background:#ffd84d;font:700 16px system-ui}.f{outline:4px solid #0a3a68;outline-offset:3px}`}
+  lados={[
+    { titulo: 'Cortado', css: `.c {
+  overflow: auto;
+}`, describe: 'El contorno pierde la parte de arriba y la de abajo' },
+    { titulo: 'Con sitio', css: `.c {
+  overflow: auto;
+  padding: 8px;
+}`, describe: 'El contorno se ve entero' },
+  ]}
+/>
+
+El contorno se dibuja **fuera** de la caja, y `overflow` recorta lo que sale. Dale relleno al que recorta, o usa un `outline-offset` negativo para meterlo dentro.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Si no lo sabes, tampoco lo sabe quien no tiene ratón. Una regla con `:focus-visible` lo arregla en toda la web.
+
+<Resumen>
+
+## En resumen
+
+- `:focus-visible` con `outline`: 2 px o más, y separado.
+- Dos colores si hay fondos claros y oscuros.
+- `scroll-padding-top` para que la barra no lo tape.
+- `overflow` lo recorta: deja sitio.
+
+<Ficha slot="dibujo" html="<b></b>" base=":host{display:grid!important;place-items:center;min-height:82px}b{width:74px;height:32px;border-radius:9px;background:#ffb400}" valores={[{ v: 'none', css: '' }, { v: 'outline', css: 'b{outline:4px solid #0a3a68;outline-offset:4px}' }]} />
+
+</Resumen>

@@ -1,0 +1,142 @@
+---
+minutos: 14
+pregunta: 'Te dan una tarjeta llena de selectores largos. ¿Puedes dejarla en cuatro clases, sin que cambie ni un píxel?'
+resumen: Reto de arquitecturas CSS. Reconocer nombres BEM, ordenar capas, repartir reglas en su sitio y reescribir una tarjeta con una arquitectura limpia.
+ejercicios:
+  - id: nombre
+    tipo: opciones
+    enunciado: 'El precio de un producto, en la versión rebajada, con BEM. ¿Cómo se llama?'
+    opciones: ['`producto__precio--rebajado`', '`producto--precio__rebajado`', '`precio-rebajado-producto`']
+    correcta: 0
+    bien: 'Bloque, elemento y modificador, en ese orden.'
+    mal: 'Primero la pieza, después la parte y al final la versión.'
+  - id: capas
+    tipo: ordenar
+    enunciado: 'Ordena estas capas: la primera es la que **menos** manda.'
+    hechos:
+      - { t: '`libreria`: código de otros', cuando: 'primera' }
+      - { t: '`base`: etiquetas', cuando: 'segunda' }
+      - { t: '`piezas`: componentes', cuando: 'tercera' }
+      - { t: '`utilidades`: retoques', cuando: 'última' }
+    bien: 'Lo ajeno, abajo del todo: así siempre le ganas.'
+    mal: '¿A quién quieres poder ganar siempre?'
+  - id: gana
+    tipo: cascada
+    enunciado: 'Una regla fuera de las capas y otra dentro. ¿Qué color se ve?'
+    html: |-
+      <b class="aviso">Hoy abrimos</b>
+    css: |-
+      b { background: silver; }
+      @layer piezas { .aviso { background: gold; } }
+    elemento: .aviso
+    propiedad: background-color
+    reglas: ['b { background: silver; }', '@layer piezas → .aviso { background: gold; }']
+    gana: 0
+    porque: capa
+    bien: 'Lo que está fuera gana a cualquier capa.'
+    mal: 'Antes de contar clases, mira cuál está en una capa.'
+  - id: aplana
+    tipo: detective
+    enunciado: 'El botón de oferta debería ser `gold`, pero un selector largo le gana. Déjalo en **una sola clase**, sin tocar el otro.'
+    html: |-
+      <div class="lista"><div class="tarjeta"><b class="boton boton--oferta">Pedir</b></div></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      b { display: inline-block; padding: 12px 20px; font: 700 18px system-ui; }
+    inicio: |-
+      .lista .tarjeta .boton {
+        background: lightblue;
+      }
+
+      .boton--oferta {
+        background: gold;
+      }
+    solucion: |-
+      .boton {
+        background: lightblue;
+      }
+
+      .boton--oferta {
+        background: gold;
+      }
+    elementos: ['.boton']
+    propiedades: [background-color]
+    prohibe:
+      patron: '!important'
+      mensaje: 'Sin `!important`: acorta el selector largo.'
+      trampa: '.boton--oferta { background: gold !important; }'
+    alto: 80
+    bien: 'Bajar la fuerza del que se pasa, no subir la del otro.'
+    mal: '¿Hace falta decir que está en una lista y en una tarjeta?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Escribe la tarjeta con BEM. `.tarjeta`: relleno `16px`, esquinas `14px`, fondo `lightblue`. `.tarjeta--oferta`: fondo `gold`. `.tarjeta__titulo`: `24px`. `.boton`: relleno `8px 18px`, esquinas `99px`, fondo `midnightblue`, texto `white`.'
+    html: |-
+      <div class="tarjeta"><b class="tarjeta__titulo">Pan</b><i class="boton">Pedir</i></div><div class="tarjeta tarjeta--oferta"><b class="tarjeta__titulo">Tarta</b><i class="boton">Pedir</i></div>
+    base: |-
+      body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 12px; font: 16px system-ui; }
+      .tarjeta { display: grid; gap: 12px; justify-items: start; }
+      i { font-style: normal; }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .tarjeta--oferta {
+
+      }
+
+      .tarjeta__titulo {
+
+      }
+
+      .boton {
+
+      }
+    solucion: |-
+      .tarjeta {
+        padding: 16px;
+        border-radius: 14px;
+        background: lightblue;
+      }
+
+      .tarjeta--oferta {
+        background: gold;
+      }
+
+      .tarjeta__titulo {
+        font-size: 24px;
+      }
+
+      .boton {
+        padding: 8px 18px;
+        border-radius: 99px;
+        background: midnightblue;
+        color: white;
+      }
+    elementos: ['.tarjeta', '.tarjeta--oferta', '.tarjeta__titulo', '.boton']
+    propiedades: [background-color, color, font-size, border-top-left-radius]
+    alto: 170
+    bien: 'Cuatro reglas, una clase cada una. Mañana puedes añadir veinte tarjetas sin tocar nada.'
+    mal: 'Repasa una por una: bloque, modificador, elemento y el otro bloque.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'En BEM, ¿qué es `--grande`?', opciones: ['Un elemento', 'Un modificador', 'Un bloque'], correcta: 1, repasa: 'arquitecturas-css/bem' },
+  { t: 'El triángulo de ITCSS va…', opciones: ['de lo general a lo concreto', 'de lo concreto a lo general', 'por orden alfabético'], correcta: 0, repasa: 'arquitecturas-css/itcss' },
+  { t: 'Con utilidades, ¿qué crece con cada página?', opciones: ['El CSS', 'El HTML', 'Ninguno'], correcta: 1, repasa: 'arquitecturas-css/atomic-css-y-las-utilidades' },
+  { t: '¿Para qué sirve `@scope`?', opciones: ['Para decidir hasta dónde llega una regla', 'Para crear variables', 'Para cargar un archivo'], correcta: 0, repasa: 'arquitecturas-css/la-arquitectura-moderna' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una tarjeta completa, escrita con BEM.
+
+## Lo que viene
+
+Ya sabes repartir las reglas. La sección 21 va de lo que hay **dentro**: el reinicio, los valores comunes, los temas y cómo limpiar un CSS antiguo.

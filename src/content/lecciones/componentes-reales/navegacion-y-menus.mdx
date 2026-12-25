@@ -1,0 +1,230 @@
+---
+minutos: 10
+pregunta: 'Un menú que se abre al pasar el ratón. ¿Qué pasa cuando no hay ratón?'
+resumen: Navegación y menús con CSS y sin JavaScript. Barra que se adapta, página actual con aria-current, menú de teléfono con popover y submenús con details.
+baseline: popover
+ejercicios:
+  - id: actual
+    tipo: caza
+    enunciado: 'Enciende el enlace de la **página actual**, sin usar clases: el HTML ya lo dice.'
+    html: |-
+      <nav><a href="#">Inicio</a> <a href="#" aria-current="page">Carta</a> <a href="#">Mesas</a></nav>
+    css: |-
+      body { margin: 0; padding: 14px; font: 20px system-ui; }
+      a { display: inline-block; padding: 8px 12px; }
+    solucion: 'a[aria-current="page"]'
+    alto: 80
+    bien: 'El mismo atributo sirve para el lector de pantalla y para tu CSS.'
+    mal: 'Mira qué atributo tiene solo uno.'
+  - id: barra
+    tipo: iguala
+    enunciado: 'El logo a la izquierda y el menú a la derecha, centrados a lo alto. Si no caben, que **bajen**.'
+    html: |-
+      <header class="barra"><b class="logo">Luna</b><nav class="menu">Carta Mesas</nav></header>
+    base: |-
+      body { margin: 0; font: 18px system-ui; }
+      .barra { padding: 12px; background: lightblue; }
+      .logo { font-size: 28px; }
+    inicio: |-
+      .barra {
+        display: flex;
+      }
+    solucion: |-
+      .barra {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+      }
+    elementos: ['.logo', '.menu']
+    propiedades: []
+    prohibe: { patron: '^(?![\s\S]*wrap)', mensaje: 'Se ve igual, pero en un teléfono se apretaría. Falta el permiso para bajar.', trampa: '.barra { display: flex; justify-content: space-between; align-items: center; }' }
+    alto: 80
+    bien: 'Tres líneas y no hace falta ninguna media query.'
+    mal: 'Repartir a los lados, centrar y permitir que bajen.'
+  - id: hover
+    tipo: opciones
+    enunciado: 'El submenú sale solo con `li:hover ul`. ¿Quién no puede usarlo?'
+    opciones: ['Nadie: funciona siempre', 'Quien usa teclado o pantalla táctil', 'Quien usa Safari']
+    correcta: 1
+    bien: 'Un botón que abre y cierra sirve para todos.'
+    mal: 'Pasar por encima es algo que solo hace un ratón.'
+---
+import Armado from '../../../components/grafico/Armado.astro';
+
+## Míralo
+
+Una barra, pieza por pieza.
+
+<Armado
+  html={`<header><b class="logo">☾ Luna</b><nav><a>Inicio</a><a class="x">Carta</a><a>Mesas</a></nav><b class="bt">Reservar</b></header>`}
+  base={`:host{padding:0;min-height:130px;background:#eef4fb}header{padding:12px;background:#0a3a68;color:#fff;font:17px system-ui}a,b{display:inline-block}.logo{font-size:24px}.bt{background:#ffd84d;color:#000}`}
+  piezas={[
+    { v: 'en fila', css: `header {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px 20px;\n}`, dice: 'Logo, menú y botón centrados a lo alto. Si no caben, bajan.' },
+    { v: 'botón al final', css: `.bt {\n  margin-left: auto;\n}`, dice: 'Un margen automático lo empuja hasta la derecha.' },
+    { v: 'zona cómoda', css: `a, .bt {\n  padding: 11px 14px;\n  border-radius: 10px;\n}`, dice: 'El relleno agranda lo que se pulsa.' },
+    { v: 'página actual', css: `.x {\n  background: #ffffff2b;\n  box-shadow: inset 0 -3px gold;\n}`, dice: 'Dónde estás, con fondo **y** raya: no depende solo del color.' },
+  ]}
+  describe="Una barra de navegación con logo, tres enlaces y un botón"
+/>
+
+## Pruébalo
+
+La barra es la misma. Solo cambia su ancho.
+
+<Prueba
+  titulo="Ancho de la barra"
+  html={`<header><b class="logo">☾ Luna</b><nav><a>Inicio</a><a class="x">Carta</a><a>Mesas</a></nav><b class="bt">Reservar</b></header>`}
+  base={`header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;box-sizing:border-box;padding:12px;border-radius:14px;background:#0a3a68;color:#fff;font:16px system-ui}.logo{font-size:22px}nav{display:flex}a,.bt{padding:9px 12px;border-radius:9px}.x{background:#ffffff2b}.bt{margin-left:auto;background:#ffd84d;color:#000}`}
+  css={`header {
+  display: flex;
+  flex-wrap: wrap;
+  width: {{v}};
+}`}
+  rango={{ min: 200, max: 480, paso: 10, unidad: 'px', dice: 'Primero baja el botón y después el menú. Sin puntos de corte.' }}
+  inicial="480"
+  describe="Una barra de navegación que se reordena al estrecharse"
+/>
+
+## La idea
+
+### El HTML dice qué es
+
+```html
+<nav aria-label="Principal">
+  <ul>
+    <li><a href="/">Inicio</a></li>
+    <li><a href="/carta" aria-current="page">Carta</a></li>
+  </ul>
+</nav>
+```
+
+`aria-current="page"` avisa al lector de pantalla de dónde está. Y a tu CSS: `a[aria-current="page"]`. Un solo sitio que mantener.
+
+### ¿Escondes el menú en el teléfono?
+
+Con tres o cuatro enlaces, **no**: déjalos a la vista. Lo escondido se usa menos.
+
+Con más, un `popover` lo resuelve sin JavaScript:
+
+```html
+<button popovertarget="menu">Menú</button>
+<nav id="menu" popover>…</nav>
+```
+
+Se abre con el botón y se cierra con Escape o pulsando fuera. Va en la capa superior, así que nada lo tapa.
+
+### Submenús
+
+`<details>` abre y cierra con ratón, dedo y teclado. Si varios llevan el mismo `name`, al abrir uno se cierra el otro:
+
+```html
+<details name="menu"><summary>Panes</summary> … </details>
+<details name="menu"><summary>Tartas</summary> … </details>
+```
+
+### Barra que se queda
+
+`position: sticky; top: 0`. Y para que no tape los títulos al saltar a una sección, `scroll-padding-top` en `html` con el alto de la barra.
+
+## El código
+
+Pulsa «Menú». Ciérralo con Escape.
+
+<Cuadro
+  titulo="Un menú sin JavaScript"
+  html={`<header class="barra">
+  <b>Luna</b>
+  <button popovertarget="menu">Menú</button>
+</header>
+<nav id="menu" popover>
+  <a href="#">Inicio</a>
+  <a href="#" aria-current="page">Carta</a>
+  <a href="#">Mesas</a>
+</nav>`}
+  css={`body {
+  margin: 0;
+  font: 18px system-ui;
+}
+.barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: lightblue;
+}
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: gold;
+  font: inherit;
+}
+#menu {
+  inset: 76px 12px auto auto;
+  width: 200px;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px #0005;
+}
+#menu a {
+  display: block;
+  padding: 12px;
+  border-radius: 8px;
+  color: black;
+  text-decoration: none;
+}
+#menu a:hover {
+  background: aliceblue;
+}
+#menu a[aria-current="page"] {
+  background: lemonchiffon;
+  font-weight: 700;
+}`}
+  alto={280}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes `display: grid` en el menú con `popover` y ya no se cierra nunca.
+
+<Compara
+  html={`<b>Menú</b><nav><a>Inicio</a><a>Carta</a></nav>`}
+  base={`:host{min-height:140px;font:600 16px system-ui}b{display:inline-block;padding:9px 16px;border-radius:9px;background:#ffd84d}nav{gap:3px;width:130px;margin-top:8px;padding:9px 12px;border-radius:11px;background:#e3eefa}a{padding:3px 0}`}
+  lados={[
+    { titulo: 'Siempre a la vista', css: `nav {
+  display: grid;
+}`, describe: 'El menú está abierto aunque debería estar cerrado' },
+    { titulo: 'Solo abierto', css: `nav {
+  display: none;
+}
+nav:popover-open {
+  display: grid;
+}`, describe: 'Solo se ve el botón: el menú está cerrado' },
+  ]}
+/>
+
+Cerrado, el navegador lo oculta con `display: none`. Tu `display` le gana. Escríbelo en `:popover-open` y no en el menú (la primera regla de la derecha ya la pone el navegador).
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Que no se abre. `:hover` es un atajo para quien tiene ratón; el menú tiene que abrirse con algo que se **pulsa**: un botón con `popover` o un `<details>`.
+
+<Resumen>
+
+## En resumen
+
+- `flex-wrap` y `margin-left: auto`: la barra se adapta sola.
+- `aria-current="page"` para marcar dónde estás.
+- `popover` para el menú del teléfono; `<details name>` para los submenús.
+- Si caben a la vista, no los escondas.
+
+<Ficha slot="dibujo" ancha html="<div><b></b><i></i><i class='x'></i><i></i><u></u></div>" base="div{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#0a3a68}b{width:44px;height:20px;border-radius:5px;background:#fff}i{width:30px;height:9px;border-radius:5px;background:#8fb8ff}.x{height:16px;background:#fff;box-shadow:0 4px #ffb400}u{margin-left:auto;width:54px;height:24px;border-radius:8px;background:#ffb400}" valores={[{ v: 'logo · dónde estás · botón', css: '' }]} />
+
+</Resumen>

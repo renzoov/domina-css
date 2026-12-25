@@ -1,0 +1,207 @@
+---
+minutos: 8
+pregunta: 'Empiezas un proyecto mañana. ¿Cuál de las siete pones?'
+resumen: Cómo elegir una arquitectura CSS según el tamaño del proyecto y el equipo, qué combinaciones funcionan y un punto de partida sencillo.
+ejercicios:
+  - id: caso1
+    tipo: opciones
+    enunciado: 'Una página para la boda de una amiga. Dura tres meses y la haces tú. ¿Qué pones?'
+    opciones: ['ITCSS con siete capas y BEM', 'Variables, clases con nombres claros y poco más', 'Un sistema de componentes']
+    correcta: 1
+    bien: 'La mejor arquitectura es la más pequeña que te sirve.'
+    mal: '¿Cuántas personas la van a mantener, y cuánto tiempo?'
+  - id: caso2
+    tipo: opciones
+    enunciado: 'Una tienda antigua con 9000 líneas de CSS y peleas de `!important`. ¿Por dónde empiezas?'
+    opciones: ['Reescribir todo con utilidades', 'Meter lo viejo en una capa y escribir lo nuevo en otra posterior', 'Añadir más `!important`']
+    correcta: 1
+    bien: 'Lo nuevo gana sin pelear, y lo viejo se va cambiando poco a poco.'
+    mal: 'Hay una forma de que lo nuevo gane sin tocar lo viejo.'
+  - id: viejo
+    tipo: detective
+    enunciado: 'El CSS viejo gana al nuevo. Mete la regla de `#tienda` **dentro de `@layer viejo`**, sin cambiarla.'
+    html: |-
+      <div id="tienda"><b class="boton">Comprar</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      b { display: inline-block; padding: 12px 20px; font: 700 18px system-ui; }
+    inicio: |-
+      @layer viejo, nuevo;
+
+      #tienda .boton { background: silver; }
+
+      @layer nuevo {
+        .boton { background: gold; }
+      }
+    solucion: |-
+      @layer viejo, nuevo;
+
+      @layer viejo {
+        #tienda .boton { background: silver; }
+      }
+
+      @layer nuevo {
+        .boton { background: gold; }
+      }
+    elementos: ['.boton']
+    propiedades: [background-color]
+    prohibe:
+      patron: '!important'
+      mensaje: 'Sin `!important`: envuelve la regla vieja en su capa.'
+      trampa: '@layer nuevo { .boton { background: gold !important; } }'
+    alto: 80
+    bien: 'Así se rescata un proyecto antiguo sin reescribirlo.'
+    mal: 'Lo que está fuera de las capas gana. ¿Y si deja de estar fuera?'
+---
+
+## Míralo
+
+Tres proyectos distintos y lo que necesita cada uno.
+
+<Pestanas
+  titulo="Tu proyecto"
+  vistas={[
+    { v: 'yo, pequeño', css: 'i:nth-child(-n+2){background:#ffd84d;color:#1b1b1f}', dice: '**Variables y clases claras.** Un archivo. No pongas nada más hasta que algo duela.' },
+    { v: 'un equipo', css: 'i:nth-child(-n+4){background:#ffd84d;color:#1b1b1f}', dice: '**Capas y nombres pactados.** BEM si no hay componentes; estilos aislados si los hay.' },
+    { v: 'muchas webs', css: 'i{background:#ffd84d;color:#1b1b1f}', dice: '**Todo lo anterior** y una guía con los valores y las piezas comunes.' },
+    { v: 'heredado', css: 'i:nth-child(3){background:#ffd84d;color:#1b1b1f}', dice: '**Primero, capas.** Lo viejo en una y lo nuevo en la siguiente. El resto, cuando toques cada pieza.' },
+  ].map((a) => ({ ...a, describe: `Qué hace falta: ${a.v}`, html: '<p><i>variables</i><i>clases claras</i><i>capas</i><i>nombres pactados</i><i>guía común</i></p>', base: ':host{display:grid!important;align-items:center;min-height:128px}p{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}i{padding:10px 16px;border-radius:99px;background:#e3eefa;color:#56667a;font:600 17px system-ui}' }))}
+/>
+
+## Pruébalo
+
+Cuánto acuerdo merece tu proyecto. Mueve el número de personas.
+
+<Prueba
+  titulo="Personas que tocan el CSS"
+  html={`<p>Lo que cuesta ponerse de acuerdo</p><div class="a"></div><p>Lo que cuesta no hacerlo</p><div class="b"></div>`}
+  base={`:host{min-height:150px;font:600 16px system-ui}div{height:30px;margin:6px 0 16px;border-radius:9px}.a{width:calc(16% + var(--p)*2%);background:#6fe6d4}.b{width:calc(var(--p)*var(--p)*1%);min-width:8px;background:#ff9a80}`}
+  css={`:host { --p: {{v}}; } /* personas */`}
+  rango={{ min: 1, max: 10, paso: 1, dice: 'Una sola persona se entiende consigo misma. A partir de unas pocas, **no** tener acuerdo sale más caro. Es un dibujo, no una medida.' }}
+  inicial="4"
+  describe="Dos barras: el coste del acuerdo crece poco y el del desacuerdo crece mucho"
+/>
+
+## La idea
+
+No existe la mejor. Existe la que tu equipo **cumple**.
+
+### Combinaciones que funcionan
+
+- **BEM + capas.** Los nombres y el orden. Sirve para cualquier web sin componentes de JavaScript.
+- **Estilos aislados + variables.** Con Astro, Vue, Svelte o React. El componente pone el muro; las variables, lo común.
+- **Utilidades + componentes.** Con Tailwind, siempre que cada pieza se escriba una vez.
+- **CUBE + capas.** Poco CSS, para quien conoce bien la cascada.
+
+### Un punto de partida
+
+Si dudas, empieza así. Cabe en una página y puede crecer:
+
+```css
+@layer reinicio, base, piezas, utilidades;
+```
+
+1. Los colores, las letras y los espacios, en **variables**.
+2. Las etiquetas (`body`, `h1`, `a`), en `base`.
+3. Cada pieza, en **su archivo**, con **una clase**.
+4. Cinco o seis utilidades. No cincuenta.
+
+### Escríbelo
+
+Media página en el proyecto: cómo se nombra, dónde va cada cosa y **un ejemplo**. Un acuerdo que solo está en la cabeza de alguien no es un acuerdo.
+
+### Señales de que te has pasado
+
+- Hay que mirar la guía para poner un botón.
+- Hay carpetas vacías «por si acaso».
+- Se discute más del nombre que del diseño.
+
+## El código
+
+El punto de partida, completo. Llévatelo.
+
+<Cuadro
+  titulo="Plantilla mínima"
+  html={`<h1>Luna</h1>
+<div class="tarjeta">
+  <h2 class="tarjeta__titulo">Pan de luna</h2>
+  <a class="boton" href="#">Pedir</a>
+</div>
+<p class="centrado">Abrimos a las siete.</p>`}
+  css={`@layer reinicio, base, piezas, utilidades;
+
+:root {
+  --cielo: lightblue;
+  --noche: midnightblue;
+  --hueco: 16px;
+}
+
+@layer reinicio {
+  * { box-sizing: border-box; margin: 0; }
+}
+@layer base {
+  body { padding: var(--hueco); font: 17px/1.5 system-ui; }
+  h1 { font-size: 34px; line-height: 1.2; }
+}
+@layer piezas {
+  .tarjeta {
+    margin-block: var(--hueco);
+    padding: var(--hueco);
+    border-radius: 16px;
+    background: var(--cielo);
+  }
+  .tarjeta__titulo { font-size: 22px; }
+  .boton {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 20px;
+    border-radius: 99px;
+    background: var(--noche);
+    color: white;
+    text-decoration: none;
+  }
+}
+@layer utilidades {
+  .centrado { text-align: center; }
+}`}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La guía dice que las utilidades siempre ganan, pero esta pierde contra una pieza.
+
+<Compara
+  html={`<p class="tarjeta centrado">Pan de luna</p>`}
+  base={`:host{min-height:70px}p{padding:13px;border-radius:11px;background:#cfe6ff;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Sin lista', css: `@layer utilidades { .centrado { text-align: center; } }
+@layer piezas { .tarjeta { text-align: left; } }`, describe: 'El texto está a la izquierda' },
+    { titulo: 'Con lista', css: `@layer piezas, utilidades;
+@layer utilidades { .centrado { text-align: center; } }
+@layer piezas { .tarjeta { text-align: left; } }`, describe: 'El texto está centrado' },
+  ]}
+/>
+
+Sin la lista, las capas se ordenan según **aparecen**. Escribe siempre la línea con todas, la primera del archivo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La más pequeña que resuelva lo que hoy te duele. Unas capas, unas variables y una forma de nombrar bastan para casi todo.
+
+<Resumen>
+
+## En resumen
+
+- La mejor es la que el equipo cumple.
+- Nombres + orden + variables: con eso se empieza.
+- Un proyecto viejo se rescata metiéndolo en una capa.
+- Escribe el acuerdo, con un ejemplo.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base=":host{display:grid!important;place-items:center}div{display:flex;gap:8px}i{width:62px;height:42px;border-radius:9px;background:#ffb400}i:nth-child(2){background:#6fe6d4}i:nth-child(3){background:#9dbfff}" valores={[{ v: 'variables + capas + nombres', css: '' }]} />
+
+</Resumen>

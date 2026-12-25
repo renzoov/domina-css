@@ -1,0 +1,192 @@
+---
+minutos: 8
+pregunta: 'Dos personas llaman `.titulo` a cosas distintas, en el mismo proyecto, y no pasa nada. ¿Cómo?'
+resumen: Estilos aislados en CSS. Qué hacen CSS Modules, los estilos de componente de Astro, Vue y Svelte y CSS-in-JS para que dos clases con el mismo nombre no choquen.
+ejercicios:
+  - id: choque
+    tipo: cascada
+    enunciado: 'Dos archivos, **sin aislar**, usan el mismo nombre. ¿De qué color sale el título de la carta?'
+    html: |-
+      <h2 class="titulo">La carta</h2>
+    css: |-
+      .titulo { color: navy; }
+      .titulo { color: crimson; }
+    elemento: .titulo
+    propiedad: color
+    reglas: ['carta.css → .titulo { color: navy; }', 'pie.css → .titulo { color: crimson; }']
+    gana: 1
+    porque: orden
+    bien: 'El archivo que se carga después pinta los dos. Es lo que el aislamiento evita.'
+    mal: 'Para el navegador no hay archivos: hay una lista de reglas.'
+  - id: modulo
+    tipo: opciones
+    enunciado: 'Con CSS Modules escribes `.titulo`. ¿Qué llega al navegador?'
+    opciones: ['`.titulo`', 'Algo como `.titulo_x7k2p`', '`style="…"` en cada etiqueta']
+    correcta: 1
+    bien: 'El nombre se vuelve único al compilar.'
+    mal: 'El truco está en que el nombre deja de repetirse.'
+  - id: hijo
+    tipo: opciones
+    enunciado: 'Los estilos de un componente están aislados. ¿Heredan sus textos el `color` y la letra de la página?'
+    opciones: ['Sí: lo aislado son los selectores, no la herencia', 'No: nada entra', 'Solo si se usa `!important`']
+    correcta: 0
+    bien: 'La herencia va por el HTML y no mira nombres de clase.'
+    mal: '¿Cambia el HTML? El título sigue dentro de `body`.'
+---
+
+## Míralo
+
+Tú escribes lo mismo en los dos archivos. Mira qué llega al navegador.
+
+<Pestanas
+  titulo="Cómo se compila"
+  vistas={[
+    { v: 'CSS normal', css: 'h3,h4{color:crimson}', codigo: `/* carta.css */ .titulo { color: navy; }\n/* pie.css   */ .titulo { color: crimson; }`, dice: 'El segundo pinta **los dos**.' },
+    { v: 'CSS Modules', css: 'h3{color:navy}h4{color:crimson}', codigo: `.titulo_x7k2p { color: navy; }\n.titulo_q3m9d { color: crimson; }`, dice: 'Un nombre **único** por archivo. No pueden chocar.' },
+    { v: 'Astro y Vue', css: 'h3{color:navy}h4{color:crimson}', codigo: `.titulo[data-astro-cid-x7k2p] { color: navy; }\n.titulo[data-astro-cid-q3m9d] { color: crimson; }`, dice: 'El nombre no cambia. Se añade una **marca** al HTML y al selector.' },
+  ].map((a) => ({ ...a, describe: `Dos títulos con ${a.v}`, html: '<div><h3>La carta</h3></div><div><h4>Contacto</h4></div>', base: ':host{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;min-height:84px;align-items:center}div{padding:16px 10px;border-radius:12px;background:#e3eefa;text-align:center}h3,h4{font:700 22px/1.2 system-ui}' }))}
+/>
+
+## Pruébalo
+
+Aislado no quiere decir incomunicado. Cambia el color de la **página**.
+
+<Prueba
+  titulo="color de body"
+  html={`<div><b>Componente aislado</b><p>Este texto no dice su color.</p></div>`}
+  base={`:host{min-height:100px}div{padding:16px;border-radius:12px;background:#e3eefa;font:18px system-ui}`}
+  css={`div {
+  color: {{v}}; /* llega desde body */
+}`}
+  opciones={[
+    { v: 'black', dice: 'El componente no escribe `color`: lo hereda.' },
+    { v: 'crimson', dice: 'La herencia **entra**. Va por el HTML, no por los nombres.' },
+    { v: 'darkgreen', dice: 'Por eso una letra y unos colores globales siguen sirviendo.' },
+  ]}
+  describe="Una caja cuyo texto cambia con el color de la página"
+/>
+
+## La idea
+
+BEM evita los choques con **disciplina**. Estas herramientas los evitan con una **máquina**.
+
+### CSS Modules
+
+Es un archivo CSS corriente. Se importa desde JavaScript y la herramienta cambia los nombres:
+
+```js
+import estilos from './tarjeta.module.css';
+
+<h3 className={estilos.titulo}>Pan</h3>
+```
+
+### Estilos de componente
+
+En Astro, Vue y Svelte, el CSS va junto al HTML de su pieza y se aísla solo:
+
+```html
+<h3 class="titulo">Pan</h3>
+
+<style>
+  .titulo { color: navy; }
+</style>
+```
+
+### CSS-in-JS
+
+El CSS se escribe dentro de JavaScript, y puede usar sus datos. Hay dos familias:
+
+- **Mientras la página funciona** (styled-components, Emotion): el navegador crea el CSS al vuelo. Es cómodo, pero cuesta trabajo en cada visita. styled-components está en mantenimiento desde 2025.
+- **Al compilar** (vanilla-extract, StyleX, Panda): sale un archivo CSS normal. Sin ese coste.
+
+### Qué gana el proyecto
+
+- Nombres cortos: `.titulo`, `.texto`.
+- Borras el componente y se va su CSS.
+- Se ve todo en un sitio.
+
+### Qué no resuelve
+
+El aislamiento no diseña por ti. Siguen haciendo falta colores y tamaños **comunes**, un reinicio y un orden. Si cada pieza inventa su azul, tendrás cuarenta azules bien aislados.
+
+## El código
+
+Así queda el CSS que sale de la máquina. Añade otra regla `.titulo` suelta: esa sí llega a los dos.
+
+<Cuadro
+  titulo="Lo que llega al navegador"
+  html={`<section class="caja_a1b2c">
+  <h3 class="titulo_a1b2c">La carta</h3>
+</section>
+<footer class="caja_z9y8x">
+  <h3 class="titulo_z9y8x">Contacto</h3>
+</footer>`}
+  css={`body {
+  padding: 16px;
+  font-family: system-ui;
+}
+h3 {
+  margin: 0;
+}
+
+/* carta.module.css */
+.caja_a1b2c {
+  padding: 18px;
+  background: lightblue;
+}
+.titulo_a1b2c {
+  color: navy;
+  font-size: 30px;
+}
+
+/* pie.module.css */
+.caja_z9y8x {
+  margin-top: 14px;
+  padding: 12px;
+  background: gold;
+}
+.titulo_z9y8x {
+  color: black;
+  font-size: 18px;
+}`}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El componente padre intenta pintar un título que está **dentro** de otro componente.
+
+<Compara
+  html={`<div class="caja"><h3 class="titulo">Pan de luna</h3></div>`}
+  base={`:host{min-height:76px}.caja{padding:14px;border-radius:11px;background:#e3eefa}h3{font:700 20px system-ui}`}
+  lados={[
+    { titulo: 'Por fuera', css: `.caja .titulo[data-padre] {
+  color: crimson;
+}`, describe: 'El título sigue negro' },
+    { titulo: 'Con una variable', css: `.caja { --acento: crimson; }
+.titulo { color: var(--acento, black); }`, describe: 'El título es rojo' },
+  ]}
+/>
+
+El título lleva la marca de **su** componente, no la del padre. En vez de forzar la entrada, el hijo ofrece una variable y el padre le da valor.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La herramienta cambia los nombres, o les pone una marca, antes de que lleguen al navegador. Para él nunca hubo dos `.titulo`.
+
+<Resumen>
+
+## En resumen
+
+- CSS Modules: nombres únicos al compilar.
+- Astro, Vue y Svelte: una marca en el HTML.
+- CSS-in-JS: mejor el que sale ya compilado.
+- Se aíslan los selectores. La herencia y las variables sí entran.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:56px}i{border-radius:9px}" valores={[{ v: 'global', css: 'i{background:#ff5a36}' }, { v: 'aislado', css: 'i{background:#3d74d6;outline:3px dashed #0a3a68;outline-offset:-3px}i+i{background:#ffb400}' }]} />
+
+</Resumen>

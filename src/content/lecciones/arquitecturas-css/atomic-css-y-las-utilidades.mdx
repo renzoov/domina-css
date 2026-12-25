@@ -1,0 +1,183 @@
+---
+minutos: 9
+pregunta: '¿Y si no volvieras a ponerle nombre a nada? Una clase por cada declaración, y a combinar.'
+resumen: Atomic CSS y las clases de utilidad. La idea detrás de Tailwind, por qué el archivo deja de crecer, cuándo conviene y qué se pierde.
+ejercicios:
+  - id: escribe
+    tipo: iguala
+    enunciado: 'Define las cuatro utilidades que usa este HTML. Cada una, **una** declaración: `16px`, `gold`, `12px` y `700`.'
+    html: |-
+      <div class="relleno-4 fondo-oro esquinas-3 negrita">Pan de luna</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px system-ui; }
+    inicio: |-
+      .relleno-4 { }
+      .fondo-oro { }
+      .esquinas-3 { }
+      .negrita { }
+    solucion: |-
+      .relleno-4 { padding: 16px; }
+      .fondo-oro { background: gold; }
+      .esquinas-3 { border-radius: 12px; }
+      .negrita { font-weight: 700; }
+    elementos: ['.relleno-4']
+    propiedades: [background-color, border-top-left-radius, font-weight]
+    alto: 90
+    bien: 'Con esas cuatro ya puedes diseñar otras cosas sin escribir más CSS.'
+    mal: 'El nombre dice la propiedad: `padding`, `background`, `border-radius`, `font-weight`.'
+  - id: orden
+    tipo: cascada
+    enunciado: 'El HTML dice `class="fondo-oro fondo-mar"`. ¿Cuál se ve?'
+    html: |-
+      <b class="fondo-oro fondo-mar">Hola</b>
+    css: |-
+      .fondo-mar { background: teal; }
+      .fondo-oro { background: gold; }
+    elemento: b
+    propiedad: background-color
+    reglas: ['.fondo-mar { background: teal; }', '.fondo-oro { background: gold; }']
+    gana: 1
+    porque: orden
+    bien: 'El orden que cuenta es el del **CSS**, no el del atributo `class`.'
+    mal: 'El orden dentro de `class` no significa nada.'
+  - id: crece
+    tipo: opciones
+    enunciado: 'Una web con utilidades pasa de 10 a 100 páginas. ¿Qué le pasa al CSS?'
+    opciones: ['Crece diez veces', 'Casi no crece: se repiten las mismas clases', 'Desaparece']
+    correcta: 1
+    bien: 'Lo que crece es el HTML.'
+    mal: 'Las páginas nuevas usan `relleno-4` igual que las viejas.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Una tarjeta escrita **en el HTML**. Añade una clase cada vez.
+
+<Pestanas
+  titulo="class"
+  vistas={[
+    ['(nada)', '', 'Un bloque de texto.'],
+    ['relleno-4', '.t{padding:16px}', 'Una clase, una declaración.'],
+    ['fondo-cielo', '.t{padding:16px;background:lightblue}', 'Otra más.'],
+    ['esquinas-3', '.t{padding:16px;background:lightblue;border-radius:16px}', 'Y otra.'],
+    ['sombra-2', '.t{padding:16px;background:lightblue;border-radius:16px;box-shadow:0 8px 20px #04213f44}', 'Ya hay tarjeta, y no has escrito **ni una línea** de CSS.'],
+  ].map(([v, css, dice], i, l) => ({ v, css, dice, describe: `Una tarjeta con ${i} clases de utilidad`, lenguaje: 'html', codigo: `<div class="${l.slice(1, i + 1).map((x) => x[0]).join(' ')}">\n  Pan de luna\n</div>`, html: '<div class="t">Pan de luna</div>', base: ':host{display:grid!important;place-items:center;min-height:120px}.t{width:200px;font:700 20px system-ui}' }))}
+/>
+
+## Pruébalo
+
+Más páginas. Mira qué archivo crece.
+
+<Prueba
+  titulo="Páginas de la web"
+  html={`<p>CSS con una clase por pieza</p><div class="a"></div><p>CSS con utilidades</p><div class="b"></div>`}
+  base={`:host{min-height:150px;font:600 16px system-ui}div{height:30px;margin:6px 0 16px;border-radius:9px;background:#ff9a80;min-width:14px}.a{width:calc(var(--n)*1%)}.b{width:calc(12% + 10%*(1 - 1/(1 + var(--n)/8)));background:#6fe6d4}`}
+  css={`:host { --n: {{v}}; } /* páginas */`}
+  rango={{ min: 1, max: 100, paso: 1, dice: 'Con utilidades, a partir de cierto punto ya están **todas** escritas. Es un dibujo de la idea, no una medida.' }}
+  inicial="40"
+  describe="Dos barras: el CSS por piezas crece con las páginas y el de utilidades casi se queda igual"
+/>
+
+## La idea
+
+La idea la contó Thierry Koblentz en 2013, cuando trabajaba en Yahoo. Años después, **Tailwind** la hizo popular.
+
+En vez de inventar un nombre y escribir cinco declaraciones:
+
+```css
+.tarjeta-producto { padding: 16px; background: lightblue; border-radius: 12px; }
+```
+
+hay clases que ya existen, cada una con **una sola** declaración, y se combinan en el HTML.
+
+### Lo que se gana
+
+- **No hay que inventar nombres.** Es más alivio del que parece.
+- **El archivo deja de crecer.**
+- **Borrar es seguro.** Quitas el HTML y con él se va su diseño.
+- **Coherencia.** Solo hay seis rellenos. Nadie pone `17px`.
+
+### Lo que se pierde
+
+- El HTML se llena: veinte clases en un botón.
+- La repetición no desaparece, **se muda**. Hace falta un sistema de componentes (React, Astro, plantillas) para escribir el botón una sola vez.
+- `:hover`, las consultas y los estados necesitan **más** clases con prefijo.
+- Se aprende otro vocabulario. Debajo sigue siendo CSS: sin saberlo, no se entiende lo que pasa.
+
+### Una medida cómoda
+
+No es todo o nada. Un puñado de utilidades (ocultar, espacio, alineación) encaja con cualquier otra arquitectura.
+
+### Así queda la página
+
+<Arquitecturas inicial="atomic" sola />
+
+## El código
+
+Diseña un aviso en el HTML sin tocar el CSS.
+
+<Cuadro
+  titulo="Un puñado de utilidades"
+  html={`<div class="columna hueco-3">
+  <div class="relleno-4 fondo-cielo esquinas-3">
+    <b class="grande">Pan de luna</b>
+  </div>
+  <div class="fila hueco-2">
+    <b class="relleno-3 fondo-oro esquinas-9">Pedir</b>
+    <b class="relleno-3 esquinas-9">Cancelar</b>
+  </div>
+</div>`}
+  css={`body { margin: 0; padding: 18px; font: 18px system-ui; }
+
+.fila       { display: flex; }
+.columna    { display: grid; }
+.hueco-2    { gap: 8px; }
+.hueco-3    { gap: 14px; }
+.relleno-3  { padding: 12px 18px; }
+.relleno-4  { padding: 20px; }
+.fondo-cielo { background: lightblue; }
+.fondo-oro  { background: gold; }
+.fondo-coral { background: coral; }
+.esquinas-3 { border-radius: 14px; }
+.esquinas-9 { border-radius: 99px; }
+.grande     { font-size: 28px; }`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El botón lleva `relleno-3`. Le añades `relleno-1` para hacerlo más pequeño y no cambia.
+
+<Compara
+  html={`<b class="relleno-3 relleno-1">Pedir</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:90px}b{border-radius:10px;background:#ffd84d;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Las dos a la vez', css: `.relleno-1 { padding: 4px 8px; }
+.relleno-3 { padding: 16px 30px; }`, describe: 'El botón sigue siendo grande' },
+    { titulo: 'Solo una', css: `.relleno-1 { padding: 4px 8px; }`, describe: 'El botón es pequeño' },
+  ]}
+/>
+
+En `class` el orden no importa: decide el **archivo CSS**. Con utilidades, cambiar significa **quitar** una y poner la otra, no acumular.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Se puede, y mucha gente trabaja así. A cambio, el diseño vive en el HTML y necesitas componentes para no repetirlo.
+
+<Resumen>
+
+## En resumen
+
+- Una clase, una declaración.
+- El CSS deja de crecer; el HTML, no.
+- Pide componentes, o repetirás veinte clases.
+- Dos utilidades de lo mismo: gana la que va después en el CSS.
+
+<Ficha slot="dibujo" html="<i></i><i></i><i></i><i></i><i></i><i></i>" base=":host{display:grid!important;grid-template-columns:repeat(3,26px);gap:6px;justify-content:center}i{height:26px;border-radius:6px;background:#9fb0c4}" valores={[{ v: 'piezas sueltas', css: 'i:nth-of-type(1){background:#ffb400}i:nth-of-type(2){background:#ff5a36}i:nth-of-type(3){background:#0b8f6f}' }, { v: 'combinadas', css: ':host{gap:0}i{border-radius:0;background:#ffb400}i:nth-of-type(1){border-radius:12px 0 0}i:nth-of-type(3){border-radius:0 12px 0 0}i:nth-of-type(4){border-radius:0 0 0 12px}i:nth-of-type(6){border-radius:0 0 12px}' }]} />
+
+</Resumen>

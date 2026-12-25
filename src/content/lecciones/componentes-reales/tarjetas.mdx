@@ -1,0 +1,252 @@
+---
+minutos: 11
+pregunta: 'Toda la tarjeta debe llevar al mismo sitio, pero dentro hay otro botón. ¿Cómo la haces pulsable entera?'
+resumen: Una tarjeta completa con CSS. Botón siempre abajo, foto con la misma forma, texto recortado a dos líneas y toda la superficie pulsable con un solo enlace.
+ejercicios:
+  - id: abajo
+    tipo: iguala
+    enunciado: 'Que el botón quede **abajo** en las dos, mida lo que mida el texto.'
+    html: |-
+      <div class="lista"><article class="t"><b>Pan</b><i class="boton">Pedir</i></article><article class="t"><b>Tarta de queso con frutos rojos</b><i class="boton">Pedir</i></article></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.3 system-ui; }
+      .lista { display: grid; grid-template-columns: 110px 110px; gap: 10px; }
+      .t { padding: 8px; background: lightblue; }
+      .boton { padding: 6px; background: gold; font-style: normal; text-align: center; }
+    inicio: |-
+      .t {
+        display: flex;
+        flex-direction: column;
+      }
+      .boton {
+
+      }
+    solucion: |-
+      .t {
+        display: flex;
+        flex-direction: column;
+      }
+      .boton {
+        margin-top: auto;
+      }
+    elementos: ['.t:nth-child(1) .boton', '.t:nth-child(2) .boton']
+    alto: 160
+    bien: 'El margen automático se come lo que sobra.'
+    mal: 'Un margen que se quede con todo el espacio de arriba.'
+  - id: entera
+    tipo: iguala
+    enunciado: 'Estira el enlace: su `::after` debe **cubrir toda la tarjeta**. La tarjeta es la referencia.'
+    html: |-
+      <article class="t"><a class="enlace" href="#">Pan</a><p class="texto">De centeno</p></article>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px system-ui; }
+      .t { width: 200px; padding: 14px; background: lightblue; }
+      p { margin: 6px 0 0; }
+      .enlace::after { content: ""; background: rgb(255 0 0 / 30%); }
+    inicio: |-
+      .t {
+
+      }
+      .enlace::after {
+
+      }
+    solucion: |-
+      .t {
+        position: relative;
+      }
+      .enlace::after {
+        position: absolute;
+        inset: 0;
+      }
+    elementos: ['.t', '.enlace::after']
+    propiedades: [position, width, height]
+    alto: 120
+    bien: 'Lo rojo es la zona que se pulsa: un solo enlace y toda la tarjeta.'
+    mal: 'La tarjeta, `relative`. El `::after`, `absolute` y pegado a los cuatro lados.'
+  - id: html
+    tipo: opciones
+    enunciado: '¿Por qué no envolver la tarjeta entera en un `<a>`?'
+    opciones: ['Porque no se puede poner color', 'Porque dentro no caben otros botones y el lector de pantalla leería todo el texto como un enlace', 'Porque `grid` no funciona dentro de un enlace']
+    correcta: 1
+    bien: 'Un enlace corto, con el nombre, se entiende mejor.'
+    mal: 'Piensa en cómo suena leído en voz alta.'
+---
+import Armado from '../../../components/grafico/Armado.astro';
+
+## Míralo
+
+Quítale piezas a la tarjeta. Cada una resuelve **un** problema.
+
+<Armado
+  html={`<div class="lista"><article><i class="foto a"></i><h3>Pan</h3><p>De centeno.</p><b>Pedir</b></article><article><i class="foto b"></i><h3>Tarta de queso</h3><p>Al horno, con frutos rojos, base de galleta y un poco de limón rallado por encima.</p><b>Pedir</b></article></div>`}
+  base={`:host{min-height:320px}.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:440px;margin:auto}article{border-radius:16px;background:#e3eefa;overflow:hidden;font:15px/1.4 system-ui}h3{font:700 19px/1.2 system-ui;padding:10px 12px 0}p{padding:4px 12px 0}b{display:block;padding:9px;background:#ffd84d;text-align:center}.foto{display:block;height:70px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}.b{height:120px;background:linear-gradient(135deg,#8fb8ff,#0b7a6a)}`}
+  piezas={[
+    { v: 'foto igual', css: `.foto {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 3 / 2;\n  object-fit: cover;\n}`, dice: 'Cada foto llega con su forma. `aspect-ratio` les da a todas **la misma**.' },
+    { v: 'dos líneas', css: `p {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  max-height: 2lh;\n  overflow: hidden;\n}`, dice: 'Un texto largo se corta a dos líneas con puntos suspensivos.' },
+    { v: 'botón abajo', css: `article {\n  display: flex;\n  flex-direction: column;\n}\nb {\n  margin-top: auto;\n}`, dice: 'El botón baja al fondo aunque la vecina tenga más texto.' },
+    { v: 'aire', css: `b {\n  margin-inline: 12px;\n  margin-bottom: 12px;\n  border-radius: 10px;\n}\np {\n  margin-bottom: 12px;\n}`, dice: 'Separación por dentro. Nada toca los bordes.' },
+  ]}
+  describe="Dos tarjetas de panadería con la foto, el texto y el botón alineados"
+/>
+
+## Pruébalo
+
+Lo coral es la zona que se pulsa. Con el enlace normal hay que acertar en la palabra.
+
+<Prueba
+  titulo="El ::after del enlace"
+  html={`<article><u></u><div><a>Pan de centeno</a><p>Doce horas de reposo.</p></div><b>♡</b></article>`}
+  base={`:host{display:grid!important;place-items:center;min-height:150px}article{display:flex;gap:14px;align-items:center;width:min(100%,340px);box-sizing:border-box;padding:14px;border-radius:18px;background:#e3eefa;font:16px system-ui;position:relative}u{width:80px;height:70px;border-radius:12px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}a{font-weight:700;font-size:20px;background:#ff5a3655}a::after{content:"";border-radius:18px;background:#ff5a3644}p{margin-top:4px}b{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fff;font-size:22px;position:relative;z-index:1}`}
+  css={`article { position: relative; }
+a::after {
+  content: "";
+  position: {{v}};
+  inset: 0;
+}
+b { position: relative; z-index: 1; }`}
+  opciones={[
+    { v: 'static', dice: 'Solo se pulsa el nombre.' },
+    { v: 'absolute', dice: 'Se pulsa **toda** la tarjeta, y el corazón sigue siendo suyo: está por encima.' },
+  ]}
+  describe="Una tarjeta con la zona que se puede pulsar pintada de coral"
+/>
+
+## La idea
+
+Una tarjeta es fácil con un contenido bonito. El CSS se escribe para el contenido **feo**: el título de tres líneas, la foto vertical, el texto que falta.
+
+### Cuatro problemas, cuatro piezas
+
+1. **Fotos distintas:** `aspect-ratio` y `object-fit: cover`.
+2. **Textos distintos:** columna flex y `margin-top: auto` en lo que va abajo.
+3. **Texto larguísimo:** `line-clamp`. Se escribe con sus tres líneas antiguas, y funciona en todos.
+4. **Que se adapte a su hueco:** una consulta de contenedor, no de pantalla.
+
+```css
+p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+```
+
+### Toda pulsable, con un solo enlace
+
+El enlace es **el título**. Su `::after` se estira y cubre la tarjeta. Para el lector de pantalla hay un enlace corto; para el dedo, una zona enorme.
+
+Los demás botones suben con `position: relative` y `z-index: 1`, y conservan su clic.
+
+### El foco, en la tarjeta
+
+Si se pulsa toda, que se marque toda:
+
+```css
+.tarjeta:has(a:focus-visible) { outline: 3px solid navy; }
+```
+
+## El código
+
+Alarga un título en el HTML. Nada se descoloca.
+
+<Cuadro
+  titulo="Dos tarjetas"
+  html={`<div class="lista">
+  <article class="tarjeta">
+    <div class="foto"></div>
+    <h3><a href="#">Pan</a></h3>
+    <p>De centeno.</p>
+    <button>Pedir</button>
+  </article>
+  <article class="tarjeta">
+    <div class="foto"></div>
+    <h3><a href="#">Tarta de queso</a></h3>
+    <p>Al horno, con frutos rojos y base de galleta.</p>
+    <button>Pedir</button>
+  </article>
+</div>`}
+  css={`.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  padding: 14px;
+}
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: lightblue;
+  font: 16px system-ui;
+}
+.foto {
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  background: coral;
+}
+h3, p {
+  margin: 0;
+}
+a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.tarjeta:hover {
+  background: skyblue;
+}
+button {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: gold;
+  font: inherit;
+}`}
+  alto={300}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El `::after` cubre la página entera en vez de la tarjeta.
+
+<Compara
+  html={`<div class="pag"><article><a>Pan</a></article></div>`}
+  base={`:host{padding:0}.pag{position:relative;height:120px;padding:18px;box-sizing:border-box;font:700 18px system-ui}article{width:110px;padding:14px;border-radius:12px;background:#cfe6ff}a::after{content:"";position:absolute;inset:0;background:#ff5a3655}`}
+  lados={[
+    { titulo: 'Sin referencia', css: `article {
+  position: static;
+}`, describe: 'La zona pulsable cubre toda la página' },
+    { titulo: 'Con referencia', css: `article {
+  position: relative;
+}`, describe: 'La zona pulsable cubre solo la tarjeta' },
+  ]}
+/>
+
+`absolute` busca al antepasado colocado más cercano. Si la tarjeta no lo es, sigue subiendo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Un solo enlace en el título, estirado con `::after` por toda la tarjeta. El otro botón, por encima con `z-index`.
+
+<Resumen>
+
+## En resumen
+
+- Diseña para el contenido feo.
+- `aspect-ratio` y `object-fit` en la foto; `margin-top: auto` en el botón.
+- `line-clamp` para el texto largo.
+- El enlace del título se estira con `::after { inset: 0 }`.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b><u></u></div>" base="div{position:relative;display:grid;gap:6px;padding:9px;border-radius:12px;background:#cfe6ff}i{height:34px;border-radius:6px;background:#9fb0c4}b{width:60%;height:10px;border-radius:4px;background:#0a3a68}u{position:absolute;border-radius:12px}" valores={[{ v: 'enlace', css: 'u{left:7px;bottom:7px;width:58%;height:14px;border-radius:5px;background:#ff5a3699}' }, { v: 'enlace::after', css: 'u{inset:0;background:#ff5a3688}' }]} />
+
+</Resumen>

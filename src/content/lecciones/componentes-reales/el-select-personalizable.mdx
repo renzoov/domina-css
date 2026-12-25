@@ -1,0 +1,185 @@
+---
+minutos: 9
+pregunta: 'Durante treinta años, una lista desplegable no se podía diseñar. ¿Qué cambió?'
+resumen: El select personalizable con appearance base-select. Cómo dar estilo al botón, a la lista y a cada opción sin JavaScript, y qué pasa donde no funciona.
+baseline: customizable-select
+ejercicios:
+  - id: dos
+    tipo: opciones
+    enunciado: 'Pusiste `appearance: base-select` en el `select`. El botón cambió, pero la lista sigue siendo la del sistema. ¿Qué falta?'
+    opciones: ['Ponerlo también en `::picker(select)`', 'Un `z-index`', 'Cambiar el HTML a una lista `ul`']
+    correcta: 0
+    bien: 'Son dos piezas y cada una se pide por separado.'
+    mal: 'El botón y la lista son dos piezas distintas.'
+  - id: pieza
+    tipo: opciones
+    enunciado: '¿Cómo se quita la marca `✓` de la opción elegida?'
+    opciones: ['`option::checkmark { display: none; }`', '`option { list-style: none; }`', '`select { content: none; }`']
+    correcta: 0
+    bien: 'Cada parte tiene su pseudoelemento.'
+    mal: 'La marca es un pseudoelemento de la opción.'
+  - id: base
+    tipo: iguala
+    enunciado: 'La base que funciona en **todos**: letra `18px system-ui`, relleno `10px 14px`, borde de `2px` `steelblue` y esquinas de `10px`.'
+    html: |-
+      <select class="pan"><option>Centeno</option><option>Trigo</option></select>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px system-ui; }
+      .pan { appearance: none; box-sizing: border-box; width: 200px; background: white; color: black; }
+    inicio: |-
+      .pan {
+
+      }
+    solucion: |-
+      .pan {
+        font: 18px system-ui;
+        padding: 10px 14px;
+        border: 2px solid steelblue;
+        border-radius: 10px;
+      }
+    elementos: ['.pan']
+    propiedades: [font-size, border-top-color, border-top-left-radius, padding-left]
+    alto: 90
+    bien: 'Con esto se ve bien en cualquier navegador. Lo demás es mejora.'
+    mal: 'Cuatro líneas: `font`, `padding`, `border` y `border-radius`.'
+---
+
+## Míralo
+
+Un `<select>` de verdad. Sin JavaScript.
+
+<Muestra html={`<div class="s"><span>🥖 Barra</span><i>▾</i></div><div class="l"><p class="x">🥖 <span>Barra<small>Para hoy</small></span><b>✓</b></p><p>🍞 <span>De molde<small>Para tostadas</small></span></p><p class="h">🥐 <span>Cruasán<small>Para el domingo</small></span></p></div>`} css={`:host{display:grid!important;justify-items:center;align-content:start;gap:8px}.s,.l{width:min(100%,290px);box-sizing:border-box;border-radius:16px;font:600 18px system-ui}.s{display:flex;justify-content:space-between;padding:13px 18px;border:3px solid #0a3a68}.l{padding:8px;background:#fff;box-shadow:0 12px 30px #04213f40;border:1px solid #d8e2ee}p{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:11px;font-size:18px}small{display:block;color:#51657a;font:14px system-ui}b{margin-left:auto;color:#0b7a53}.x{background:#fff1bd}.h{background:#e8f1fb}i{font-style:normal}`} describe="Una lista desplegable con icono, título y descripción en cada opción" />
+
+Este dibujo está hecho a mano para que lo veas en cualquier navegador. Abajo tienes el de verdad.
+
+## Pruébalo
+
+Cada paso viste una pieza.
+
+<Pestanas
+  titulo="Las piezas"
+  vistas={[
+    { v: '1 · permiso', css: '.l{border:1px solid #111;border-radius:0;padding:0}.s{border:1px solid #111;border-radius:0}b{display:none}', codigo: `select,\n::picker(select) {\n  appearance: base-select;\n}`, dice: 'El navegador suelta el control: deja un botón y una lista **sencillos**, hechos para vestirse.' },
+    { v: '2 · el botón', css: '.l{border:1px solid #111;border-radius:0;padding:0}b{display:none}', codigo: `select {\n  padding: 12px 18px;\n  border: 3px solid navy;\n  border-radius: 16px;\n}`, dice: 'Como cualquier caja.' },
+    { v: '3 · la lista', css: 'b{display:none}', codigo: `::picker(select) {\n  padding: 8px;\n  border-radius: 16px;\n  box-shadow: 0 12px 30px #0004;\n}`, dice: 'Vive en la **capa superior**, como un `popover`: nada la tapa ni la corta.' },
+    { v: '4 · las opciones', css: '.x{background:#fff1bd}', codigo: `option:checked { background: lemonchiffon; }\noption::checkmark { color: green; order: 1; }`, dice: 'La elegida tiene su estado y su marca, `::checkmark`.' },
+  ].map((a) => ({ ...a, describe: `Lista desplegable, paso ${a.v}`, html: `<div class="s">Barra<i>▾</i></div><div class="l"><p class="x">Barra<b>✓</b></p><p>De molde</p><p>Cruasán</p></div>`, base: `:host{display:grid!important;justify-items:center;align-content:start;gap:6px;min-height:215px}.s,.l{width:220px;box-sizing:border-box;border-radius:16px;background:#fff;font:600 17px system-ui}.s{display:flex;justify-content:space-between;padding:11px 18px;border:3px solid #0a3a68}.l{padding:8px;border:1px solid #d8e2ee;box-shadow:0 12px 30px #04213f40}p{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px}b{color:#0b7a53}i{font-style:normal}` }))}
+/>
+
+## La idea
+
+Un `<select>` lo dibujaba el **sistema operativo**, no el navegador. Por eso ignoraba tu CSS, y por eso hay miles de imitaciones con `<div>` que fallan con el teclado.
+
+`appearance: base-select` cambia el trato: lo dibuja el navegador, con piezas que puedes vestir.
+
+- `select`: el botón.
+- `::picker(select)`: la caja que se abre.
+- `select::picker-icon`: la flecha.
+- `option::checkmark`: la marca de la elegida.
+- `:open`: el select, mientras está abierto.
+
+Y conserva lo difícil: las flechas del teclado, buscar escribiendo una letra, el lector de pantalla y el envío del formulario.
+
+### Dentro de una opción cabe más
+
+Antes, un `option` solo aceptaba texto. Ahora admite imágenes y etiquetas. Donde no funciona, el navegador enseña **solo el texto**. Escribe un texto que se entienda sin el icono.
+
+### En camino, y no pasa nada
+
+Hoy va en Chrome, Edge y Safari 27. En Firefox sale la lista de siempre: distinta, pero **funciona igual**. Ese es el motivo para usarlo ya: el peor caso es un `<select>` normal.
+
+## El código
+
+Ábrelo. Si tu navegador lo entiende, verás la lista vestida.
+
+<Cuadro
+  titulo="Un select vestido"
+  html={`<label for="pan">Elige tu pan</label>
+<select id="pan">
+  <option>Barra</option>
+  <option>De molde</option>
+  <option>Cruasán</option>
+</select>`}
+  css={`body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 18px;
+  font: 18px system-ui;
+}
+select {
+  min-width: 220px;
+  padding: 10px 16px;
+  border: 3px solid steelblue;
+  border-radius: 14px;
+  background: white;
+  color: black;
+  font: inherit;
+}
+@supports (appearance: base-select) {
+  select, ::picker(select) {
+    appearance: base-select;
+  }
+  ::picker(select) {
+    margin-top: 6px;
+    padding: 6px;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px #0004;
+  }
+  option {
+    padding: 10px 12px;
+    border-radius: 9px;
+  }
+  option:checked {
+    background: lemonchiffon;
+  }
+}`}
+  alto={290}
+/>
+
+<Soporte si="appearance: base-select">
+
+Verás la lista normal de tu sistema. Es justo lo que debe pasar.
+
+</Soporte>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El botón ya es tuyo, pero al abrir sale la lista gris de siempre.
+
+<Compara
+  html={`<div class="s">Barra<i>▾</i></div><div class="l"><p class="x">Barra</p><p>De molde</p></div>`}
+  base={`:host{min-height:175px;font:600 16px system-ui}.s,.l{width:170px;box-sizing:border-box}.s{display:flex;justify-content:space-between;padding:9px 14px;border:3px solid #0a3a68;border-radius:13px}p{padding:7px 12px}i{font-style:normal}.l{margin-top:6px;border-radius:13px;box-shadow:0 8px 20px #0004;overflow:hidden}.x{background:#fffacd}.v{margin-top:0;border:1px solid gray;border-radius:0;box-shadow:none;font:14px Arial}.v .x{background:#4169e1;color:#fff}`}
+  lados={[
+    { titulo: 'Solo el botón', css: `select {
+  appearance: base-select;
+}`, html: `<div class="s">Barra<i>▾</i></div><div class="l v"><p class="x">Barra</p><p>De molde</p></div>`, describe: 'Botón con diseño y lista gris del sistema' },
+    { titulo: 'Las dos piezas', css: `select, ::picker(select) {
+  appearance: base-select;
+}`, describe: 'Botón y lista con el mismo diseño' },
+  ]}
+/>
+
+El permiso se da **por separado** al botón y a `::picker(select)`. Es a propósito: puedes querer solo el botón y dejar la lista del teléfono, que es muy cómoda.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Cambió quién lo dibuja. Con `appearance: base-select` el sistema se aparta y quedan piezas normales del navegador, con todo su comportamiento dentro.
+
+<Resumen>
+
+## En resumen
+
+- `appearance: base-select` en `select` **y** en `::picker(select)`.
+- Piezas: `::picker-icon`, `option::checkmark`, `:open`.
+- Donde no funciona, sale la lista de siempre.
+- Nunca más un `<select>` imitado con `<div>`.
+
+<Ficha slot="dibujo" html="<div></div><p><i></i><i class='x'></i><i></i></p>" base="div{height:20px;background:#0a3a68}p{display:grid;gap:4px;margin-top:5px}i{height:11px;background:#9fb0c4}" valores={[{ v: 'del sistema', css: 'p{padding:4px;border:1px solid #667}' }, { v: 'base-select', css: 'div,p,i{border-radius:7px}p{padding:6px;box-shadow:0 5px 14px #04213f50}.x{background:#ffb400}' }]} />
+
+</Resumen>

@@ -1,0 +1,170 @@
+---
+minutos: 10
+pregunta: 'Siete arquitecturas y una sola tarjeta. En pantalla son idénticas. ¿Dónde está la diferencia?'
+resumen: La misma página escrita con OOCSS, SMACSS, BEM, ITCSS, utilidades, CUBE y la forma moderna, para comparar el HTML y el CSS de cada arquitectura.
+ejercicios:
+  - id: cual1
+    tipo: opciones
+    enunciado: '`<h3 class="producto__nombre producto__nombre--largo">`. ¿Quién ha escrito esto?'
+    opciones: ['Alguien que usa BEM', 'Alguien que usa utilidades', 'Alguien que usa SMACSS']
+    correcta: 0
+    bien: 'Los `__` y los `--` lo delatan.'
+    mal: 'Mira los separadores del nombre.'
+  - id: cual2
+    tipo: opciones
+    enunciado: '`<div class="tarjeta pila" data-tipo="oferta">`. ¿Y esto?'
+    opciones: ['ITCSS', 'CUBE', 'OOCSS']
+    correcta: 1
+    bien: 'Un bloque, una composición y una excepción en un atributo.'
+    mal: 'El caso especial no es una clase: es un `data-`. ¿Quién hacía eso?'
+  - id: traduce
+    tipo: iguala
+    enunciado: 'Traduce a BEM lo que hacían las utilidades: `.tarjeta` con relleno `16px` y fondo `lightblue`; `.tarjeta--oferta`, solo el fondo `gold`.'
+    html: |-
+      <div class="tarjeta">Pan</div><div class="tarjeta tarjeta--oferta">Tarta</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      div { margin-bottom: 10px; }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .tarjeta--oferta {
+
+      }
+    solucion: |-
+      .tarjeta {
+        padding: 16px;
+        background: lightblue;
+      }
+
+      .tarjeta--oferta {
+        background: gold;
+      }
+    elementos: ['.tarjeta:nth-child(1)', '.tarjeta--oferta']
+    propiedades: [background-color]
+    alto: 150
+    bien: 'El resultado es el mismo. Ha cambiado dónde está escrito.'
+    mal: 'El modificador solo lleva la diferencia.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Cambia de arquitectura. La página no se mueve; las etiquetas, sí.
+
+<Arquitecturas inicial="bem" />
+
+## Pruébalo
+
+Ahora de cerca: el HTML de la tarjeta en oferta y todo el CSS que necesita.
+
+<Pestanas
+  titulo="La misma tarjeta"
+  vistas={[
+    { v: 'OOCSS', codigo: `<div class="caja piel-oro">\n  <h3 class="titulo">Tarta</h3>\n  <a class="boton piel-noche">Pedir</a>\n</div>\n\n<style>\n.caja       { padding: 16px; border-radius: 14px; }\n.boton      { padding: 9px 18px; border-radius: 99px; }\n.titulo     { font-size: 24px; }\n.piel-oro   { background: gold; color: black; }\n.piel-noche { background: midnightblue; color: white; }\n</style>`, dice: '**5 reglas.** Las pieles valen para la caja y para el botón.' },
+    { v: 'SMACSS', codigo: `<div class="tarjeta tema-oferta">\n  <h3 class="tarjeta-titulo">Tarta</h3>\n  <a class="boton">Pedir</a>\n</div>\n\n<style>\n.tarjeta        { padding: 16px; border-radius: 14px; background: var(--fondo); }\n.tarjeta-titulo { font-size: 24px; }\n.boton          { padding: 9px 18px; border-radius: 99px;\n                  background: midnightblue; color: white; }\n.tema-oferta    { --fondo: gold; }\n</style>`, dice: '**4 reglas**, cada una en su cajón.' },
+    { v: 'BEM', codigo: `<div class="tarjeta tarjeta--oferta">\n  <h3 class="tarjeta__titulo">Tarta</h3>\n  <a class="boton">Pedir</a>\n</div>\n\n<style>\n.tarjeta         { padding: 16px; border-radius: 14px; background: lightblue; }\n.tarjeta--oferta { background: gold; }\n.tarjeta__titulo { font-size: 24px; }\n.boton           { padding: 9px 18px; border-radius: 99px;\n                   background: midnightblue; color: white; }\n</style>`, dice: '**4 reglas.** El nombre lo explica todo, y es el más largo.' },
+    { v: 'ITCSS', codigo: `<div class="c-tarjeta u-fondo-oro">\n  <h3>Tarta</h3>\n  <a class="c-boton">Pedir</a>\n</div>\n\n<style>\n/* 4 elementos   */ h3           { font-size: 24px; }\n/* 6 componentes */ .c-tarjeta   { padding: 16px; border-radius: 14px; background: lightblue; }\n                    .c-boton     { padding: 9px 18px; border-radius: 99px;\n                                   background: midnightblue; color: white; }\n/* 7 utilidades  */ .u-fondo-oro { background: gold; }\n</style>`, dice: '**4 reglas**, y el orden es parte del trabajo.' },
+    { v: 'Utilidades', codigo: `<div class="p-4 rounded-3 bg-oro">\n  <h3 class="text-6">Tarta</h3>\n  <a class="px-4 py-2 rounded-9 bg-noche text-blanco">Pedir</a>\n</div>\n\n<!-- CSS nuevo: ninguno -->`, dice: '**0 reglas nuevas.** El diseño está entero en el HTML.' },
+    { v: 'CUBE', codigo: `<div class="tarjeta pila" data-tipo="oferta">\n  <h3>Tarta</h3>\n  <a class="boton">Pedir</a>\n</div>\n\n<style>\nh3 { font-size: 24px; }\n.pila > * + * { margin-top: 10px; }\n.tarjeta { padding: 16px; border-radius: 14px; background: lightblue; }\n.tarjeta[data-tipo="oferta"] { background: gold; }\n.boton { padding: 9px 18px; border-radius: 99px;\n         background: midnightblue; color: white; }\n</style>`, dice: '**5 reglas**, pero `h3` y `.pila` ya servían para toda la web.' },
+    { v: 'Moderna', codigo: `<div class="tarjeta fondo-oro">\n  <h3>Tarta</h3>\n  <a class="boton">Pedir</a>\n</div>\n\n<style>\n@layer piezas, utilidades;\n@layer piezas {\n  @scope (.tarjeta) {\n    :scope { padding: 16px; border-radius: 14px; background: lightblue; }\n    h3     { font-size: 24px; }\n  }\n  .boton { padding: 9px 18px; border-radius: 99px;\n           background: midnightblue; color: white; }\n}\n@layer utilidades { .fondo-oro { background: gold; } }\n</style>`, dice: 'Nombres cortos y orden garantizado, sin herramientas.' },
+  ].map((a) => ({ ...a, css: '', lenguaje: 'html', describe: 'Una tarjeta dorada con el título Tarta y un botón oscuro', html: '<div class="t"><h3>Tarta</h3><b>Pedir</b></div>', base: ':host{display:grid!important;place-items:center}.t{display:grid;gap:10px;justify-items:start;width:min(100%,230px);box-sizing:border-box;padding:16px;border-radius:14px;background:gold}h3{font:700 24px/1.2 system-ui}b{padding:9px 18px;border-radius:99px;background:midnightblue;color:#fff;font:600 16px system-ui}' }))}
+/>
+
+## La idea
+
+El navegador pinta lo mismo en los siete casos. Lo que cambia es **dónde vive cada decisión**:
+
+- **En el nombre de la clase:** BEM, SMACSS.
+- **En el orden del archivo:** ITCSS, la moderna.
+- **En el HTML:** utilidades y, a medias, OOCSS.
+- **En la cascada:** CUBE.
+
+### Tres preguntas para compararlas
+
+**¿Cuánto cambia si toda oferta pasa a ser verde?** Con BEM, una línea del CSS. Con utilidades sin componentes, cada sitio donde aparezca. Con variables, una línea en cualquiera de ellas.
+
+**¿Qué pasa al borrar la tarjeta?** Con BEM, buscas `tarjeta` y borras. Con OOCSS, `.caja` la usa media web. Con utilidades, no hay nada que borrar.
+
+**¿Cuánto hay que saber para empezar?** BEM se explica en cinco minutos. CUBE pide entender la herencia. Las utilidades piden aprender su vocabulario.
+
+### No compiten del todo
+
+BEM habla de **nombres**. ITCSS habla de **orden**. Se pueden usar a la vez, y mucha gente lo hace. De eso va la lección siguiente.
+
+## El código
+
+Está escrita con BEM. Pásala a utilidades: crea `.fondo-oro` y `.relleno`, y quita lo que sobre.
+
+<Cuadro
+  titulo="Tradúcela"
+  html={`<div class="tarjeta tarjeta--oferta">
+  <h3 class="tarjeta__titulo">Tarta</h3>
+  <b class="boton">Pedir</b>
+</div>`}
+  css={`body {
+  padding: 20px;
+  font: 17px system-ui;
+}
+.tarjeta {
+  padding: 16px;
+  border-radius: 14px;
+  background: lightblue;
+}
+.tarjeta--oferta {
+  background: gold;
+}
+.tarjeta__titulo {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+.boton {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 99px;
+  background: midnightblue;
+  color: white;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cada persona usó la suya, y el botón tiene tres clases que dicen lo mismo.
+
+<Compara
+  html={`<b class="boton boton--oro bg-mar is-activo">Pedir</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:90px}b{padding:12px 22px;border-radius:11px;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'Tres a la vez', css: `.boton--oro { background: gold; }
+.is-activo { background: tomato; }
+.bg-mar { background: skyblue; }`, describe: 'El botón es celeste' },
+    { titulo: 'Un acuerdo', css: `.boton { background: skyblue; }
+.boton--oro { background: gold; }`, html: '<b class="boton boton--oro">Pedir</b>', describe: 'El botón es dorado' },
+  ]}
+/>
+
+Mezclar **ideas** está bien. Mezclar tres formas de decir lo mismo, no: nadie sabe cuál manda.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+En dónde está escrita cada decisión: en el nombre, en el orden, en el HTML o en la cascada. Eso no se ve en pantalla. Se nota el día que hay que cambiarla.
+
+<Resumen>
+
+## En resumen
+
+- El mismo dibujo, siete formas de escribirlo.
+- Pregunta siempre: ¿qué toco para cambiarlo?, ¿qué borro si sobra?
+- Unas hablan de nombres y otras de orden: se combinan.
+- Una sola forma para cada cosa.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base=":host{display:grid!important;place-items:center;min-height:76px}div{display:flex;gap:9px;align-items:end}i{width:42px;border-radius:7px 7px 0 0}i:first-child{background:#ff5a36}i:last-child{background:#3d74d6}" valores={[{ v: 'utilidades', css: 'i:first-child{height:52px}i:last-child{height:8px}', nota: 'HTML · CSS' }, { v: 'BEM', css: 'i:first-child{height:28px}i:last-child{height:44px}', nota: 'HTML · CSS' }]} />
+
+</Resumen>

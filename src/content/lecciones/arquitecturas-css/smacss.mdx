@@ -1,0 +1,184 @@
+---
+minutos: 8
+pregunta: 'Abres un CSS ajeno y ves `.l-cabecera`, `.is-abierto` y `.tarjeta-titulo`. ¿Puedes saber qué hace cada una sin leerla?'
+resumen: SMACSS explicado con ejemplos. Clasifica los estilos en base, layout, módulo, estado y tema, con prefijos que dicen qué es cada clase.
+ejercicios:
+  - id: clasifica
+    tipo: opciones
+    enunciado: '¿A qué grupo pertenece `.is-oculto`?'
+    opciones: ['Layout', 'Estado', 'Tema']
+    correcta: 1
+    bien: '`is-` anuncia algo que cambia con el uso.'
+    mal: 'Léelo en voz alta: «está oculto». ¿Qué describe?'
+  - id: estado
+    tipo: iguala
+    enunciado: 'La pestaña activa es la misma pestaña **en otro estado**. En `.is-activa`, solo lo que cambia: fondo `gold` y letra `700`.'
+    html: |-
+      <b class="pestana uno">Panes</b><b class="pestana is-activa">Tartas</b>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .pestana { display: inline-block; padding: 10px 16px; background: lightblue; font: 400 18px system-ui; }
+    inicio: |-
+      .is-activa {
+
+      }
+    solucion: |-
+      .is-activa {
+        background: gold;
+        font-weight: 700;
+      }
+    elementos: ['.uno', '.is-activa']
+    propiedades: [background-color, font-weight]
+    alto: 80
+    bien: 'El estado se suma al módulo, no lo repite.'
+    mal: 'Dos líneas: fondo y grosor.'
+  - id: hijos
+    tipo: opciones
+    enunciado: 'SMACSS prefiere `.tarjeta-titulo` a `.tarjeta h3`. ¿Por qué?'
+    opciones: ['Porque es más corto', 'Porque no depende de la etiqueta que uses en el HTML', 'Porque `h3` no se puede seleccionar']
+    correcta: 1
+    bien: 'Si mañana el título es un `h2`, el CSS no se entera.'
+    mal: '¿Qué pasa si cambias `h3` por `h2`?'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Cinco cajones. Toca uno y mira qué piezas guarda.
+
+<Arquitecturas inicial="smacss" sola />
+
+## Pruébalo
+
+La misma tarjeta. Solo entra y sale una clase de **estado**.
+
+<Pestanas
+  titulo="Estado"
+  vistas={[
+    { v: 'ninguno', css: '', codigo: `<div class="tarjeta">`, lenguaje: 'html', dice: 'El módulo, tal cual.' },
+    { v: 'is-cerrada', css: 'p{display:none}', codigo: `<div class="tarjeta is-cerrada">`, lenguaje: 'html', dice: '`is-` dice que es **temporal**. Lo pone y lo quita alguien, normalmente JavaScript.' },
+    { v: 'is-agotada', css: '.t{opacity:.45}', codigo: `<div class="tarjeta is-agotada">`, lenguaje: 'html', dice: 'Otro estado, el mismo módulo.' },
+  ].map((a) => ({ ...a, describe: `Una tarjeta con estado: ${a.v}`, html: '<div class="t"><b>Tarta de queso</b><p>Con frutos rojos y base de galleta.</p></div>', base: ':host{min-height:112px}.t{padding:16px;border-radius:14px;background:#cfe6ff;font:17px system-ui}p{margin-top:6px}' }))}
+/>
+
+## La idea
+
+**SMACSS** (*Scalable and Modular Architecture for CSS*) es un libro de Jonathan Snook, de 2011. No propone herramientas: propone **clasificar**. Antes de escribir una regla, pregúntate qué clase de regla es.
+
+- **Base:** etiquetas sueltas. `a`, `h1`, `body`. Sin clases.
+- **Layout:** las zonas grandes. Prefijo `l-`: `.l-cabecera`, `.l-lateral`.
+- **Módulo:** las piezas. `.tarjeta`, y sus partes, `.tarjeta-titulo`.
+- **Estado:** lo que cambia con el uso. Prefijo `is-`: `.is-abierto`.
+- **Tema:** colores que se pueden cambiar enteros. `.tema-noche`.
+
+### El prefijo es la gracia
+
+Al leer el HTML ya sabes qué hace cada clase y **en qué archivo está**:
+
+```html
+<aside class="l-lateral">
+  <div class="tarjeta is-abierta">
+    <h3 class="tarjeta-titulo">Pan</h3>
+  </div>
+</aside>
+```
+
+### Lo que hoy se hace de otra forma
+
+El **estado** suele estar ya en el HTML: `aria-expanded="true"`, `aria-current="page"`, `disabled`, `:popover-open`. Mejor usar eso que una clase aparte: es una cosa menos que puede desajustarse.
+
+El **tema** casi siempre son variables.
+
+### Lo bueno y lo malo
+
+- **A favor:** se aprende en diez minutos y ordena proyectos que ya existen.
+- **En contra:** la frontera entre layout y módulo no siempre está clara. Una rejilla de tarjetas, ¿qué es?
+
+## El código
+
+Quita `is-abierta` en el HTML. Después, quita `tema-noche`.
+
+<Cuadro
+  titulo="Cinco clases de reglas"
+  html={`<main class="l-pagina tema-noche">
+  <div class="tarjeta is-abierta">
+    <h3 class="tarjeta-titulo">Pan</h3>
+    <p class="tarjeta-texto">De centeno.</p>
+  </div>
+</main>`}
+  css={`/* base */
+h3, p {
+  margin: 0;
+  font: 18px system-ui;
+}
+
+/* layout */
+.l-pagina {
+  padding: 24px;
+}
+
+/* modulo */
+.tarjeta {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--fondo, lightblue);
+  color: var(--texto, black);
+}
+.tarjeta-titulo {
+  font-weight: 700;
+}
+.tarjeta-texto {
+  display: none;
+}
+
+/* estado */
+.is-abierta .tarjeta-texto {
+  display: block;
+  margin-top: 8px;
+}
+
+/* tema */
+.tema-noche {
+  --fondo: midnightblue;
+  --texto: white;
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `is-oculto` y el aviso sigue ahí.
+
+<Compara
+  html={`<div class="aviso is-oculto">Mesa lista</div>`}
+  base={`:host{min-height:80px}.aviso{padding:13px;border-radius:10px;background:#ffd84d;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'El estado, antes', css: `.is-oculto { display: none; }
+.aviso { display: flex; }`, describe: 'El aviso se ve' },
+    { titulo: 'El estado, al final', css: `.aviso { display: flex; }
+.is-oculto { display: none; }`, describe: 'El aviso no se ve' },
+  ]}
+/>
+
+Las dos son una clase: gana la última. Por eso el orden de los cajones no es un capricho: base, layout, módulo, **estado**, tema.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Sí. `l-` es una zona de la página, `is-` es algo temporal, y `tarjeta-titulo` es una parte de la tarjeta. El nombre ya lo cuenta.
+
+<Resumen>
+
+## En resumen
+
+- Cinco cajones: base, layout, módulo, estado y tema.
+- `l-` para las zonas, `is-` para los estados.
+- El estado va después del módulo.
+- Hoy, muchos estados ya están en el HTML: `aria-*`, `disabled`.
+
+<Ficha slot="dibujo" ancha html="<i></i><i></i><i></i><i></i><i></i>" base=":host{display:flex!important;gap:7px;justify-content:center}i{width:38px;height:44px;border-radius:7px;border:3px solid #0a3a68;box-sizing:border-box}i:nth-of-type(1){background:#ffd84d}i:nth-of-type(2){background:#ff9a80}i:nth-of-type(3){background:#6fe6d4}i:nth-of-type(4){background:#9dbfff}i:nth-of-type(5){background:#e3a8ff}" valores={[{ v: 'base · l- · módulo · is- · tema', css: '' }]} />
+
+</Resumen>

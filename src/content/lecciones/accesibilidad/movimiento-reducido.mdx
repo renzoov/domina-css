@@ -1,0 +1,203 @@
+---
+minutos: 8
+pregunta: 'Para ti es un efecto bonito. Para otra persona, media hora de mareo. ¿Qué parte es la que marea?'
+resumen: Movimiento reducido en CSS. Qué animaciones marean, cómo ofrecer una versión tranquila con prefers-reduced-motion y qué conviene dejar.
+baseline: prefers-reduced-motion
+ejercicios:
+  - id: marea
+    tipo: opciones
+    enunciado: '¿Cuál de estas marea más?'
+    opciones: ['Un botón que cambia de color en 0,2 s', 'Un fondo que se mueve más despacio que el texto al bajar', 'Un aviso que aparece con un fundido']
+    correcta: 1
+    bien: 'Es el parallax: dos planos a distinta velocidad. Al cerebro le parece que se mueve él.'
+    mal: 'Busca la que cruza la pantalla entera.'
+  - id: solo
+    tipo: iguala
+    enunciado: 'La versión tranquila: que solo se anime la **opacidad**, en `0.2s`. Nada de moverse.'
+    html: |-
+      <div class="aviso">Mesa reservada</div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .aviso { padding: 14px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .aviso {
+        transition: all 0.8s;
+      }
+    solucion: |-
+      .aviso {
+        transition: opacity 0.2s;
+      }
+    elementos: ['.aviso']
+    propiedades: [transition-property, transition-duration]
+    alto: 80
+    bien: 'Menos movimiento, no menos información.'
+    mal: 'El atajo es `transition`: qué se anima y cuánto dura.'
+  - id: parar
+    tipo: opciones
+    enunciado: 'Un banner cambia de foto solo, sin parar. Aunque nadie haya pedido menos movimiento, ¿qué necesita?'
+    opciones: ['Nada', 'Un botón para pausarlo', 'Ir más rápido']
+    correcta: 1
+    bien: 'Lo que se mueve solo más de cinco segundos se tiene que poder parar. Distrae a mucha gente.'
+    mal: 'Piensa en quien intenta leer el texto de al lado.'
+---
+
+## Míralo
+
+El mismo aviso, dos versiones. Pulsa **Reproducir** en cada una.
+
+<Prueba
+  titulo="Versión"
+  html={`<div class="m"><p>La carta de hoy</p><b class="aviso">Mesa reservada ✓</b></div>`}
+  base={`:host{display:grid!important;place-items:center}.m{position:relative;width:min(100%,300px);height:150px;overflow:hidden;border-radius:16px;background:#e3eefa;font:600 17px system-ui}p{padding:16px;color:#46566a}b{position:absolute;inset:auto 14px 14px;padding:15px;border-radius:12px;background:#ffd84d;animation-duration:.9s;animation-fill-mode:both}@keyframes entrar{from{translate:120% -60%;rotate:40deg;scale:2}60%{translate:-8% 0;rotate:-6deg}}@keyframes fundir{from{opacity:0}}`}
+  css={`.aviso { animation-name: {{v}}; }
+@keyframes entrar {
+  from { translate: 120% -60%; rotate: 40deg; scale: 2; }
+}
+@keyframes fundir {
+  from { opacity: 0; }
+}`}
+  opciones={[
+    { v: 'entrar', t: 'normal', dice: 'Cruza la pantalla, gira y se agranda. Tres motivos para marearse.' },
+    { v: 'fundir', t: 'tranquila', dice: 'Dice **lo mismo**: ha aparecido algo nuevo.' },
+  ]}
+  repite
+  describe="Un aviso amarillo que entra girando o aparece con un fundido"
+/>
+
+## Pruébalo
+
+¿Qué se queda y qué se va? Toca cada una.
+
+<Pestanas
+  titulo="Con movimiento reducido"
+  vistas={[
+    { v: 'parallax', q: 'no', css: 'i{width:60px;height:60px;border-radius:50%;background:#8fb8ff}i+i{width:110px;height:26px;border-radius:8px;background:#ffd84d;margin-left:-40px}', dice: '**Fuera.** Dos planos a distinta velocidad engañan al sentido del equilibrio.' },
+    { v: 'zoom', q: 'no', css: 'i{width:36px;height:36px;border:3px solid #0a3a68;border-radius:8px}i+i{width:92px;height:92px;margin-left:-66px;border-style:dashed}', dice: '**Fuera.** Algo que crece hacia ti parece que se te echa encima.' },
+    { v: 'desplazar solo', q: 'no', css: 'i{width:74px;height:90px;border:3px solid #0a3a68;border-radius:8px}i+i{width:0;height:0;border:14px solid #0000;border-top-color:#d9431f;border-radius:0;margin:26px 0 0 10px}', dice: '`scroll-behavior: smooth`, **solo si no lo ha rechazado**.' },
+    { v: 'fundido', q: 'si', css: 'i{width:70px;height:50px;border-radius:10px;background:#ffb40055}i+i{background:#ffb400}', dice: '**Se queda.** No se mueve nada de sitio.' },
+    { v: 'color', q: 'si', css: 'i{width:80px;height:44px;border-radius:10px;background:#ffd84d}i+i{background:#ff9a3c}', dice: '**Se queda.** Un botón que cambia de color no marea a nadie.' },
+    { v: 'cargando', q: 'si', css: 'i{width:46px;height:46px;border:7px solid #cfd8e2;border-top-color:#0a3a68;border-radius:50%;box-sizing:border-box}i+i{display:none}', dice: '**Se queda**, pequeño. Si se para, parece que la página se ha colgado.' },
+  ].map(({ q, ...a }) => ({ ...a, describe: `${a.v}: ${q === 'si' ? 'se queda' : 'se quita'}`, html: `<div><i></i><i></i></div><u class="${q}">${q === 'si' ? '✓ se queda' : '✕ se quita'}</u>`, base: ':host{display:grid!important;justify-items:center;align-content:center;gap:16px;min-height:170px}div{display:flex;align-items:center;gap:14px;min-height:96px}u{padding:6px 14px;border-radius:99px;font:700 15px system-ui;text-decoration:none}.no{background:#fbe0db;color:#8c2414}.si{background:#dcf5e6;color:#0b5a3c}' }))}
+/>
+
+## La idea
+
+El equilibrio sale de comparar lo que ven los ojos con lo que siente el oído interno. Si la pantalla dice «te mueves» y el cuerpo dice «estoy sentado», llega el mareo. Quien tiene un problema vestibular lo sufre con efectos que los demás ni notan.
+
+En su teléfono hay un ajuste para pedir calma. Tu CSS lo lee con `prefers-reduced-motion`.
+
+### Tres formas de escribirlo
+
+**1. Añadir el movimiento solo a quien le va bien.** La más segura: si se te olvida, no pasa nada.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .panel { transition: translate 0.4s; }
+}
+```
+
+**2. Cambiar el movimiento por otro.** Con una variable, la misma animación tiene dos caras:
+
+```css
+.aviso { --desde: 0 40px; animation: entrar 0.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso { --desde: 0 0; }
+}
+@keyframes entrar {
+  from { opacity: 0; translate: var(--desde); }
+}
+```
+
+**3. Apagarlo todo**, como red de seguridad en una web antigua:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+`0.01ms` y no `none`: si algún JavaScript espera a que **termine** la animación, termina.
+
+### Aunque no lo pidan
+
+Mucha gente no sabe que ese ajuste existe. Por eso, para todos: nada que parpadee más de tres veces por segundo, y un botón de pausa en lo que se mueve solo.
+
+## El código
+
+Cambia `no-preference` por `reduce` y verás lo que ve la otra mitad.
+
+<Cuadro
+  titulo="Dos versiones"
+  html={`<div class="aviso">Mesa reservada ✓</div>`}
+  css={`body {
+  padding: 24px;
+  font: 700 20px system-ui;
+}
+.aviso {
+  padding: 18px;
+  border-radius: 14px;
+  background: gold;
+  animation: fundir 0.3s both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aviso {
+    animation: entrar 0.7s ease-out both;
+  }
+}
+@keyframes fundir {
+  from { opacity: 0; }
+}
+@keyframes entrar {
+  from { opacity: 0; translate: 0 90px; }
+}`}
+  repite
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Quitaste todas las animaciones con `animation: none` y un panel ya **no aparece nunca**.
+
+<Compara
+  html={`<div class="p">Mesa reservada</div>`}
+  base={`:host{min-height:96px;background:#e3eefa}.p{padding:16px;border-radius:11px;background:#ffd84d;font:700 17px system-ui}@keyframes ver{to{opacity:1}}`}
+  lados={[
+    { titulo: 'Se queda en 0', css: `.p {
+  opacity: 0;
+  animation: none;
+}`, describe: 'No se ve nada' },
+    { titulo: 'Parte de visible', css: `.p {
+  opacity: 1;
+  animation: none;
+}`, describe: 'El panel se ve' },
+  ]}
+/>
+
+El panel empezaba en `opacity: 0` y contaba con la animación para verse. Escribe siempre el estado **final** en la regla y el inicial solo en el `from`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La que cruza la pantalla, se te echa encima o va a otra velocidad que el resto. El fundido y el color se pueden quedar.
+
+<Resumen>
+
+## En resumen
+
+- Fuera: parallax, zooms y lo que cruza la pantalla.
+- Se quedan: fundidos, colores y cargas pequeñas.
+- El movimiento, dentro de `no-preference`.
+- El estado final, en la regla. Nunca dependas de la animación para que algo se vea.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;align-items:end;justify-content:center;gap:5px;height:62px}i{width:34px;height:26px;border-radius:7px;background:#ffb400}" valores={[{ v: 'normal', css: 'i:nth-child(1){opacity:.3;translate:0 0}i:nth-child(2){opacity:.6;translate:0 -16px}i:nth-child(3){translate:0 -34px}' }, { v: 'reduce', css: 'i:nth-child(1){opacity:.3}i:nth-child(2){opacity:.6}' }]} />
+
+</Resumen>

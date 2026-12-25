@@ -1,0 +1,218 @@
+---
+minutos: 8
+pregunta: 'Alguien imprime tu receta y salen siete hojas: el menú, los anuncios y media foto negra. ¿Cuánto cuesta arreglarlo?'
+resumen: Hojas de estilo para imprimir con CSS. @media print, @page, saltos de página y colores en papel, para que una página web salga limpia.
+baseline: page-setup
+ejercicios:
+  - id: donde
+    tipo: opciones
+    enunciado: 'En el papel nadie puede pulsar un enlace. ¿Cómo se ve su dirección al imprimir?'
+    opciones: ['`a::after { content: " (" attr(href) ")"; }` en `@media print`', '`a { color: blue; }`', 'No se puede con CSS']
+    correcta: 0
+    bien: '`attr()` saca la dirección del HTML y la escribe al lado.'
+    mal: 'La dirección ya está en un atributo del enlace.'
+  - id: corte
+    tipo: opciones
+    enunciado: 'Una tarjeta sale con la mitad en una hoja y la mitad en la siguiente. ¿Qué le pones?'
+    opciones: ['`position: fixed`', '`break-inside: avoid`', '`height: 100vh`']
+    correcta: 1
+    bien: 'Si no cabe entera, pasa a la hoja siguiente.'
+    mal: 'Hay una propiedad para decir «no me partas».'
+  - id: iguala
+    tipo: iguala
+    enunciado: 'Imagina que `.papel` es la hoja. Déjala lista: **sin** menú, texto `black` sobre `white` y letra de `12pt`.'
+    html: |-
+      <main class="papel"><nav class="menu">Inicio Carta</nav><p class="texto">Harina, agua, sal y tiempo.</p></main>
+    base: |-
+      body { margin: 0; padding: 10px; font-family: system-ui; }
+      .papel { width: 250px; padding: 12px; background: midnightblue; color: white; font-size: 22px; }
+      p { margin: 0; }
+    inicio: |-
+      .menu {
+
+      }
+      .papel {
+
+      }
+    solucion: |-
+      .menu {
+        display: none;
+      }
+      .papel {
+        background: white;
+        color: black;
+        font-size: 12pt;
+      }
+    elementos: ['.papel', '.texto']
+    propiedades: [background-color, color, font-size]
+    alto: 110
+    bien: 'En papel, los puntos (`pt`) sí tienen sentido: 12pt es la letra de un libro.'
+    mal: 'Ocultar el menú; y fondo, color y tamaño en la hoja.'
+---
+
+## Míralo
+
+La misma receta en papel, sin cuidar y cuidada.
+
+<Compara
+  html={`<div class="h"><nav></nav><b>Pan de luna</b><u></u><p>Harina, agua, sal y tiempo. Mezcla, espera doce horas y hornea.</p><i>Suscríbete</i></div>`}
+  base={`:host{display:grid!important;place-items:center;background:#8795a6}.h{box-sizing:border-box;width:150px;height:205px;padding:12px;background:#fff;box-shadow:0 4px 12px #0005;font:11px/1.4 Georgia,serif;overflow:hidden}nav{height:18px;margin:-12px -12px 8px;background:#0a3a68}b{display:block;font-size:17px}u{display:block;height:70px;margin:6px 0;background:linear-gradient(135deg,#10233a,#3b1d2c)}i{display:block;margin-top:8px;padding:8px;background:#ff7f66;text-align:center;font:700 12px system-ui}`}
+  lados={[
+    { titulo: 'Sin cuidar', css: `/* nada */
+.h { background: #0d1b2b; color: white; }`, describe: 'Una hoja con fondo oscuro, menú, foto negra y un anuncio' },
+    { titulo: 'Con @media print', css: `nav, i { display: none; }
+u { background: silver; }
+.h { background: white; color: black; }`, describe: 'Una hoja blanca solo con la receta' },
+  ]}
+/>
+
+## Pruébalo
+
+`@page` manda sobre la hoja: tamaño y márgenes.
+
+<Prueba
+  titulo="Margen de la hoja"
+  html={`<div class="h"><p>Harina, agua, sal y tiempo. La masa descansa toda la noche y a las seis entra en el horno. El pan se enfría una hora antes de cortarlo. Después, mantequilla.</p></div>`}
+  base={`:host{display:grid!important;place-items:center;background:#8795a6}.h{box-sizing:border-box;width:170px;height:240px;overflow:hidden;background:#fff;box-shadow:0 4px 12px #0005;font:13px/1.5 Georgia,serif;padding:var(--m)}p{height:100%;outline:1px dashed #3d74d6}`}
+  css={`@page {
+  size: A4;
+  margin: {{v}};
+}
+.h { --m: calc({{v}} * 0.8); } /* a escala */`}
+  opciones={[
+    { v: '0cm', dice: 'Muchas impresoras no llegan al borde y cortarían el texto.' },
+    { v: '1cm', dice: 'Lo mínimo cómodo.' },
+    { v: '1.5cm', dice: 'Sitio para los dedos y para escribir una nota.' },
+  ]}
+  inicial="1cm"
+  describe="Una hoja con su texto y un margen que cambia"
+/>
+
+## La idea
+
+`@media print` es una media query más. Lo que va dentro solo cuenta al **imprimir** o al guardar como PDF.
+
+### Cinco cosas y ya está
+
+```css
+@media print {
+  nav, aside, .anuncio, video { display: none; }
+  body { background: white; color: black; font: 12pt/1.5 Georgia, serif; }
+  main { width: auto; max-width: none; }
+  figure, .tarjeta { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+```
+
+- **Quitar** lo que en papel no sirve.
+- **Tinta negra** sobre papel blanco.
+- **Todo el ancho.** El papel ya tiene su margen.
+- **No partir** fotos ni tarjetas.
+- **No dejar solo** un título al final de una hoja.
+
+### Los fondos no salen
+
+Para ahorrar tinta, el navegador quita los colores de fondo. Si uno significa algo, como en un mapa o un gráfico, pide que se quede:
+
+```css
+.leyenda { print-color-adjust: exact; }
+```
+
+### Medidas de verdad
+
+En papel, `cm`, `mm` y `pt` sí miden lo que dicen. `vh` y `position: fixed`, en cambio, dan sorpresas: lo fijo se **repite en cada hoja**.
+
+### Verlo sin gastar papel
+
+En DevTools, en la pestaña **Rendering**, elige «Emulate CSS media type: print». O pulsa Ctrl + P y mira la vista previa.
+
+## El código
+
+Aquí `@media print` está cambiado por `@media screen` para que lo veas sin imprimir. Borra líneas y mira qué vuelve.
+
+<Cuadro
+  titulo="La receta, en papel"
+  html={`<nav>Inicio · Carta · Mesas</nav>
+<main>
+  <h2>Pan de luna</h2>
+  <p>Harina, agua, sal y tiempo. Más en
+  <a href="https://luna.example/pan">nuestra web</a>.</p>
+</main>
+<aside>¡Suscríbete!</aside>`}
+  css={`body {
+  margin: 0;
+  padding: 16px;
+  background: midnightblue;
+  color: white;
+  font: 18px system-ui;
+}
+nav, aside {
+  padding: 10px;
+  background: coral;
+}
+a {
+  color: gold;
+}
+
+/* al imprimir: @media print */
+@media screen {
+  nav, aside {
+    display: none;
+  }
+  body {
+    background: white;
+    color: black;
+    font: 12pt/1.5 Georgia, serif;
+  }
+  a {
+    color: inherit;
+  }
+  a::after {
+    content: " (" attr(href) ")";
+  }
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribiste el bloque `@media print` y el menú sigue saliendo en el papel.
+
+<Compara
+  html={`<div class="h"><nav class="menu">Menú</nav><p>Harina, agua, sal y tiempo.</p></div>`}
+  base={`:host{display:grid!important;place-items:center;background:#8795a6}.h{box-sizing:border-box;width:140px;height:130px;padding:12px;background:#fff;font:13px/1.4 Georgia,serif}nav{padding:5px;background:#ffd84d;margin-bottom:8px}`}
+  lados={[
+    { titulo: 'Antes', css: `@media all {
+  .menu { display: none; }
+}
+.menu { display: flex; }`, describe: 'El menú sale en el papel' },
+    { titulo: 'Al final', css: `.menu { display: flex; }
+
+@media all {
+  .menu { display: none; }
+}`, describe: 'El menú no sale en el papel' },
+  ]}
+/>
+
+`@media` no suma fuerza: las dos reglas pesan igual y gana la **última**. El bloque de impresión va al final de la hoja.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Diez líneas al final de tu hoja. Fuera menús y anuncios, tinta negra, y nada partido por la mitad.
+
+<Resumen>
+
+## En resumen
+
+- `@media print { … }`, al final de la hoja.
+- `@page { size; margin }` manda sobre el papel.
+- `break-inside: avoid` para no partir; `break-after: avoid` en los títulos.
+- `print-color-adjust: exact` si un fondo significa algo.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b><b></b><b></b></div>" base="div{display:grid;gap:6px;width:76px;height:96px;margin:auto;padding:9px;box-sizing:border-box;background:#fff;box-shadow:0 2px 9px #0006;align-content:start}i{height:18px;margin:-9px -9px 2px;background:#0a3a68}b{height:7px;border-radius:3px;background:#9fb0c4}" valores={[{ v: 'screen', css: 'div{background:#12304f}' }, { v: 'print', css: 'i{display:none}b{background:#333}' }]} />
+
+</Resumen>

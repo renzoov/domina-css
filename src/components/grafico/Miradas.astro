@@ -1,0 +1,55 @@
+---
+// La misma pantalla vista con distintas necesidades. Cada mirada se puede ver con la página sin cuidar y cuidada.
+const MIRADAS = [['normal', 'Sin nada'], ['borrosa', 'Vista borrosa'], ['color', 'No distingue rojo y verde'], ['teclado', 'Con teclado'], ['lector', 'Lector de pantalla'], ['forzados', 'Colores forzados']];
+---
+<div class="panel" data-miradas>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="mi-verde" color-interpolation-filters="linearRGB"><feColorMatrix values=".367 .861 -.228 0 0 .280 .673 .047 0 0 -.012 .043 .969 0 0 0 0 0 1 0" /></filter></svg>
+  <div class="mi-v">
+    <div class="mi-p" data-mira="normal" role="img" aria-label="Página para reservar una mesa">
+      <div class="mi-c"><b>☾ Luna</b><i data-n="1"><s>⚲</s></i></div>
+      <h5>Reserva tu mesa</h5>
+      <p>Abrimos de martes a domingo.</p>
+      <div class="mi-e" data-n="2">ana@luna<small>✕ Falta el final: .com</small></div>
+      <div class="mi-b" data-n="3">Reservar</div>
+    </div>
+    <ol class="mi-l" hidden></ol>
+  </div>
+  <div class="mi-m">
+    <div class="seg" role="group" aria-label="Cómo la vive">{MIRADAS.map(([k, t], i) => <button type="button" data-m={k} aria-pressed={i ? 'false' : 'true'}>{t}</button>)}</div>
+    <label class="mi-x"><input type="checkbox" /> Página cuidada</label>
+  </div>
+  <p class="pu-d" aria-live="polite" data-dice></p>
+</div>
+<style is:global>
+  .mi-v{display:grid;place-items:center;min-height:330px;padding:20px;background:var(--hondo)}.mi-m{display:grid;gap:14px;padding:16px}.mi-m .seg button{flex:1 1 130px}.mi-x{display:flex;gap:10px;align-items:center;font-weight:700}.mi-x input{width:24px;height:24px;margin:0;accent-color:var(--a2)}
+  .mi-p{width:min(100%,320px);box-sizing:border-box;padding:14px 18px 18px;border-radius:18px;background:#fff;color:#1b1b1f;font:16px/1.45 system-ui,sans-serif}.mi-p h5{margin:14px 0 2px;font:700 23px/1.2 system-ui;color:inherit}.mi-p p{margin:0 0 12px;color:#a9b4c0}.mi-c{display:flex;justify-content:space-between;align-items:center;font-size:19px}.mi-c i{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#e3eefa}.mi-c s{rotate:-45deg;text-decoration:none;font:22px/1 system-ui}
+  .mi-e{padding:9px 13px;border:2px solid #d3392b;border-radius:10px}.mi-e small{display:none;font-size:14px;color:#a32014;font-weight:700}.mi-b{margin-top:13px;padding:11px;border-radius:11px;background:#ffb9a8;color:#fff;text-align:center;font-weight:700}
+  .mi-p.ok p{color:#46566a}.mi-p.ok .mi-e{border-width:3px}.mi-p.ok .mi-e small{display:block}.mi-p.ok .mi-b{background:#b3301a;border:2px solid #0000}
+  .mi-p[data-mira=borrosa]{filter:blur(1.7px) contrast(.8)}.mi-p[data-mira=color]{filter:url(#mi-verde)}
+  .mi-p[data-mira=teclado].ok [data-n="2"]{outline:4px solid #0a3a68;outline-offset:3px}
+  .mi-p[data-mira=forzados]{background:#000;color:#fff;border:1px solid #fff}.mi-p[data-mira=forzados] :is(p,small){color:#fff}.mi-p[data-mira=forzados] .mi-c i{background:#000}.mi-p[data-mira=forzados] .mi-e{border-color:#fff}.mi-p[data-mira=forzados] .mi-b{background:#000;color:#fff}.mi-p[data-mira=forzados].ok .mi-b{border-color:#fff}.mi-p[data-mira=forzados].ok .mi-c i{border:2px solid #fff}
+  .mi-l{width:min(100%,330px);margin:0;padding:0;list-style:none;display:grid;gap:8px;font:600 1rem/1.4 var(--fm)}.mi-l li{padding:10px 14px;border-radius:12px 12px 12px 3px;background:var(--sup);color:#fff}.mi-l li.no{color:var(--a1)}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  const DICE: Record<string, [string, string]> = {
+    normal: ['Se ve bonita. Los fallos no se notan… todavía.', 'Casi igual de bonita. Ahora mírala con otros ojos.'],
+    borrosa: ['El texto gris y el botón claro <b>desaparecen</b>.', 'Con contraste, se sigue leyendo aunque esté borroso.'],
+    color: ['El borde rojo del error es ahora un borde oscuro cualquiera. <b>Nadie le dice que hay un error.</b>', 'El error también lleva un icono y un texto.'],
+    teclado: ['Ha pulsado Tab dos veces. ¿Dónde está? <b>No se sabe.</b>', 'El contorno dice dónde está: en el correo.'],
+    lector: ['Esto es lo que <b>oye</b>. El botón de la lupa no tiene nombre y el error no existe.', 'Cada cosa dice qué es y para qué sirve.'],
+    forzados: ['Windows ha cambiado los colores. El botón solo era un fondo: <b>ya no parece un botón</b>.', 'El borde transparente ahora se pinta, y se ve qué se pulsa.'],
+  };
+  const OYE = [[['Luna'], ['Botón', 1], ['Encabezado: Reserva tu mesa'], ['Campo de texto: ana@luna', 1], ['Reservar', 1]], [['Luna'], ['Botón: Buscar'], ['Encabezado: Reserva tu mesa'], ['Correo, campo de texto, no válido. Falta el final: .com'], ['Botón: Reservar']]] as [string, number?][][];
+  todos('[data-miradas]').forEach((m) => {
+    const p = uno('.mi-p', m), l = uno('.mi-l', m), bs = todos<HTMLButtonElement>('[data-m]', m), ok = uno<HTMLInputElement>('.mi-x input', m);
+    const pinta = () => {
+      const k = p.dataset.mira!, lee = k === 'lector';
+      p.classList.toggle('ok', ok.checked); p.hidden = lee; l.hidden = !lee;
+      l.innerHTML = OYE[+ok.checked].map(([t, mal]) => `<li${mal ? ' class="no"' : ''}>«${t}»</li>`).join('');
+      uno('[data-dice]', m).innerHTML = DICE[k][+ok.checked];
+    };
+    bs.forEach((b) => { b.onclick = () => { p.dataset.mira = b.dataset.m!; bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pinta(); }; });
+    ok.onchange = pinta; pinta();
+  });
+</script>

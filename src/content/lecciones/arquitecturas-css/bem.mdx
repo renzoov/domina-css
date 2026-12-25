@@ -1,0 +1,201 @@
+---
+minutos: 10
+pregunta: '`.tarjeta__titulo--grande`. Parece un error de tecleo. ¿Qué dice cada trozo?'
+resumen: BEM explicado paso a paso. Cómo nombrar clases con bloque, elemento y modificador, por qué evita choques y los errores más comunes al usarlo.
+ejercicios:
+  - id: elementos
+    tipo: caza
+    enunciado: 'Enciende los **títulos** de las tarjetas. Uno está modificado, pero sigue siendo un título.'
+    html: |-
+      <div class="tarjeta"><b class="tarjeta__titulo">Pan</b> <i class="tarjeta__precio">2 €</i></div>
+      <div class="tarjeta"><b class="tarjeta__titulo tarjeta__titulo--grande">Tarta</b> <i class="tarjeta__precio">18 €</i></div>
+    css: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .tarjeta { margin-bottom: 8px; padding: 10px; background: lightblue; }
+    solucion: .tarjeta__titulo
+    alto: 130
+    bien: 'El modificador se **suma**: la clase del elemento siempre está.'
+    mal: 'Los dos tienen una clase en común.'
+  - id: modifica
+    tipo: iguala
+    enunciado: 'Escribe el modificador `boton--grande`: **solo** lo que cambia. Letra de `26px` y relleno de `16px 28px`.'
+    html: |-
+      <b class="boton">Pedir</b> <b class="boton boton--grande">Reservar</b>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .boton { display: inline-block; padding: 8px 14px; border-radius: 10px; background: gold; font: 700 16px system-ui; }
+    inicio: |-
+      .boton--grande {
+
+      }
+    solucion: |-
+      .boton--grande {
+        padding: 16px 28px;
+        font-size: 26px;
+      }
+    elementos: ['.boton--grande']
+    propiedades: [font-size]
+    alto: 110
+    bien: 'El color y las esquinas los sigue poniendo `.boton`.'
+    mal: 'Dos líneas: `padding` y `font-size`.'
+  - id: nieto
+    tipo: opciones
+    enunciado: 'Dentro de `tarjeta__pie` hay un botón pequeño que solo existe ahí. ¿Cómo se llama en BEM?'
+    opciones: ['`tarjeta__pie__accion`', '`tarjeta__accion`', '`pie--accion`']
+    correcta: 1
+    bien: 'El nombre dice a qué bloque pertenece, no por cuántas cajas pasa.'
+    mal: 'BEM nunca encadena dos `__`.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Tres trozos, tres preguntas. Tócalos.
+
+<Pestanas
+  titulo="tarjeta__titulo--grande"
+  vistas={[
+    { v: 'tarjeta', css: '.t{outline:5px solid #ffb400}s:nth-child(1){background:#ffd84d}', codigo: `.tarjeta { … }`, dice: '**Bloque.** ¿De qué pieza hablo? Se entiende sola y se puede llevar a otra página.' },
+    { v: '__titulo', css: 'b{outline:5px solid #ff7f66;outline-offset:3px}s:nth-child(2){background:#ff9a80}', codigo: `.tarjeta__titulo { … }`, dice: '**Elemento.** ¿Qué parte? Solo tiene sentido dentro de su bloque.' },
+    { v: '--grande', css: 'b{font-size:34px;outline:5px solid #2fc7b0;outline-offset:3px}s:nth-child(3){background:#6fe6d4}', codigo: `.tarjeta__titulo--grande { … }`, dice: '**Modificador.** ¿En qué se diferencia del normal?' },
+  ].map((a) => ({ ...a, describe: `Una tarjeta con la parte ${a.v} señalada`, html: '<p><s>tarjeta</s><s>__titulo</s><s>--grande</s></p><div class="t"><u></u><b>Pan</b><i>De centeno</i></div>', base: ':host{display:grid!important;justify-items:center;align-content:start;gap:18px;min-height:240px}p{display:flex;font:700 17px ui-monospace,Consolas,monospace}s{text-decoration:none;padding:5px 3px;border-radius:6px}.t{display:grid;justify-items:start;gap:9px;width:210px;padding:13px;border-radius:15px;background:#cfe6ff;font:16px system-ui}u{width:100%;height:48px;border-radius:9px;background:#8fb8ff}b{font-size:22px;line-height:1.1;border-radius:4px}i{font-style:normal}' }))}
+/>
+
+## Pruébalo
+
+Los modificadores se **suman** a la clase de siempre.
+
+<Pestanas
+  titulo="class del botón"
+  vistas={[
+    { v: 'boton', css: '', codigo: `<a class="boton">Pedir</a>`, lenguaje: 'html', dice: 'El bloque, solo.' },
+    { v: '+ --grande', css: 'b{font-size:26px;padding:17px 32px}', codigo: `<a class="boton boton--grande">Pedir</a>`, lenguaje: 'html', dice: 'Cambia el tamaño. Lo demás lo sigue poniendo `boton`.' },
+    { v: '+ --peligro', css: 'b{font-size:26px;padding:17px 32px;background:#d9301f;color:#fff}', codigo: `<a class="boton boton--grande boton--peligro">Pedir</a>`, lenguaje: 'html', dice: 'Se pueden juntar varios si cada uno toca **cosas distintas**.' },
+  ].map((a) => ({ ...a, describe: `Un botón con las clases: ${a.v}`, html: '<b>Pedir</b>', base: ':host{display:grid!important;place-items:center;min-height:120px}b{padding:10px 20px;border-radius:12px;background:#ffd84d;font:700 17px/1.2 system-ui}' }))}
+/>
+
+## La idea
+
+**BEM** son las iniciales de *Block, Element, Modifier*. Nació en Yandex y sigue siendo la forma de nombrar más conocida.
+
+```html
+<article class="tarjeta tarjeta--oferta">
+  <h3 class="tarjeta__titulo">Pan de luna</h3>
+  <p  class="tarjeta__texto">De centeno</p>
+  <a  class="boton boton--grande">Pedir</a>
+</article>
+```
+
+El botón no se llama `tarjeta__boton`: es **otro bloque**. Vive en muchos sitios.
+
+### Por qué funciona
+
+- **No hay choques.** `.tarjeta__titulo` solo puede ser de la tarjeta.
+- **Todo pesa lo mismo:** una clase. La especificidad no sube nunca.
+- **Se busca y se borra.** Si nadie usa `tarjeta__` en el HTML, sobra.
+
+### Bloque o elemento
+
+Pregúntate: ¿lo usaría **fuera** de aquí? Si sí, es un bloque.
+
+### La distancia no va en el bloque
+
+Un bloque no pone su propio `margin`: no sabe dónde lo van a colocar. La separación la decide quien lo contiene, con `gap`.
+
+### Así queda la página
+
+<Arquitecturas inicial="bem" sola />
+
+### Lo bueno y lo malo
+
+- **A favor:** clarísimo, sin herramientas y para cualquier equipo.
+- **En contra:** nombres largos. Y solo habla de **nombres**: no dice en qué orden van las reglas ni dónde poner lo general.
+
+## El código
+
+Añade `tarjeta--oferta` a la primera tarjeta, en el HTML.
+
+<Cuadro
+  titulo="Bloque, elemento, modificador"
+  html={`<article class="tarjeta">
+  <h3 class="tarjeta__titulo">Pan de luna</h3>
+  <p class="tarjeta__texto">De centeno, doce horas.</p>
+  <b class="boton">Pedir</b>
+</article>
+<article class="tarjeta">
+  <h3 class="tarjeta__titulo tarjeta__titulo--grande">Tarta</h3>
+  <b class="boton boton--oscuro">Reservar</b>
+</article>`}
+  css={`body {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  font: 17px system-ui;
+}
+.tarjeta {
+  padding: 16px;
+  border-radius: 16px;
+  background: lightblue;
+}
+.tarjeta--oferta {
+  background: gold;
+}
+.tarjeta__titulo {
+  margin: 0;
+  font-size: 20px;
+}
+.tarjeta__titulo--grande {
+  font-size: 34px;
+}
+.tarjeta__texto {
+  margin: 6px 0 12px;
+}
+.boton {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: white;
+}
+.boton--oscuro {
+  background: midnightblue;
+  color: white;
+}`}
+  rayos={{ elementos: ['.tarjeta', '.tarjeta__titulo--grande', '.boton--oscuro'], propiedades: ['background-color', 'font-size'] }}
+  alto={290}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `boton--oscuro` y desaparecen el relleno y las esquinas.
+
+<Compara
+  html={`<b class="boton--oscuro">Reservar</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:86px;font:700 17px system-ui}.boton{padding:11px 20px;border-radius:99px;background:#ffd84d}.boton--oscuro{background:#0a3a68;color:#fff}`}
+  lados={[
+    { titulo: 'Solo el modificador', css: `/* class="boton--oscuro" */`, describe: 'Un texto con fondo oscuro pegado, sin forma de botón' },
+    { titulo: 'Los dos', css: `/* class="boton boton--oscuro" */`, html: '<b class="boton boton--oscuro">Reservar</b>', describe: 'Un botón oscuro completo' },
+  ]}
+/>
+
+El modificador solo trae la **diferencia**. Sin la clase del bloque, no hay nada que modificar.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+De la **tarjeta**, el **título**, en su versión **grande**. Los dobles guiones evitan confundirlo con un nombre de dos palabras, como `tarjeta-regalo`.
+
+<Resumen>
+
+## En resumen
+
+- `bloque`, `bloque__elemento`, `bloque--modificador`.
+- Siempre una clase: la especificidad no sube.
+- Nunca dos `__` seguidos.
+- El modificador se suma, no sustituye.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i class='x'></i></div>" base=":host{display:grid!important;place-items:center}div{display:grid;gap:8px;width:150px;padding:12px;border:4px solid #ffb400;border-radius:13px}i{height:18px;border:3px solid #ff7f66;border-radius:6px}.x{height:28px;border-color:#2fc7b0}" valores={[{ v: 'bloque · elemento · modificador', css: '' }]} />
+
+</Resumen>

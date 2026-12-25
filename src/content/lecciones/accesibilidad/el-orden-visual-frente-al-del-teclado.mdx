@@ -1,0 +1,194 @@
+---
+minutos: 8
+pregunta: 'Pulsas Tab y el foco salta de arriba abajo y vuelve atrás. En pantalla todo está en su sitio. ¿Qué se ha desordenado?'
+resumen: Orden visual y orden de teclado en CSS. Qué propiedades los separan, cómo comprobarlo con la tecla Tab y cómo arreglarlo desde el HTML.
+ejercicios:
+  - id: recorre
+    tipo: ordenar
+    enunciado: 'HTML: `<a>Logo</a>`, `<a>Carta</a>`, `<button>Buscar</button>`, `<button>Entrar</button>`. El CSS pone `order: -1` en **Entrar**. Tócalos en el orden en que los recorre **Tab**.'
+    hechos:
+      - { t: 'Logo', cuando: 'primero' }
+      - { t: 'Carta', cuando: 'segundo' }
+      - { t: 'Buscar', cuando: 'tercero' }
+      - { t: 'Entrar', cuando: 'cuarto' }
+    bien: '`order` lo dibuja primero, pero Tab sigue el HTML.'
+    mal: 'Tab no mira el CSS. ¿En qué orden están escritos?'
+  - id: vuelve
+    tipo: detective
+    enunciado: 'El teclado va 1, 2, 3 y en pantalla se ve 3, 2, 1. Que se **vea** como se recorre.'
+    html: |-
+      <div class="fila"><button class="a">1</button><button class="b">2</button><button class="c">3</button></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .fila { width: 230px; background: lightblue; }
+      button { width: 60px; height: 50px; border: 0; background: gold; font: 700 20px system-ui; }
+    inicio: |-
+      .fila {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+    solucion: |-
+      .fila {
+        display: flex;
+        gap: 10px;
+      }
+    elementos: ['.a', '.b', '.c']
+    alto: 90
+    bien: 'Los `-reverse` son la causa más común.'
+    mal: 'Hay un valor que le da la vuelta a la fila.'
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Cuál de estas **no** puede desordenar el teclado?'
+    opciones: ['`grid-row` y `grid-column`', '`position: absolute`', '`padding`']
+    correcta: 2
+    bien: 'Las otras cambian de sitio las cosas. El relleno, no.'
+    mal: 'Busca la que no mueve a nadie de su puesto.'
+---
+
+## Míralo
+
+Los números dicen por dónde pasa **Tab**. En pantalla, las dos se ven igual.
+
+<Compara
+  html={`<div class="g"><b class="a"><s>1</s>Nombre</b><b class="b"><s>2</s>Correo</b><b class="c"><s>3</s>Teléfono</b><b class="d"><s>4</s>Enviar</b></div>`}
+  base={`:host{min-height:150px}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}b{position:relative;padding:15px 8px 15px 42px;border-radius:11px;background:#cfe6ff;font:600 15px system-ui}.d{background:#ffd84d}s{position:absolute;left:8px;top:50%;translate:0 -50%;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#d9431f;color:#fff;text-decoration:none;font-weight:700}`}
+  lados={[
+    { titulo: 'Salta', css: `.a { grid-area: 1 / 1; }
+.d { grid-area: 1 / 2; }
+.c { grid-area: 2 / 1; }
+.b { grid-area: 2 / 2; }`, html: '<div class="g"><b class="a"><s>1</s>Nombre</b><b class="b" style="background:#ffd84d"><s>2</s>Enviar</b><b class="c"><s>3</s>Teléfono</b><b class="d" style="background:#cfe6ff"><s>4</s>Correo</b></div>', describe: 'El foco va de la esquina superior izquierda a la inferior derecha y vuelve' },
+    { titulo: 'Se lee', css: `.g {
+  grid-auto-flow: row;
+}`, describe: 'El foco va de izquierda a derecha y de arriba abajo' },
+  ]}
+/>
+
+## Pruébalo
+
+Los números son el HTML. Mira qué pasa con el camino.
+
+<Prueba
+  titulo="Cómo se colocan"
+  html={`<div class="f"><b>1</b><b>2</b><b>3</b><b>4</b></div>`}
+  base={`:host{min-height:150px;display:grid!important;align-items:center}.f{display:flex;flex-wrap:wrap;gap:12px;width:min(100%,300px);margin:auto}b{flex:0 0 calc(50% - 6px);height:54px;display:grid;place-items:center;border-radius:12px;background:#ffd84d;font:700 24px system-ui}`}
+  css={`.f {
+  {{v}};
+}`}
+  opciones={[
+    { v: 'flex-direction: row', dice: 'Se lee como se recorre.' },
+    { v: 'flex-direction: row-reverse', dice: 'Cada fila, al revés: 2, 1, 4, 3.' },
+    { v: 'flex-wrap: wrap-reverse', dice: 'Las filas, de abajo arriba: el teclado empieza por el final.' },
+    { v: 'writing-mode: vertical-rl', dice: 'Por columnas y desde la derecha.' },
+  ]}
+  describe="Cuatro cajas numeradas que cambian de sitio"
+/>
+
+## La idea
+
+En la sección de flexbox viste que `order` no cambia el teclado. No es el único. Todo lo que **mueve sin tocar el HTML** separa lo que se ve de lo que se recorre:
+
+- `order`, y los valores `-reverse`.
+- `grid-row`, `grid-column` y `grid-area`.
+- `grid-auto-flow: dense`, que rellena huecos con piezas de más adelante.
+- `position: absolute` y `float: right`.
+
+### La prueba de los diez segundos
+
+Haz clic arriba de la página y pulsa **Tab** sin parar. El foco debe ir como lees. Si salta, ahí está el problema.
+
+En las DevTools de Chrome, el panel **Accessibility** pinta números y líneas con «Show source order».
+
+### Cómo se arregla
+
+1. **Cambia el HTML.** Es la solución casi siempre.
+2. Si en el teléfono el orden tiene que ser otro, elige el orden que se entiende **leído en voz alta** y adapta el dibujo a él.
+3. Si lo que se mueve no se puede pulsar y no cambia el sentido, déjalo.
+
+### Diálogos y menús
+
+Al abrir una ventana, el foco tiene que **entrar** en ella y al cerrarla **volver** al botón. `<dialog>` con `showModal()` y `popover` ya lo hacen. Una `<div>` con `z-index`, no.
+
+### `inert`
+
+Lo que está en pantalla pero todavía no se puede usar (un panel fuera de la vista, lo que hay detrás de una ventana) lleva el atributo `inert`. Tab se lo salta y no se lee.
+
+## El código
+
+Haz clic en el resultado y pulsa Tab. Luego borra la línea de `order`.
+
+<Cuadro
+  titulo="¿Por dónde va el foco?"
+  html={`<div class="barra">
+  <a href="#">Inicio</a>
+  <a href="#">Carta</a>
+  <button>Buscar</button>
+  <button class="entrar">Entrar</button>
+</div>`}
+  css={`body {
+  padding: 24px;
+  font: 700 17px system-ui;
+}
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.entrar {
+  order: -1;
+}
+a, button {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: lightblue;
+  color: black;
+  font: inherit;
+}
+:focus-visible {
+  outline: 4px solid crimson;
+  outline-offset: 3px;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La galería usa `dense` para no dejar huecos. El teclado va dando saltos.
+
+<Compara
+  html={`<div class="g"><b>1</b><b class="x">2</b><b>3</b><b>4</b></div>`}
+  base={`.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}b{height:38px;display:grid;place-items:center;border-radius:8px;background:#ffd84d;font:700 19px system-ui}.x{grid-column:span 2;background:#ff9a80}`}
+  lados={[
+    { titulo: 'Sin huecos', css: `.g {
+  grid-auto-flow: row dense;
+}`, describe: 'El orden visual es 1, 3, 2, 4' },
+    { titulo: 'En orden', css: `.g {
+  grid-auto-flow: row;
+}`, describe: 'El orden visual es 1, 2, 3, 4, con un hueco' },
+  ]}
+/>
+
+`dense` sube la 3 al hueco de la primera fila. En fotos que no se pulsan da igual. Si son enlaces, mejor un hueco que un salto.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El CSS ha movido el dibujo, pero el HTML sigue en su orden. Tab lee el HTML. Se arregla ahí, no con más CSS.
+
+<Resumen>
+
+## En resumen
+
+- Tab y el lector siguen el **HTML**.
+- `order`, `-reverse`, `grid-area`, `dense` y `absolute` los separan.
+- Pruébalo: Tab, de principio a fin.
+- `<dialog>`, `popover` e `inert` llevan el foco por ti.
+
+<Ficha slot="dibujo" html="<b>1</b><b>2</b><b>3</b>" base=":host{display:flex!important;gap:7px;justify-content:center;min-height:62px;align-items:center}b{width:32px;height:38px;display:grid;place-items:center;border-radius:8px;background:#ffb400;font:700 18px system-ui}" valores={[{ v: 'se ve', css: 'b:nth-of-type(3){order:-1;background:#ff5a36}' }, { v: 'se recorre', css: '' }]} />
+
+</Resumen>

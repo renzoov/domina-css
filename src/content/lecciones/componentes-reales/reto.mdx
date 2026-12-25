@@ -1,0 +1,145 @@
+---
+minutos: 14
+pregunta: 'Una tarjeta de producto de principio a fin, con su botón, su campo y su enlace. ¿Te sale?'
+resumen: Reto de componentes reales. Botones, formularios, tablas, tarjetas y navegación con CSS, y una tarjeta completa para igualar.
+ejercicios:
+  - id: elige
+    tipo: opciones
+    enunciado: 'Un menú de cinco enlaces en el teléfono. ¿Qué lo abre?'
+    opciones: ['Pasar por encima, con `:hover`', 'Un botón con `popovertarget`', 'Una animación al cargar']
+    correcta: 1
+    bien: 'Se pulsa, se cierra con Escape y no necesita JavaScript.'
+    mal: 'Tiene que funcionar con el dedo y con el teclado.'
+  - id: estados
+    tipo: caza
+    enunciado: 'Enciende los botones que **sí** se pueden pulsar.'
+    html: |-
+      <button>Uno</button> <button disabled>Dos</button> <button>Tres</button>
+    css: |-
+      body { margin: 0; padding: 14px; }
+      button { padding: 10px 14px; font: 700 18px system-ui; }
+    solucion: 'button:enabled'
+    alto: 80
+    bien: 'También vale `button:not(:disabled)`.'
+    mal: 'Uno está desactivado: ese queda fuera.'
+  - id: brillo
+    tipo: detective
+    enunciado: 'La cinta «Nuevo» tapa el botón y se queda con el clic. Además, el nombre debe ir a la **izquierda**, a `10px`. Arregla solo la cinta.'
+    html: |-
+      <div class="caja"><button class="boton">Pedir</button><span class="cinta">Nuevo</span></div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 16px system-ui; }
+      .caja { position: relative; width: 200px; }
+      .boton { width: 200px; height: 60px; border: 0; background: gold; font: inherit; }
+      .cinta { padding: 2px 8px; background: tomato; }
+    inicio: |-
+      .cinta {
+        position: absolute;
+        top: 0;
+        right: 10px;
+      }
+    solucion: |-
+      .cinta {
+        position: absolute;
+        top: 0;
+        left: 10px;
+        pointer-events: none;
+      }
+    elementos: ['.cinta', '.boton']
+    propiedades: [pointer-events]
+    alto: 90
+    bien: 'Se ve, pero no estorba.'
+    mal: 'Una propiedad la mueve y otra deja pasar los clics.'
+  - id: campo
+    tipo: iguala
+    enunciado: 'El campo: letra de la página, todo el ancho **sin salirse**, `10px` de relleno y borde de `2px` `steelblue`.'
+    html: |-
+      <div class="caja"><input class="campo" value="Ana"></div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 20px system-ui; }
+      .caja { width: 220px; background: lightblue; }
+      .campo { display: block; margin: 0; }
+    inicio: |-
+      .campo {
+
+      }
+    solucion: |-
+      .campo {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 10px;
+        border: 2px solid steelblue;
+        font: inherit;
+      }
+    elementos: ['.campo']
+    propiedades: [font-size, border-top-color, padding-left]
+    alto: 90
+    bien: 'Cinco líneas que se repiten en todos los proyectos.'
+    mal: 'Si se sale, falta `box-sizing`. Si la letra es pequeña, `font: inherit`.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Dos tarjetas. Son **columnas flex** con `8px` de separación y `10px` de relleno. La foto, `3 / 2`. El botón, **abajo del todo**, sin borde, `40px` de alto mínimo y con la letra de la página.'
+    html: |-
+      <div class="lista"><article class="tarjeta"><div class="foto"></div><b class="nombre">Pan</b><button class="boton">Pedir</button></article><article class="tarjeta"><div class="foto"></div><b class="nombre">Tarta de queso y moras</b><button class="boton">Pedir</button></article></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.3 system-ui; }
+      .lista { display: grid; grid-template-columns: 130px 130px; gap: 12px; }
+      .tarjeta { background: lightblue; }
+      .foto { background: coral; }
+      .boton { background: gold; color: black; }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .foto {
+
+      }
+
+      .boton {
+
+      }
+    solucion: |-
+      .tarjeta {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .foto {
+        aspect-ratio: 3 / 2;
+      }
+
+      .boton {
+        min-height: 40px;
+        margin-top: auto;
+        border: 0;
+        font: inherit;
+      }
+    elementos: ['.tarjeta:nth-child(1) .foto', '.tarjeta:nth-child(1) .nombre', '.tarjeta:nth-child(1) .boton', '.tarjeta:nth-child(2) .nombre', '.tarjeta:nth-child(2) .boton']
+    propiedades: [font-size]
+    alto: 240
+    bien: 'Una tarjeta que aguanta cualquier texto. Ya tienes tu primer componente.'
+    mal: 'Tarjeta: `display`, dirección, `gap` y relleno. Foto: `aspect-ratio`. Botón: alto mínimo, margen automático, borde y letra.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Por qué el texto de un botón sale pequeño?', opciones: ['Porque no hereda la letra', 'Por el `padding`', 'Por `:hover`'], correcta: 0, repasa: 'componentes-reales/botones-con-todos-sus-estados' },
+  { t: 'Una tabla para comparar precios, en el teléfono:', opciones: ['Letra de 9px', 'Se desliza, con la primera columna fija', 'Se oculta'], correcta: 1, repasa: 'componentes-reales/tablas-que-se-leen-en-el-telefono' },
+  { t: '¿Cómo cambias el color de una casilla?', opciones: ['`background`', '`color`', '`accent-color`'], correcta: 2, repasa: 'componentes-reales/formularios' },
+  { t: '¿Dónde va el bloque `@media print`?', opciones: ['Al principio', 'Al final de la hoja', 'Da igual'], correcta: 1, repasa: 'componentes-reales/estilos-para-imprimir' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es una lista de tarjetas completa.
+
+## Lo que viene
+
+Tus componentes se ven bien. En la sección 19 los mirarás con **otros ojos**: sin ratón, con poca vista, sin color y sin movimiento.

@@ -1,0 +1,242 @@
+---
+minutos: 9
+pregunta: 'El orden y el aislamiento, que antes pedían disciplina o herramientas, ya vienen en el navegador. ¿Qué queda por hacer a mano?'
+resumen: Una arquitectura CSS moderna con @layer y @scope. Capas para decidir quién gana, alcance para que cada pieza no se salga y variables para los valores comunes.
+baseline: scope
+ejercicios:
+  - id: capa
+    tipo: cascada
+    enunciado: 'El reinicio usa un selector muy fuerte. ¿Estropea el botón?'
+    html: |-
+      <main id="web"><a class="boton">Pedir</a></main>
+    css: |-
+      @layer base, piezas;
+      @layer base { #web a { background: silver; } }
+      @layer piezas { .boton { background: gold; } }
+    elemento: .boton
+    propiedad: background-color
+    reglas: ['@layer base → #web a { background: silver; }', '@layer piezas → .boton { background: gold; }']
+    gana: 1
+    porque: capa
+    bien: 'La capa se mira **antes** que la especificidad. El `id` no pinta nada.'
+    mal: 'Antes de contar el selector, mira en qué capa está cada una.'
+  - id: orden
+    tipo: iguala
+    enunciado: 'La utilidad no gana. No toques las reglas: cambia solo la **línea que ordena las capas**.'
+    html: |-
+      <b class="boton fondo-oro">Oferta</b>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .boton { display: inline-block; padding: 12px 20px; font: 700 18px system-ui; }
+    inicio: |-
+      @layer base, utilidades, piezas;
+
+      @layer utilidades {
+        .fondo-oro { background: gold; }
+      }
+      @layer piezas {
+        .boton { background: lightblue; }
+      }
+    solucion: |-
+      @layer base, piezas, utilidades;
+
+      @layer utilidades {
+        .fondo-oro { background: gold; }
+      }
+      @layer piezas {
+        .boton { background: lightblue; }
+      }
+    elementos: ['.boton']
+    propiedades: [background-color]
+    prohibe:
+      patron: '!important'
+      mensaje: 'Sin `!important`: basta con cambiar el orden.'
+      trampa: '.fondo-oro { background: gold !important; }'
+    alto: 90
+    bien: 'Una línea decide quién gana en todo el proyecto.'
+    mal: 'La última capa de la lista es la que manda.'
+  - id: alcance
+    tipo: opciones
+    enunciado: '`@scope (.tarjeta) to (.contenido) { a { … } }`. ¿A qué enlaces llega?'
+    opciones: ['A todos los de la página', 'A los de la tarjeta, sin entrar en `.contenido`', 'Solo a los de `.contenido`']
+    correcta: 1
+    bien: 'Un alcance tiene principio y puede tener final.'
+    mal: '`to` marca dónde se detiene.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Tres herramientas del navegador, cada una con su trabajo.
+
+<Pestanas
+  titulo="Qué resuelve cada una"
+  vistas={[
+    { v: '@layer', css: 'i{width:210px;height:34px;margin:auto}i:nth-child(1){background:#a9c4e4}i:nth-child(2){background:#6fe6d4;translate:0 -6px}i:nth-child(3){background:#ffd84d;translate:0 -12px}', codigo: `@layer base, piezas, utilidades;`, dice: '**Quién gana.** Una línea al principio, y se acaban las peleas.' },
+    { v: '@scope', css: 'div{grid-template-columns:repeat(3,64px);justify-content:center;gap:16px}i{height:78px;border:4px dashed #0a3a68;background:#cfe6ff}i:nth-child(2){background:#ffd84d}', codigo: `@scope (.tarjeta) {\n  h3 { font-size: 1.3rem; }\n}`, dice: '**Hasta dónde llega.** Puedes escribir `h3` a secas: no sale de la tarjeta.' },
+    { v: 'var()', css: 'div{grid-template-columns:repeat(3,64px);justify-content:center;gap:16px}i{height:64px;border-radius:50%;background:#ffb400}', codigo: `:root { --oro: gold; }`, dice: '**Qué valores** son comunes. Cambias uno y cambian todos.' },
+  ].map((a) => ({ ...a, describe: `Dibujo de ${a.v}`, html: '<div><i></i><i></i><i></i></div>', base: ':host{display:grid!important;align-items:center;min-height:140px}div{display:grid}i{box-sizing:border-box;border-radius:12px}' }))}
+/>
+
+## Pruébalo
+
+El mismo CSS con el orden de las capas cambiado.
+
+<Prueba
+  titulo="Orden de las capas"
+  html={`<a class="boton oro">Oferta</a>`}
+  base={`:host{display:grid!important;place-items:center;min-height:110px}a{padding:14px 26px;border-radius:12px;font:700 20px system-ui}`}
+  css={`@layer {{v}};
+
+@layer utilidades { .oro { background: gold; } }
+@layer piezas { .boton { background: lightblue; } }
+@layer base { a:not(#x) { background: silver; } }`}
+  opciones={[
+    { v: 'base, piezas, utilidades', dice: 'Gana la utilidad: es la última de la lista.' },
+    { v: 'base, utilidades, piezas', dice: 'Gana la pieza. Las reglas no han cambiado de sitio.' },
+    { v: 'piezas, utilidades, base', dice: 'Gana el gris del reinicio. Un orden mal pensado estropea todo.' },
+  ]}
+  describe="Un botón que cambia de color según el orden de las capas"
+/>
+
+## La idea
+
+Ya conoces las capas y `@scope`. Aquí se juntan. Cada problema de la primera lección tiene hoy una respuesta **en CSS**:
+
+- Los nombres chocan → `@scope`.
+- La especificidad sube → `@layer`.
+- Los valores se repiten → variables.
+- No sabes quién usa qué → una pieza, un archivo.
+
+### La plantilla
+
+```css
+@layer reinicio, base, piezas, utilidades;
+
+@import "reinicio.css" layer(reinicio);
+@import "base.css"     layer(base);
+@import "tarjeta.css"  layer(piezas);
+```
+
+Y dentro de `tarjeta.css`:
+
+```css
+@scope (.tarjeta) to (.contenido) {
+  :scope { padding: 1rem; border-radius: 1rem; }
+  h3     { font-size: 1.3rem; }
+  img    { border-radius: 0.6rem; }
+}
+```
+
+`:scope` es la propia tarjeta. `to` protege lo que otros metan dentro.
+
+### Código de otros
+
+Una librería siempre va en la **primera** capa. Así, cualquier cosa tuya le gana:
+
+```css
+@import "libreria.css" layer(ajeno);
+```
+
+### Lo que sigue siendo cosa tuya
+
+Decidir qué es una pieza, poner buenos nombres y borrar lo que sobra. Eso no lo hace el navegador.
+
+### ¿Ya se puede usar?
+
+`@layer`, sin dudar. `@scope` llegó a todos los navegadores en marzo de 2026: en uno anterior, **todo** lo de dentro se ignora. Si te importan esos visitantes, usa clases y guarda `@scope` para lo que no sea imprescindible.
+
+### Así queda la página
+
+<Arquitecturas inicial="moderna" sola />
+
+## El código
+
+Dos piezas que escriben `h3` y no se molestan.
+
+<Cuadro
+  titulo="Capas y alcance"
+  html={`<div class="tarjeta">
+  <h3>Pan de luna</h3>
+  <p>De centeno.</p>
+</div>
+<div class="aviso">
+  <h3>Cerramos a las dos</h3>
+</div>
+<div class="tarjeta fondo-oro">
+  <h3>Oferta</h3>
+</div>`}
+  css={`@layer base, piezas, utilidades;
+
+@layer base {
+  body { padding: 16px; font: 17px system-ui; }
+  h3, p { margin: 0; }
+}
+
+@layer piezas {
+  @scope (.tarjeta) {
+    :scope {
+      margin-bottom: 12px;
+      padding: 16px;
+      border-radius: 14px;
+      background: lightblue;
+    }
+    h3 { font-size: 26px; }
+  }
+  @scope (.aviso) {
+    :scope { margin-bottom: 12px; padding: 0 16px; }
+    h3 { color: crimson; font-size: 16px; }
+  }
+}
+
+@layer utilidades {
+  .fondo-oro { background: gold; }
+}`}
+  rayos={{ elementos: ['.tarjeta h3', '.aviso h3', '.fondo-oro'], propiedades: ['font-size', 'background-color', 'color'] }}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pusiste tus reglas en capas y una suelta, de antes, les gana a todas.
+
+<Compara
+  html={`<b class="boton">Pedir</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:86px}b{padding:12px 22px;border-radius:11px;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'Una suelta', css: `@layer piezas {
+  .boton { background: gold; }
+}
+b { background: silver; }`, describe: 'El botón es gris' },
+    { titulo: 'Todo en capas', css: `@layer base, piezas;
+@layer piezas {
+  .boton { background: gold; }
+}
+@layer base {
+  b { background: silver; }
+}`, describe: 'El botón es dorado' },
+  ]}
+/>
+
+Lo que está **fuera** de toda capa gana a lo que está dentro. Al pasar un proyecto a capas, mete primero lo viejo en una.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Pensar. El navegador garantiza el orden y el alcance; tú decides qué piezas hay y cómo se llaman.
+
+<Resumen>
+
+## En resumen
+
+- `@layer` decide quién gana. `@scope`, hasta dónde llega.
+- Los valores comunes, en variables.
+- Las librerías, en la primera capa.
+- Lo que está fuera de las capas gana a todo.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base=":host{display:grid!important;place-items:center;min-height:76px}div{display:grid;gap:5px;width:100px}i{height:15px;border-radius:5px;background:#a9c4e4}i:nth-child(2){background:#6fe6d4}i:nth-child(3){background:#ffb400}" valores={[{ v: '@layer', css: '' }, { v: '@scope', css: 'div{grid-template-columns:1fr 1fr 1fr;width:120px}i{height:44px;border:3px dashed #0a3a68}' }]} />
+
+</Resumen>

@@ -1,0 +1,35 @@
+---
+// Un componente armado pieza por pieza: cada botón quita o pone un trozo de su CSS y se ve qué hacía.
+import Muestra from '../leccion/Muestra.astro';
+import { enLinea, resaltarCss } from '../../util/resaltar';
+import { sangrarCss } from '../../util/sangrar';
+interface Pieza { v: string; css: string; /** Qué aporta */ dice: string }
+interface Props { html: string; base?: string; piezas: Pieza[]; describe: string; fondo?: string }
+const { html, base = '', describe, fondo } = Astro.props;
+const piezas = Astro.props.piezas.map((p) => ({ ...p, css: sangrarCss(p.css) }));
+---
+<div class="panel prueba" data-armado={JSON.stringify({ base, piezas: piezas.map((p) => ({ css: p.css, dice: enLinea(p.dice) })) })}>
+  <Muestra {html} css={base + piezas.map((p) => p.css).join('\n')} {describe} {fondo} />
+  <div class="pu-c">
+    <div role="group" aria-label="Piezas"><p class="pu-t">Quita y pon piezas</p><div class="seg">{piezas.map((p) => <button type="button" aria-pressed="true">{p.v}</button>)}</div></div>
+    <button type="button" class="bt d" data-cero>Quitar todas</button>
+    <pre class="cod"><code data-codigo set:html={resaltarCss(piezas[0].css)} /></pre>
+  </div>
+  <p class="pu-d" data-dice aria-live="polite" set:html={enLinea(piezas[0].dice)} />
+</div>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { resaltarCss } from '../../util/resaltar';
+  todos('[data-armado]').forEach((a) => {
+    const d = JSON.parse(a.dataset.armado!) as { base: string; piezas: { css: string; dice: string }[] };
+    const bs = todos<HTMLButtonElement>('.seg button', a), cero = uno('[data-cero]', a), estilo = uno('.mu-h', a).shadowRoot!.querySelector('#r')!;
+    const puesta = (b: HTMLButtonElement) => b.getAttribute('aria-pressed') === 'true';
+    const pinta = () => {
+      estilo.textContent = d.base + d.piezas.filter((_, i) => puesta(bs[i])).map((p) => p.css).join('\n');
+      cero.textContent = bs.some(puesta) ? 'Quitar todas' : 'Ponerlas todas';
+    };
+    const pon = (b: HTMLButtonElement, si: boolean) => b.setAttribute('aria-pressed', String(si));
+    bs.forEach((b, i) => { b.onclick = () => { pon(b, !puesta(b)); uno('[data-codigo]', a).innerHTML = resaltarCss(d.piezas[i].css); uno('[data-dice]', a).innerHTML = d.piezas[i].dice; pinta(); }; });
+    cero.onclick = () => { const si = !bs.some(puesta); bs.forEach((b) => pon(b, si)); pinta(); };
+  });
+</script>

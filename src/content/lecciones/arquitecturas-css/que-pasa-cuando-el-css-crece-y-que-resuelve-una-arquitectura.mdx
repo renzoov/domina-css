@@ -1,0 +1,184 @@
+---
+minutos: 9
+pregunta: 'Cambias el color de un botón y se rompe una página que no has tocado. ¿Cómo llegó a depender de ti?'
+resumen: Por qué el CSS se complica al crecer y qué resuelve una arquitectura. Choques de nombres, especificidad que sube y código que nadie se atreve a borrar.
+ejercicios:
+  - id: guerra
+    tipo: cascada
+    enunciado: 'Alguien no conseguía cambiar el botón y subió la apuesta. ¿Cuál gana?'
+    html: |-
+      <div class="pagina"><div class="lateral"><a class="boton">Ir</a></div></div>
+    css: |-
+      .pagina .lateral a.boton { background: tomato; }
+      .lateral .boton { background: gold; }
+    elemento: .boton
+    propiedad: background-color
+    reglas: ['.pagina .lateral a.boton { background: tomato; }', '.lateral .boton { background: gold; }']
+    gana: 0
+    porque: especificidad
+    bien: 'Y la siguiente persona tendrá que escribir uno más largo todavía.'
+    mal: 'Cuenta las clases y las etiquetas de cada selector.'
+  - id: suelta
+    tipo: detective
+    enunciado: 'La regla de la portada (`.titulo`) también cambia el título del pie. Haz que solo afecte al que está **dentro de `.portada`**.'
+    html: |-
+      <div class="portada"><b class="titulo uno">Pan de luna</b></div><div class="pie"><b class="titulo dos">Contacto</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      b { display: block; }
+      .pie { margin-top: 10px; background: lightblue; }
+    inicio: |-
+      .titulo {
+        font-size: 34px;
+        color: crimson;
+      }
+    solucion: |-
+      .portada .titulo {
+        font-size: 34px;
+        color: crimson;
+      }
+    elementos: ['.uno', '.dos']
+    propiedades: [color, font-size]
+    alto: 130
+    bien: 'Arreglado, pero mira el precio: ahora pesa más. Las arquitecturas buscan otra salida.'
+    mal: 'El selector es demasiado general: enciende los dos.'
+  - id: que
+    tipo: opciones
+    enunciado: '¿Qué es una arquitectura CSS?'
+    opciones: ['Un programa que se instala', 'Un acuerdo sobre cómo nombrar, ordenar y separar las reglas', 'Una versión nueva de CSS']
+    correcta: 1
+    bien: 'Un acuerdo. Por eso funciona con cualquier herramienta.'
+    mal: 'No se descarga: se decide.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Seis meses de un proyecto. Pulsa los pasos.
+
+<Pestanas
+  titulo="El mismo botón"
+  vistas={[
+    { v: 'enero', css: 'i{--n:1}', codigo: `.boton { background: gold; }`, dice: 'Una regla. Se entiende y se cambia sin miedo.' },
+    { v: 'marzo', css: 'i{--n:2}', codigo: `.boton { background: gold; }\n.lateral .boton { background: orange; }`, dice: 'En la barra lateral lo querían naranja.' },
+    { v: 'abril', css: 'i{--n:4}', codigo: `.boton { background: gold; }\n.lateral .boton { background: orange; }\n.pagina .lateral a.boton { background: tomato; }`, dice: 'En una campaña, rojo. Para ganar a la anterior hizo falta **subir**.' },
+    { v: 'junio', css: 'i{--n:7}', codigo: `.boton { background: gold; }\n.lateral .boton { background: orange; }\n.pagina .lateral a.boton { background: tomato; }\n.boton { background: green !important; } /* no tocar */`, dice: 'Nadie sabe qué pasa si borra algo. Así que **nadie borra nada**.' },
+  ].map((a) => ({ ...a, describe: `Fuerza necesaria para cambiar el botón en ${a.v}`, html: '<p>Fuerza para cambiarlo</p><div><i></i></div>', base: ':host{display:grid!important;align-content:center;gap:12px;min-height:112px;font:600 17px system-ui}div{height:36px;border-radius:99px;background:#e3eefa}i{display:block;height:100%;width:calc(var(--n)*14.2%);border-radius:99px;background:color-mix(in oklch,#ffd84d,#d9301f calc((var(--n) - 1)*16%))}' }))}
+/>
+
+## Pruébalo
+
+Cada arquitectura desarma la página de una manera. Prueba dos o tres.
+
+<Arquitecturas inicial="smacss" />
+
+## La idea
+
+CSS es **global**: una regla escrita para una página vale en todas. Con cien líneas es cómodo. Con diez mil, cuatro cosas empiezan a doler:
+
+1. **Los nombres chocan.** Dos personas escriben `.titulo`.
+2. **La especificidad sube.** Cada arreglo necesita más fuerza que el anterior.
+3. **Todo depende de todo.** `.lateral .boton` se rompe si el botón cambia de sitio.
+4. **Nadie borra.** No se sabe quién usa cada regla.
+
+### Lo que resuelve
+
+Una arquitectura es un **acuerdo**. Contesta a cuatro preguntas:
+
+- ¿Cómo se **llama** una clase?
+- ¿Dónde se **escribe** cada regla?
+- ¿Quién **gana** cuando dos chocan?
+- ¿Qué puede **saber** una pieza de lo que tiene alrededor?
+
+### Todas buscan lo mismo
+
+Cambian los nombres, pero las ideas se repiten:
+
+- Selectores **cortos**: una clase casi siempre basta.
+- Piezas que **no saben dónde están**.
+- De lo **general** a lo **concreto**.
+
+### ¿La necesitas?
+
+Para una página personal, no. Si trabajan varias personas, si el proyecto va a durar o si ya da miedo borrar, sí.
+
+## El código
+
+Intenta que el botón de la barra lateral sea `gold`, sin borrar nada. Mira cuánta fuerza te pide.
+
+<Cuadro
+  titulo="Un CSS que ha crecido"
+  html={`<div class="pagina">
+  <a class="boton">Reservar</a>
+  <aside class="lateral">
+    <a class="boton">Suscribirme</a>
+  </aside>
+</div>`}
+  css={`body {
+  padding: 20px;
+  font: 700 18px system-ui;
+}
+.lateral {
+  margin-top: 24px;
+  padding: 18px;
+  background: aliceblue;
+}
+.boton {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: gold;
+}
+.lateral .boton {
+  background: orange;
+}
+.pagina .lateral a.boton {
+  background: tomato;
+}`}
+  rayos={{ elementos: ['.lateral .boton', '.boton'], propiedades: ['background-color'] }}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Mueves el botón de la barra lateral al pie y pierde su diseño.
+
+<Compara
+  html={`<div class="pie"><b class="boton">Suscribirme</b></div>`}
+  base={`:host{min-height:90px}b{font:700 16px system-ui}div{padding:12px;border-radius:10px;background:#e3eefa}`}
+  lados={[
+    { titulo: 'Depende del sitio', css: `.lateral .boton {
+  display: inline-block;
+  padding: 10px 16px;
+  background: gold;
+}`, describe: 'En el pie, el botón es solo texto' },
+    { titulo: 'Va consigo', css: `.boton {
+  display: inline-block;
+  padding: 10px 16px;
+  background: gold;
+}`, describe: 'En el pie, el botón conserva su diseño' },
+  ]}
+/>
+
+Su diseño estaba escrito para «un botón **dentro de** la barra». Fuera de ella, la regla no se cumple.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Alguien reutilizó tu clase, o escribió un selector que pasaba por ella. CSS no avisa de eso. Una arquitectura deja claro **de quién es** cada regla.
+
+<Resumen>
+
+## En resumen
+
+- CSS es global: los nombres chocan y la fuerza sube.
+- Una arquitectura es un acuerdo: nombres, orden y quién gana.
+- Todas piden selectores cortos y piezas que no dependan del sitio.
+- En algo pequeño, no hace falta.
+
+<Ficha slot="dibujo" html="<i></i><i></i><i></i><i></i>" base=":host{display:flex!important;align-items:end;justify-content:center;gap:6px;height:82px;box-sizing:border-box}i{width:20px;border-radius:5px 5px 0 0;background:#ffb400}" valores={[{ v: 'sin acuerdo', css: 'i:nth-of-type(1){height:10px}i:nth-of-type(2){height:22px}i:nth-of-type(3){height:38px;background:#ff8a3c}i:nth-of-type(4){height:58px;background:#d9301f}' }, { v: 'con acuerdo', css: 'i{height:14px;background:#0b8f6f}' }]} />
+
+</Resumen>

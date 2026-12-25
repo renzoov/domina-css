@@ -1,0 +1,137 @@
+---
+minutos: 14
+pregunta: 'Una página que funcione sin ratón, sin color y con la letra al doble. ¿Qué le falta a esta?'
+resumen: Reto de accesibilidad con CSS. Foco visible, texto para lectores de pantalla, letra que crece, colores forzados y orden del teclado.
+ejercicios:
+  - id: elige
+    tipo: opciones
+    enunciado: 'Un botón con solo el icono de una papelera. ¿Qué le añades?'
+    opciones: ['Un color rojo', 'Un `span` con «Borrar» y la clase `solo-lector`', '`cursor: pointer`']
+    correcta: 1
+    bien: 'Se ve la papelera y se oye «Borrar».'
+    mal: 'Quien no ve el icono solo oye «botón».'
+  - id: foco
+    tipo: iguala
+    enunciado: 'La clase `foco` hace de `:focus-visible`. Contorno `3px solid black`, separado `3px`, y un anillo `white` de `9px` con `box-shadow`.'
+    html: |-
+      <div class="noche"><button class="boton foco">Entrar</button></div>
+    base: |-
+      body { margin: 0; }
+      .noche { padding: 26px; background: midnightblue; }
+      .boton { padding: 12px 20px; border: 0; border-radius: 10px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .foco {
+        outline: none;
+      }
+    solucion: |-
+      .foco {
+        outline: 3px solid black;
+        outline-offset: 3px;
+        box-shadow: 0 0 0 9px white;
+      }
+    elementos: ['.foco']
+    propiedades: [outline-width, outline-color, outline-offset, box-shadow]
+    alto: 110
+    bien: 'Negro y blanco: en cualquier fondo se ve uno de los dos.'
+    mal: 'Contorno, separación y un anillo: `0 0 0 9px white`.'
+  - id: letra
+    tipo: detective
+    enunciado: 'La persona usa letra grande y el botón corta su texto. Dos cambios: que **crezca** a lo alto y que el texto **pueda doblar**.'
+    html: |-
+      <b class="boton">Reservar una mesa para hoy</b>
+    base: |-
+      body { margin: 0; padding: 14px; font: 26px/1.3 system-ui; }
+      .boton { display: block; box-sizing: border-box; width: 220px; padding: 8px 14px; background: gold; overflow: hidden; }
+    inicio: |-
+      .boton {
+        height: 48px;
+        white-space: nowrap;
+      }
+    solucion: |-
+      .boton {
+        min-height: 48px;
+        white-space: normal;
+      }
+    elementos: ['.boton']
+    propiedades: [white-space-collapse]
+    alto: 140
+    bien: 'Una caja con texto siempre tiene que poder crecer.'
+    mal: 'Una propiedad fija el alto y la otra prohíbe doblar.'
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Pasos de una revisión rápida de teclado. Ponlos en orden.'
+    hechos:
+      - { t: 'Dejar el ratón y pulsar Tab', cuando: 'empezar' }
+      - { t: 'Mirar si se ve dónde está el foco', cuando: 'foco visible' }
+      - { t: 'Seguir hasta el final y ver si salta', cuando: 'orden' }
+      - { t: 'Pulsar Intro en cada botón y ver si responde', cuando: 'uso' }
+    bien: 'Dos minutos, sin instalar nada.'
+    mal: 'Primero hay que empezar; después, ver dónde estás.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Arregla el aviso. Texto `black` de `1.25rem` con líneas de `1.5`. El botón, `44px` de alto mínimo y borde de `2px` **transparente**. La palabra «Cerrar», **solo para el lector**: `absolute`, `1px` por `1px`, sobrante oculto y `clip-path: inset(50%)`.'
+    html: |-
+      <div class="aviso"><p class="texto">Tu mesa está lista.</p><button class="boton">✕<span class="solo-lector">Cerrar</span></button></div>
+    base: |-
+      body { margin: 0; padding: 14px; font-family: system-ui; }
+      .aviso { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 12px; background: gold; }
+      .texto { margin: 0; }
+      .boton { box-sizing: border-box; width: 44px; padding: 0; background: white; color: black; font: 700 18px system-ui; }
+    inicio: |-
+      .texto {
+        color: darkgoldenrod;
+        font-size: 12px;
+      }
+
+      .boton {
+        border: 0;
+      }
+
+      .solo-lector {
+
+      }
+    solucion: |-
+      .texto {
+        color: black;
+        font-size: 1.25rem;
+        line-height: 1.5;
+      }
+
+      .boton {
+        min-height: 44px;
+        border: 2px solid transparent;
+      }
+
+      .solo-lector {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    elementos: ['.texto', '.boton', '.solo-lector']
+    propiedades: [color, font-size, line-height, border-top-color, border-top-width, clip-path, overflow-x]
+    alto: 110
+    bien: 'Se lee, se pulsa, se oye y aguanta los colores forzados. Eso es un componente terminado.'
+    mal: 'Repasa las tres reglas: texto, botón y la caja de un píxel.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué esconde algo a la vista y deja oírlo?', opciones: ['`display: none`', 'La clase `.solo-lector`', '`opacity: 0`'], correcta: 1, repasa: 'accesibilidad/ocultar-bien' },
+  { t: '¿Qué contraste necesita el texto normal?', opciones: ['3', '4.5', '7'], correcta: 1, repasa: 'accesibilidad/contraste-y-tamano-del-texto' },
+  { t: '¿Qué se queda con movimiento reducido?', opciones: ['Un fundido', 'El parallax', 'Un zoom'], correcta: 0, repasa: 'accesibilidad/movimiento-reducido' },
+  { t: 'Con colores forzados, ¿qué desaparece?', opciones: ['Los bordes', 'Las sombras', 'El texto'], correcta: 1, repasa: 'accesibilidad/colores-forzados-y-alto-contraste' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es un aviso que hay que arreglar para todos.
+
+## Lo que viene
+
+Ya sabes hacer una pieza bien hecha. ¿Y cuando son doscientas, y las escriben seis personas? La sección 20 trata de eso: **arquitecturas**.

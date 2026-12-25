@@ -1,0 +1,196 @@
+---
+minutos: 8
+pregunta: 'Tienes doce botones y doce veces el mismo `padding`. ¿Qué parte es de todos y qué parte es de cada uno?'
+resumen: OOCSS explicado con ejemplos. Separar estructura y apariencia, y contenedor y contenido, para reutilizar CSS combinando clases.
+ejercicios:
+  - id: separa
+    tipo: iguala
+    enunciado: 'Separa: en `.caja`, lo **común** (relleno `14px`, esquinas `12px`). En cada piel, solo su color: `lightblue` y `gold`.'
+    html: |-
+      <div class="caja piel-cielo">Pan</div><div class="caja piel-oro">Oferta</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      div { margin-bottom: 10px; }
+    inicio: |-
+      .caja {
+
+      }
+      .piel-cielo {
+
+      }
+      .piel-oro {
+
+      }
+    solucion: |-
+      .caja {
+        padding: 14px;
+        border-radius: 12px;
+      }
+      .piel-cielo {
+        background: lightblue;
+      }
+      .piel-oro {
+        background: gold;
+      }
+    elementos: ['.piel-cielo', '.piel-oro']
+    propiedades: [background-color, border-top-left-radius]
+    alto: 150
+    bien: 'Una piel nueva será una línea.'
+    mal: 'Lo que se repite, en `.caja`. Lo que cambia, en la piel.'
+  - id: suma
+    tipo: opciones
+    enunciado: 'Con 4 estructuras y 5 pieles, ¿cuántas reglas escribes y cuántos diseños salen?'
+    opciones: ['20 reglas, 20 diseños', '9 reglas, 20 diseños', '9 reglas, 9 diseños']
+    correcta: 1
+    bien: 'Se suma al escribir y se multiplica al usar.'
+    mal: 'Cada estructura vale con cada piel.'
+  - id: donde
+    tipo: opciones
+    enunciado: '¿Qué selector rompe la segunda idea de OOCSS?'
+    opciones: ['`.titulo`', '`.caja`', '`#lateral h3`']
+    correcta: 2
+    bien: 'Ese título solo existe en la barra lateral. No se puede llevar a otro sitio.'
+    mal: 'Busca el que solo funciona en un lugar.'
+---
+import Arquitecturas from '../../../components/grafico/Arquitecturas.astro';
+
+## Míralo
+
+Dos estructuras y tres pieles. Escribes **cinco** reglas y salen **seis** diseños.
+
+<Ficha html="<b>Pan</b>" base=":host{display:grid!important;place-items:center;min-height:84px}b{font:700 17px system-ui}" valores={[
+  { v: 'boton cielo', css: 'b{padding:9px 20px;border-radius:99px;background:#a9d4ff}' },
+  { v: 'boton oro', css: 'b{padding:9px 20px;border-radius:99px;background:#ffd84d}' },
+  { v: 'boton noche', css: 'b{padding:9px 20px;border-radius:99px;background:#0a3a68;color:#fff}' },
+  { v: 'caja cielo', css: 'b{width:90%;box-sizing:border-box;padding:18px 14px;border-radius:12px;background:#a9d4ff}' },
+  { v: 'caja oro', css: 'b{width:90%;box-sizing:border-box;padding:18px 14px;border-radius:12px;background:#ffd84d}' },
+  { v: 'caja noche', css: 'b{width:90%;box-sizing:border-box;padding:18px 14px;border-radius:12px;background:#0a3a68;color:#fff}' },
+]} />
+
+## Pruébalo
+
+La estructura no cambia. Cámbiale la piel.
+
+<Pestanas
+  titulo="class"
+  vistas={[
+    { v: 'piel-cielo', css: '.caja{background:lightblue}', codigo: `.caja { padding: 18px; border-radius: 16px; }\n\n.piel-cielo { background: lightblue; color: black; }`, dice: 'Estructura más piel.' },
+    { v: 'piel-oro', css: '.caja{background:gold}', codigo: `.caja { padding: 18px; border-radius: 16px; }\n\n.piel-oro { background: gold; color: black; }`, dice: 'La misma caja. No se ha tocado su regla.' },
+    { v: 'piel-noche', css: '.caja{background:midnightblue;color:#fff}', codigo: `.caja { padding: 18px; border-radius: 16px; }\n\n.piel-noche { background: midnightblue; color: white; }`, dice: 'Fondo y texto cambian **juntos**: van en la misma piel.' },
+  ].map((a) => ({ ...a, describe: `Una caja con ${a.v}`, html: '<div class="caja"><b>Tarta de queso</b><p>Con frutos rojos</p></div>', base: ':host{display:grid!important;place-items:center;min-height:120px}.caja{width:min(100%,300px);box-sizing:border-box;font:18px system-ui;padding:18px;border-radius:16px}p{margin-top:4px;font-size:16px}' }))}
+/>
+
+## La idea
+
+**OOCSS** (*Object-Oriented CSS*) la propuso Nicole Sullivan hacia 2008. Dijo en voz alta algo que hoy parece evidente: el CSS se puede armar con piezas.
+
+Son dos ideas.
+
+### 1. Separa estructura y apariencia
+
+- **Estructura:** `padding`, `width`, `display`, `border-radius`.
+- **Apariencia:** `background`, `color`, `box-shadow`.
+
+La primera se repite mucho; la segunda cambia mucho. En la misma regla, cada color nuevo obliga a copiar la estructura.
+
+```css
+.boton { padding: 10px 20px; border-radius: 99px; }
+
+.piel-oro   { background: gold; color: black; }
+.piel-noche { background: midnightblue; color: white; }
+```
+
+### 2. Separa contenedor y contenido
+
+Un título no debe depender de **dónde** está. En vez de `#lateral h3`, una clase: `.titulo-pequeno`. Así vale en cualquier parte.
+
+### Así queda la página
+
+<Arquitecturas inicial="oocss" sola />
+
+### Lo bueno y lo malo
+
+- **A favor:** poco CSS y mucha reutilización.
+- **En contra:** el HTML se llena de clases. Y no dice cómo nombrarlas ni dónde escribirlas.
+
+Su idea sigue viva en todas las que vinieron después.
+
+## El código
+
+Añade `.piel-coral` con una sola regla y úsala en el HTML.
+
+<Cuadro
+  titulo="Estructura y piel"
+  html={`<div class="caja piel-cielo">Pan de centeno</div>
+<div class="caja piel-oro">Oferta de hoy</div>
+<b class="boton piel-noche">Reservar</b>
+<b class="boton piel-oro">Pedir</b>`}
+  css={`body {
+  padding: 18px;
+  font: 700 18px system-ui;
+}
+
+/* estructura */
+.caja {
+  margin-bottom: 12px;
+  padding: 18px;
+  border-radius: 16px;
+}
+.boton {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 99px;
+}
+
+/* apariencia */
+.piel-cielo {
+  background: lightblue;
+}
+.piel-oro {
+  background: gold;
+}
+.piel-noche {
+  background: midnightblue;
+  color: white;
+}`}
+  rayos={{ elementos: ['.caja', '.boton'], propiedades: ['background-color', 'padding-top'] }}
+  alto={250}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El botón lleva dos pieles y sale con el fondo de una y el texto de la otra.
+
+<Compara
+  html={`<b class="boton noche oro">Pedir</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:86px}.boton{padding:11px 22px;border-radius:99px;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Se mezclan', css: `.noche { background: navy; color: white; }
+.oro { background: gold; }`, describe: 'Texto blanco sobre dorado: no se lee' },
+    { titulo: 'Piel completa', css: `.noche { background: navy; color: white; }
+.oro { background: gold; color: black; }`, describe: 'Texto negro sobre dorado' },
+  ]}
+/>
+
+Una piel que solo pone el fondo deja que se cuele el texto de otra. Escribe siempre **los dos**, y usa una sola piel por elemento.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El `padding`, las esquinas y el alto son de todos: van en `.boton`. El color es de cada uno: va en su piel.
+
+<Resumen>
+
+## En resumen
+
+- Estructura en una clase, apariencia en otra.
+- El contenido no depende de su contenedor.
+- Escribes sumando y obtienes multiplicando.
+- Fondo y texto, siempre juntos en la piel.
+
+<Ficha slot="dibujo" html="<i></i><i></i><i></i>" base=":host{display:flex!important;gap:7px;justify-content:center;align-items:center;min-height:62px}i{width:30px;height:30px;box-sizing:border-box}" valores={[{ v: 'estructura', css: 'i{border:3px solid #0a3a68}i:nth-of-type(2){border-radius:50%}i:nth-of-type(3){border-radius:9px}' }, { v: 'apariencia', css: 'i{border-radius:50%}i:nth-of-type(1){background:#ffb400}i:nth-of-type(2){background:#ff5a36}i:nth-of-type(3){background:#3d74d6}' }]} />
+
+</Resumen>
