@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import '../estilos/apoyo.css';
+import Ficha from '../components/leccion/Ficha.astro';
+import { novedades } from '../datos/novedades';
+import { enLinea, resaltarCss, resaltarHtml } from '../util/resaltar';
+const mes = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const listas = novedades.filter((n) => n.desde), camino = novedades.filter((n) => !n.desde);
+const grupos = [...Map.groupBy(listas, (n) => n.desde!.slice(0, 4))].map(([a, ns]) => ({ id: a, titulo: a, dice: 'Ya funcionan en los cuatro navegadores principales.', ns }));
+grupos.push({ id: 'en-camino', titulo: 'En camino', dice: 'Todavía falta algún navegador. Úsalas solo como adorno o con una alternativa.', ns: camino });
+const codigo = (t: string) => (t.startsWith('<') ? resaltarHtml(t) : t.startsWith('document') ? enLinea(t) : resaltarCss(t));
+const liso = (t: string) => t.replace(/`/g, '');
+---
+<Base titulo="Novedades de CSS · domina.css" descripcion={`${novedades.length} novedades de CSS, de 2024 a hoy: qué hacen, a qué sustituyen, desde cuándo funcionan y si tu navegador las entiende.`}>
+  <main id="contenido" class="ap">
+    <header>
+      <div><h1>Lo <em>nuevo</em> de CSS</h1><p class="ba">Qué hace cada novedad, a qué sustituye y desde cuándo puedes usarla en todos los navegadores.</p></div>
+      <section class="panel"><h2>¿Y tu navegador?</h2><p class="nv-cu" data-cuenta aria-live="polite">Aquí verás cuántas entiende.</p><div class="nv-bs">{novedades.map((n) => <a href={`#${n.k}`} data-bola={n.k} title={liso(n.t)}><span class="oculto">{liso(n.t)}</span></a>)}</div><p class="nv-le"><span class="si">la entiende</span><span class="aun">todavía no</span></p></section>
+    </header>
+    <div class="filtra"><div class="seg" role="group" aria-label="Qué novedades ver"><button type="button" data-f="" aria-pressed="true">Todas</button><button type="button" data-f="ya" aria-pressed="false">En todos los navegadores</button><button type="button" data-f="camino" aria-pressed="false">En camino</button><button type="button" data-f="falta" aria-pressed="false">Las que le faltan al mío</button></div></div>
+    <p class="nada" role="status" data-nada hidden>Ninguna: tu navegador las entiende todas.</p>
+    {grupos.map((g, i) => (
+      <section class="nv-g" data-g style={`--c:var(--a${[2, 3, 1, 4][i] ?? 4})`}>
+        <div class="nv-a"><h2 id={g.id}>{g.titulo}</h2><p>{g.dice}</p></div>
+        <div class="nv-r">{g.ns.map((n) => (
+          <article id={n.k} data-si={n.si} data-estado={n.desde ? 'ya' : 'camino'}>
+            <p class="nv-f">{n.desde ? <time datetime={n.desde}>{mes.format(new Date(n.desde))}</time> : <span>en camino</span>}<b data-mio></b></p>
+            <h3 set:html={enLinea(n.t)} />
+            <p set:html={enLinea(n.que)} />
+            {n.ficha && <Ficha html={n.ficha.html} base={n.ficha.base} valores={n.ficha.valores} fondo={n.ficha.fondo} ancha={n.ficha.ancha} />}
+            <pre class="cod"><code set:html={codigo(n.cod)} /></pre>
+            <p class="nv-an"><b>Antes:</b> <span set:html={enLinea(n.antes)} /></p>
+            <ul aria-label="Desde qué versión">{n.navegadores.map(([q, v]) => <li class:list={{ falta: !v }}>{q} <b>{v ?? 'no'}</b></li>)}</ul>
+            <a class="enl" href={n.leccion.url}>Lección {n.numero}<span class="oculto">: {liso(n.leccion.titulo)}</span></a>
+          </article>
+        ))}</div>
+      </section>
+    ))}
+    <p class="nv-z">Las fechas y versiones salen de <a class="enl" href="https://webstatus.dev" target="_blank" rel="noopener noreferrer">Baseline<span class="oculto"> (se abre en otra pestaña)</span></a>. Edge entiende lo mismo que Chrome desde la misma versión.</p>
+  </main>
+</Base>
+<style>
+  .nv-cu{font-size:1.1rem;min-height:1.6em}.nv-cu :global(b){color:var(--a2);font:700 1.7rem/1 var(--fh)}.nv-bs{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}.nv-bs a{display:grid;place-items:center;width:30px;height:30px}.nv-bs a::before{content:"";width:22px;height:22px;border:3px solid var(--a4);border-radius:50%;box-sizing:border-box;transition:scale .2s}.nv-bs a:hover::before{scale:1.25}.nv-bs :global(.si)::before{border-color:var(--a3);background:radial-gradient(circle at 34% 30%,#fff 0 14%,#0000 16%),var(--a3)}.nv-bs :global(.aun)::before{border-style:dashed;border-color:var(--a1)}
+  .nv-le{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--texto2);font-size:.94rem}.nv-le span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:7px;border-radius:50%;background:var(--a3);vertical-align:-1px;box-sizing:border-box}.nv-le .aun::before{background:none;border:3px dashed var(--a1)}
+  .nv-g{margin-top:36px}.nv-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:16px}h2{scroll-margin-top:90px}.nv-a h2{font-size:clamp(2.2rem,4vw,3.4rem);color:var(--c)}.nv-a p{color:var(--texto2)}
+  .nv-r{columns:3 330px;column-gap:18px}article{--c2:var(--c);break-inside:avoid;display:grid;gap:11px;margin-bottom:18px;padding:18px 20px 20px;border:3px solid color-mix(in srgb,var(--c) 45%,#0000);border-radius:28px;background:var(--pan);scroll-margin-top:90px}article:target{border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 35%,#0000)}
+  .nv-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:700;color:var(--c)}.nv-f b{font-size:.92rem;color:var(--a3)}.nv-f b:global(.aun){color:var(--a1)}h3{font-size:1.5rem}h3 :global(code){font-size:.86em}article>p{line-height:1.5}article :global(.ficha){margin:0}.cod{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}.nv-an{color:var(--texto2)}.nv-an b{color:#fff}
+  article ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;font-size:.92rem}article li{padding:2px 12px;border:1px solid var(--a3);border-radius:99px}article .falta{border-style:dashed;border-color:var(--a1);color:var(--a1)}.enl{justify-self:start}.nv-z{margin-top:26px;color:var(--texto2)}
+  @media(max-width:860px){h2,article{scroll-margin-top:20px}}
+</style>
+<script>
+  import { todos, uno } from '../guiones/comun';
+  import { entiende } from '../guiones/entiende';
+  const arts = todos('article[data-si]');
+  let hay = 0;
+  arts.forEach((a) => {
+    const si = entiende(a.dataset.si!), b = uno('[data-mio]', a);
+    if (si) hay++;
+    a.dataset.mio = si ? 'si' : 'no'; b.textContent = si ? 'Tu navegador: sí' : 'Tu navegador: no'; b.className = si ? '' : 'aun';
+    uno(`[data-bola="${a.id}"]`).classList.add(si ? 'si' : 'aun');
+  });
+  uno('[data-cuenta]').innerHTML = `Entiende <b>${hay}</b> de ${arts.length}.`;
+  const bs = todos<HTMLButtonElement>('.filtra [data-f]'), nada = uno('[data-nada]');
+  const filtra = (f: string) => {
+    bs.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === f)));
+    arts.forEach((a) => { a.hidden = !(!f || (f === 'falta' ? a.dataset.mio === 'no' : a.dataset.estado === f)); });
+    todos('[data-g]').forEach((g) => { g.hidden = !g.querySelector('article:not([hidden])'); });
+    nada.hidden = arts.some((a) => !a.hidden);
+  };
+  bs.forEach((b) => { b.onclick = () => filtra(b.dataset.f!); });
+  todos('[data-bola]').forEach((b) => { b.addEventListener('click', () => filtra('')); });
+</script>

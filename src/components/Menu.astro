@@ -3,8 +3,7 @@ import { cuenta, lineas } from '../datos/temario';
 import { enLinea } from '../util/resaltar';
 interface Props { linea?: number; actual?: string; ruta?: boolean }
 const { linea = 0, actual, ruta } = Astro.props;
-// Sin dirección: página que todavía no está escrita
-const camino: [string, string?][] = [['Novedades de CSS'], ['Atlas visual'], ['Glosario'], ['Mi progreso', '/progreso']];
+const camino = [['Novedades de CSS', '/novedades'], ['Atlas visual', '/atlas'], ['Glosario', '/glosario'], ['Mi progreso', '/progreso']];
 const aqui = Astro.url.pathname.replace(/\.html$/, '');
 ---
 <aside class="lat" aria-label="Barra lateral">
@@ -38,7 +37,7 @@ const aqui = Astro.url.pathname.replace(/\.html$/, '');
           </ol>
         </nav>
       ))}
-      <div class="cam"><p>Para el camino</p>{camino.map(([t, u]) => u ? <a href={u} aria-current={u === aqui ? 'page' : undefined}>{t}</a> : <span>{t}<small>en camino</small></span>)}</div>
+      <div class="cam"><p>Para el camino</p>{camino.map(([t, u]) => <a href={u} aria-current={u === aqui ? 'page' : undefined}>{t}</a>)}</div>
     </div>
   </div>
 </aside>

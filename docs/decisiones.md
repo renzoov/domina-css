@@ -164,7 +164,7 @@ Lo aprendido:
 - **Gráfica central de la cascada:** las reglas son burbujas que suben y se quedan en el nivel donde pierden. Quién pierde y dónde lo decide el motor, no el texto.
 - **Pruebas:** `npm run probar`. Resuelven todos los ejercicios en los tres navegadores y comprueban la cascada, el reparto de `flex-grow` y las respuestas contra el navegador real. La velocidad se mide aparte (`velocidad.solo.mjs`).
 - **Ver la web compilada:** `npm run build` y `node pruebas/servidor.mjs`.
-- **Aún no están:** temario en página propia, glosario, Novedades, atlas y fichas. Van en la fase 4.
+- **Aún no están:** temario en página propia y fichas descargables. Van en la fase 4.
 
 ## Fase 4, sección por sección
 
@@ -198,6 +198,15 @@ Lo aprendido:
 - El marco del `Cuadro` monta las sombras escritas en el HTML (`<template shadowrootmode>`), que el analizador deja sin montar, y las limpia igual que el resto.
 - En `Ficha` y `Muestra`, los hijos directos van detrás de dos `<style>`: ahí se cuenta con `:nth-of-type`, no con `:nth-child`.
 - `astro check` y `astro build` a la vez se pisan el almacén de datos: uno detrás de otro.
+
+## Páginas de apoyo (2026-12-24)
+
+- [x] **Atlas visual, Glosario y Novedades**, y Mi progreso renovado, a petición del usuario. Falta que los revise.
+- **Atlas (`/atlas`):** no se escribe. `src/util/fichas.ts` lee las `Ficha` de cada lección al compilar, así que crece solo. Si una lección no dibuja valores, sale el dibujo de su resumen. La sección 0 no tiene fichas.
+- **Novedades (`/novedades`):** los textos están en `src/datos/novedades.ts`; las fechas y versiones salen de `web-features`. Las que cambien de estado se mueven solas de «En camino» a su año al actualizar ese paquete. La página le pregunta al navegador qué entiende (`src/guiones/entiende.ts`) y la prueba lo compara con los datos.
+- **Glosario (`/glosario`):** `src/datos/glosario.ts`. Cada palabra enlaza a su lección y a su dibujo del atlas. Si la lección no existe, la web no compila.
+- **Mi progreso:** las secciones se pliegan y se abre la que toca; cada Reto superado pinta un pez.
+- Pruebas en `pruebas/apoyo.test.mjs`. Los estilos comunes están en `src/estilos/apoyo.css`.
 
 ## Pendiente
 

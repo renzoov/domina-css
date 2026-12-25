@@ -1,0 +1,6 @@
+/* Atlas, glosario y novedades: cabecera, buscador y filtros en común */
+.ap{padding:10px var(--g) 30px}.ap>header{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center}.ap h1{font-size:clamp(2.4rem,4.4vw,4rem);line-height:1}.ap>header>.panel{padding:20px 22px}.ap>header>.panel h2{font-size:1.35rem;color:var(--a2);margin-bottom:12px}
+.filtra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:30px calc(var(--g)*-1) 0;padding:12px var(--g);background:#042441}.filtra input{flex:1 1 220px;min-height:48px;padding:8px 20px;border:2px solid var(--linea);border-radius:99px;background:var(--hondo);color:#fff}.filtra input::placeholder{color:var(--texto2);opacity:1}.filtra input::-webkit-search-cancel-button{filter:invert(1)}
+.filtra .seg{flex:2 1 640px}.filtra .seg button{flex:1 1 auto;padding:4px 14px}.nada{margin-top:26px;font-size:1.1rem;color:var(--a2)}
+.enl{font-weight:700;color:var(--c,var(--a2));text-decoration:underline;text-underline-offset:4px}.enl:hover{color:#fff}
+@media(max-width:1000px){.ap>header{grid-template-columns:minmax(0,1fr);gap:24px}}@media(max-width:860px){.filtra{position:static;gap:8px;padding-block:9px}.filtra .seg{flex-basis:100%}.filtra .seg button{min-height:44px;padding:2px 8px;font-size:.9rem;line-height:1.15}}

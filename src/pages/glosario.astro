@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import '../estilos/apoyo.css';
+import Muestra from '../components/leccion/Muestra.astro';
+import { ancla, atlas } from '../datos/atlas';
+import { BASE, GLOSARIO } from '../datos/glosario';
+import { lineas, todas } from '../datos/temario';
+import { enLinea, resaltarCss } from '../util/resaltar';
+import { slug } from '../util/slug';
+const liso = (t: string) => t.replace(/`/g, ''), letra = (t: string) => slug(liso(t))[0].toUpperCase();
+const orden = GLOSARIO.map((g) => {
+  const x = todas.find((t) => t.leccion.id === g.r);
+  if (!x?.leccion.publicada) throw new Error(`Glosario: no existe la lección «${g.r}»`);
+  return { ...g, x, id: slug(liso(g.t)), dibujada: atlas.some((a) => a.leccion.id === g.r) };
+}).sort((a, b) => slug(a.t).localeCompare(slug(b.t)));
+const doble = orden.find((g, i) => orden.findIndex((o) => o.id === g.id) !== i);
+if (doble) throw new Error(`Glosario: «${doble.t}» está dos veces`);
+const grupos = [...Map.groupBy(orden, (g) => letra(g.t))];
+const codigo = (t: string) => (/[{:]/.test(t) ? resaltarCss(t) : enLinea(t));
+---
+<Base titulo="Glosario de CSS · domina.css" descripcion={`${orden.length} palabras de CSS explicadas en español, con un dibujo, su nombre en inglés y la lección que las cuenta.`}>
+  <main id="contenido" class="ap">
+    <header>
+      <div><h1>Las palabras de <em>CSS</em></h1><p class="ba">{orden.length} palabras, dichas en claro. Con su nombre en inglés, que es el que verás en las herramientas.</p></div>
+      <section class="panel gl-j"><h2>¿Qué palabra es?</h2><p class="gl-d" data-def aria-live="polite"></p><div class="gl-o" data-ops></div><footer><span data-racha>Racha: 0</span><button type="button" class="bt" data-otra>Otra palabra</button></footer></section>
+    </header>
+    <div class="filtra"><input type="search" data-busca placeholder="Busca en español o en inglés" aria-label="Buscar en el glosario" autocomplete="off" /><div class="seg" role="group" aria-label="Ruta"><button type="button" data-f="" aria-pressed="true">Todo</button>{lineas.map((l, k) => <button type="button" data-f={k} aria-pressed="false">{l.titulo}</button>)}</div></div>
+    <nav class="gl-l" aria-label="Letras">{grupos.map(([l]) => <a href={`#letra-${l}`}>{l}</a>)}</nav>
+    <p class="nada" role="status" data-nada hidden>No está esa palabra. Prueba con otra, o búscala entre las lecciones, en el menú.</p>
+    {grupos.map(([l, gs]) => (
+      <section class="gl-g" data-g><h2 id={`letra-${l}`}>{l}</h2><div class="gl-r">{gs.map((g) => (
+        <article id={g.id} data-t={`${liso(g.t)} ${g.en} ${liso(g.def)}`} data-n={liso(g.t)} data-l={g.x.linea} style={`--c:var(--a${g.x.linea + 1})`}>
+          <h3><span set:html={enLinea(g.t)} />{g.en && <small lang="en">{g.en}</small>}</h3>
+          {g.css && <Muestra html={g.html!} css={BASE + g.css} describe={`Dibujo de ${liso(g.t)}`} />}
+          <p set:html={enLinea(g.def)} />
+          {g.cod && <pre class="cod"><code set:html={codigo(g.cod)} /></pre>}
+          <p class="gl-e"><a class="enl" href={g.x.leccion.url}>Lección {g.x.seccion.n}.{g.x.leccion.n}<span class="oculto">: {liso(g.x.leccion.titulo)}</span></a>{g.dibujada && <a class="enl" href={`/atlas#${ancla(g.r)}`}>En el atlas<span class="oculto">: {liso(g.x.leccion.titulo)}</span></a>}</p>
+        </article>
+      ))}</div></section>
+    ))}
+  </main>
+</Base>
+<style>
+  .gl-j{display:grid;align-content:start}.gl-d{min-height:4.8em;font-size:1.1rem}.gl-o{display:grid;grid-template-columns:1fr 1fr;gap:9px}.gl-o :global(button){min-height:52px;padding:6px 14px;border:2px solid var(--linea);border-radius:20px;background:var(--hondo);font-weight:700;line-height:1.2}.gl-o :global(button:hover:not(:disabled)){background:#8fdcff2e}.gl-o :global(.si){background:var(--a3)!important;border-color:var(--a3);color:var(--tinta)}.gl-o :global(.no){border-color:var(--a1);border-style:dashed}.gl-o :global(button:disabled){cursor:default}
+  .gl-j footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}.gl-j footer span{font-weight:700;color:var(--a3)}
+  .gl-l{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}.gl-l a{display:grid;place-items:center;min-width:44px;height:44px;border-radius:50%;font:700 1.15rem var(--fh);color:var(--a2)}.gl-l a:hover{background:var(--a2);color:var(--tinta)}
+  .gl-g{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 14px;margin-top:26px}.gl-g>h2{position:sticky;top:100px;align-self:start;font-size:3.2rem;color:var(--a2);scroll-margin-top:100px}
+  .gl-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}article{display:flex;flex-direction:column;gap:11px;padding:16px 18px;border:3px solid color-mix(in srgb,var(--c) 45%,#0000);border-radius:26px;background:var(--pan);scroll-margin-top:100px}article:target{border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 35%,#0000)}
+  h3{font-size:1.4rem}h3 small{display:block;margin-top:4px;font:600 .95rem var(--ft);color:var(--c)}article p{line-height:1.5}.cod{margin:0;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}.gl-e{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:auto}
+  @media(max-width:860px){.gl-g>h2,article{scroll-margin-top:20px}}@media(max-width:620px){.gl-g{grid-template-columns:minmax(0,1fr);gap:8px}.gl-g>h2{position:static;font-size:2.4rem}}
+</style>
+<script>
+  import { todos, uno } from '../guiones/comun';
+  import { filtrar } from '../guiones/apoyo';
+  filtrar();
+  // El juego: una definición y cuatro palabras de la misma ruta
+  const ts = todos('article[data-n]'), def = uno('[data-def]'), ops = uno('[data-ops]'), racha = uno('[data-racha]');
+  const azar = <T,>(xs: T[]) => xs.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  let van = 0, bolsa: HTMLElement[] = [];
+  const otra = () => {
+    if (!bolsa.length) bolsa = azar(ts);
+    const t = bolsa.pop()!, cuatro = azar([t, ...azar(ts.filter((x) => x !== t && x.dataset.l === t.dataset.l)).slice(0, 3)]);
+    def.innerHTML = uno('p', t).innerHTML;
+    ops.replaceChildren(...cuatro.map((o) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = o.dataset.n!; b.dataset.bien = o === t ? '1' : '';
+      b.onclick = () => {
+        const si = o === t;
+        van = si ? van + 1 : 0;
+        racha.textContent = si ? `¡Sí! Racha: ${van}` : `Era «${t.dataset.n}». Racha: 0`;
+        todos<HTMLButtonElement>('button', ops).forEach((x) => { x.disabled = true; if (x.dataset.bien) x.classList.add('si'); });
+        if (!si) b.classList.add('no');
+      };
+      return b;
+    }));
+  };
+  uno('[data-otra]').onclick = otra;
+  otra();
+</script>

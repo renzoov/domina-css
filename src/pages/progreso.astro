@@ -4,6 +4,9 @@ import Base from '../layouts/Base.astro';
 import { cuenta, lineas } from '../datos/temario';
 import { enLinea } from '../util/resaltar';
 const ejs = new Map((await getCollection('lecciones')).map((e) => [e.id, e.data.ejercicios.map((x) => `${e.id}#${x.id}`)]));
+// Un pez por cada sección: se pinta al superar su Reto
+const PINTAS = [['#ff9a80', '#ffdc5a'], ['#6ff5e2', '#ffb84d'], ['#ffdc5a', '#ff7f66'], ['#8fb8ff', '#ff9adb'], ['#ff9adb', '#6ff5e2'], ['#b6f06f', '#1f8fd0'], ['#ffffff', '#ff5a36']];
+const retos = lineas.flatMap((l) => l.secciones).filter((s) => s.lecciones.some((x) => x.reto)).map((s, i) => ({ s, r: s.lecciones.find((x) => x.reto)!, c: PINTAS[i % PINTAS.length] }));
 const abiertas = lineas.map((l) => ({ ...l, secciones: l.secciones.filter((s) => s.lecciones.some((x) => x.publicada)) }));
 ---
 <Base noindex titulo="Mi progreso · domina.css" descripcion="Lo que llevas aprendido, guardado solo en este navegador.">
@@ -19,11 +22,16 @@ const abiertas = lineas.map((l) => ({ ...l, secciones: l.secciones.filter((s) =>
         <ul><li><b data-n="lec">0</b> de <span data-t="lec"></span> lecciones publicadas</li><li><b data-n="ej">0</b> de <span data-t="ej"></span> ejercicios</li></ul>
       </div>
     </header>
+    <section class="panel arr">
+      <h2>Tu arrecife</h2>
+      <p>Cada Reto superado trae un pez. <b data-n="pez">0</b> de {retos.length}.</p>
+      <ul>{retos.map(({ s, r, c }) => <li data-pez={r.id} style={`--p:${c[0]};--q:${c[1]}`}><a href={r.url}><svg viewBox="0 0 100 50" aria-hidden="true"><path class="q" d="M24 25L2 8q8 17 0 34z" /><path class="p" d="M18 25C34 0 74 0 96 25 74 50 34 50 18 25z" /><path class="q" d="M46 7q12 18 0 36l12 1q12-19 0-38z" /><circle cx="80" cy="20" r="4.6" fill="#fff" /><circle cx="81.5" cy="20" r="2.3" fill="#04213f" /></svg><span class="oculto">Reto de </span><small set:html={enLinea(s.titulo)} /></a></li>)}</ul>
+    </section>
     {abiertas.map((l, k) => (
       <section class="pl" style={`--c:var(--a${k + 1})`}>
-        <h2>{l.titulo}</h2>
+        <h2>{l.titulo} <small data-ruta></small></h2>
         {!l.secciones.length && <p>En camino: {cuenta(lineas[k])} lecciones.</p>}
-        {l.secciones.map((s) => <div class="panel"><h3>{s.n}. <Fragment set:html={enLinea(s.titulo)} /></h3><ol>{s.lecciones.filter((x) => x.publicada).map((x) => <li data-id={x.id} data-ej={JSON.stringify(ejs.get(x.id) ?? [])}><a href={x.url}><i aria-hidden="true"></i><span set:html={enLinea(x.titulo)} /><small></small></a></li>)}</ol></div>)}
+        {l.secciones.map((s) => <details class="panel"><summary><b>{s.n}</b><h3 set:html={enLinea(s.titulo)} /><span class="ba-r" aria-hidden="true"><i></i></span><small data-suma></small></summary><ol>{s.lecciones.filter((x) => x.publicada).map((x) => <li data-id={x.id} data-ej={JSON.stringify(ejs.get(x.id) ?? [])}><a href={x.url}><i aria-hidden="true"></i><span set:html={enLinea(x.titulo)} /><small></small></a></li>)}</ol></details>)}
       </section>
     ))}
     <section class="panel copia">
@@ -37,16 +45,22 @@ const abiertas = lineas.map((l) => ({ ...l, secciones: l.secciones.filter((s) =>
 <style>
   .ap{padding:10px var(--g) 30px}header{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}h1{font-size:clamp(2.4rem,4.4vw,4rem)}
   .pozo{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:22px}.pozo svg{width:190px}.pozo ul{list-style:none;padding:0 16px 0 0;display:grid;gap:14px}.pozo b{display:block;font:700 2.6rem/1 var(--fh);color:var(--a2)}[data-buzo]{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}
-  .pl{margin-top:38px}.pl h2{color:var(--c);font-size:1.9rem;margin-bottom:14px}.pl .panel{padding:18px 20px}.pl .panel+.panel{margin-top:14px}h3{font-size:1.25rem;margin-bottom:8px}.pl ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:4px 18px}
+  .pl{margin-top:38px}.pl h2{color:var(--c);font-size:1.9rem;margin-bottom:14px}.pl h2 small{font:600 1rem var(--ft);color:var(--texto2)}.pl .panel+.panel{margin-top:10px}.pl .panel{border-radius:26px}h3{font-size:1.2rem}
+  summary{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(60px,190px) 118px 16px;gap:14px;align-items:center;min-height:62px;padding:8px 20px 8px 10px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:10px;height:10px;border:solid var(--c);border-width:0 3px 3px 0;rotate:45deg;translate:0 -3px;transition:rotate .2s}[open]>summary::after{rotate:225deg;translate:0 3px}summary:hover h3{color:var(--c)}summary>b{display:grid;place-items:center;height:44px;border-radius:50%;border:3px solid var(--c);font:700 1.15rem var(--fh)}.toda>summary>b{background:var(--c);color:var(--tinta)}summary small{color:var(--texto2);text-align:right}
+  .ba-r{height:9px;border-radius:9px;background:#ffffff26;overflow:hidden}.pl .ba-r i{display:block;width:0;height:100%;border:0;border-radius:inherit;background:var(--c);transition:width .5s}
+  .arr{margin-top:34px;padding:22px 24px;background:linear-gradient(#0f6cab,#04213f)}.arr h2{color:var(--a2);margin-bottom:6px}.arr p b{color:var(--a2);font:700 1.5rem/1 var(--fh)}.arr ul{list-style:none;padding:0;margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(118px,29%),1fr));gap:12px 8px}.arr a{display:grid;justify-items:center;gap:6px;height:100%;padding:10px 6px;border-radius:18px;text-align:center}.arr a:hover{background:#8fdcff2b}.arr svg{width:min(78px,100%);fill:#ffffff0f;stroke:#cfe6ff;stroke-width:2;stroke-dasharray:5 4;overflow:visible}.arr circle{display:none}.arr small{line-height:1.25;color:#e2e8f2}
+  .arr .si svg{stroke:none;animation:nada 3.4s ease-in-out infinite alternate}.arr .si circle{display:inline}.arr .si .p{fill:var(--p)}.arr .si .q{fill:var(--q)}.arr .si small{color:#fff;font-weight:700}@keyframes nada{from{transform:translate(-5px,2px) rotate(-3deg)}to{transform:translate(5px,-3px) rotate(4deg)}}
+  .pl ol{padding:4px 20px 18px!important;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:4px 18px}
   .pl a{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:46px;padding:6px 12px;border-radius:99px}.pl a:hover{background:#8fdcff2b}.pl i{width:18px;height:18px;border:3px solid var(--c);border-radius:50%}.pl .on i{background:var(--c)}.pl small{color:var(--texto2)}
   .copia{margin-top:42px;padding:22px 24px}.copia h2{color:var(--a2);margin-bottom:8px}.copia .bts{margin-top:16px}.copia label{cursor:pointer}.copia label:focus-within{outline:3px solid var(--a3);outline-offset:3px}.seguro{background:#ff8f8f!important;color:#3a0d06!important}[data-aviso]{margin-top:12px;min-height:1.6em;color:var(--a2)}
-  @media(max-width:1000px){header{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.pozo{grid-template-columns:120px minmax(0,1fr)}.pozo svg{width:120px}}
+  @media(max-width:700px){summary{grid-template-columns:44px minmax(0,1fr) 16px}.ba-r{grid-column:2;grid-row:2}summary small{grid-column:2;grid-row:3;text-align:left}summary::after{grid-column:3;grid-row:1}}@media(max-width:1000px){header{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.pozo{grid-template-columns:120px minmax(0,1fr)}.pozo svg{width:120px}}
 </style>
 <script>
   import { todos, uno } from '../guiones/comun';
   import { borrar, datos, exportar, importar } from '../guiones/progreso';
   const lis = todos('.pl li');
   const ejs = lis.flatMap((l) => JSON.parse(l.dataset.ej!) as string[]);
+  let primera = true; // Al entrar se abre la sección por la que vas
   const pinta = () => {
     const { leidas, ej } = datos();
     let siguiente: HTMLElement | undefined;
@@ -56,6 +70,13 @@ const abiertas = lineas.map((l) => ({ ...l, secciones: l.secciones.filter((s) =>
       uno('small', l).textContent = si && hechos === suyos.length ? 'Completa' : `${si ? 'Leída, ' : ''}${hechos}/${suyos.length}`;
       if (!si) siguiente ??= l;
     }
+    todos('.pl').forEach((r) => {
+      todos('details', r).forEach((d) => { const m = todos('li', d), h = m.filter((x) => x.classList.contains('on')).length; uno('.ba-r i', d).style.width = `${(h / m.length) * 100}%`; uno('[data-suma]', d).textContent = h === m.length ? 'Completa' : `${h} de ${m.length}`; d.classList.toggle('toda', h === m.length); });
+      const m = todos('li', r); uno('[data-ruta]', r).textContent = `${m.filter((x) => x.classList.contains('on')).length} de ${m.length}`;
+    });
+    const peces = todos('[data-pez]'); peces.forEach((p) => p.classList.toggle('si', p.dataset.pez! in leidas));
+    uno('[data-n=pez]').textContent = String(peces.filter((p) => p.classList.contains('si')).length);
+    if (primera) { (siguiente ?? lis[0]).closest('details')!.open = true; primera = false; }
     const n = todos('.pl .on').length, hechos = ejs.filter((i) => ej[i]).length;
     uno('[data-n=lec]').textContent = String(n);
     uno('[data-n=ej]').textContent = String(hechos);
