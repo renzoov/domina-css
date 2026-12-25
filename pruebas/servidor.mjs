@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const DIST = normalize(fileURLToPath(new URL('../dist', import.meta.url)));
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.xml': 'application/xml', '.txt': 'text/plain' };
 export const RUTAS = ['/', '/el-lenguaje/cascada-especificidad-y-herencia/quien-gana', '/el-lenguaje/la-caja/el-modelo-de-caja-y-box-sizing', '/maquetacion-y-movimiento/flexbox/flex-grow', '/progreso', '/404'];
 // Las demás páginas compiladas, detrás de las fijas: las pruebas usan las primeras por su posición
 for (const f of globSync('**/*.html', { cwd: DIST })) { const r = '/' + f.replaceAll('\\', '/').replace(/(^|\/)index\.html$|\.html$/, ''); if (!RUTAS.includes(r)) RUTAS.push(r); }

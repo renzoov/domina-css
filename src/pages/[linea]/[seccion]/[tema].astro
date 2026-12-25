@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import Descarga from '../../../components/Descarga.astro';
 import Autoevaluacion from '../../../components/leccion/Autoevaluacion.astro';
 import Fuentes from '../../../components/historia/Fuentes.astro';
 import Hitos from '../../../components/historia/Hitos.astro';
@@ -40,8 +41,10 @@ const [antes, ...resto] = leccion.titulo.split(': ');
         <p class="pre" set:html={enLinea(d.pregunta)} />
       </header>
       <article class="prosa"><Content components={{ pre: Bloque, Autoevaluacion, Compara, Fuentes, Hitos, Cuadro, Fallo, Ficha, Muestra, Pestanas, Predice, Prueba, Resumen, Soporte, Arbol }} /></article>
+      {leccion.reto && seccion.n > 0 && <p class="lleva">Lleva contigo lo esencial de esta sección. <Descarga slug={seccion.slug} titulo={seccion.titulo} /></p>}
       <Cierre {i} />
     </div>
     <Practica leccion={entrada.id} ejercicios={d.ejercicios} />
   </main>
 </Base>
+<style>.lleva{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:26px 0}</style>

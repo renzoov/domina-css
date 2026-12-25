@@ -1,0 +1,60 @@
+---
+// La ficha de una sección, pensada para papel. pruebas/pdf.mjs la convierte en el PDF que se descarga.
+import '../../estilos/letras.css';
+import Ficha from '../../components/leccion/Ficha.astro';
+import Resumenes from '../../components/grafico/Resumenes.astro';
+import { fichas } from '../../datos/fichas';
+import { SECCIONES } from '../../datos/rutas';
+import { enLinea, resaltarCss, resaltarHtml } from '../../util/resaltar';
+export const getStaticPaths = () => fichas.map((f) => ({ params: { seccion: f.seccion.slug }, props: { f } }));
+const { f } = Astro.props, { seccion: s, linea } = f, llano = s.titulo.replace(/`/g, '');
+const fuera = (u: string) => new URL(u, Astro.site).href;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`Ficha de ${llano} · domina.css`}</title>
+    <meta name="description" content={`Lo esencial de ${llano} en CSS, para imprimir o guardar.`} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body style={`--c:${['#ff9a80', '#ffdc5a', '#6ff5e2'][f.k]};--o:${['#b2331a', '#7d5a00', '#0a6b5c'][f.k]}`}>
+    <nav aria-label="Ficha"><a href={`/${linea.slug}#${s.slug}`}>Volver a la ruta</a><a class="baja" href={f.pdf} download data-astro-prefetch="false">Descargar PDF</a></nav>
+    <main id="contenido">
+      <header><b class="n">{s.n}</b><div><h1 set:html={enLinea(s.titulo)} /><p>{SECCIONES[s.n].que}</p></div><svg viewBox="0 0 120 72" aria-hidden="true" set:html={SECCIONES[s.n].dibujo} /></header>
+      <div class="cols">{f.apuntes.map((a) => (
+        <article>
+          <h2><small>{s.n}.{a.n}</small><a href={fuera(a.url)} set:html={enLinea(a.titulo)} /></h2>
+          <ul>{a.ideas.map((i) => <li set:html={enLinea(i)} />)}</ul>
+          {a.dibujo && <div class="resumen"><Ficha html={a.dibujo.html} base={a.dibujo.base} valores={a.dibujo.valores} fondo={a.dibujo.fondo} ancha={a.dibujo.ancha} /></div>}
+          {a.propio && <div class="propio"><Resumenes de={a.propio} /></div>}
+          {a.codigo && <pre><code set:html={a.html ? resaltarHtml(a.codigo) : resaltarCss(a.codigo)} /></pre>}
+        </article>
+      ))}</div>
+      <footer><b>domina<span>.css</span></b> CSS a fondo, en español y gratis. <a href={fuera('/')}>{Astro.site!.host}</a></footer>
+    </main>
+  </body>
+</html>
+<style is:global>
+  :root{color-scheme:light;--tinta:#04213f;--texto2:#3d5570;--a2:var(--o);--fh:'Fredoka Variable',sans-serif;--ft:'Lexend Variable',sans-serif;--fm:'Red Hat Mono Variable',monospace}
+  @page{size:A4;margin:11mm}
+  *{box-sizing:border-box;min-width:0}html{background:#dfeaf5}body{margin:0;color:var(--tinta);font:15.5px/1.42 var(--ft);-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow-wrap:break-word}
+  h1,h2,p,ul{margin:0}h1,h2{font-family:var(--fh);line-height:1.12;text-wrap:balance}a{color:inherit;text-decoration:none}svg{display:block}:focus-visible{outline:3px solid #0b5cd6;outline-offset:3px}
+  code,pre{font-family:var(--fm);font-variant-ligatures:none}
+  body>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:16px}body>nav a{display:grid;place-items:center;min-height:46px;padding:8px 22px;border:2px solid var(--tinta);border-radius:99px;font-weight:700}body>nav .baja{background:var(--tinta);color:#fff}
+  main{max-width:960px;margin:0 auto 30px;padding:clamp(14px,3vw,34px);background:#fff;border-radius:22px}
+  header{display:grid;grid-template-columns:auto minmax(0,1fr) 132px;gap:18px;align-items:center;margin-bottom:18px;padding-bottom:16px;border-bottom:5px solid var(--c)}.n{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--c);font:700 2rem/1 var(--fh)}h1{font-size:2.3rem}header p{margin-top:5px;color:var(--texto2)}header svg{width:132px;padding:9px;border-radius:16px;background:#031a33;--a1:#ff9a80;--a2:#ffdc5a;--a3:#6ff5e2;--a4:#8fb8ff;--linea:#8fdcff}
+  /* Las hojas las arma pruebas/pdf.mjs */
+  .pag{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.pag+.pag{break-before:page}.foto{display:block;width:100%;height:auto}
+  .cols{columns:2;column-gap:16px}article{break-inside:avoid;margin-bottom:14px;padding:13px 15px 14px;border:2px solid #c9d8e8;border-top:5px solid var(--c);border-radius:14px;background:#f4f8fc}
+  h2{display:flex;gap:9px;align-items:baseline;font-size:1.24rem}h2 small{flex:none;font:700 .86rem var(--fm);color:var(--o)}
+  ul{margin:8px 0 0;padding:0 0 0 17px}li{padding:1.5px 0}li::marker{color:var(--o)}li code,h2 code,h1 code{padding:0 4px;border-radius:5px;background:#dfeaf5;font-size:.93em;font-weight:600}h1 code,h2 code{background:none;padding:0;white-space:nowrap}
+  .resumen{margin-top:10px}.resumen .mu-h{border-radius:18px;box-shadow:inset 0 0 0 1.5px #c9d8e8}
+  .propio{margin-top:10px;padding:14px;border-radius:16px;background:#0a3d6b}.propio svg{width:min(100%,250px);height:auto;margin:auto}
+  pre{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#e3edf7;font-size:.8rem;line-height:1.45;white-space:pre-wrap}.se{color:#a32c15}.pr{color:#0b4a9e}.va{color:#0a6353}.ar{color:#7a3a9c}.co{color:#526780}
+  footer{margin-top:2px;padding-top:11px;border-top:2px solid #c9d8e8;color:var(--texto2);font-size:.93rem}footer b{font-family:var(--fh);color:var(--tinta)}footer span{color:var(--o)}footer a{font-weight:700;color:var(--o)}
+  @media screen and (max-width:760px){.cols{columns:1}header{grid-template-columns:auto minmax(0,1fr)}header svg{display:none}h1{font-size:1.7rem}main{border-radius:0}}
+  @media print{html{background:none}body>nav{display:none}main{max-width:none;margin:0;padding:0;border-radius:0}}
+</style>

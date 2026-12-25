@@ -87,7 +87,7 @@ El **Reto** de cada sección mezcla varios y cierra con un «Iguala el diseño»
 
 ## Páginas de la v1
 
-Portada, temario, glosario, buscador, Mi progreso (con exportar e importar), 404, **Novedades** y **atlas visual**. El atlas lleva solo las fichas de las secciones publicadas, dice qué cubre y crece con cada sección. Además, una **ficha descargable** por sección publicada.
+Portada, glosario, buscador, Mi progreso (con exportar e importar), 404, **Novedades** y **atlas visual**. El atlas lleva solo las fichas de las secciones publicadas, dice qué cubre y crece con cada sección. Además, una **ficha descargable** por sección publicada.
 
 **Portada**, con el menú lateral de siempre y en este orden:
 
@@ -164,7 +164,7 @@ Lo aprendido:
 - **Gráfica central de la cascada:** las reglas son burbujas que suben y se quedan en el nivel donde pierden. Quién pierde y dónde lo decide el motor, no el texto.
 - **Pruebas:** `npm run probar`. Resuelven todos los ejercicios en los tres navegadores y comprueban la cascada, el reparto de `flex-grow` y las respuestas contra el navegador real. La velocidad se mide aparte (`velocidad.solo.mjs`).
 - **Ver la web compilada:** `npm run build` y `node pruebas/servidor.mjs`.
-- **Aún no están:** temario en página propia y fichas descargables. Van en la fase 4.
+- **Sin temario en página propia** (decidido el 2026-12-24): Mi progreso ya muestra las tres rutas con todas sus secciones y lecciones.
 
 ## Fase 4, sección por sección
 
@@ -206,6 +206,7 @@ Lo aprendido:
 - **Novedades (`/novedades`):** los textos están en `src/datos/novedades.ts`; las fechas y versiones salen de `web-features`. Las que cambien de estado se mueven solas de «En camino» a su año al actualizar ese paquete. La página le pregunta al navegador qué entiende (`src/guiones/entiende.ts`) y la prueba lo compara con los datos.
 - **Glosario (`/glosario`):** `src/datos/glosario.ts`. Cada palabra enlaza a su lección y a su dibujo del atlas. Si la lección no existe, la web no compila.
 - **Mi progreso:** las secciones se pliegan y se abre la que toca; cada Reto superado pinta un pez.
+- **Fichas descargables (`/fichas/domina-css-<seccion>.pdf`):** 25, de la sección 1 a la 25; la 0 es historia y no lleva. Las ideas y el dibujo salen del resumen de cada lección; el código corto, de la lección o de `src/datos/fichas.ts`. La página `/ficha/<seccion>` es la fuente y `pruebas/pdf.mjs` hace el PDF. **Si cambia una lección, hay que ejecutar `npm run fichas`:** `pruebas/fichas.test.mjs` avisa si un PDF se quedó viejo. Los dibujos van como imagen porque los filtros y las máscaras no se ven en todos los lectores de PDF. Se descargan desde la ruta, el Reto y el atlas.
 - Pruebas en `pruebas/apoyo.test.mjs`. Los estilos comunes están en `src/estilos/apoyo.css`.
 
 ## Pendiente

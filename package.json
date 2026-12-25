@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
+    "fichas": "npm run build && node pruebas/pdf.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "probar": "npm run build && node --test --test-concurrency=2 \"pruebas/*.test.mjs\" && node --test pruebas/velocidad.solo.mjs"

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { lineas, cuenta, type Leccion } from '../datos/temario';
+import Descarga from '../components/Descarga.astro';
 import { RUTAS, SECCIONES } from '../datos/rutas';
 import { enLinea } from '../util/resaltar';
 export const getStaticPaths = () => lineas.map((l, k) => ({ params: { linea: l.slug }, props: { k } }));
@@ -42,6 +43,7 @@ const suma = (s: (typeof l.secciones)[number]) => {
               {pub.length > 0 && <div class="ru-a" data-avance><i></i></div>}
               <details><summary>Ver las lecciones</summary><ol>{s.lecciones.map((x) => <li>{x.publicada ? <a href={x.url} data-lec={x.id} data-reto={x.reto || undefined} data-n={`${s.n}.${x.n}`} set:html={enLinea(x.titulo)} /> : <span set:html={enLinea(x.titulo)} />}</li>)}</ol></details>
               {pub.length > 0 && <a class="bt" href={pub[0].url} data-entra aria-label={`Empezar la sección ${s.titulo.replace(/`/g, '')}`}>Empezar</a>}
+              {pub.length > 0 && s.n > 0 && <Descarga slug={s.slug} titulo={s.titulo} />}
             </div>
           </li>
         );

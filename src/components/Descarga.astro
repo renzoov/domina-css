@@ -1,0 +1,10 @@
+---
+// Enlace a la ficha en PDF de una sección.
+import { pdf } from '../datos/fichas';
+interface Props { slug: string; titulo: string }
+const { slug, titulo } = Astro.props;
+---
+<a class="descarga" href={pdf(slug)} download data-astro-prefetch="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg>Descargar ficha<span class="oculto"> de {titulo.replace(/`/g, '')}, en PDF</span></a>
+<style>
+  .descarga{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 18px;border:2px solid var(--c,var(--a2));border-radius:99px;font:700 1rem var(--ft);color:#fff}.descarga:hover{background:var(--c,var(--a2));color:var(--tinta)}svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
