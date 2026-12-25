@@ -5,7 +5,7 @@ import { igualar, type Diferencia } from '../motor/igualar';
 import { Marco } from '../motor/marco';
 import { escapar, resaltarCss } from '../util/resaltar';
 import { cssPara, htmlPara } from '../util/vistas';
-import { pintarDescartes, todos, uno } from './comun';
+import { alAcercarse, pintarDescartes, todos, uno } from './comun';
 import type { Editor } from './editor';
 import { codigoDe, datos, guardarCodigo, marcarEjercicio } from './progreso';
 
@@ -92,7 +92,8 @@ const prepara = (i: number) => {
   if (paneles[i].dataset.listo) return;
   paneles[i].dataset.listo = 'abriendo';
   if (hecho[i]) dice(i, true, d.pasos[i].bien);
-  import('./editor').then(({ crearEditor }) => {
+  // El editor pesa: en el teléfono queda más abajo y no hace falta para empezar a leer
+  alAcercarse(uno('[data-editor]', paneles[i]), () => void import('./editor').then(({ crearEditor }) => {
     const ed = editores[i] = crearEditor(uno('[data-editor]', paneles[i]), textos[i], 'css', `Tu CSS del paso ${i + 1}`, () => alDia(i));
     todos('[data-signo]', paneles[i]).forEach((b) => { b.onpointerdown = (e) => e.preventDefault(); b.onclick = () => ed.mete(b.dataset.signo!); });
     uno('[data-comprobar]', paneles[i]).onclick = () => void comprueba(i);
@@ -100,7 +101,7 @@ const prepara = (i: number) => {
     const ver = uno('[data-solucion]', paneles[i]);
     ver.onclick = () => { if (ver.dataset.todo) for (let k = 0; k < i; k++) { textos[k] = soluciones[k]; editores[k]?.poner(soluciones[k]); } ed.poner(soluciones[i]); alDia(i); };
     paneles[i].dataset.listo = '1';
-  }, () => { delete paneles[i].dataset.listo; dice(i, false, 'No se pudo abrir el editor. Revisa tu conexión y recarga la página.'); });
+  }, () => { delete paneles[i].dataset.listo; dice(i, false, 'No se pudo abrir el editor. Revisa tu conexión y recarga la página.'); }));
 };
 const ve = (i: number) => {
   n = i; paneles.forEach((p, k) => { p.hidden = k !== i; }); prepara(i); barra();

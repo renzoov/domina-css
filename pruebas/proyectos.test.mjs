@@ -73,7 +73,7 @@ for (const nombre of NAVEGADORES) describe(nombre, { concurrency: +(process.env.
   test('las páginas de proyecto caben en el teléfono y comparan con el modelo', async () => {
     for (const width of [360, 768, 1100, 1440]) {
       const { p, fin } = await abre(SLUGS[0], width);
-      for (const s of SLUGS) { await p.goto(`${web.base}/proyectos/${s}`); await p.waitForFunction(() => document.querySelector('[data-paso]').dataset.listo === '1'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${s} se desborda a ${width}`); }
+      for (const s of SLUGS) { await p.goto(`${web.base}/proyectos/${s}`); /* el editor se abre al acercarse */ await p.locator('[data-paso] [data-editor]').first().scrollIntoViewIfNeeded(); await p.waitForFunction(() => document.querySelector('[data-paso]').dataset.listo === '1'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${s} se desborda a ${width}`); }
       await p.locator('[data-modo=comparar]').click(); assert.ok(await p.locator('[data-corte]').isVisible());
       await fin();
     }

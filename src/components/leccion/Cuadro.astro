@@ -11,7 +11,7 @@ const uid = `c${Math.abs([...titulo].reduce((a, c) => (a * 31 + c.charCodeAt(0))
 ---
 <div class="panel cuadro" data-cuadro={JSON.stringify({ titulo, html, css, ver, que, rayos })}>
   <div class="cu-e">
-    <div class="cu-p" role="tablist" aria-label="Código del ejemplo">{LENGUAS.map(([k, t], i) => <button type="button" role="tab" id={`${uid}-${k}`} aria-controls={`${uid}-p-${k}`} aria-selected={i ? 'false' : 'true'} tabindex={i ? -1 : 0} data-tab={k}>{t}</button>)}<span></span><button type="button" data-copia>Copiar</button><button type="button" data-reinicia>Reiniciar</button></div>
+    <div class="cu-p"><div role="tablist" aria-label="Código del ejemplo">{LENGUAS.map(([k, t], i) => <button type="button" role="tab" id={`${uid}-${k}`} aria-controls={`${uid}-p-${k}`} aria-selected={i ? 'false' : 'true'} tabindex={i ? -1 : 0} data-tab={k}>{t}</button>)}</div><span></span><button type="button" data-copia>Copiar</button><button type="button" data-reinicia>Reiniciar</button></div>
     {LENGUAS.map(([k, , c], i) => <div class="cu-ed" role="tabpanel" id={`${uid}-p-${k}`} aria-labelledby={`${uid}-${k}`} data-editor={k} hidden={i > 0}><pre class="cod"><code set:html={c} /></pre></div>)}
     <div class="signos" role="group" aria-label="Signos para escribir">{['{', '}', ':', ';', '.', '#', '-'].map((s) => <button type="button" data-signo={s}>{s}</button>)}</div>
     <div class="desc" data-descartes role="status" hidden></div>
