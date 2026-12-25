@@ -1,0 +1,187 @@
+---
+minutos: 8
+pregunta: 'Un `if` dentro de una propiedad. ¿CSS se ha convertido en un lenguaje de programación?'
+resumen: La función if() de CSS. Elegir el valor de una propiedad según una variable, el ancho de la pantalla o si el navegador entiende algo.
+baseline: if
+ejercicios:
+  - id: lee
+    tipo: opciones
+    enunciado: '`background: if(style(--tipo: oferta): gold; else: white)`. Si `--tipo` vale `nuevo`, ¿qué fondo sale?'
+    opciones: ['`gold`', '`white`', 'Ninguno: es un error']
+    correcta: 1
+    bien: 'No se cumple la primera, así que entra `else`.'
+    mal: 'Lee en voz alta: si es oferta, dorado; si no…'
+  - id: separa
+    tipo: opciones
+    enunciado: 'Dentro de `if()`, ¿qué separa un caso del siguiente?'
+    opciones: ['Una coma', 'Un punto y coma', 'La palabra `or`']
+    correcta: 1
+    bien: 'Condición, dos puntos, valor y punto y coma.'
+    mal: 'Los valores pueden llevar comas dentro. Tenía que ser otro signo.'
+  - id: reserva
+    tipo: iguala
+    enunciado: 'Escribe antes la **reserva**: una línea `background: gold` que entiendan todos. La de `if()` va después.'
+    html: |-
+      <div class="aviso">Hoy abrimos</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 18px system-ui; }
+      .aviso { --tipo: oferta; padding: 14px; }
+    inicio: |-
+      .aviso {
+        background: if(style(--tipo: oferta): gold; else: silver);
+        background: silver;
+      }
+    solucion: |-
+      .aviso {
+        background: gold;
+        background: if(style(--tipo: oferta): gold; else: silver);
+      }
+    elementos: ['.aviso']
+    propiedades: [background-color]
+    alto: 80
+    bien: 'Quien no entiende `if()` descarta esa línea y se queda con la anterior.'
+    mal: 'Gana la última línea que el navegador entienda. ¿Cuál debe ir al final?'
+---
+
+## Míralo
+
+Una sola regla. El HTML dice el tipo y cada aviso elige su color.
+
+<Muestra
+  html={`<p class="a">Mesa reservada</p><p class="b">Quedan dos panes</p><p class="c">No hemos podido cobrar</p>`}
+  css={`:host{display:grid!important;gap:12px}p{padding:14px 18px;border-radius:12px;font:600 18px system-ui}.a{background:#cdeedd;color:#0b4a33}.b{background:#ffe9a8;color:#4a3500}.c{background:#fbd3cb;color:#7a1c0d}`}
+  describe="Tres avisos: verde, amarillo y rojo"
+/>
+
+```css
+.aviso {
+  background: if(
+    style(--tipo: bien): lightgreen;
+    style(--tipo: ojo): khaki;
+    else: salmon
+  );
+}
+```
+
+Este dibujo está hecho a mano, para que lo veas en cualquier navegador.
+
+## Pruébalo
+
+Tres cosas se pueden preguntar.
+
+<Pestanas
+  titulo="La condición"
+  vistas={[
+    { v: 'style()', css: 'b{background:#ffd84d}', codigo: `background: if(style(--tipo: oferta): gold; else: white);`, dice: '**¿Cuánto vale esta variable?** Es la más útil.' },
+    { v: 'media()', css: 'b{padding:22px 44px;background:#cfe6ff}', codigo: `padding: if(media(width >= 40rem): 22px 44px; else: 10px);`, dice: '**¿Cómo es la pantalla?** Sin salir de la propiedad.' },
+    { v: 'supports()', css: 'b{background:oklch(.8 .15 160)}', codigo: `background: if(supports(color: oklch(0 0 0)): oklch(0.8 0.15 160); else: green);`, dice: '**¿El navegador entiende esto?**' },
+  ].map((a) => ({ ...a, describe: `Un botón cuyo valor depende de ${a.v}`, html: '<b>Pan de luna</b>', base: ':host{display:grid!important;place-items:center;min-height:120px}b{padding:12px 24px;border:3px solid #0a3a68;border-radius:14px;font:700 20px system-ui}' }))}
+/>
+
+## La idea
+
+`if()` elige **un valor**. Es una lista de casos: se queda con el primero que se cumple.
+
+```css
+propiedad: if(condición: valor; condición: valor; else: valor);
+```
+
+Dos detalles que se olvidan:
+
+- `if(` va **pegado** al paréntesis.
+- Sin `else`, si nada se cumple la propiedad queda como si no la hubieras escrito bien: toma su valor inicial o el heredado.
+
+### Se puede combinar
+
+```css
+gap: if(style(--denso) and media(width < 30rem): 4px; else: 16px);
+```
+
+Sirven `and`, `or` y `not`.
+
+### ¿En qué se diferencia de `@container style()`?
+
+- `@container style()` pregunta al **contenedor** y cambia varias propiedades.
+- `if()` pregunta al **propio elemento** y cambia un valor.
+
+### ¿Es programar?
+
+No hay pasos, ni bucles, ni memoria. Sigue siendo «esto vale tanto». Como una media query más pequeña.
+
+### Está en camino
+
+Funciona en Chrome y Edge desde 2025 y en Safari 27.3. En Firefox, todavía no. Úsalo con una línea de **reserva** antes.
+
+## El código
+
+Cambia `--tipo` en el HTML: `bien`, `ojo` o cualquier otra cosa.
+
+<Soporte si="color: if(else: red)">
+  <Muestra html={`<p class="a">Mesa reservada</p><p class="b">Quedan dos panes</p>`} css={`:host{display:grid!important;gap:12px}p{padding:14px;border-radius:12px;font:700 18px system-ui}.a{background:lightgreen}.b{background:khaki}`} describe="Un aviso verde y otro amarillo" />
+</Soporte>
+
+<Cuadro
+  titulo="Un aviso, varios tipos"
+  html={`<p class="aviso" style="--tipo: bien">Mesa reservada</p>
+<p class="aviso" style="--tipo: ojo">Quedan dos panes</p>`}
+  css={`body {
+  padding: 16px;
+  font: 700 18px system-ui;
+}
+.aviso {
+  padding: 14px;
+  border-radius: 12px;
+  background: lightgray;
+  background: if(
+    style(--tipo: bien): lightgreen;
+    style(--tipo: ojo): khaki;
+    else: salmon
+  );
+}`}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+En Firefox, el aviso sale sin ningún fondo.
+
+<Compara
+  html={`<p>Mesa reservada</p>`}
+  base={`:host{min-height:74px}p{padding:13px;border-radius:11px;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Sin reserva', css: `p {
+  --tipo: bien;
+}
+/* background: if(…) → descartado */`, describe: 'El aviso no tiene fondo' },
+    { titulo: 'Con reserva', css: `p {
+  --tipo: bien;
+  background: lightgreen;
+}
+/* background: if(…) → descartado */`, describe: 'El aviso tiene fondo verde' },
+  ]}
+/>
+
+Lo que un navegador no entiende, lo descarta. Una línea normal **antes** hace de red.
+
+Cuidado: si en la misma línea hay un `var()`, el navegador no la descarta al leerla y la reserva no sirve. En ese caso, usa `@supports`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No. Solo elige un valor entre varios. Es lo mismo que hacías con tres clases o una media query, en una línea.
+
+<Resumen>
+
+## En resumen
+
+- `if(condición: valor; else: valor)`.
+- Pregunta con `style()`, `media()` o `supports()`.
+- Los casos se separan con `;` y gana el primero que se cumple.
+- Falta Firefox: pon una reserva antes.
+
+<Ficha slot="dibujo" html="<b></b>" base=":host{display:grid!important;place-items:center;min-height:70px}b{width:96px;height:38px;border-radius:99px}" valores={[{ v: '--tipo: bien', css: 'b{background:#2fb37c}' }, { v: 'else', css: 'b{background:#ff5a36}' }]} />
+
+</Resumen>

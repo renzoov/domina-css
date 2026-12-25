@@ -1,0 +1,190 @@
+---
+minutos: 8
+pregunta: 'En tu computadora va perfecta. En el teléfono de tu tía, a tirones. ¿Qué está pasando entre cuadro y cuadro?'
+resumen: Animar sin trabar la página. Qué es un cuadro perdido, el presupuesto de 16 milisegundos y cómo encontrar y arreglar una animación que va a tirones.
+ejercicios:
+  - id: tiempo
+    tipo: opciones
+    enunciado: 'Una pantalla de 60 Hz. ¿Cuánto tiempo hay para cada cuadro?'
+    opciones: ['Unos 16 milisegundos', 'Un segundo', 'Unos 160 milisegundos']
+    correcta: 0
+    bien: '1000 ÷ 60. Y ahí tiene que caber todo.'
+    mal: 'Reparte mil milisegundos entre sesenta cuadros.'
+  - id: panel
+    tipo: detective
+    enunciado: 'El panel cerrado se esconde con `margin-left: -200px`. Haz lo mismo con `translate`: fuera por la izquierda, **todo su ancho**.'
+    html: |-
+      <div class="zona"><div class="panel">Menú</div></div>
+    base: |-
+      body { margin: 0; padding: 12px 12px 12px 210px; }
+      .zona { width: 100px; height: 90px; background: lightblue; }
+      .panel { box-sizing: border-box; width: 200px; height: 90px; padding: 14px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .panel {
+        margin-left: -100px;
+      }
+    solucion: |-
+      .panel {
+        translate: -100%;
+      }
+    elementos: ['.panel']
+    prohibe:
+      patron: 'margin|left\s*:'
+      mensaje: 'Sin márgenes ni `left`: usa `translate`.'
+      trampa: '.panel { margin-left: -200px; }'
+    alto: 130
+    bien: 'Además, el `100%` es **su propio ancho**: no hay que saberlo.'
+    mal: 'En `translate`, un porcentaje se refiere al propio elemento.'
+  - id: todo
+    tipo: opciones
+    enunciado: '¿Por qué conviene evitar `transition: all`?'
+    opciones: ['No se puede usar', 'Anima también lo que obliga a medir, y lo que no esperabas', 'Es más largo de escribir']
+    correcta: 1
+    bien: 'Di qué animas: `transition: translate 0.3s, opacity 0.3s`.'
+    mal: '¿Qué pasa si un día también cambia el `width`?'
+---
+import Cuadros from '../../../components/grafico/Cuadros.astro';
+
+## Míralo
+
+El mismo movimiento, cuadro por cuadro. Avanza y mira la caja de abajo.
+
+<Cuadros />
+
+Los tiempos son un ejemplo para entender la idea.
+
+## Pruébalo
+
+Cuántos cuadros se pierden. Pulsa **Reproducir** en cada uno.
+
+<Prueba
+  titulo="Cuadros por segundo"
+  html={`<div><b></b></div>`}
+  base={`:host{display:grid!important;align-items:center;min-height:96px}div{height:52px;border-radius:14px;background:#e3eefa}b{display:block;width:calc(100% - 52px);height:52px;animation:va 2s both}b::before{content:'';display:block;width:52px;height:52px;border-radius:14px;background:#ffd84d}@keyframes va{to{transform:translateX(100%)}}`}
+  css={`b {
+  animation-timing-function: {{v}};
+}`}
+  opciones={[
+    { v: 'linear', t: '60', dice: 'Todos los cuadros. El ojo ve un movimiento.' },
+    { v: 'steps(30)', t: '15', dice: 'Uno de cada cuatro. Se nota que **tiembla**.' },
+    { v: 'steps(8)', t: '4', dice: 'Ya no es una animación: son saltos.' },
+  ]}
+  repite
+  describe="Una caja que cruza de lado a lado, suave o a saltos"
+/>
+
+## La idea
+
+Una animación es una pila de dibujos. A 60 por segundo, cada uno tiene **16 milisegundos**. En esos 16 caben los estilos, las medidas, la pintura… y tu JavaScript.
+
+Si un cuadro tarda 30, el siguiente no llega. La pantalla repite el de antes y el ojo lo nota: un tirón.
+
+### Tres causas
+
+1. **Animas algo que mide:** `width`, `top`, `margin`.
+2. **Pintas demasiado:** desenfoques, sombras enormes, muchas cosas a la vez.
+3. **El hilo está ocupado** con JavaScript. Lo que solo compone se libra.
+
+### Cómo encontrarlo
+
+1. DevTools → **Performance**.
+2. En la rueda, **CPU: 4× slowdown**. Tu computadora no es la de tu tía.
+3. Graba dos segundos de la animación.
+4. Mira la fila de cuadros: los rojos y amarillos son los perdidos. Pulsa uno y lee qué ocupa más: *Layout*, *Paint* o *Scripting*.
+
+Y después, en un teléfono sencillo de verdad.
+
+### Cómo arreglarlo
+
+- *Layout*: cambia a `translate` y `scale`.
+- *Paint*: menos desenfoque, menos superficie o la sombra en un `::after`.
+- *Scripting*: parte el trabajo o pásalo a CSS.
+- **Menos cosas a la vez.** Treinta tarjetas entrando juntas cansan a la máquina y a la persona.
+- **Más corta.** Una de 200 ms tiene doce cuadros en los que fallar; una de dos segundos, ciento veinte.
+
+### `transition: all`
+
+Cómodo y traicionero: anima cualquier cosa que cambie, también lo caro. Escribe **qué** animas.
+
+## El código
+
+Los dos paneles se abren con el ratón encima. Cambia el primero para que solo componga.
+
+<Cuadro
+  titulo="Arregla el primero"
+  html={`<div class="zona"><div class="panel caro">Menú</div></div>
+<div class="zona"><div class="panel barato">Menú</div></div>`}
+  css={`body {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.zona {
+  height: 74px;
+  overflow: hidden;
+  background: aliceblue;
+}
+.panel {
+  box-sizing: border-box;
+  width: 180px;
+  height: 100%;
+  padding: 24px;
+  background: gold;
+  font: 700 18px system-ui;
+}
+.caro {
+  margin-left: -140px;
+  transition: all 0.4s;
+}
+.zona:hover .caro {
+  margin-left: 0;
+}
+.barato {
+  translate: -140px;
+  transition: translate 0.4s;
+}
+.zona:hover .barato {
+  translate: 0;
+}`}
+  alto={200}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pusiste un desenfoque en el fondo y ahora todo va a tirones en el teléfono.
+
+<Compara
+  html={`<div class="f"><i></i><b>Menú</b></div>`}
+  base={`:host{padding:0!important;min-height:112px}.f{position:relative;height:130px;overflow:hidden;background:repeating-linear-gradient(45deg,#ffd84d 0 16px,#ff9a80 0 32px)}i{position:absolute;inset:0}b{position:absolute;inset:auto 14px 14px;padding:12px;border-radius:10px;background:#fff;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Desenfoque entero', css: `i {
+  backdrop-filter: blur(14px);
+}`, describe: 'Todo el fondo está desenfocado' },
+    { titulo: 'Un velo', css: `i {
+  background: rgb(4 33 63 / 0.6);
+}`, describe: 'El fondo está cubierto por un velo oscuro' },
+  ]}
+/>
+
+Un desenfoque a pantalla completa se recalcula **cada vez** que algo se mueve detrás. Un color con transparencia separa igual de bien y no cuesta casi nada.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El trabajo de cada cuadro no cabe en 16 milisegundos. En tu computadora sí cabía. Por eso se prueba con la CPU frenada y en un teléfono sencillo.
+
+<Resumen>
+
+## En resumen
+
+- 16 ms por cuadro. Si no cabe, hay un tirón.
+- Busca la causa: medir, pintar o JavaScript.
+- `translate`, `scale` y `opacity`; nada de `transition: all`.
+- Prueba con la CPU a 4× y en un teléfono de verdad.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:flex;align-items:end;gap:5px;height:62px;width:110px;margin:auto;background:linear-gradient(#d9301f,#d9301f) 0 26px/100% 3px no-repeat}i{flex:1;height:22px;border-radius:4px 4px 0 0;background:#0b8f6f}" valores={[{ v: 'fluida', css: '' }, { v: 'se traba', css: 'i:nth-child(2),i:nth-child(4){height:58px;background:#ff5a36}' }]} />
+
+</Resumen>

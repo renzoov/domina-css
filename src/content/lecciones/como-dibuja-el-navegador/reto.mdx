@@ -1,0 +1,127 @@
+---
+minutos: 12
+pregunta: '¿Puedes predecir qué hará el navegador antes de verlo en pantalla?'
+resumen: Reto sobre cómo dibuja el navegador. Estilos calculados, cajas que no existen, medidas, capas y animaciones que solo componen.
+ejercicios:
+  - id: fases
+    tipo: ordenar
+    enunciado: 'Ordena el recorrido, del archivo al píxel.'
+    hechos:
+      - { t: 'Estilos: qué valor toca a cada uno', cuando: 'primera' }
+      - { t: 'Medidas: cuánto ocupa y dónde va', cuando: 'segunda' }
+      - { t: 'Pintura: el color de cada punto', cuando: 'tercera' }
+      - { t: 'Composición: se apilan las capas', cuando: 'cuarta' }
+    bien: 'Cada fase necesita la anterior.'
+    mal: 'No se puede pintar algo sin saber dónde está.'
+  - id: hereda
+    tipo: iguala
+    enunciado: 'La cadena era `20px` → `1.5em` → `2em`. Escribe en `px` lo que calcula el navegador para `.medio` y `.dentro`.'
+    html: |-
+      <div class="fuera">Uno<div class="medio">Dos<div class="dentro">Tres</div></div></div>
+    base: |-
+      body { margin: 0; padding: 10px; font: 20px/1.2 system-ui; }
+    inicio: |-
+      .medio {
+        font-size: 1.5px;
+      }
+      .dentro {
+        font-size: 2px;
+      }
+    solucion: |-
+      .medio {
+        font-size: 30px;
+      }
+      .dentro {
+        font-size: 60px;
+      }
+    elementos: ['.medio', '.dentro']
+    propiedades: [font-size]
+    prohibe:
+      patron: 'em|%'
+      mensaje: 'En píxeles: haz tú la cuenta.'
+      trampa: '.medio { font-size: 1.5em; } .dentro { font-size: 2em; }'
+    alto: 160
+    bien: '`20 × 1.5 = 30` y `30 × 2 = 60`. Se hereda el calculado.'
+    mal: 'Cada uno multiplica la letra de **su padre**, no la de la página.'
+  - id: hueco
+    tipo: opciones
+    enunciado: 'Quieres esconder una pieza **sin que las demás se muevan**. ¿Qué usas?'
+    opciones: ['`display: none`', '`visibility: hidden`', '`display: contents`']
+    correcta: 1
+    bien: 'Conserva la caja, así que nadie se recoloca.'
+    mal: '¿Cuál mantiene la caja en el árbol de render?'
+  - id: coste
+    tipo: opciones
+    enunciado: 'Un panel lateral entra animando `margin-left`. ¿Cuál es el mejor cambio?'
+    opciones: ['`will-change: margin-left`', 'Animar `translate`', 'Hacerlo más rápido']
+    correcta: 1
+    bien: 'De tres fases a una.'
+    mal: '¿Qué propiedad mueve sin volver a medir?'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'El aviso y la barra, sin medir de más. `.aviso`: fuera del flujo, a `10px` de arriba y de la derecha, y bajado `12px` con `translate` (`0 12px`). `.barra`: ancho `100%`, `scale: 0.5 1` desde la izquierda. `.oculto`: escondido **guardando su hueco**.'
+    html: |-
+      <div class="pagina"><b class="aviso">Listo</b><div class="fila"><i class="oculto">Uno</i><i class="visible">Dos</i></div><div class="carril"><div class="barra"></div></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .pagina { position: relative; padding: 14px; background: lightblue; }
+      .aviso { display: block; padding: 8px 14px; background: gold; }
+      .fila { display: flex; gap: 10px; height: 50px; }
+      i { padding: 12px; background: white; font-style: normal; }
+      .carril { margin-top: 14px; height: 18px; background: white; }
+      .barra { height: 100%; background: teal; }
+    inicio: |-
+      .aviso {
+
+      }
+
+      .barra {
+        width: 20%;
+      }
+
+      .oculto {
+
+      }
+    solucion: |-
+      .aviso {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        translate: 0 12px;
+      }
+
+      .barra {
+        width: 100%;
+        scale: 0.5 1;
+        transform-origin: left;
+      }
+
+      .oculto {
+        visibility: hidden;
+      }
+    elementos: ['.aviso', '.barra', '.oculto', '.visible']
+    propiedades: [visibility, position]
+    alto: 160
+    bien: 'Ninguna de las tres empuja a nadie. Esa es la idea.'
+    mal: 'Aviso: `absolute`. Barra: `scale` y su origen. Oculto: que siga teniendo caja.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué hereda un hijo de `font-size: 2em`?', opciones: ['`2em`', 'Los píxeles ya calculados', 'Nada'], correcta: 1, repasa: 'como-dibuja-el-navegador/del-texto-a-los-estilos-calculados' },
+  { t: '¿Quién no entra en el árbol de render?', opciones: ['Lo que lleva `display: none`', 'Lo que lleva `opacity: 0`', 'Un `::before`'], correcta: 0, repasa: 'como-dibuja-el-navegador/el-arbol-de-render' },
+  { t: 'En el flujo, si crece el primero…', opciones: ['no pasa nada', 'se recolocan los de detrás', 'se pinta solo él'], correcta: 1, repasa: 'como-dibuja-el-navegador/layout' },
+  { t: '¿Cuál solo compone?', opciones: ['`opacity`', '`box-shadow`', '`padding`'], correcta: 0, repasa: 'como-dibuja-el-navegador/que-cuesta-cada-propiedad' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** En la última, tres piezas que no pueden empujar a nadie.
+
+## Lo que viene
+
+Ya sabes por dónde pasa cada cambio. La sección 24 lo usa para que la página cargue antes y no se trabe: **rendimiento**.

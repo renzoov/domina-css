@@ -1,0 +1,203 @@
+---
+minutos: 7
+pregunta: 'En una rejilla, las líneas no se ven. ¿Cómo vas a saber en cuál está tu tarjeta?'
+resumen: Depurar flexbox y grid con las DevTools. Las etiquetas flex y grid, los dibujos de líneas, huecos y espacio sobrante, y el editor de alineación.
+ejercicios:
+  - id: huella
+    tipo: opciones
+    enunciado: 'El dibujo de flex enseña una zona rayada a la derecha de las piezas. ¿Qué es?'
+    opciones: ['Margen de la última pieza', 'Espacio que sobra', 'Un error']
+    correcta: 1
+    bien: 'Es lo que reparten `justify-content` y `flex-grow`.'
+    mal: 'No es de nadie. ¿Quién podría repartirlo?'
+  - id: linea
+    tipo: iguala
+    enunciado: 'En el dibujo ves cuatro líneas verticales. Haz que la segunda tarjeta vaya de la línea **2 a la 4**.'
+    html: |-
+      <div class="g"><b class="a">Uno</b><b class="b">Dos</b><b class="c">Tres</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      b { padding: 16px; background: lightblue; }
+      .b { background: gold; }
+    inicio: |-
+      .b {
+
+      }
+    solucion: |-
+      .b {
+        grid-column: 2 / 4;
+      }
+    elementos: ['.a', '.b', '.c']
+    alto: 140
+    bien: 'Con los números a la vista, no hay que contar de memoria.'
+    mal: '`grid-column` lleva la línea de salida y la de llegada.'
+  - id: fantasma
+    tipo: detective
+    enunciado: 'El dibujo enseña una **cuarta** columna que nadie pidió: una tarjeta empieza en una línea que no existe. Devuélvela a la 3.'
+    html: |-
+      <div class="g"><b class="a">Uno</b><b class="b">Dos</b><b class="c">Tres</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .g { display: grid; grid-template-columns: repeat(3, 60px); gap: 10px; }
+      b { padding: 14px 6px; background: lightblue; }
+    inicio: |-
+      .c {
+        grid-column: 4;
+      }
+    solucion: |-
+      .c {
+        grid-column: 3;
+      }
+    elementos: ['.a', '.b', '.c']
+    alto: 90
+    bien: 'Las columnas de más salen dibujadas con otra raya: son las implícitas.'
+    mal: 'Con tres columnas, la última empieza en la línea 3.'
+---
+
+## Míralo
+
+Lo mismo, sin gafas y con ellas.
+
+<Pestanas
+  titulo="Dibujo de las DevTools"
+  vistas={[
+    { v: 'apagado', css: 'u,s{display:none}', dice: 'Tres tarjetas. ¿De dónde a dónde va la amarilla?' },
+    { v: 'encendido', css: '', dice: 'De la línea **2 a la 4**. Los números rojos cuentan desde el principio. Lo rayado son los huecos.' },
+  ].map((a) => ({ ...a, describe: `Una rejilla con el dibujo ${a.v}`, html: '<div><b>Uno</b><b class="x">Dos</b><b>Tres</b><s style="left:0">1</s><s style="left:calc(33.33% + 2px)">2</s><s style="left:calc(66.66% + 5px)">3</s><s style="left:100%">4</s><u style="left:calc(33.33% - 5px)"></u><u style="left:calc(66.66% - 1px)"></u></div>', base: ':host{min-height:206px;padding:38px 26px 22px!important}div{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}b{padding:22px 8px;border-radius:9px;background:#a9d4ff;font:700 17px system-ui}.x{grid-column:2/4;background:#ffd84d}s{position:absolute;top:-28px;translate:-50% 0;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#d9301f;color:#fff;font:700 14px system-ui;text-decoration:none}s::after{content:"";position:absolute;top:22px;height:158px;border-left:3px dashed #d9301f}u{position:absolute;top:0;bottom:0;width:10px;background:repeating-linear-gradient(45deg,#d9301f66 0 3px,#0000 0 7px)}' }))}
+/>
+
+## Pruébalo
+
+El editor de alineación: botones que escriben el CSS por ti. Así funciona por dentro.
+
+<Prueba
+  titulo="justify-content"
+  html={`<div class="f"><b>Uno</b><b>Dos</b><b>Tres</b></div>`}
+  base={`:host{display:grid!important;align-content:center;min-height:104px}.f{display:flex;padding:8px 0;background:repeating-linear-gradient(45deg,#b48cff55 0 5px,#0000 0 11px);outline:3px dashed #7a3ff0}b{padding:14px 13px;border-radius:9px;background:#ffd84d;font:700 17px system-ui}`}
+  css={`.f {
+  display: flex;
+  justify-content: {{v}};
+}`}
+  opciones={[
+    { v: 'flex-start', dice: 'Lo rayado es el **espacio que sobra**. Todo a la derecha.' },
+    { v: 'center', dice: 'La mitad a cada lado.' },
+    { v: 'space-between', dice: 'Entre las piezas. En los bordes, nada.' },
+    { v: 'space-evenly', dice: 'Cuatro huecos iguales.' },
+  ]}
+  describe="Tres piezas y, rayado, el espacio que sobra"
+/>
+
+## La idea
+
+Flex y grid colocan con cosas que **no se ven**: líneas, huecos y sobras. Las DevTools las dibujan.
+
+### Encenderlo
+
+En Elements, junto a la etiqueta, hay un botón que dice `flex` o `grid`. Púlsalo. Está en Chrome, Edge, Firefox y Safari.
+
+En la pestaña **Layout** eliges qué enseñar: números de línea, nombres de zona y hasta dónde se prolongan las líneas.
+
+### Qué mirar en grid
+
+- **Los números.** También los negativos: `-1` es la última línea.
+- **Líneas de más.** Rejilla implícita: alguien se salió o sobran piezas.
+- **Un hueco vacío.** Una pieza no cabía y saltó de fila.
+- **Zonas** con su nombre, si usas `grid-template-areas`.
+
+### Qué mirar en flex
+
+- **Lo rayado** es espacio sobrante. ¿No hay? Entonces `justify-content` **no puede** hacer nada.
+- **La línea de puntos** de cada fila: `align-items` coloca dentro de ella.
+- Firefox tiene lo mejor: pulsa una pieza y te dice cuánto quería medir, cuánto **creció** o **encogió** y por qué.
+
+### El editor de alineación
+
+En Styles, al lado de `display: flex`, hay un icono de cuadritos. Cada dibujo cambia una propiedad. Es la forma más rápida de probar, y de recordar los nombres.
+
+### Lo que no va a tu archivo
+
+Lo que cambias ahí se pierde al recargar. La pestaña **Changes** te lo enseña junto para copiarlo.
+
+## El código
+
+Aquí también hay un dibujo: pulsa **Ver las cajas**. Cambia `justify-content` y mira dónde queda lo que sobra.
+
+<Cuadro
+  titulo="¿Dónde está lo que sobra?"
+  html={`<div class="fila">
+  <b>Uno</b><b>Dos</b><b>Tres</b>
+</div>
+<div class="rejilla">
+  <b>Uno</b><b class="ancha">Dos</b><b>Tres</b>
+</div>`}
+  css={`body {
+  padding: 18px;
+  font: 700 17px system-ui;
+}
+b {
+  padding: 14px;
+  background: gold;
+}
+.fila {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  background: aliceblue;
+}
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: aliceblue;
+}
+.ancha {
+  grid-column: 2 / 4;
+}`}
+  ver="cajas"
+  que={['.fila', '.rejilla', 'b']}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `justify-content: center` en la rejilla y las columnas no se mueven.
+
+<Compara
+  html={`<div class="g"><b>Uno</b><b>Dos</b></div>`}
+  base={`:host{display:grid!important;align-content:center;min-height:92px}.g{display:grid;gap:8px;padding:8px 0;background:repeating-linear-gradient(45deg,#b48cff55 0 5px,#0000 0 11px);outline:3px dashed #7a3ff0}b{padding:12px 6px;border-radius:8px;background:#ffd84d;font:700 16px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'No sobra nada', css: `.g {
+  grid-template-columns: 1fr 1fr;
+  justify-content: center;
+}`, describe: 'Las dos columnas ocupan todo el ancho' },
+    { titulo: 'Sobra espacio', css: `.g {
+  grid-template-columns: 52px 52px;
+  justify-content: center;
+}`, describe: 'Las dos columnas están centradas, con espacio a los lados' },
+  ]}
+/>
+
+`1fr` se queda con **todo** el espacio. Sin nada rayado en el dibujo, no hay nada que repartir.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Pulsando `grid` en Elements. Salen las líneas con su número, los huecos y las filas de más, y dejas de contar con el dedo.
+
+<Resumen>
+
+## En resumen
+
+- La etiqueta `flex` o `grid` de Elements enciende el dibujo.
+- Lo rayado es espacio: si no hay, no se puede repartir.
+- Líneas de más: rejilla implícita.
+- El editor de cuadritos prueba la alineación; Changes guarda lo que hiciste.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:120px;margin:auto;padding:7px 0}i{height:38px;border-radius:6px;background:#ffb400}" valores={[{ v: 'sin dibujo', css: '' }, { v: 'con dibujo', css: 'i{outline:3px dashed #d9301f;outline-offset:1px;border-radius:0}' }]} />
+
+</Resumen>

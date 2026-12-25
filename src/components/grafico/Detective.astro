@@ -1,0 +1,55 @@
+---
+// Detective: un diseño roto y sus pistas. Se señala la línea culpable y el diseño se arregla con ella.
+import Muestra from '../leccion/Muestra.astro';
+import { enLinea, resaltarCss } from '../../util/resaltar';
+interface Caso { t: string; queja: string; html: string; base: string; lineas: string[]; culpable: number; arreglo: string; pistas: string[]; porque: string; describe: string }
+const CASOS: Caso[] = [
+  { t: 'El texto cortado', queja: '«En mi teléfono no se lee entero.»', describe: 'Un aviso amarillo con el texto cortado por abajo',
+    html: '<div class="aviso">Hoy tenemos pan de centeno, de espelta y tarta de queso recién hecha</div>', base: '.aviso{box-sizing:border-box;width:min(100%,250px);margin:auto;background:#ffd84d;border-radius:13px;font:600 18px/1.4 system-ui}',
+    lineas: ['padding: 14px;', 'height: 58px;', 'overflow: hidden;', 'border-radius: 13px;'], culpable: 1, arreglo: 'min-height: 58px;',
+    pistas: ['Con un texto corto se ve **bien**.', 'En las DevTools, el contenido mide más que la caja.', 'Si quitas `overflow: hidden`, el texto se sale por abajo.'], porque: 'El alto era fijo. `overflow` solo lo **tapaba**: con `min-height`, la caja crece.' },
+  { t: 'La fila que se sale', queja: '«La página se mueve hacia los lados.»', describe: 'Tres piezas en fila; la última se sale de su caja',
+    html: '<div class="fila"><b>Reservar mesa</b><b>Ver la carta</b><b>Cómo llegar</b></div>', base: '.fila{width:min(100%,290px);margin:auto;box-sizing:border-box;outline:3px dashed #0a3a68;border-radius:8px}b{flex-shrink:0;padding:11px 14px;border-radius:10px;background:#ff9a80;font:700 16px system-ui}',
+    lineas: ['display: flex;', 'gap: 10px;', 'flex-wrap: nowrap;', 'padding: 10px;'], culpable: 2, arreglo: 'flex-wrap: wrap;',
+    pistas: ['En la computadora **cabe**.', 'Las piezas no pueden encoger: tienen `flex-shrink: 0`.', 'Al quitar una pieza, el problema desaparece.'], porque: 'Se le prohibía bajar de línea. Con `wrap`, lo que no cabe pasa abajo.' },
+  { t: 'El menú escondido', queja: '«Abro el menú y queda debajo de la foto.»', describe: 'Un menú desplegado tapado por una foto naranja',
+    html: '<div class="cab"><i>Menú</i><div class="menu">Inicio<br>Carta<br>Mesas</div></div><div class="foto"></div>', base: ':host{min-height:170px}.cab{padding:10px 14px;border-radius:10px;background:#0a3a68;color:#fff;font:700 17px system-ui}i{font-style:normal}.menu{position:absolute;top:38px;left:12px;z-index:999;padding:12px 26px;border-radius:10px;background:#ffd84d;color:#04213f;line-height:1.7}.foto{position:relative;z-index:2;height:112px;margin-top:10px;border-radius:12px;background:linear-gradient(135deg,#ff9a80,#ff5a36)}',
+    lineas: ['position: relative;', 'z-index: 1;', 'background: midnightblue;', 'padding: 10px 14px;'], culpable: 1, arreglo: 'z-index: 3;',
+    pistas: ['El menú ya tiene `z-index: 999`.', 'La foto tiene `z-index: 2`.', 'El menú está **dentro** de la cabecera, y este es el CSS de la cabecera.'], porque: 'La cabecera vale 1 y todo lo de dentro compite **desde ella**. Los 999 del menú no salen de ahí.' },
+];
+const SEL = ['.aviso', '.fila', '.cab'];
+---
+<div class="panel" data-detective={JSON.stringify(CASOS.map((c, i) => ({ base: c.base, sel: SEL[i], lineas: c.lineas, culpable: c.culpable, arreglo: c.arreglo, pistas: c.pistas.map(enLinea), porque: enLinea(c.porque) })))}>
+  <div class="seg de-m" role="group" aria-label="Caso">{CASOS.map((c, i) => <button type="button" aria-pressed={i ? 'false' : 'true'}>{c.t}</button>)}</div>
+  {CASOS.map((c, i) => <div class="de-c" hidden={i > 0}>
+    <p class="de-q">{c.queja}</p>
+    <Muestra html={c.html} css={`${c.base}${SEL[i]}{${c.lineas.join('')}}`} describe={c.describe} />
+    <p class="pu-t">¿Qué línea es la culpable?</p>
+    <div class="de-l" role="group" aria-label="Líneas de CSS">{c.lineas.map((l) => <button type="button"><code set:html={resaltarCss(l)} /></button>)}</div>
+    <button type="button" class="bt d" data-pista>Pedir una pista</button>
+    <div class="pu-d" aria-live="polite" data-dice>Tócala cuando estés seguro. Tienes tres pistas.</div>
+  </div>)}
+</div>
+<style>
+  .de-m{padding:16px 16px 0}.de-m button{flex:1 1 auto;padding:4px 14px}.de-c{display:grid;gap:14px;padding:16px 0 0}.de-c[hidden]{display:none}.de-c>:global(:not(.pu-d)){margin:0 16px}.de-q{font-size:1.15rem;font-style:italic}.de-l{display:grid;gap:8px}.de-l button{min-height:46px;padding:6px 16px;border:2px solid var(--borde);border-radius:14px;background:var(--hondo);color:#fff;text-align:left}.de-l code{background:none!important;padding:0!important}.de-l .bien{border-color:#6fe6d4;background:#0b4a45}.de-l .mal{opacity:.5;text-decoration:line-through}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { enLinea, resaltarCss } from '../../util/resaltar';
+  todos('[data-detective]').forEach((d) => {
+    const cs = JSON.parse(d.dataset.detective!) as { base: string; sel: string; lineas: string[]; culpable: number; arreglo: string; pistas: string[]; porque: string }[], ms = todos<HTMLButtonElement>('.de-m button', d), vs = todos('.de-c', d);
+    ms.forEach((b, i) => { b.onclick = () => { ms.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); vs.forEach((v, k) => { v.hidden = k !== i; }); }; });
+    vs.forEach((v, i) => {
+      const c = cs[i], dice = uno('[data-dice]', v), pista = uno<HTMLButtonElement>('[data-pista]', v), ls = todos<HTMLButtonElement>('.de-l button', v);
+      let n = 0;
+      pista.onclick = () => { dice.innerHTML = `<b>Pista ${n + 1}.</b> ${c.pistas[n]}`; n = (n + 1) % c.pistas.length; };
+      ls.forEach((b, k) => { b.onclick = () => {
+        if (k !== c.culpable) { b.classList.add('mal'); dice.innerHTML = enLinea('**No es esa.** Quítala con la imaginación: ¿se arregla el dibujo?'); return; }
+        ls.forEach((x) => { x.classList.remove('mal'); x.disabled = true; }); b.classList.add('bien');
+        uno('code', b).innerHTML = resaltarCss(c.arreglo);
+        uno('.mu-h', v).shadowRoot!.querySelector('#r')!.textContent = `${c.base}${c.sel}{${c.lineas.map((l, j) => (j === k ? c.arreglo : l)).join('')}}`;
+        pista.hidden = true; dice.innerHTML = `<b>Caso resuelto.</b> ${c.porque}`;
+      }; });
+    });
+  });
+</script>

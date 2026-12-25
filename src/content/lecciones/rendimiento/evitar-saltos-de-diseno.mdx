@@ -1,0 +1,200 @@
+---
+minutos: 8
+pregunta: 'Vas a pulsar «Cancelar», la página da un salto y pulsas «Comprar». ¿Quién la ha movido?'
+resumen: Evitar saltos de diseño en CSS. Reservar sitio a fotos, anuncios y avisos, ajustar la letra de reserva y qué mide el CLS.
+ejercicios:
+  - id: hueco
+    tipo: iguala
+    enunciado: 'La foto todavía no ha llegado. Resérvale el sitio: todo el ancho y proporción `16 / 9`, con fondo `lightgray` mientras tanto.'
+    html: |-
+      <div class="foto"></div><p class="texto">Pan de luna</p>
+    base: |-
+      body { margin: 0; padding: 12px; width: 240px; font: 18px system-ui; }
+      p { margin: 10px 0 0; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: lightgray;
+      }
+    elementos: ['.foto', '.texto']
+    propiedades: [background-color]
+    alto: 210
+    bien: 'Cuando llegue la foto, el texto no se moverá.'
+    mal: '`aspect-ratio` reserva el alto a partir del ancho.'
+  - id: cual
+    tipo: opciones
+    enunciado: 'Un aviso de cookies aparece un segundo después de cargar. ¿Cómo evitas el salto?'
+    opciones: ['Ponerlo arriba, empujando la página', 'Ponerlo `fixed`, por encima', 'Hacerlo aparecer más despacio']
+    correcta: 1
+    bien: 'Fuera del flujo, no empuja a nadie. Cuida que no tape el foco.'
+    mal: '¿Cuál de ellas no mueve lo que ya se estaba leyendo?'
+  - id: html
+    tipo: opciones
+    enunciado: '¿Qué es lo **más sencillo** para que una foto no provoque un salto?'
+    opciones: ['Escribir `width` y `height` en el `<img>`', 'Cargarla con JavaScript', 'Usar `position: absolute`']
+    correcta: 0
+    bien: 'Con esos dos números, el navegador calcula la proporción antes de descargarla.'
+    mal: 'Se arregla en el HTML, con dos números.'
+---
+
+## Míralo
+
+Llega la foto. Mira dónde acaba el botón.
+
+<Compara
+  html={`<div class="p"><i></i><p>Pan de luna, de centeno</p><b>Cancelar</b></div>`}
+  base={`:host{min-height:215px}.p{position:relative;display:grid;gap:9px;justify-items:start;font:16px/1.3 system-ui}i{width:100%;border-radius:10px;background:linear-gradient(135deg,#ffd84d,#ff7f66)}b{position:relative;padding:8px 16px;border-radius:99px;background:#0a3a68;color:#fff}`}
+  lados={[
+    { titulo: 'Salta', css: `img { width: 100%; }
+/* antes de llegar medía 0 */
+i { height: 96px; }`, html: '<div class="p"><i></i><p>Pan de luna, de centeno</p><b>Cancelar</b><u style="position:absolute;left:0;top:30px;padding:8px 16px;border:3px dashed #d9301f;border-radius:99px;font:700 14px system-ui;color:#a3230f;background:#ffffffd9;text-decoration:none">estaba aquí</u></div>', describe: 'El botón ha bajado; una marca roja señala dónde estaba' },
+    { titulo: 'No se mueve', css: `img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+i { height: 96px; }`, describe: 'El botón está donde estaba' },
+  ]}
+/>
+
+## Pruébalo
+
+Antes y después de que llegue la foto, con sitio reservado o sin él.
+
+<Pestanas
+  titulo="El momento"
+  vistas={[
+    { v: 'sin reserva · antes', css: 'i{height:0}', dice: 'Ya se puede leer. La foto aún no está y **nadie lo dice**.' },
+    { v: 'sin reserva · después', css: 'i{background:linear-gradient(135deg,#ffd84d,#ff7f66)}p,b{outline:3px dashed #d9301f;outline-offset:2px}', dice: 'Todo ha bajado de golpe. Has perdido la línea que leías.' },
+    { v: 'con reserva · antes', css: '', codigo: `img {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 16 / 9;\n  background: lightgray;\n}`, dice: 'Un hueco gris del tamaño justo.' },
+    { v: 'con reserva · después', css: 'i{background:linear-gradient(135deg,#ffd84d,#ff7f66)}', dice: 'La foto ocupa **su sitio**. Nada más se ha enterado.' },
+  ].map((a) => ({ ...a, describe: `Una ficha con foto: ${a.v}`, html: '<i></i><p>Pan de luna, de centeno</p><b>Cancelar</b>', base: ':host{display:grid!important;justify-items:start;align-content:start;gap:12px;min-height:232px}i{width:100%;height:112px;border-radius:12px;background:#d9dfe6}p{font:18px system-ui}b{padding:9px 20px;border-radius:99px;background:#0a3a68;color:#fff;font:700 17px system-ui}' }))}
+/>
+
+## La idea
+
+Un **salto de diseño** es algo que se mueve sin que lo hayas pedido. Molesta al leer y hace pulsar lo que no querías.
+
+Se mide con el **CLS**: suma cuánto se movió y cuánta pantalla ocupaba. Bien, por debajo de **0,1**. No cuentan los cambios que ocurren justo después de que tú pulses algo.
+
+La cura es siempre la misma: **reservar el sitio antes**.
+
+### Fotos y vídeos
+
+```html
+<img src="pan.webp" width="800" height="450" alt="Pan de luna">
+```
+
+```css
+img { max-width: 100%; height: auto; }
+```
+
+Los números del HTML dan la proporción; el CSS la hace flexible.
+
+### Letras
+
+La letra de reserva y la tuya no ocupan lo mismo. Al cambiar, el texto se recoloca. Se puede ajustar la de reserva para que ocupe **casi igual**:
+
+```css
+@font-face {
+  font-family: "Reserva";
+  src: local("Arial");
+  size-adjust: 107%;
+  ascent-override: 90%;
+}
+body { font-family: "Lexend", "Reserva", sans-serif; }
+```
+
+Los números salen de una herramienta. Astro y Next los calculan solos.
+
+### Lo que llega tarde
+
+- **Anuncios y mapas:** `min-height` en su caja.
+- **Avisos:** `fixed` o en un hueco ya reservado.
+- **Contenido que carga:** un esqueleto del mismo tamaño.
+- **La barra de desplazamiento:** `scrollbar-gutter: stable`.
+
+### Animaciones
+
+Mover con `top` o `height` cuenta como salto. Con `translate`, no.
+
+### Verlo
+
+En las DevTools: **Performance** → *Layout Shifts*. Te dice qué se movió y cuánto. Para probarlo tú, red lenta (**Slow 4G**) y recarga.
+
+## El código
+
+El hueco no está reservado. Borra la línea `height: 0`, que imita la foto sin cargar, y mira el salto. Luego arréglalo con `aspect-ratio`.
+
+<Cuadro
+  titulo="Reserva el sitio"
+  html={`<div class="foto"></div>
+<p>Pan de luna, de centeno.</p>
+<b>Cancelar</b>`}
+  css={`body {
+  width: 260px;
+  padding: 16px;
+  font: 18px system-ui;
+}
+.foto {
+  height: 0;
+  height: 146px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, gold, tomato);
+}
+b {
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: midnightblue;
+  color: white;
+}`}
+  alto={270}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pusiste `width` y `height` en el HTML, y la foto sale aplastada en el teléfono.
+
+<Compara
+  html={`<i></i>`}
+  base={`:host{display:grid!important;place-items:center;min-height:130px}i{display:block;border-radius:10px;background:radial-gradient(circle closest-side,#ffd84d 70%,#ff7f66 72%)}`}
+  lados={[
+    { titulo: 'Falta una línea', css: `/* <img width="200" height="112"> */
+i {
+  width: 74px;
+  height: 112px;
+}`, describe: 'La foto está estrechada y su círculo es pequeño' },
+    { titulo: 'height: auto', css: `/* max-width: 100%; height: auto */
+i {
+  width: 112px;
+  height: 63px;
+}`, describe: 'La foto guarda su proporción' },
+  ]}
+/>
+
+`max-width: 100%` estrecha la foto, pero el alto del HTML sigue fijo. `height: auto` lo recalcula **y** el hueco se reserva igual.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Algo que llegó tarde y no tenía sitio: una foto, un anuncio, una letra. Si su hueco hubiera estado reservado, el botón no se habría movido.
+
+<Resumen>
+
+## En resumen
+
+- Lo que llega tarde necesita su hueco desde el principio.
+- Fotos: `width` y `height` en el HTML, y `height: auto`.
+- Avisos: `fixed`, o en un hueco reservado.
+- CLS por debajo de 0,1. Pruébalo con la red lenta.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b></div>" base="div{display:grid;gap:6px;width:96px;height:86px;margin:auto;align-content:start}i{height:44px;border-radius:7px;background:#ffb400}b{height:20px;border-radius:99px;background:#0a3a68}" valores={[{ v: 'sin hueco', css: 'i{height:0}b{outline:3px dashed #ff5a36;outline-offset:3px}', nota: 'saltará' }, { v: 'con hueco', css: 'i{background:#d3dbe4}', nota: 'no se mueve' }]} />
+
+</Resumen>

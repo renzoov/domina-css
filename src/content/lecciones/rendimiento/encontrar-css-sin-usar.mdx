@@ -1,0 +1,208 @@
+---
+minutos: 7
+pregunta: 'La herramienta dice que no usas el 80 % de tu CSS. ¿Lo borras?'
+resumen: Encontrar CSS sin usar con el panel Coverage de las DevTools. Qué significa de verdad ese porcentaje, qué no se debe borrar y cómo limpiar sin romper nada.
+ejercicios:
+  - id: hover
+    tipo: opciones
+    enunciado: 'Coverage marca en rojo `.boton:hover`. ¿Se borra?'
+    opciones: ['Sí: está en rojo', 'No: nadie ha pasado el ratón todavía', 'Sí, y también `.boton`']
+    correcta: 1
+    bien: 'El rojo significa «no se ha usado **hasta ahora**».'
+    mal: '¿Cuándo se usa esa regla?'
+  - id: muerta
+    tipo: detective
+    enunciado: 'De estas reglas, dos no hacen **nada** con este HTML y una es repetida. Deja solo lo que se usa y pinta la tarjeta de `gold`: ahora basta con cambiarlo en **un** sitio.'
+    html: |-
+      <div class="tarjeta"><b class="titulo">Pan de luna</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; font-family: system-ui; }
+    inicio: |-
+      .tarjeta {
+        padding: 16px;
+        background: silver;
+      }
+      .tarjeta .precio {
+        color: crimson;
+      }
+      .banner-2019 {
+        display: none;
+      }
+      .titulo {
+        font-size: 24px;
+      }
+      .tarjeta {
+        background: silver;
+      }
+    solucion: |-
+      .tarjeta {
+        padding: 16px;
+        background: gold;
+      }
+      .titulo {
+        font-size: 24px;
+      }
+    elementos: ['.tarjeta', '.titulo']
+    propiedades: [background-color, font-size]
+    prohibe:
+      patron: 'precio|banner'
+      mensaje: 'Todavía queda una regla que nadie usa.'
+      trampa: '.tarjeta { padding: 16px; background: gold; } .titulo { font-size: 24px; } .banner-2019 { display: none; }'
+    alto: 100
+    bien: 'De cinco reglas a dos.'
+    mal: 'Busca en el HTML cada clase. Y la tarjeta, `gold`.'
+  - id: donde
+    tipo: opciones
+    enunciado: 'Antes de borrar `.aviso--error`, ¿dónde la buscas?'
+    opciones: ['Solo en el HTML de la portada', 'En todo el proyecto, JavaScript incluido', 'En el navegador']
+    correcta: 1
+    bien: 'Muchas clases las pone JavaScript cuando algo falla.'
+    mal: '¿Quién pone esa clase, y en qué momento?'
+---
+
+## Míralo
+
+Una hoja de estilos vista por **Coverage**. Lo rojo no se ha usado. Haz algo en la página y mira.
+
+<Pestanas
+  titulo="Has hecho…"
+  vistas={[
+    { v: 'nada', css: '', dice: '**75 % sin usar.** Da miedo, pero la persona acaba de llegar.' },
+    { v: 'pasar el ratón', css: 'i:nth-child(4){background:#2fc79a}', dice: 'Una regla más, en verde: `.boton:hover`.' },
+    { v: 'abrir el menú', css: 'i:nth-child(4),i:nth-child(5),i:nth-child(6){background:#2fc79a}', dice: 'El menú tenía sus reglas. **No sobraban.**' },
+    { v: 'ir a otra página', css: 'i:nth-child(-n+9){background:#2fc79a}', dice: 'Lo que queda en rojo después de recorrerlo **todo** es lo sospechoso.' },
+  ].map((a) => ({ ...a, describe: `Doce reglas; en verde las usadas tras ${a.v}`, html: `<div>${'<i></i>'.repeat(12)}</div>`, base: ':host{display:grid!important;align-items:center;min-height:128px}div{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}i{height:26px;border-radius:7px;background:#ff8a75}i:nth-child(-n+3){background:#2fc79a}' }))}
+/>
+
+## Pruébalo
+
+¿Se borra? Decide y comprueba.
+
+<Pestanas
+  titulo="La regla"
+  vistas={[
+    { v: '.banner-2019', q: 'si', t: 'se borra', dice: 'No está en ningún archivo del proyecto. **Fuera.**' },
+    { v: ':focus-visible', q: 'no', t: 'se queda', dice: 'Solo se usa con teclado. Tú no lo has tocado, otra persona sí lo hará.' },
+    { v: '@media print', q: 'no', t: 'se queda', dice: 'Coverage no imprime.' },
+    { v: '.es-error', q: 'no', t: 'se queda', dice: 'La pone JavaScript cuando algo falla. Búscala también en el código.' },
+    { v: '.col-7', q: 'si', t: 'se borra', dice: 'Viene de una librería entera. Mejor: que la herramienta traiga **solo lo usado**.' },
+  ].map(({ q, t, ...a }) => ({ ...a, css: '', describe: `${a.v}: ${t}`, html: `<b>${a.v}</b><u class="${q}">${t}</u>`, base: ':host{display:grid!important;justify-items:center;align-content:center;gap:12px;min-height:108px}b{font:700 22px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}u{padding:6px 16px;border-radius:99px;font:700 16px system-ui;text-decoration:none}.si{background:#fbe0db;color:#8c2414}.no{background:#dcf5e6;color:#0b5a3c}' }))}
+/>
+
+## La idea
+
+Con los años, el CSS solo crece. Nadie borra porque nadie está seguro. Hay un panel que ayuda a sospechar.
+
+### El panel Coverage
+
+En las DevTools de Chrome:
+
+1. `Ctrl + Shift + P` (`Cmd + Shift + P` en Mac) y escribe **Coverage**.
+2. Pulsa recargar.
+3. **Usa la página:** abre menús, provoca errores, cambia de tamaño.
+4. Elige el archivo: verde, usado; rojo, no.
+
+### Cómo leer el porcentaje
+
+Mide **esa página, en ese rato**. Un 60 % sin usar es corriente si el mismo archivo sirve para toda la web.
+
+La pregunta útil no es «¿cuánto rojo hay?», sino «¿hay algo que no use **ninguna** página?».
+
+### Borrar sin miedo
+
+1. Busca el nombre en **todo** el proyecto. También a trozos: `'es-' + estado`.
+2. Mira la historia: ¿quién la puso y para qué?
+3. Borra **poco** cada vez y compara cómo se ve.
+4. Si dudas, márcala, espera unas semanas y vuelve.
+
+### Herramientas que borran solas
+
+**PurgeCSS** compara tu CSS con tu HTML y tira lo que no encuentra. Va bien con librerías. Con clases que se arman en JavaScript, se equivoca: hay que darle una lista de excepciones.
+
+### Mejor no acumular
+
+Es la ventaja de tener el CSS junto a cada componente: borras el componente y se va su CSS.
+
+## El código
+
+Hay **tres** reglas que no hacen nada con este HTML. El panel de abajo te ayuda.
+
+<Cuadro
+  titulo="Busca lo que sobra"
+  html={`<div class="tarjeta">
+  <h3>Pan de luna</h3>
+  <a class="boton" href="#">Pedir</a>
+</div>`}
+  css={`body {
+  padding: 18px;
+  font: 17px system-ui;
+}
+.tarjeta {
+  padding: 16px;
+  border-radius: 14px;
+  background: lightblue;
+}
+.tarjeta h4 {
+  color: crimson;
+}
+h3 {
+  margin: 0 0 14px;
+}
+.boton-antiguo {
+  float: left;
+}
+.boton {
+  padding: 9px 18px;
+  border-radius: 99px;
+  background: gold;
+  color: black;
+}
+.boton:hover {
+  background: orange;
+}
+.tarjeta > .boton span {
+  font-weight: 700;
+}`}
+  rayos={{ elementos: ['h3', '.boton', '.tarjeta'], propiedades: ['background-color', 'color', 'margin-bottom'] }}
+  alto={170}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Borraste lo que Coverage marcaba en rojo y el botón se quedó sin foco.
+
+<Compara
+  html={`<b>Reservar</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:86px}b{padding:11px 20px;border-radius:10px;background:#ffd84d;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Sin la regla', css: `/* .boton:focus-visible → borrada */`, describe: 'Un botón enfocado sin ninguna señal' },
+    { titulo: 'Con ella', css: `/* .boton:focus-visible */
+b {
+  outline: 4px solid navy;
+  outline-offset: 3px;
+}`, describe: 'Un botón enfocado con un contorno azul' },
+  ]}
+/>
+
+Nadie pulsó Tab mientras Coverage grababa. Los estados, los errores, el papel y las preferencias casi nunca salen en verde.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No. Ese 80 % es de **una** página en **un** rato. Primero recorre la web entera y busca cada nombre en el proyecto. Lo que quede, sí.
+
+<Resumen>
+
+## En resumen
+
+- Coverage: verde, usado; rojo, todavía no.
+- Usa la página mientras graba.
+- No borres estados, errores, papel ni preferencias.
+- Poco a poco, y comparando cómo se ve.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(3,28px);gap:6px;justify-content:center}i{height:24px;border-radius:6px;background:#ff8a75}" valores={[{ v: 'al llegar', css: 'i:nth-child(-n+2){background:#0b8f6f}' }, { v: 'tras usarla', css: 'i:nth-child(-n+5){background:#0b8f6f}' }]} />
+
+</Resumen>

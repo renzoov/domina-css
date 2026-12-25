@@ -1,0 +1,77 @@
+---
+// El camino del CSS: de lo que escribes a lo que llega al navegador. Los tamaños se midieron con Lightning CSS y Brotli.
+import { enLinea, resaltarCss } from '../../util/resaltar';
+const PASOS = [
+  { n: 'Escribes', b: 269, dice: 'Con Sass: una variable, una mezcla y reglas anidadas. El navegador **no** entiende `$mar`.', c: `$mar: #0a5c8c;
+
+@mixin relleno {
+  padding: 0.5rem 1rem;
+}
+
+.boton {
+  @include relleno;
+  background: $mar;
+  color: #ffffff;
+  user-select: none;
+
+  &:hover { background: #084a70; }
+
+  &--ancho {
+    @include relleno;
+    width: 100%;
+  }
+}` },
+  { n: 'Sass', b: 193, dice: 'La variable y la mezcla han **desaparecido**: queda su resultado, copiado donde hacía falta.', c: `.boton {
+  padding: 0.5rem 1rem;
+  background: #0a5c8c;
+  color: #ffffff;
+  user-select: none;
+}
+.boton:hover {
+  background: #084a70;
+}
+.boton--ancho {
+  padding: 0.5rem 1rem;
+  width: 100%;
+}` },
+  { n: 'Prefijos', b: 220, dice: 'Le dijiste qué navegadores te importan. Añade `-webkit-` **solo donde falta**.', c: `.boton {
+  color: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+  background: #0a5c8c;
+  padding: .5rem 1rem;
+}
+
+.boton:hover {
+  background: #084a70;
+}
+
+.boton--ancho {
+  width: 100%;
+  padding: .5rem 1rem;
+}` },
+  { n: 'Encoger', b: 174, dice: 'Fuera espacios y saltos de línea. Dice lo mismo, pero ya no es para leerlo.', c: `.boton{color:#fff;-webkit-user-select:none;user-select:none;background:#0a5c8c;padding:.5rem 1rem}.boton:hover{background:#084a70}.boton--ancho{width:100%;padding:.5rem 1rem}` },
+  { n: 'Comprimir', b: 111, dice: 'El servidor lo comprime con Brotli. Lo que se repite casi no pesa: por eso **no te obsesiones** con acortar nombres.', c: `/* viaja comprimido: ya no es texto */
+/* el navegador lo abre y recupera */
+/* exactamente el paso anterior */` },
+];
+---
+<div class="panel" data-camino>
+  <div class="ca-p" role="group" aria-label="Pasos del camino">{PASOS.map((p, i) => <button type="button" aria-pressed={i ? 'false' : 'true'}><b>{i + 1}</b>{p.n}</button>)}</div>
+  <div class="ca-t">{PASOS.map((p, i) => <div class:list={['ca-v', { on: !i }]}>
+    <div class="ca-b"><i style={`--p:${(p.b / 269) * 100}%`}></i><span>{p.b} bytes</span></div>
+    <pre class="cod"><code set:html={resaltarCss(p.c)} /></pre>
+    <p class="pu-d" set:html={enLinea(p.dice)} />
+  </div>)}</div>
+</div>
+<style>
+  .ca-p{display:flex;flex-wrap:wrap;gap:8px;padding:16px 16px 0}.ca-p button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:4px 14px 4px 10px;border:0;border-radius:99px;background:#ffffff1a;color:#fff;font-weight:700}.ca-p b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffffff26}.ca-p button[aria-pressed=true]{background:var(--a2);color:#04213f}.ca-p button[aria-pressed=true] b{background:#04213f;color:#fff}
+  .ca-t{display:grid}.ca-v{grid-area:1/1;display:grid;align-content:start;gap:14px;visibility:hidden;min-width:0}.ca-v.on{visibility:visible}.ca-v .cod{margin:0 16px;white-space:pre-wrap;overflow-wrap:anywhere}.ca-b{display:flex;align-items:center;gap:12px;margin:16px 16px 0}.ca-b i{flex:0 1 var(--p);max-width:calc(100% - 100px);height:24px;border-radius:99px;background:#6fe6d4}.ca-b span{font-weight:700;white-space:nowrap}
+</style>
+<script>
+  import { todos } from '../../guiones/comun';
+  todos('[data-camino]').forEach((c) => {
+    const bs = todos<HTMLButtonElement>('.ca-p button', c), vs = todos('.ca-v', c);
+    bs.forEach((b, i) => { b.onclick = () => { bs.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); vs.forEach((v, k) => v.classList.toggle('on', k === i)); }; });
+  });
+</script>

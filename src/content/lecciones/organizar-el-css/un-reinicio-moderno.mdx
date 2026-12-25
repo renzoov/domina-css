@@ -1,0 +1,209 @@
+---
+minutos: 8
+pregunta: 'Antes de escribir tu primera regla, la página ya tiene márgenes, fotos que se salen y botones con otra letra. ¿Qué quitas y qué dejas?'
+resumen: Un reinicio CSS moderno, línea por línea. Qué arregla cada regla, por qué ya no se borra todo y un reinicio corto para copiar.
+ejercicios:
+  - id: foto
+    tipo: iguala
+    enunciado: 'La regla que más problemas evita: que la foto **nunca** pase del ancho de su caja, guarde su proporción y sea un bloque.'
+    html: |-
+      <div class="caja"><img class="foto" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Crect width='600' height='300' fill='coral'/%3E%3C/svg%3E"></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .caja { width: 220px; background: lightblue; }
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+    elementos: ['.foto', '.caja']
+    alto: 150
+    bien: 'Tres líneas que van en todos los proyectos.'
+    mal: 'Un tope de ancho, `height: auto` y `display: block`.'
+  - id: lista
+    tipo: opciones
+    enunciado: '¿Por qué un reinicio **no** debería quitar el `outline` a todo?'
+    opciones: ['Porque pesa mucho', 'Porque deja sin señal de foco a quien usa el teclado', 'Porque no se puede']
+    correcta: 1
+    bien: 'Los reinicios antiguos lo hacían. Fue un error muy copiado.'
+    mal: '¿Quién necesita ver el contorno?'
+  - id: capa
+    tipo: cascada
+    enunciado: 'El reinicio va en la primera capa. ¿Qué margen tiene el título?'
+    html: |-
+      <h2 class="titulo">Pan</h2>
+    css: |-
+      @layer reinicio, piezas;
+      @layer reinicio { body h2:first-child { margin: 0; } }
+      @layer piezas { .titulo { margin: 24px; } }
+    elemento: .titulo
+    propiedad: margin-top
+    reglas: ['@layer reinicio → body h2:first-child { margin: 0; }', '@layer piezas → .titulo { margin: 24px; }']
+    gana: 1
+    porque: capa
+    bien: 'En la primera capa, un reinicio nunca estorba.'
+    mal: 'Mira la capa antes que el selector.'
+---
+import Armado from '../../../components/grafico/Armado.astro';
+
+## Míralo
+
+La misma página, sin tu CSS. Quita y pon cada línea del reinicio.
+
+<Armado
+  html={`<div class="p"><h3>Pan de luna</h3><p>De centeno, con doce horas de reposo.</p><div class="f"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='90'%3E%3Crect width='420' height='90' fill='%23ff9a80'/%3E%3Ccircle cx='350' cy='45' r='30' fill='%23ffd84d'/%3E%3C/svg%3E"></div><div class="c">relleno</div><button>Pedir</button></div>`}
+  base={`:host{min-height:310px}.p{width:min(100%,270px);margin:auto;border:3px solid #0a3a68;border-radius:12px;font:18px/1.5 'Lexend Variable',system-ui}h3{margin:22px 0}p{margin:18px 0}.f{overflow:visible}.c{width:100%;padding:8px 14px;margin:8px 0;background:#ffd84d}.p{overflow:hidden}`}
+  piezas={[
+    { v: 'margen', css: `.p * {
+  margin: 0;
+}`, dice: 'Los márgenes de fábrica se van. Pondrás los tuyos con `gap`.' },
+    { v: 'caja', css: `*, ::before, ::after {
+  box-sizing: border-box;
+}`, dice: 'El relleno cabe **dentro** del ancho. Mira la franja amarilla.' },
+    { v: 'fotos', css: `img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}`, dice: 'La foto no se sale: aparece el círculo que estaba cortado.' },
+    { v: 'controles', css: `button {
+  font: inherit;
+}`, dice: 'El botón usa la letra de la página.' },
+  ]}
+  describe="Una ficha de pan con título, texto, foto y botón"
+/>
+
+## Pruébalo
+
+¿Qué hacer con los títulos largos?
+
+<Prueba
+  titulo="text-wrap en los títulos"
+  html={`<h3>Pan de centeno con nueces</h3>`}
+  base={`:host{display:grid!important;place-items:center}h3{width:min(100%,265px);padding:14px;border-radius:12px;background:#e3eefa;font:700 24px/1.2 system-ui}`}
+  css={`h1, h2, h3 {
+  text-wrap: {{v}};
+}`}
+  opciones={[
+    { v: 'wrap', dice: 'La última línea se queda con una palabra suelta.' },
+    { v: 'balance', dice: 'Líneas parecidas. Buen candidato para un reinicio moderno.' },
+  ]}
+  describe="Un título largo repartido en dos o tres líneas"
+/>
+
+## La idea
+
+En los años 2000 cada navegador traía márgenes distintos, y los reinicios **borraban todo**. Hoy los navegadores se parecen mucho. Un reinicio moderno es corto: arregla lo incómodo y deja lo útil.
+
+### Uno para copiar
+
+```css
+@layer reinicio {
+  *, ::before, ::after { box-sizing: border-box; }
+
+  * { margin: 0; }
+
+  html { text-size-adjust: none; -webkit-text-size-adjust: none; }
+
+  body { min-height: 100svh; line-height: 1.5; }
+
+  img, picture, video, svg { display: block; max-width: 100%; }
+  img, video { height: auto; }
+
+  button, input, select, textarea { font: inherit; }
+
+  h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+  p, li { overflow-wrap: break-word; }
+}
+```
+
+### Lo que no se toca
+
+- **El foco.** Nunca `outline: none` para todos.
+- **Las listas de contenido.** Quita los puntos solo en los menús. En Safari, `list-style: none` puede hacer que VoiceOver deje de anunciar la lista; con `role="list"` se arregla.
+- **El `display` de las etiquetas.** Ya viene bien.
+
+### ¿Reinicio o normalización?
+
+**Normalize.css** igualaba diferencias entre navegadores sin borrar nada. Casi todas han desaparecido. Si una herramienta ya trae su reinicio (Tailwind, Bootstrap), no pongas otro encima.
+
+## El código
+
+Borra una línea del reinicio cada vez y busca qué se rompe.
+
+<Cuadro
+  titulo="Reinicio en uso"
+  html={`<h1>Pan de centeno con nueces y pasas</h1>
+<p>Harina, agua, sal y tiempo.</p>
+<div class="aviso">Hoy, doce panes</div>
+<button>Pedir</button>`}
+  css={`@layer reinicio, piezas;
+
+@layer reinicio {
+  *, ::before, ::after { box-sizing: border-box; }
+  * { margin: 0; }
+  button { font: inherit; }
+  h1 { line-height: 1.15; text-wrap: balance; }
+}
+
+@layer piezas {
+  body {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 18px;
+    font: 18px/1.5 Georgia, serif;
+  }
+  .aviso {
+    width: 100%;
+    padding: 14px;
+    background: gold;
+  }
+  button { padding: 10px 20px; }
+}`}
+  alto={270}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El reinicio pone `margin: 0`, y ahora tus tarjetas también han perdido su centrado.
+
+<Compara
+  html={`<div class="tarjeta">Pan</div>`}
+  base={`:host{min-height:70px;background:#e3eefa}.tarjeta{width:90px;padding:12px;border-radius:10px;background:#ffd84d;font:700 17px system-ui;text-align:center}`}
+  lados={[
+    { titulo: 'Reinicio al final', css: `.tarjeta { margin-inline: auto; }
+:not(#x) { margin: 0; }`, describe: 'La tarjeta está pegada a la izquierda' },
+    { titulo: 'En su capa', css: `@layer reinicio {
+  :not(#x) { margin: 0; }
+}
+.tarjeta { margin-inline: auto; }`, describe: 'La tarjeta está centrada' },
+  ]}
+/>
+
+Un reinicio con mucha fuerza, o escrito después, pisa lo tuyo. En su capa, la primera, eso no puede pasar.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Quitas los márgenes, corriges el modelo de caja, sujetas las fotos y das tu letra a los controles. El foco, las listas y lo demás se quedan.
+
+<Resumen>
+
+## En resumen
+
+- Un reinicio moderno cabe en doce líneas.
+- `box-sizing`, márgenes, fotos y letra de los controles.
+- El `outline` no se toca.
+- Siempre en la primera capa.
+
+<Ficha slot="dibujo" html="<div><i></i><u></u></div>" base="div{width:84px;margin:auto;padding:7px;border:4px solid #0a3a68;border-radius:10px;height:44px}i{display:block;height:24px;background:#ff5a36;border-radius:5px}u{display:block;height:10px;margin-top:7px;border-radius:4px;background:#ffb400}" valores={[{ v: 'sin él', css: 'i{width:118px}u{margin-left:16px;width:40px}' }, { v: 'con él', css: 'i{width:100%}u{width:60%}' }]} />
+
+</Resumen>

@@ -1,0 +1,133 @@
+---
+minutos: 13
+pregunta: 'Sass, PostCSS, Tailwind, Stylelint… ¿Sabrías decir qué hace cada una y arreglarte sin ninguna?'
+resumen: Reto de herramientas de CSS. Traducir Sass y utilidades a CSS, adaptar una librería, corregir avisos de Stylelint y usar algo nuevo con red.
+ejercicios:
+  - id: cual
+    tipo: opciones
+    enunciado: 'Quieres que nadie del equipo pueda subir un `!important`. ¿Qué herramienta?'
+    opciones: ['Prettier', 'Stylelint', 'Lightning CSS']
+    correcta: 1
+    bien: 'Es una regla: `declaration-no-important`.'
+    mal: 'Una da formato, otra transforma y otra **vigila**.'
+  - id: camino
+    tipo: ordenar
+    enunciado: 'Ordena el camino del CSS, de tu editor a la pantalla.'
+    hechos:
+      - { t: 'Escribes el archivo', cuando: 'editor' }
+      - { t: 'Stylelint avisa de un error', cuando: 'revisar' }
+      - { t: 'Se traduce y se encoge', cuando: 'construir' }
+      - { t: 'El servidor lo comprime y lo envía', cuando: 'viaje' }
+      - { t: 'El navegador lo aplica', cuando: 'pantalla' }
+    bien: 'Cada herramienta tiene su momento.'
+    mal: 'El error conviene verlo cuanto antes.'
+  - id: utilidades
+    tipo: iguala
+    enunciado: 'Traduce `class="flex justify-between items-center p-4"`: fila, repartida a los extremos, centrada a lo alto y con `1rem` de relleno.'
+    html: |-
+      <div class="barra"><b class="a">Luna</b><i class="b">Pedir</i></div>
+    base: |-
+      body { margin: 0; padding: 10px; font: 18px system-ui; }
+      .barra { height: 60px; background: lightblue; }
+      .b { padding: 8px 14px; background: gold; font-style: normal; }
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+      }
+    elementos: ['.barra', '.a', '.b']
+    alto: 130
+    bien: 'Los nombres cambian. Las propiedades son las de siempre.'
+    mal: 'Son cuatro líneas, una por clase.'
+  - id: avisos
+    tipo: detective
+    enunciado: 'Tres avisos del revisor. Arregla la unidad, la propiedad mal escrita y el **atajo que borra el borde**.'
+    html: |-
+      <div class="nota">Hoy, pan de centeno</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 18px system-ui; }
+    inicio: |-
+      .nota {
+        padding: 16xp;
+        backgroud: lightblue;
+        border-left: 8px solid navy;
+        border: 0;
+      }
+    solucion: |-
+      .nota {
+        padding: 16px;
+        background: lightblue;
+        border: 0;
+        border-left: 8px solid navy;
+      }
+    elementos: ['.nota']
+    propiedades: [background-color, border-left-width]
+    alto: 90
+    bien: 'Y sin herramienta. Pero con ella habrías tardado dos segundos.'
+    mal: '`px`, `background` y el atajo `border` antes que `border-left`.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Pásalo a CSS puro. Era Sass: `$oro: gold`, una mezcla con `padding: 12px 20px` y `border-radius: 99px` para los dos botones, y `.menu` en fila con `12px`. El **primero** va en `midnightblue` con texto `white`; los demás, en `$oro`.'
+    html: |-
+      <div class="menu"><b class="boton">Reservar</b><b class="boton">Carta</b><b class="boton">Mapa</b></div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 17px system-ui; }
+    inicio: |-
+      $oro: gold;
+
+      .menu {
+
+      }
+
+      .boton {
+        @include pastilla;
+        background: $oro;
+      }
+    solucion: |-
+      .menu {
+        display: flex;
+        gap: 12px;
+      }
+
+      .boton {
+        padding: 12px 20px;
+        border-radius: 99px;
+        background: gold;
+
+        &:first-child {
+          background: midnightblue;
+          color: white;
+        }
+      }
+    elementos: ['.boton:nth-child(1)', '.boton:nth-child(2)', '.boton:nth-child(3)']
+    propiedades: [background-color, color, border-top-left-radius]
+    alto: 80
+    bien: 'Sin compilar y sin instalar nada. Las herramientas ayudan, pero lo que sabes es CSS.'
+    mal: 'Borra lo que empieza por `$` y `@include`, y escribe sus valores.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Qué tiene Sass que CSS no tiene?', opciones: ['Variables', 'Bucles', 'Reglas anidadas'], correcta: 1, repasa: 'herramientas/sass-hoy' },
+  { t: '¿Qué decides tú en Lightning CSS?', opciones: ['Qué navegadores te importan', 'Los colores', 'El orden de las reglas'], correcta: 0, repasa: 'herramientas/postcss-y-lightning-css' },
+  { t: 'En Tailwind, `md:p-8` se aplica…', opciones: ['solo en tabletas', 'desde pantalla mediana hacia arriba', 'solo en el teléfono'], correcta: 1, repasa: 'herramientas/tailwind' },
+  { t: 'Con `@supports`, ¿qué va dentro?', opciones: ['La mejora', 'La versión sencilla', 'Todo'], correcta: 0, repasa: 'herramientas/baseline-y-supports' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es un archivo de Sass que tienes que dejar en CSS puro.
+
+## Lo que viene
+
+El archivo ya ha llegado. La sección 23 entra en el navegador: **qué hace con él** hasta que se enciende el primer píxel.

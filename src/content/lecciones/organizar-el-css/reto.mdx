@@ -1,0 +1,138 @@
+---
+minutos: 14
+pregunta: 'Un proyecto pequeño, desordenado y con prisas. ¿Puedes dejarlo con variables, un tema y ni un `float`?'
+resumen: Reto de organizar el CSS. Reinicio, tokens, temas, revisión de código escrito con IA y una tarjeta que cambia de tema con tres variables.
+ejercicios:
+  - id: token
+    tipo: opciones
+    enunciado: '¿Qué variable debería usar un botón?'
+    opciones: ['`--mar-600`', '`--color-accion`', '`#0a5c8c`']
+    correcta: 1
+    bien: 'La función, no el valor. Así un tema puede cambiarla.'
+    mal: 'Las piezas no usan los valores directamente.'
+  - id: controles
+    tipo: iguala
+    enunciado: 'Falta la línea del reinicio que da a los controles **la letra de la página**.'
+    html: |-
+      <p>Tu mesa</p><button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 14px; font: 24px Georgia, serif; }
+      p { margin: 0 0 8px; }
+    inicio: |-
+      button {
+
+      }
+    solucion: |-
+      button {
+        font: inherit;
+      }
+    elementos: ['.boton']
+    propiedades: [font-size, font-family]
+    alto: 120
+    bien: 'Letra y tamaño, de una vez.'
+    mal: 'Hay una palabra que significa «lo que diga mi padre».'
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Un proyecto nuevo. ¿En qué orden va cada cosa en el archivo?'
+    hechos:
+      - { t: 'La lista de capas', cuando: 'primero' }
+      - { t: 'Las variables', cuando: 'valores' }
+      - { t: 'El reinicio', cuando: 'limpiar' }
+      - { t: 'Las etiquetas: `body`, `h1`', cuando: 'base' }
+      - { t: 'Las piezas', cuando: 'componentes' }
+    bien: 'Cada paso se apoya en el anterior.'
+    mal: '¿Qué línea tiene que leer el navegador antes que ninguna?'
+  - id: viejo
+    tipo: detective
+    enunciado: 'Un menú de 2013. Sustituye `float` y márgenes por **flexbox** con `10px` de hueco.'
+    html: |-
+      <div class="menu"><a class="a">Inicio</a><a class="b">Carta</a><a class="c">Mesas</a></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .menu { background: lightblue; }
+      a { padding: 10px 12px; background: gold; }
+    inicio: |-
+      a {
+        float: left;
+        margin-right: 4px;
+      }
+    solucion: |-
+      .menu {
+        display: flex;
+        gap: 10px;
+      }
+    elementos: ['.menu', '.a', '.b', '.c']
+    prohibe:
+      patron: 'float'
+      mensaje: 'Sin `float`: usa flexbox en `.menu`.'
+      trampa: '.menu { display: flex; gap: 10px; } a { float: left; }'
+    alto: 90
+    bien: 'Y la franja celeste ha vuelto: con `float`, el menú medía cero.'
+    mal: 'Borra lo de `a` y escribe en `.menu`.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Tres reglas. `.tarjeta` usa sus variables: fondo `var(--fondo)`, texto `var(--texto)`, relleno `var(--espacio)`, esquinas `14px`. `.boton`: fondo `var(--accion)`, texto `var(--fondo)`, relleno `8px 16px`. `.noche` cambia las variables: `--fondo` `midnightblue`, `--texto` `white`, `--accion` `gold`.'
+    html: |-
+      <div class="tarjeta"><b>Pan</b><i class="boton">Pedir</i></div><div class="tarjeta noche"><b>Tarta</b><i class="boton">Pedir</i></div>
+    base: |-
+      :root { --fondo: lightblue; --texto: black; --accion: navy; --espacio: 18px; }
+      body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 12px; font: 18px system-ui; }
+      .tarjeta { display: grid; gap: 12px; justify-items: start; }
+      i { font-style: normal; }
+    inicio: |-
+      .tarjeta {
+
+      }
+
+      .boton {
+
+      }
+
+      .noche {
+
+      }
+    solucion: |-
+      .tarjeta {
+        padding: var(--espacio);
+        border-radius: 14px;
+        background: var(--fondo);
+        color: var(--texto);
+      }
+
+      .boton {
+        padding: 8px 16px;
+        background: var(--accion);
+        color: var(--fondo);
+      }
+
+      .noche {
+        --fondo: midnightblue;
+        --texto: white;
+        --accion: gold;
+      }
+    elementos: ['.tarjeta', '.tarjeta .boton', '.noche', '.noche .boton']
+    propiedades: [background-color, color, border-top-left-radius, padding-top]
+    alto: 160
+    bien: 'Un tema nuevo cuesta tres líneas. Eso es un sistema.'
+    mal: '`.noche` no pinta nada: solo cambia las tres variables.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'Un reinicio moderno, ¿qué no debe tocar?', opciones: ['`box-sizing`', 'El `outline` del foco', 'Los márgenes'], correcta: 1, repasa: 'organizar-el-css/un-reinicio-moderno' },
+  { t: 'Un tema cambia…', opciones: ['todas las piezas', 'unas pocas variables', 'el HTML'], correcta: 1, repasa: 'organizar-el-css/tokens-de-diseno-y-temas' },
+  { t: '¿Qué cruza el muro del Shadow DOM?', opciones: ['Las variables', 'Los selectores', 'Nada'], correcta: 0, repasa: 'organizar-el-css/css-en-componentes-web' },
+  { t: 'Para arreglar un CSS antiguo, empiezas por…', opciones: ['borrarlo', 'meterlo en una capa', 'añadir `!important`'], correcta: 1, repasa: 'organizar-el-css/refactorizar-css-antiguo' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última es un sistema pequeño, con su tema de noche.
+
+## Lo que viene
+
+Tu CSS ya está en orden. La sección 22 habla de los programas que lo leen, lo transforman y lo vigilan: **herramientas**.

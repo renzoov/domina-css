@@ -1,0 +1,198 @@
+---
+minutos: 8
+pregunta: 'Arreglaste un botón y, sin saberlo, rompiste el pie de otras doce páginas. ¿Quién te habría avisado?'
+resumen: Pruebas visuales para CSS. Comparar capturas de antes y después con Playwright, qué páginas y tamaños elegir y cómo evitar falsas alarmas.
+ejercicios:
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Ordena cómo trabaja una prueba visual.'
+    hechos:
+      - { t: 'Guarda una captura buena', cuando: 'referencia' }
+      - { t: 'Cambias el CSS', cuando: 'cambio' }
+      - { t: 'Hace otra captura', cuando: 'nueva' }
+      - { t: 'Compara punto por punto', cuando: 'comparar' }
+      - { t: 'Tú decides: ¿fallo, o cambio querido?', cuando: 'decidir' }
+    bien: 'La máquina encuentra la diferencia. Lo que significa lo dices tú.'
+    mal: '¿Con qué va a comparar si no hay una captura de antes?'
+  - id: encuentra
+    tipo: opciones
+    enunciado: 'Encuentra la diferencia: tres son iguales y una ha cambiado. ¿Cuál?'
+    html: '<div><b></b><i></i><i></i></div>'
+    base: ':host{display:grid!important;place-items:center}div{display:grid;gap:8px;width:110px;padding:12px;border-radius:12px;background:#cfe6ff}b{height:34px;border-radius:7px;background:#ff9a80}i{height:10px;border-radius:5px;background:#0a3a68}i:last-child{width:60%}'
+    opciones:
+      - { css: 'b{height:34px}', describe: 'Tarjeta con foto y dos líneas; las esquinas redondeadas' }
+      - { css: 'b{height:34.01px}', describe: 'Tarjeta con foto y dos líneas; las esquinas redondeadas' }
+      - { css: 'div{border-radius:3px}i:last-child{width:70%}', describe: 'Tarjeta con las esquinas casi rectas y la última línea más larga' }
+      - { css: 'b{height:34.02px}', describe: 'Tarjeta con foto y dos líneas; las esquinas redondeadas' }
+    correcta: 2
+    bien: 'Te ha costado un momento. Imagina doscientas páginas: para eso está la máquina.'
+    mal: 'Mira las esquinas de la tarjeta y el largo de la última línea.'
+  - id: ruido
+    tipo: opciones
+    enunciado: 'La prueba falla cada día sin que nadie toque nada. ¿Qué es lo más probable?'
+    opciones: ['Hay una fecha o una animación en la captura', 'El CSS cambia solo', 'La prueba está mal instalada']
+    correcta: 0
+    bien: 'Congela lo que se mueve y tapa lo que cambia.'
+    mal: '¿Qué puede ser distinto hoy y ayer, con el mismo código?'
+---
+
+## Míralo
+
+Antes, después y la **diferencia**. Tú ves dos páginas iguales; la máquina, no.
+
+<Pestanas
+  titulo="Captura"
+  vistas={[
+    { v: 'antes', css: '', dice: 'La captura buena, guardada con el proyecto.' },
+    { v: 'después', css: 'b{height:34px;border-radius:7px}u{translate:0 -6px}', dice: 'Tras tu cambio. ¿Notas algo?' },
+    { v: 'diferencia', css: 'div{background:#f2f4f7}i,s{background:#dfe3e8}b{height:34px;border-radius:7px;background:#ff2fb3}u{background:#ff2fb3;translate:0 -6px;box-shadow:0 6px 0 #ff9adb}', dice: 'En rosa, lo que cambió: el botón **y también el pie**, que nadie quería tocar.' },
+  ].map((a) => ({ ...a, describe: `Captura de una página: ${a.v}`, html: '<div><s></s><i></i><i></i><b></b><u></u></div>', base: ':host{display:grid!important;place-items:center;min-height:226px}div{display:grid;gap:11px;justify-items:start;align-content:start;box-sizing:border-box;width:210px;height:202px;padding:12px;border-radius:13px;background:#e3eefa}s{width:100%;height:28px;border-radius:7px;background:#0a3a68}i{width:100%;height:12px;border-radius:6px;background:#a9c0d8}i+i{width:70%}b{width:88px;height:40px;border-radius:99px;background:#ffb400}u{width:100%;height:28px;border-radius:7px;background:#7f96b0}' }))}
+/>
+
+## Pruébalo
+
+¿Cuánta diferencia perdonas? Mueve el límite.
+
+<Prueba
+  titulo="Diferencia permitida"
+  html={`<p class="a">Letra un pelo distinta<b></b></p><p class="b">Botón movido 6 px<b></b></p><p class="c">Falta el menú<b></b></p>`}
+  base={`:host{display:grid!important;align-content:center;gap:10px;min-height:156px}p{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-radius:11px;background:#e3eefa;font:600 17px system-ui}b{flex:none;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,#d9301f calc(clamp(0,(var(--d) - var(--n))*1000,1)*100%),#2fc79a)}.a{--d:.2}.b{--d:1.4}.c{--d:9}`}
+  css={`/* maxDiffPixelRatio: {{v}} % */
+:host { --n: {{v}}; }`}
+  opciones={[
+    { v: '0.1', t: '0,1 %', dice: 'Salta por todo, hasta por el suavizado de una letra. Acabarás **ignorándola**.' },
+    { v: '1', t: '1 %', dice: 'Perdona el ruido y pilla lo que importa.' },
+    { v: '5', t: '5 %', dice: 'El botón movido ya **no avisa**.' },
+  ]}
+  describe="Tres cambios con una luz roja si la prueba avisa o verde si lo perdona"
+/>
+
+## La idea
+
+Un cambio de CSS puede afectar a páginas que ni recuerdas. Mirarlas todas a mano, cada vez, no lo hace nadie.
+
+Una **prueba visual** hace una captura, la compara con otra guardada y avisa si algo cambió.
+
+### Con Playwright
+
+```js
+import { test, expect } from '@playwright/test';
+
+test('portada', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveScreenshot('portada.png', {
+    fullPage: true,
+    maxDiffPixelRatio: 0.01,
+  });
+});
+```
+
+La primera vez guarda la captura buena. Si el cambio era **a propósito**, se aprueba la nueva:
+
+```bash
+npx playwright test --update-snapshots
+```
+
+Mira siempre la imagen antes de aprobarla. Aprobar sin mirar es no tener pruebas.
+
+### Qué capturar
+
+- Una página de **cada tipo**, no las doscientas.
+- Dos anchos: 390 y 1280.
+- Los estados que se olvidan: menú abierto, error, lista vacía, texto larguísimo.
+- Claro y oscuro, si tienes los dos.
+
+Mejor aún, **las piezas sueltas** en una página de muestras. Si falla, sabes cuál.
+
+### Contra las falsas alarmas
+
+- Animaciones paradas: Playwright ya lo hace.
+- Fechas, anuncios y números al azar, tapados con `mask`.
+- Siempre en la **misma máquina**: las letras se dibujan distinto en Windows y en Linux.
+- Espera a las fuentes: `document.fonts.ready`.
+
+### Lo que no ve
+
+Una captura no pulsa Tab, no escucha y no sabe si el texto se entiende. Encuentra **cambios**, no fallos. Este curso usa pruebas así, y además alguien mira cada lección.
+
+### Sin instalar nada
+
+Dos capturas y dos pestañas: cambia de una a otra muy rápido. Lo que parpadea, cambió.
+
+## El código
+
+Haz tú de máquina. Cambia una sola línea, vuelve atrás con **Reiniciar** y fíjate en qué más se movió.
+
+<Cuadro
+  titulo="¿Qué más se ha movido?"
+  html={`<header>Luna</header>
+<main>
+  <h2>Pan de luna</h2>
+  <b>Reservar</b>
+</main>
+<footer>Contacto</footer>`}
+  css={`body {
+  margin: 0;
+  font: 18px system-ui;
+}
+header, footer {
+  padding: 12px 16px;
+  background: midnightblue;
+  color: white;
+}
+main {
+  padding: 16px;
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: 26px;
+}
+b {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 99px;
+  background: gold;
+}`}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La prueba falla en el servidor y en tu computadora pasa.
+
+<Compara
+  html={`<p>Pan de luna, de centeno</p>`}
+  base={`:host{min-height:98px}p{width:112px;padding:10px;border-radius:10px;background:#e3eefa;font-size:18px;line-height:1.35}`}
+  lados={[
+    { titulo: 'La letra de cada máquina', css: `p {
+  font-family: monospace;
+  /* aquí system-ui, allí otra */
+}`, describe: 'El texto ocupa tres líneas' },
+    { titulo: 'La misma en las dos', css: `p {
+  font-family: "Lexend Variable", sans-serif;
+}`, describe: 'El texto ocupa dos líneas' },
+  ]}
+/>
+
+`system-ui` es una letra distinta en cada sistema. Usa una fuente propia, espera a que cargue y haz las capturas buenas en la **misma** máquina que las compara.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Una prueba visual. Habría comparado las trece páginas en segundos y te habría enseñado el pie en rosa, antes de publicar.
+
+<Resumen>
+
+## En resumen
+
+- Captura buena, cambio, captura nueva y comparación.
+- Una página de cada tipo, dos anchos y los estados raros.
+- Congela lo que se mueve; misma letra y misma máquina.
+- Encuentra cambios. Decidir si son fallos es cosa tuya.
+
+<Ficha slot="dibujo" html="<div><i></i><b></b></div>" base="div{display:grid;gap:8px;width:92px;margin:auto;padding:10px;border-radius:10px;background:#e3eefa}i{height:22px;border-radius:5px;background:#0a3a68}b{height:16px;width:46px;border-radius:99px;background:#ffb400}" valores={[{ v: 'captura', css: '' }, { v: 'diferencia', css: 'i{background:#cfd6de}b{background:#ff2fb3;translate:14px}' }]} />
+
+</Resumen>

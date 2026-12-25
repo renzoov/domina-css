@@ -1,0 +1,214 @@
+---
+minutos: 9
+pregunta: 'La mayoría de los fallos de CSS son siempre los mismos diez. ¿Los reconocerías por el síntoma?'
+resumen: Los fallos más comunes de CSS, por síntoma. Desbordes, altos que no llenan, z-index que no funciona, márgenes que se escapan y cómo se arreglan.
+ejercicios:
+  - id: desborde
+    tipo: detective
+    enunciado: 'La página se desplaza hacia los lados. El campo mide el 100 % **más** su relleno y su borde. Una línea.'
+    html: |-
+      <div class="caja"><input class="campo" value="Ana"></div>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      .caja { width: 220px; background: lightblue; }
+      .campo { width: 100%; padding: 14px; border: 3px solid steelblue; border-radius: 0; margin: 0; font: 18px system-ui; box-sizing: content-box; }
+    inicio: |-
+      .campo {
+
+      }
+    solucion: |-
+      .campo {
+        box-sizing: border-box;
+      }
+    elementos: ['.campo', '.caja']
+    alto: 100
+    bien: 'El desborde número uno. Por eso va en todos los reinicios.'
+    mal: '¿Qué propiedad mete el relleno y el borde **dentro** del ancho?'
+  - id: puntos
+    tipo: detective
+    enunciado: 'El correo largo empuja el precio fuera de la fila. A la pieza flexible le falta permiso para ser **más pequeña que su texto**.'
+    html: |-
+      <div class="fila"><b class="nombre">pedidos@panaderiadelalunallena</b><i class="precio">4 €</i></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .fila { display: flex; gap: 10px; width: 230px; background: lightblue; }
+      .nombre { flex: 1; overflow-wrap: normal; }
+      .nombre { overflow-x: visible; }
+      .precio { flex: none; padding: 0 8px; background: gold; }
+    inicio: |-
+      .nombre {
+        overflow-wrap: break-word;
+      }
+    solucion: |-
+      .nombre {
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+    elementos: ['.nombre', '.precio']
+    alto: 100
+    bien: 'Una pieza flexible no baja de su palabra más larga hasta que se lo permites.'
+    mal: 'El valor de fábrica es `min-width: auto`. Ponlo en cero.'
+  - id: zeta
+    tipo: opciones
+    enunciado: '`z-index: 9999` y sigue debajo. ¿Qué miras primero?'
+    opciones: ['Si 9999 es bastante', 'Si un **padre** crea un contexto con un número bajo', 'Si falta `!important`']
+    correcta: 1
+    bien: 'Los números solo compiten dentro de su contexto.'
+    mal: 'Más nueves no ayudan. Mira hacia arriba en el HTML.'
+---
+
+## Míralo
+
+Elige el síntoma. Te dice la causa más probable.
+
+<Pestanas
+  titulo="Lo que ves"
+  vistas={[
+    { v: 'se sale', css: 'div{width:200px;outline:3px dashed #0a3a68}b{width:250px}', codigo: `box-sizing: border-box;   /* relleno dentro */\nmin-width: 0;             /* en flex y grid */\nmax-width: 100%;          /* fotos */`, dice: 'Algo mide más que su padre. Busca un `width` fijo, una foto o una palabra larguísima.' },
+    { v: 'no llena', css: 'div{width:200px;height:86px;outline:3px dashed #0a3a68}b{width:100%;height:32px}', codigo: `/* el padre necesita un alto… */\nmin-height: 100svh;\n/* …o repartirlo él */\ndisplay: grid;`, dice: '`height: 100%` de un padre que **no sabe** cuánto mide.' },
+    { v: 'está debajo', css: 'div{position:relative;width:200px;height:86px}b{width:120px;height:60px}div::after{content:"";position:absolute;inset:24px 0 0 70px;border-radius:11px;background:#ff7f66}', codigo: `/* busca al padre que crea contexto */\nz-index, opacity, transform,\nfilter, will-change, isolation`, dice: 'Un padre lo tiene **encerrado**. O usa `popover`.' },
+    { v: 'no se centra', css: 'div{width:200px;height:86px;outline:3px dashed #0a3a68}b{width:90px;height:32px}', codigo: `display: grid;\nplace-items: center;\n/* …y un alto que sobre */\nmin-height: 12rem;`, dice: 'No hay **espacio sobrante** en el que centrar, o falta `flex` o `grid`.' },
+    { v: 'un hueco raro', css: 'div{width:200px;background:#e3eefa;border-radius:11px}b{width:200px;height:52px;margin-bottom:12px}', codigo: `/* foto con hueco debajo */\nimg { display: block; }\n/* margen que atraviesa al padre */\n.padre { display: flow-root; }`, dice: 'Bajo una foto: es el sitio de la letra. Encima de una caja: un margen que se escapó.' },
+  ].map((a) => ({ ...a, describe: `Dibujo del síntoma: ${a.v}`, html: '<div><b></b></div>', base: ':host{display:grid!important;place-items:center;min-height:128px}b{display:block;min-height:32px;border-radius:11px;background:#ffd84d}' }))}
+/>
+
+## Pruébalo
+
+El desborde que nadie encuentra: una palabra que no se parte.
+
+<Prueba
+  titulo="overflow-wrap"
+  html={`<p>pedidos@panaderiadelalunallena.example</p>`}
+  base={`:host{display:grid!important;place-items:center;min-height:112px}p{width:190px;padding:12px;border-radius:11px;background:#cfe6ff;font:600 18px/1.35 system-ui}`}
+  css={`p {
+  overflow-wrap: {{v}};
+}`}
+  opciones={[
+    { v: 'normal', dice: 'Sin espacios no hay dónde partir: **se sale**, y toda la página con ella.' },
+    { v: 'anywhere', dice: 'Se parte si no queda otro remedio.' },
+  ]}
+  describe="Una dirección de correo larga dentro de una caja estrecha"
+/>
+
+## La idea
+
+Los fallos se repiten. Aquí están por **síntoma**, con lo primero que hay que mirar.
+
+| Lo que ves | Mira primero |
+|---|---|
+| La página se mueve a los lados | Un `width` fijo, `100vw`, una foto o una palabra larga |
+| `height: 100%` no hace nada | El alto del padre |
+| `z-index` no hace nada | Falta `position`, o un padre con contexto |
+| `position: sticky` no se pega | Falta `top`, o un padre con `overflow` |
+| `margin: auto` no centra a lo alto | En un bloque normal, no centra: usa `grid` |
+| Un hueco debajo de la foto | `display: block` en la foto |
+| Dos márgenes no se suman | Se funden: usa `gap` |
+| El texto se corta | `height` fijo, `nowrap` o `overflow: hidden` |
+| La transición no se ve | Falta el valor de partida, o es `display` |
+| La regla no hace nada | Clase mal escrita, `;` que falta u otra que gana |
+
+### Encontrar lo que se sale
+
+Pega esto en la consola. Te da la lista:
+
+```js
+[...document.querySelectorAll('*')].filter(
+  (e) => e.getBoundingClientRect().right > document.documentElement.clientWidth
+);
+```
+
+### No lo tapes
+
+`overflow-x: hidden` en `body` esconde el desborde y rompe `sticky`. El culpable sigue ahí, y en otro ancho volverá.
+
+### El cachito de siempre
+
+Antes de volverte loco: ¿guardaste el archivo?, ¿es la página correcta?, ¿la memoria del navegador te enseña el CSS de ayer? `Ctrl + Shift + R` recarga sin ella.
+
+## El código
+
+Tiene **tres** fallos de la tabla. El ancho del cuadro te ayuda: ponlo en «Teléfono».
+
+<Cuadro
+  titulo="Tres de diez"
+  html={`<div class="hero">
+  <h2>Luna</h2>
+</div>
+<div class="fila">
+  <b>pedidos@panaderiadelalunallena.example</b>
+  <i>4 €</i>
+</div>
+<div class="banda">Abrimos a las siete</div>`}
+  css={`body {
+  margin: 0;
+  font: 18px system-ui;
+}
+.hero {
+  height: 110px;
+  background: lightblue;
+}
+h2 {
+  margin: auto;
+}
+.fila {
+  display: flex;
+  gap: 10px;
+  margin: 12px;
+}
+.fila b {
+  flex: 1;
+}
+.fila i {
+  flex: none;
+  padding: 6px 12px;
+  background: gold;
+}
+.banda {
+  width: 100%;
+  padding: 14px;
+  background: lightgray;
+}`}
+  ver="cajas"
+  que={['.hero', '.fila', '.banda']}
+  alto={230}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La cabecera tiene `position: sticky` y se va con la página.
+
+<Compara
+  html={`<div class="v"><div class="p"><b>Luna</b><i></i></div></div>`}
+  base={`:host{min-height:112px}.v{height:112px;overflow:hidden;border:3px solid #0a3a68;border-radius:11px;box-sizing:border-box;background:#e3eefa}b{display:block;padding:9px;background:#ffd84d;font:700 17px system-ui}i{display:block;height:200px;background:repeating-linear-gradient(#e3eefa 0 18px,#cfe0f2 0 36px)}`}
+  lados={[
+    { titulo: 'Un padre con overflow', css: `.p { overflow: hidden; }
+b { position: sticky; top: 0; }
+/* tras bajar 60px */
+.p { margin-top: -60px; }`, describe: 'La cabecera ha desaparecido por arriba' },
+    { titulo: 'Sin él', css: `b { position: sticky; top: 0; }
+/* tras bajar 60px */`, describe: 'La cabecera sigue arriba' },
+  ]}
+/>
+
+`sticky` se pega al **antepasado más cercano que recorta o se desplaza**. Si ese padre no se mueve por dentro, no hay a qué pegarse. Cambia `overflow: hidden` por `overflow: clip`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Sí: se sale, no llena, está debajo, no se centra o deja un hueco. Cada síntoma tiene dos o tres causas, y se miran en orden.
+
+<Resumen>
+
+## En resumen
+
+- Se sale: ancho fijo, foto o palabra larga.
+- No llena: el padre no sabe su alto.
+- Está debajo: un padre con contexto.
+- No tapes con `overflow: hidden`: busca quién se sale.
+
+<Ficha slot="dibujo" html="<div><b></b></div>" base=":host{display:grid!important;place-items:center;min-height:76px}div{width:92px;height:46px;border:4px solid #0a3a68;border-radius:9px;box-sizing:border-box}b{display:block;height:100%;background:#ffb400}" valores={[{ v: 'síntoma', css: 'b{width:112px;background:#ff5a36}' }, { v: 'causa resuelta', css: 'b{border-radius:4px}' }]} />
+
+</Resumen>

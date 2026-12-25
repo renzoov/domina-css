@@ -1,0 +1,38 @@
+---
+// Un sistema de diseño entero: cambias un valor y se ve qué piezas lo usan y qué pasa en la página.
+const VALORES = [
+  { k: '--color', o: [['#0a5c8c', 'mar'], ['#b3301a', 'coral'], ['#0b6b4f', 'bosque']] },
+  { k: '--esquina', o: [['0px', '0'], ['10px', '10px'], ['22px', '22px']] },
+  { k: '--espacio', o: [['6px', '6px'], ['10px', '10px'], ['16px', '16px']] },
+];
+const INICIO = [0, 1, 1];
+---
+<div class="panel" data-sistema>
+  <div class="si-v">
+    <div class="si-c"><h4>1 · Valores</h4>{VALORES.map((x, i) => <div role="group" aria-label={x.k}><code>{x.k}</code><div class="si-o">{x.o.map(([v, t], k) => <button type="button" data-k={x.k} data-valor={v} data-i={i} aria-pressed={k === INICIO[i] ? 'true' : 'false'}>{t}</button>)}</div></div>)}</div>
+    <div class="si-c si-p" role="img" aria-label="Tres piezas: un botón, un campo y una etiqueta"><h4>2 · Piezas</h4><b class="si-b" data-usa="012">Pedir</b><i class="si-i" data-usa="12">Tu nombre</i><u class="si-e" data-usa="02">Nuevo</u></div>
+    <div class="si-c si-p" role="img" aria-label="Una página de panadería hecha con esas piezas"><h4>3 · Página</h4><div class="si-g"><div class="si-n" data-usa="02">Luna</div><div class="si-t" data-usa="12"><u class="si-e">Nuevo</u><span>Pan de luna</span><b class="si-b">Pedir</b></div><div class="si-t" data-usa="12"><span>¿Te avisamos?</span><i class="si-i">Tu nombre</i><b class="si-b">Avisar</b></div></div></div>
+  </div>
+  <p class="pu-d" data-dice aria-live="polite">Cambia un valor y sigue su camino.</p>
+</div>
+<style is:global>
+  [data-sistema]{--color:#0a5c8c;--esquina:10px;--espacio:10px}.si-v{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;padding:16px}.si-c{display:grid;gap:14px;align-content:start;padding:14px;border-radius:18px;background:var(--hondo,#0003)}.si-v h4{margin:0;font-size:1.05rem}
+  .si-c:last-child{grid-column:1/-1}.si-c.si-p{justify-items:start;background:#eef4fb;color:#04213f;font:16px/1.3 system-ui}.si-c.si-p h4{color:#04213f}.si-o{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.si-o button{flex:1 1 auto;min-height:42px;padding:4px 10px;border:0;border-radius:99px;background:#ffffff1f;color:#fff;font-weight:700}.si-o button[aria-pressed=true]{background:var(--a2);color:#04213f}
+  .si-p :is(b,i,u,span,div){transition:.25s}.si-b{display:inline-block;padding:var(--espacio) calc(var(--espacio)*2);border-radius:var(--esquina);background:var(--color);color:#fff;font-weight:700}.si-i{display:block;box-sizing:border-box;width:100%;padding:var(--espacio);border:2px solid #7d8fa3;border-radius:var(--esquina);background:#fff;color:#4a5a6b;font-style:normal}.si-e{padding:calc(var(--espacio)/3) var(--espacio);border-radius:99px;border:2px solid var(--color);color:var(--color);text-decoration:none;font-weight:700;font-size:.9rem}
+  .si-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:start;width:100%;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 4px 14px #04213f33}.si-n{grid-column:1/-1;padding:var(--espacio);background:var(--color);color:#fff;font-weight:700}.si-t{display:grid;gap:var(--espacio);justify-items:start;margin:var(--espacio);padding:var(--espacio);border-radius:var(--esquina);background:#e1ebf6}
+  .si-p .va{outline:3px dashed #d9431f;outline-offset:3px}.si-g .va{outline-offset:-3px}@media (prefers-reduced-motion:reduce){.si-p *{transition:none!important}}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { enLinea } from '../../util/resaltar';
+  const DICE = ['El **color** lo usan el botón, la etiqueta y la barra de la página.', 'La **esquina** la usan el botón, el campo y las tarjetas.', 'El **espacio** lo usan todas las piezas: por eso la página respira igual en todas partes.'];
+  todos('[data-sistema]').forEach((s) => {
+    const bs = todos<HTMLButtonElement>('[data-valor]', s), dice = uno('[data-dice]', s);
+    bs.forEach((b) => { b.onclick = () => {
+      s.style.setProperty(b.dataset.k!, b.dataset.valor!);
+      bs.filter((x) => x.dataset.k === b.dataset.k).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      todos('[data-usa]', s).forEach((e) => e.classList.toggle('va', e.dataset.usa!.includes(b.dataset.i!)));
+      dice.innerHTML = enLinea(DICE[+b.dataset.i!]);
+    }; });
+  });
+</script>

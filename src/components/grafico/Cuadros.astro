@@ -1,0 +1,48 @@
+---
+// Cuadro por cuadro: una animación fluida frente a una que se traba. Son los cuadros de verdad de un mismo movimiento.
+const N = 12, LARGO = 100;
+/** Milisegundos de trabajo de cada cuadro, para un presupuesto de 16. Es un ejemplo, no una medida. */
+const FLUIDA = Array.from({ length: N }, () => 4);
+const TRABADA = [9, 12, 30, 0, 14, 46, 0, 0, 11, 28, 0, 12];
+/** Dónde se ve la caja en cada cuadro: si el trabajo no ha terminado, se queda donde estaba. */
+const pasos = (t: number[]) => { let p = 0; return t.map((x, i) => (p = x ? i : p)); };
+const FILAS = [
+  { t: 'Fluida', p: '`translate`', ms: FLUIDA, donde: pasos(FLUIDA), c: '#6fe6d4' },
+  { t: 'Se traba', p: '`left`, con la página ocupada', ms: TRABADA, donde: pasos(TRABADA), c: '#ff9a80' },
+];
+import { enLinea } from '../../util/resaltar';
+---
+<div class="panel" data-cuadros>
+  {FILAS.map((f) => (
+    <div class="cd-f" style={`--c:${f.c}`} data-donde={f.donde.join()}>
+      <p class="cd-t"><b>{f.t}</b> <span set:html={enLinea(f.p)} /></p>
+      <div class="cd-v" role="img" aria-label={f.t === 'Fluida' ? 'La caja avanza un poco en cada cuadro' : 'La caja se queda parada y luego da saltos'}><i></i></div>
+      <div class="cd-b" aria-hidden="true">{f.ms.map((x) => <u class:list={[{ mal: x > 16, vacio: !x }]} style={`--h:${Math.max(4, x / 46 * LARGO)}%`}></u>)}</div>
+    </div>
+  ))}
+  <div class="cd-c"><button type="button" class="bt d" data-anda>Reproducir despacio</button><label><span>Cuadro <output>1</output> de {N}</span><input type="range" min="1" max={N} step="1" value="1" aria-label="Cuadro" /></label></div>
+  <p class="pu-d" data-dice aria-live="polite"></p>
+</div>
+<style>
+  .cd-f{display:grid;gap:8px;margin:16px 16px 0}.cd-t{margin:0}.cd-t b{color:var(--c)}.cd-v{position:relative;height:56px;border-radius:14px;background:#fff}.cd-v i{position:absolute;top:8px;left:calc(8px + (100% - 56px)*var(--x,0));width:40px;height:40px;border-radius:11px;background:var(--c);border:3px solid #04213f;box-sizing:border-box}
+  .cd-b{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:64px;align-items:end;background:linear-gradient(#ffffff59,#ffffff59) 0 calc(100% - 64px*.348)/100% 2px no-repeat}.cd-b u{height:var(--h);border-radius:4px 4px 0 0;background:#6fe6d4;opacity:.4}.cd-b u.mal{background:#ff7f66}.cd-b u.vacio{background:none;border:2px dashed #ff7f66;height:20%;box-sizing:border-box}.cd-b u.ya{opacity:1}.cd-b u.es{outline:3px solid #fff}
+  .cd-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 18px;align-items:center;margin:16px}.cd-c label{display:grid;gap:4px}
+</style>
+<script>
+  import { todos, uno } from '../../guiones/comun';
+  import { enLinea } from '../../util/resaltar';
+  todos('[data-cuadros]').forEach((c) => {
+    const r = uno<HTMLInputElement>('input', c), fs = todos('.cd-f', c), N = +r.max, bot = uno<HTMLButtonElement>('[data-anda]', c), dice = uno('[data-dice]', c);
+    let reloj = 0;
+    const pon = (n: number) => {
+      r.value = String(n); uno('output', c).textContent = String(n);
+      fs.forEach((f) => { uno('.cd-v', f).style.setProperty('--x', String(+f.dataset.donde!.split(',')[n - 1] / (N - 1))); todos('u', f).forEach((u, i) => { u.classList.toggle('ya', i < n); u.classList.toggle('es', i === n - 1); }); });
+      const u = todos('u', fs[1])[n - 1];
+      dice.innerHTML = enLinea(u.classList.contains('vacio') ? '**Cuadro perdido.** El navegador sigue ocupado con el anterior: la caja de abajo no se ha movido.' : u.classList.contains('mal') ? 'La barra **pasa de la línea** de 16 ms: el siguiente cuadro no llegará a tiempo.' : 'Los dos trabajos caben bajo la línea: 16 milisegundos por cuadro.');
+    };
+    const para = () => { clearInterval(reloj); reloj = 0; bot.textContent = 'Reproducir despacio'; };
+    r.oninput = () => { para(); pon(+r.value); };
+    bot.onclick = () => { if (reloj) return para(); let n = 0; bot.textContent = 'Parar'; const da = () => { pon(++n); if (n >= N) para(); }; da(); reloj = window.setInterval(da, 420); };
+    pon(1);
+  });
+</script>

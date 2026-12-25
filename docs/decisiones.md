@@ -191,6 +191,14 @@ Lo aprendido:
 - Chromium 156 coloca mal un `offset-path` quieto con porcentajes; animado, bien. Los dibujos fijos llevan píxeles. `shape()` como trayecto no va igual en los tres.
 - `container-type` aísla los contadores de CSS: dentro de un contenedor, `counter()` vuelve a empezar.
 
+- [x] **Línea 3 completa, secciones 18 a 25 (2026-12-24):** escrita entera a petición del usuario. Falta que la revise.
+- Gráficos nuevos: `Armado` (un componente pieza por pieza), `Miradas` (la misma página para distintas personas), `Arquitecturas`, `Sistema` (de la variable a la página), `Camino` (del editor al navegador), `Recorrido` (estilos, medidas, pintura y composición), `Cuadros` (fluida o trabada, cuadro por cuadro) y `Detective`.
+- Los tamaños de `Camino` y la salida de Lightning CSS que enseñan las lecciones se midieron de verdad. Lo que es solo un dibujo de la idea lo dice.
+- `if()` y `@function` aún no están en Firefox: sus dibujos están hechos con CSS corriente y llevan `Soporte`. El aviso de descartes ya entiende un `if()` de varias líneas.
+- El marco del `Cuadro` monta las sombras escritas en el HTML (`<template shadowrootmode>`), que el analizador deja sin montar, y las limpia igual que el resto.
+- En `Ficha` y `Muestra`, los hijos directos van detrás de dos `<style>`: ahí se cuenta con `:nth-of-type`, no con `:nth-child`.
+- `astro check` y `astro build` a la vez se pisan el almacén de datos: uno detrás de otro.
+
 ## Pendiente
 
 - [ ] Probar las lecciones en un teléfono real: solo se probaron con tamaño de teléfono (390 px).

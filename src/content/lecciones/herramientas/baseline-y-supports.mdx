@@ -1,0 +1,203 @@
+---
+minutos: 9
+pregunta: 'Una propiedad nueva funciona en tu navegador. ¿Cómo sabes si funcionará en el de los demás?'
+resumen: Baseline y @supports en CSS. Cómo saber si algo nuevo se puede usar ya, cómo poner una red para quien no lo entiende y cuándo esperar.
+baseline: supports
+ejercicios:
+  - id: red
+    tipo: iguala
+    enunciado: 'Primero lo que entienden todos: `flex` con `10px` de hueco. Después, **solo si** el navegador entiende `display: grid`, tres columnas iguales (`1fr`).'
+    html: |-
+      <div class="fila"><b class="a">Pan</b><b class="b">Tarta</b><b class="c">Café con leche</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      b { padding: 14px 8px; background: gold; }
+    inicio: |-
+      .fila {
+        display: flex;
+        gap: 10px;
+      }
+
+      @supports (display: grid) {
+        .fila {
+
+        }
+      }
+    solucion: |-
+      .fila {
+        display: flex;
+        gap: 10px;
+      }
+
+      @supports (display: grid) {
+        .fila {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    elementos: ['.a', '.b', '.c']
+    alto: 90
+    bien: 'Quien no entienda grid verá una fila correcta.'
+    mal: 'Dentro de `@supports`: `display: grid` y las tres columnas.'
+  - id: amplia
+    tipo: opciones
+    enunciado: 'Una novedad llegó al último de los navegadores principales hace **un mes**. ¿Cómo la llama Baseline?'
+    opciones: ['Disponibilidad limitada', 'Disponible desde hace poco', 'Ampliamente disponible']
+    correcta: 1
+    bien: 'Para «ampliamente» tienen que pasar 30 meses: el tiempo de que la gente actualice.'
+    mal: 'Ya está en todos, pero ¿cuánta gente ha actualizado?'
+  - id: cual
+    tipo: opciones
+    enunciado: '¿Cuál de estas novedades puedes usar **sin red**, aunque falte en algún navegador?'
+    opciones: ['`corner-shape`, para una esquina con otra forma', 'Una rejilla nueva que coloca toda la página', 'Una función que calcula el color del texto principal']
+    correcta: 0
+    bien: 'Si no funciona, la esquina sale redonda y nadie se entera.'
+    mal: 'Imagina que esa línea no existe. ¿Se puede seguir usando la página?'
+---
+
+## Míralo
+
+Los tres estados de Baseline.
+
+<Ficha html="<div><i></i><i></i><i></i><i></i></div><p><u></u></p>" base="div{display:flex;gap:7px;justify-content:center}i{width:28px;height:28px;border-radius:50%;background:#0b8f6f}p{margin-top:9px;height:9px;border-radius:9px;background:#e1e8f0;overflow:hidden}u{display:block;height:100%;background:#ffb400}" valores={[
+  { v: 'limitada', css: 'i:nth-child(n+3){background:#d9e2ee}u{width:0}', nota: 'Falta algún navegador. Solo como adorno, o con red.' },
+  { v: 'desde hace poco', css: 'u{width:22%}', nota: 'En todos, pero hay gente sin actualizar.' },
+  { v: 'amplia', css: 'u{width:100%}', nota: 'Dos años y medio en todos. Úsala.' },
+]} />
+
+## Pruébalo
+
+La red de seguridad en acción. Cambia de navegador.
+
+<Pestanas
+  titulo="Tu visitante"
+  vistas={[
+    { v: 'no lo entiende', css: 'b{border-radius:22px}', codigo: `.oferta {\n  border-radius: 22px;\n}\n/* corner-shape: …  → descartado */`, dice: 'Esquina redonda. **Correcta**, aunque menos especial. Nadie echa nada en falta.' },
+    { v: 'lo entiende', css: 'b{clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px)}', codigo: `.oferta {\n  border-radius: 22px;\n  corner-shape: bevel;\n}`, dice: 'La versión mejorada. Una línea más, sin `@supports`.' },
+  ].map((a) => ({ ...a, describe: `Una etiqueta de oferta en un navegador que ${a.v}`, html: '<b>Oferta</b>', base: ':host{display:grid!important;place-items:center;min-height:124px}b{padding:26px 48px;background:#ffd84d;font:700 24px system-ui}' }))}
+/>
+
+## La idea
+
+**Baseline** responde a una pregunta: ¿está en todos los navegadores principales? Son Chrome, Edge, Firefox y Safari, en computadora y en teléfono. La etiqueta sale en MDN, en caniuse y **arriba de las lecciones** de este curso.
+
+### Tres formas de usar lo nuevo
+
+**1. Sin nada.** CSS ignora lo que no conoce. Si perderlo no rompe la página, escríbelo y ya.
+
+**2. Una línea antes.** Gana la última que se entiende:
+
+```css
+height: 100vh;
+height: 100dvh;
+```
+
+**3. `@supports`**, cuando cambian varias cosas a la vez:
+
+```css
+.galeria { display: grid; grid-template-columns: repeat(3, 1fr); }
+
+@supports (display: grid-lanes) {
+  .galeria { display: grid-lanes; }
+}
+```
+
+### Qué se puede preguntar
+
+```css
+@supports (gap: 1rem) { … }              /* una declaración */
+@supports selector(:has(a)) { … }        /* un selector */
+@supports not (animation-timeline: scroll()) { … }
+@supports (a: b) and (c: d) { … }
+```
+
+### Lo bueno, dentro
+
+Escribe la versión **sencilla** fuera y la mejora dentro. Al revés, un navegador muy viejo se quedaría sin nada.
+
+### ¿Quién te visita?
+
+Las estadísticas de tu web mandan más que cualquier etiqueta. En una tienda, perder un 2 % de visitas es mucho. En un panel interno, sabes qué navegador usa cada quien.
+
+### Que un navegador diga que sí
+
+`@supports` pregunta si **entiende** la línea, no si la hace bien. Con lo importante, prueba de verdad.
+
+## El código
+
+Cambia `display: grid` por algo inventado, como `display: magia`. La red sigue ahí.
+
+<Cuadro
+  titulo="Con red"
+  html={`<div class="galeria">
+  <b>Pan</b><b>Tarta de queso</b><b>Café</b>
+</div>`}
+  css={`body {
+  padding: 20px;
+  font: 700 18px system-ui;
+}
+b {
+  padding: 18px 12px;
+  border-radius: 12px;
+  background: lightblue;
+}
+
+/* para todos */
+.galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* si se puede */
+@supports (display: grid) {
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  b {
+    background: gold;
+  }
+}`}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La condición siempre da falso, aunque el navegador entiende grid.
+
+<Compara
+  html={`<b>Pan de luna</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:80px}b{padding:12px 20px;border-radius:11px;background:#e3eefa;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'Sin valor', css: `@supports (display) {
+  b { background: gold; }
+}`, describe: 'La etiqueta sigue celeste' },
+    { titulo: 'Propiedad y valor', css: `@supports (display: grid) {
+  b { background: gold; }
+}`, describe: 'La etiqueta es dorada' },
+  ]}
+/>
+
+Se pregunta por una **declaración completa**: propiedad, dos puntos y valor. Y siempre entre paréntesis.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Mirando su Baseline. Y si aún falta alguno, piensa qué verá esa persona: si la página sigue sirviendo, adelante.
+
+<Resumen>
+
+## En resumen
+
+- Baseline: limitada, desde hace poco o amplia.
+- Lo que adorna, sin red. Lo que sostiene, con red.
+- Una línea antes, o `@supports`.
+- La versión sencilla va fuera; la mejora, dentro.
+
+<Ficha slot="dibujo" html="<b></b>" base=":host{display:grid!important;place-items:center;min-height:76px}b{width:84px;height:46px;background:#ffb400;border-radius:14px}" valores={[{ v: 'para todos', css: '' }, { v: '@supports', css: 'b{border-radius:0;background:#ff5a36;clip-path:polygon(14px 0,70px 0,84px 14px,84px 32px,70px 46px,14px 46px,0 32px,0 14px)}' }]} />
+
+</Resumen>

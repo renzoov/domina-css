@@ -1,0 +1,202 @@
+---
+minutos: 7
+pregunta: 'Necesitas una web decente para el viernes. ¿Botones hechos por otros o los tuyos?'
+resumen: Bootstrap y las librerías de componentes. Qué tipos hay, qué te dan y qué te cobran, y cómo adaptarlas sin pelearte con su CSS.
+ejercicios:
+  - id: variable
+    tipo: iguala
+    enunciado: 'La librería deja una puerta: la variable `--lib-boton-fondo`. Pon el botón en `crimson` **sin** tocar `background`.'
+    html: |-
+      <button class="lib-boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .lib-boton { padding: 12px 22px; border: 0; border-radius: 6px; background: var(--lib-boton-fondo, royalblue); color: white; font: 700 18px system-ui; }
+    inicio: |-
+      .lib-boton {
+
+      }
+    solucion: |-
+      .lib-boton {
+        --lib-boton-fondo: crimson;
+      }
+    elementos: ['.lib-boton']
+    propiedades: [background-color]
+    prohibe:
+      patron: 'background'
+      mensaje: 'Usa la variable que ofrece la librería.'
+      trampa: '.lib-boton { background: crimson; }'
+    alto: 90
+    bien: 'Cuando la librería se actualice, tu cambio seguirá funcionando.'
+    mal: 'Solo hay que darle valor a la variable.'
+  - id: tipo
+    tipo: opciones
+    enunciado: 'Quieres un menú accesible con **tu** diseño, sin pelear con el de nadie. ¿Qué tipo de librería?'
+    opciones: ['Una completa, como Bootstrap', 'Una sin estilos, que solo trae el comportamiento', 'Ninguna sirve']
+    correcta: 1
+    bien: 'Ellos ponen el teclado y los lectores de pantalla; tú, el aspecto.'
+    mal: '¿Cuál llega sin aspecto propio?'
+  - id: capa
+    tipo: cascada
+    enunciado: 'Metiste la librería en una capa y tu CSS va suelto. ¿Quién gana?'
+    html: |-
+      <div class="contenedor"><button class="btn primario">Pedir</button></div>
+    css: |-
+      @layer libreria { .contenedor .btn.primario { background: royalblue; } }
+      .btn { background: gold; }
+    elemento: .btn
+    propiedad: background-color
+    reglas: ['@layer libreria → .contenedor .btn.primario { background: royalblue; }', '.btn { background: gold; }']
+    gana: 1
+    porque: capa
+    bien: 'Con una línea se acaban los `!important`.'
+    mal: 'Lo que está fuera de las capas manda más.'
+---
+
+## Míralo
+
+Tres clases de librería. Mira qué trae cada una **hecho**.
+
+<Pestanas
+  titulo="Qué te llega"
+  vistas={[
+    { v: 'completa', css: 'b{border-radius:6px;background:#2f6fed;color:#fff}i{background:#e3e8ef;border-radius:6px}', dice: '**Bootstrap, Material.** Aspecto y comportamiento. Empiezas en minutos; se parece a otras mil webs.' },
+    { v: 'sin estilos', css: 'b,i{border:3px dashed #7d8fa3;background:none}', dice: '**Radix, Headless UI, React Aria.** El teclado y los lectores ya funcionan. El aspecto lo pones tú.' },
+    { v: 'para copiar', css: 'b{border-radius:12px;background:#0a3a68;color:#fff}i{background:#fff;border:3px solid #0a3a68;border-radius:12px}', dice: '**shadcn/ui.** No se instala: el código se copia en tu proyecto y pasa a ser **tuyo**, con sus arreglos incluidos.' },
+  ].map((a) => ({ ...a, describe: `Un botón y un campo de una librería ${a.v}`, html: '<b>Reservar</b><i>Tu nombre</i>', base: ':host{display:flex!important;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;min-height:96px}b,i{padding:12px 22px;box-sizing:border-box;font:700 18px system-ui}i{width:170px;font-weight:400;font-style:normal;color:#46566a}' }))}
+/>
+
+## Pruébalo
+
+La rejilla de Bootstrap es flexbox con doce partes. Reparte las tuyas.
+
+<Prueba
+  titulo="class de la primera columna"
+  html={`<div class="row"><b>col</b><i>resto</i></div>`}
+  base={`:host{display:grid!important;align-content:center;min-height:110px}.row{display:flex;gap:8px}b,i{box-sizing:border-box;padding:16px 4px;border-radius:9px;text-align:center;font:700 17px system-ui;font-style:normal;background:#ffd84d}i{flex:1;background:#cfe6ff}`}
+  css={`b {
+  flex: 0 0 calc(100% / 12 * {{v}});
+}`}
+  opciones={[
+    { v: '3', t: 'col-3', dice: '3 de 12: un cuarto.' },
+    { v: '4', t: 'col-4', dice: '4 de 12: un tercio.' },
+    { v: '6', t: 'col-6', dice: 'La mitad.' },
+    { v: '8', t: 'col-8', dice: 'Dos tercios. Con grid sería `grid-template-columns: 2fr 1fr`.' },
+  ]}
+  describe="Dos columnas; la primera ocupa más o menos según la clase"
+/>
+
+## La idea
+
+**Bootstrap** nació en Twitter en 2011. Enseñó a media web a hacer rejillas y botones. Hoy sigue muy presente en paneles internos y proyectos con prisa.
+
+### Lo que te da
+
+- Un aspecto correcto desde el primer minuto.
+- Componentes probados, muchos con el teclado resuelto.
+- Documentación y ejemplos para todo.
+
+### Lo que te cobra
+
+- **Parecido:** tu web se ve como muchas.
+- **Peso:** el CSS completo, aunque uses tres piezas.
+- **Dependencia:** cada versión grande obliga a revisar.
+- **Peleas**, si quieres algo que no previeron.
+
+### Adaptarla sin pelear
+
+1. **Sus variables primero.** Bootstrap 5 tiene cientos: `--bs-body-font-family`, `--bs-btn-bg`.
+2. **Su configuración**, si se compila con Sass.
+3. **Una capa** para ella, y tu CSS después:
+
+```css
+@layer libreria, mio;
+@import "bootstrap.css" layer(libreria);
+```
+
+4. **Nunca** edites su archivo. En la próxima actualización lo pierdes.
+
+### Cómo elegir
+
+- Un panel para tu equipo, para el viernes: **completa**.
+- Un producto con marca propia: **sin estilos** o para copiar.
+- Cuatro páginas: **ninguna**. Ya sabes hacer botones, tarjetas y menús.
+
+Antes de elegir, prueba **un** componente con el teclado. Dice más que su portada.
+
+## El código
+
+La librería, en su capa. Haz el botón `gold` y redondo sin usar `!important`.
+
+<Cuadro
+  titulo="Adaptar una librería"
+  html={`<div class="lib-tarjeta">
+  <h3>Pan de luna</h3>
+  <button class="lib-boton lib-primario">Pedir</button>
+</div>`}
+  css={`@layer libreria, mio;
+
+@layer libreria {
+  .lib-tarjeta {
+    padding: 16px;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+    font-family: system-ui;
+  }
+  .lib-tarjeta .lib-boton.lib-primario {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--lib-primario, royalblue);
+    color: white;
+    font: 600 16px system-ui;
+  }
+}
+
+@layer mio {
+  body { padding: 18px; }
+  .lib-boton {
+
+  }
+}`}
+  rayos={{ elementos: ['.lib-boton'], propiedades: ['background-color', 'border-top-left-radius'] }}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cambias el fondo del botón y al pasar el ratón vuelve el azul de la librería.
+
+<Compara
+  html={`<b>Reservar</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:84px}b{padding:12px 22px;border-radius:8px;font:700 18px system-ui;color:#fff}`}
+  lados={[
+    { titulo: 'Solo el reposo', css: `/* mío:      .btn { background: crimson; } */
+/* librería: .btn:hover { … } */
+b { background: royalblue; }`, describe: 'Con el ratón encima, el botón es azul' },
+    { titulo: 'Su variable', css: `/* .btn { --bs-btn-hover-bg: firebrick; } */
+b { background: firebrick; }`, describe: 'Con el ratón encima, el botón es rojo oscuro' },
+  ]}
+/>
+
+Un botón tiene muchos estados y la librería los escribió todos. Si cambias el color, cambia también `:hover`, `:active`, `:focus-visible` y `:disabled`. Con sus variables se hace en un sitio.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Si es interno y corre prisa, los de otros. Si es tu marca y va a durar, los tuyos, quizá sobre una librería sin estilos.
+
+<Resumen>
+
+## En resumen
+
+- Completas, sin estilos o para copiar.
+- Rápidas al principio, caras si te sales del guion.
+- Adáptalas con sus variables y en su propia capa.
+- No edites sus archivos.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;gap:7px;justify-items:center}i{width:96px;height:16px;border-radius:5px;background:#9fb0c4}" valores={[{ v: 'completa', css: 'i{background:#3d74d6}' }, { v: 'sin estilos', css: 'i{background:none;border:3px dashed #7d8fa3;box-sizing:border-box}' }]} />
+
+</Resumen>

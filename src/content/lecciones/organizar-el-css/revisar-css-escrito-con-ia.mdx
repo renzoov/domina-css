@@ -1,0 +1,188 @@
+---
+minutos: 9
+pregunta: 'La IA te da un CSS que funciona a la primera. ¿Qué miras antes de guardarlo?'
+resumen: Cómo revisar CSS escrito con inteligencia artificial. Los fallos que más se repiten, una lista de comprobación y cómo pedirlo mejor.
+ejercicios:
+  - id: sobra
+    tipo: detective
+    enunciado: 'Funciona, pero hay una altura fija que **cortará** el texto en cuanto sea más largo. Quítala.'
+    html: |-
+      <div class="aviso">Hoy tenemos pan de centeno, de espelta y de trigo recién hecho</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 18px/1.4 system-ui; }
+      .aviso { width: 220px; background: lightblue; }
+    inicio: |-
+      .aviso {
+        display: block;
+        height: 60px;
+        padding: 12px;
+        overflow: hidden;
+      }
+    solucion: |-
+      .aviso {
+        display: block;
+        padding: 12px;
+      }
+    elementos: ['.aviso']
+    alto: 160
+    bien: 'El `overflow: hidden` solo escondía el problema.'
+    mal: '¿Qué línea impide que la caja crezca?'
+  - id: foco
+    tipo: opciones
+    enunciado: '¿Cuál de estas líneas **no** aceptarías nunca en una revisión?'
+    opciones: ['`button:focus { outline: none; }`', '`button { font: inherit; }`', '`button { cursor: pointer; }`']
+    correcta: 0
+    bien: 'Deja sin señal a quien usa el teclado. Es de los fallos más copiados.'
+    mal: 'Prueba cada una con el teclado, en tu cabeza.'
+  - id: pedir
+    tipo: opciones
+    enunciado: '¿Qué petición dará mejor CSS?'
+    opciones: ['«Hazme una tarjeta bonita»', '«Una tarjeta con mis variables `--color-accion` y `--espacio`, sin alturas fijas, con foco visible y que quepa en 320 px»', '«Hazlo como los profesionales»']
+    correcta: 1
+    bien: 'Le has dado tus reglas y algo que se puede comprobar.'
+    mal: '¿Cuál se puede comprobar al terminar?'
+---
+
+## Míralo
+
+Dos tarjetas de una IA. Con el texto de ejemplo, son iguales. Pon un texto **de verdad**.
+
+<Pestanas
+  titulo="El contenido"
+  vistas={[
+    { v: 'el de ejemplo', t: 'Tarta', d: 'Rica y dulce.', dice: 'Perfectas. Aquí es donde mucha gente deja de mirar.' },
+    { v: 'uno real', t: 'Tarta de queso con frutos rojos', d: 'Horneada esta mañana, con base de galleta y mermelada casera.', dice: 'La de la izquierda tenía `height: 130px`. El botón **se ha perdido**.' },
+  ].map(({ t, d, ...a }) => ({ ...a, css: '', describe: `Dos tarjetas con ${a.v}`, html: ['f', 'v'].map((c) => `<div class="${c}"><h3>${t}</h3><p>${d}</p><b>Pedir</b></div>`).join(''), base: ':host{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:250px}div{display:grid;gap:8px;justify-items:start;align-content:start;padding:12px;border-radius:13px;background:#cfe6ff;font:16px/1.35 system-ui;box-sizing:border-box}h3{font:700 19px/1.2 system-ui}b{padding:7px 15px;border-radius:99px;background:#0a3a68;color:#fff}.f{height:130px;overflow:hidden}' }))}
+/>
+
+## Pruébalo
+
+Seis cosas que se repiten. Toca cada una para ver qué buscar.
+
+<Pestanas
+  titulo="Qué buscar"
+  vistas={[
+    { v: 'alturas', codigo: `height: 48px;\noverflow: hidden;`, dice: 'Con letra grande o textos largos, se corta. Pide `min-height`, o nada.', css: 'i{height:26px;overflow:hidden}' },
+    { v: '!important', codigo: `color: white !important;`, dice: 'No ha visto tu CSS y se asegura de ganar. Quítalo y busca **contra quién** pelea.', css: 'i{background:#d9301f;color:#fff}' },
+    { v: 'valores sueltos', codigo: `padding: 13px 17px;\nbackground: #3b82f7;`, dice: 'Casi tu azul, casi tu espacio. Cámbialos por **tus variables**.', css: 'i{background:#3b82f7;color:#fff;padding:13px 17px}' },
+    { v: 'foco', codigo: `outline: none;`, dice: 'Pulsa **Tab** siempre. Si no ves dónde estás, no vale.', css: 'i{outline:3px dashed #d9301f;outline-offset:4px}' },
+    { v: 'inventos', codigo: `text-overflow: fade;\nborder-gradient: linear-gradient(red, gold);`, dice: 'Propiedades que suenan bien y **no existen**. El navegador las ignora sin avisar.', css: 'i{opacity:.45;text-decoration:line-through}' },
+    { v: 'sobras', codigo: `display: block;\nwidth: 100%;\nposition: relative;\nmargin: 0 auto;`, dice: 'Líneas que no hacen nada. Borra una: si no cambia nada, **sobraba**.', css: 'i{border:3px dashed #7d8fa3;background:none}' },
+  ].map((a) => ({ ...a, describe: `Dibujo del fallo: ${a.v}`, html: '<i>Pedir una mesa</i>', base: ':host{display:grid!important;place-items:center;min-height:92px}i{padding:12px 20px;border-radius:11px;background:#ffd84d;font:700 18px system-ui;box-sizing:border-box}' }))}
+/>
+
+## La idea
+
+Una IA escribe CSS que **parece** correcto. Ha leído millones de páginas, también las malas y las antiguas. Y tiene un límite claro: no ve tu página, ni tu contenido, ni a quien la usa. A no ser que se lo enseñes.
+
+Tu trabajo pasa de teclear a **revisar**. Para eso hace falta entender CSS más que antes, no menos.
+
+### La revisión de los dos minutos
+
+1. **Léelo entero.** Si no sabes qué hace una línea, pregunta o bórrala y mira.
+2. **Pon contenido real:** un nombre larguísimo, ninguno, veinte elementos.
+3. **Estrecha a 320 px.**
+4. **Pulsa Tab.**
+5. **Sube la letra al doble.**
+6. **Abre las DevTools:** las líneas tachadas o con aviso no hacen nada.
+7. **Comprueba lo nuevo** en Baseline. La IA puede tener datos antiguos, en los dos sentidos.
+
+### Pide mejor
+
+Dale lo que le falta:
+
+- **Tus reglas:** tus variables, tu forma de nombrar, tus capas.
+- **El HTML de verdad**, no una descripción.
+- **Lo que no quieres:** alturas fijas, `!important`, librerías.
+- **Cómo lo vas a comprobar:** «cabe en 320 px y se ve el foco».
+
+Si escribes esas reglas en un archivo del proyecto, no tendrás que repetirlas.
+
+### Lo que hace muy bien
+
+Explicar un CSS ajeno, buscar por qué algo se sale, traducir de una arquitectura a otra y proponer varias versiones. Úsala también para **preguntar**.
+
+## El código
+
+Lo ha escrito una IA. Tiene **cuatro** problemas de la lista. Encuéntralos y arréglalos.
+
+<Cuadro
+  titulo="Revísalo"
+  html={`<div class="tarjeta">
+  <h3>Tarta de queso con frutos rojos</h3>
+  <p>Horneada esta mañana, con base de galleta.</p>
+  <button>Pedir</button>
+</div>`}
+  css={`:root {
+  --cielo: lightblue;
+  --noche: midnightblue;
+}
+body {
+  padding: 18px;
+  font: 17px system-ui;
+}
+.tarjeta {
+  width: 240px;
+  height: 150px;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: 14px;
+  background: #aed7e5;
+}
+h3 {
+  margin: 0;
+}
+button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: midnightblue !important;
+  color: white;
+}
+button:focus {
+  outline: none;
+}`}
+  alto={240}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+La IA propuso centrar con una propiedad que **no existe**. No sale ningún error.
+
+<Compara
+  html={`<div class="c"><b>Pan</b></div>`}
+  base={`.c{height:92px;border-radius:11px;background:#e3eefa}b{padding:8px 16px;border-radius:9px;background:#ffd84d;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Suena bien', css: `.c {
+  display: grid;
+  /* center-content: both; */
+}`, describe: 'La pieza ocupa toda la caja, sin centrar' },
+    { titulo: 'Existe', css: `.c {
+  display: grid;
+  place-items: center;
+}`, describe: 'La pieza está centrada' },
+  ]}
+/>
+
+CSS ignora lo que no conoce y sigue. En las DevTools, esa línea sale con un aviso amarillo. Es lo primero que hay que mirar.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Lo que ella no puede ver: el contenido real, la pantalla estrecha, el teclado y la letra grande. Y si usa **tus** variables o se ha inventado las suyas.
+
+<Resumen>
+
+## En resumen
+
+- Que funcione con el ejemplo no basta.
+- Busca: alturas fijas, `!important`, valores sueltos, foco, inventos y sobras.
+- Prueba: contenido real, 320 px, Tab y letra doble.
+- Dale tus reglas y di cómo lo vas a comprobar.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><b></b></div>" base="div{display:grid;gap:7px;width:92px;margin:auto;padding:9px;border-radius:11px;background:#cfe6ff;box-sizing:border-box}i{height:9px;border-radius:4px;background:#0a3a68}b{width:46px;height:18px;border-radius:99px;background:#ff5a36}" valores={[{ v: 'de ejemplo', css: '' }, { v: 'de verdad', css: 'div{height:67px;overflow:hidden}i{height:22px}', nota: 'el botón se corta' }]} />
+
+</Resumen>

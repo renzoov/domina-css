@@ -1,0 +1,178 @@
+---
+minutos: 8
+pregunta: 'El HTML ya ha llegado y la pantalla sigue en blanco. ¿A qué espera el navegador?'
+resumen: Por qué el CSS bloquea la carga de una página. Qué es el CSS crítico, el problema de import, el atributo media y cómo cargar solo lo que hace falta.
+ejercicios:
+  - id: espera
+    tipo: opciones
+    enunciado: '¿Por qué el navegador no pinta el HTML sin esperar al CSS?'
+    opciones: ['Porque no puede', 'Porque verías la página sin estilos y luego un salto', 'Porque el CSS va antes en el alfabeto']
+    correcta: 1
+    bien: 'Prefiere un momento en blanco a enseñarte todo dos veces.'
+    mal: '¿Qué verías si pintara antes de tener los estilos?'
+  - id: cadena
+    tipo: ordenar
+    enunciado: '`pagina.html` enlaza `web.css`, y este tiene `@import "letra.css"`. ¿En qué orden pasa?'
+    hechos:
+      - { t: 'Llega el HTML', cuando: 'primero' }
+      - { t: 'Se pide y llega `web.css`', cuando: 'segundo' }
+      - { t: 'Se descubre y se pide `letra.css`', cuando: 'tercero' }
+      - { t: 'Se pinta la página', cuando: 'al final' }
+    bien: 'Dos viajes, uno detrás de otro. Con dos `<link>` se pedirían a la vez.'
+    mal: '¿Cómo va a saber que existe `letra.css` sin haber leído `web.css`?'
+  - id: media
+    tipo: opciones
+    enunciado: '`<link rel="stylesheet" href="papel.css" media="print">`. ¿Bloquea la pantalla?'
+    opciones: ['Sí, como cualquiera', 'No: se descarga con poca prisa', 'No se descarga nunca']
+    correcta: 1
+    bien: 'El navegador sabe que no lo necesita para pintar ahora.'
+    mal: '¿Hace falta ese archivo para ver la página en pantalla?'
+---
+
+## Míralo
+
+La misma página, tres formas de cargar su CSS. Cada raya es un archivo; la línea roja, el primer dibujo.
+
+<Pestanas
+  titulo="Cómo se carga"
+  vistas={[
+    { v: '@import', css: 'i:nth-of-type(1){--a:0;--b:20}i:nth-of-type(2){--a:20;--b:25}i:nth-of-type(3){--a:45;--b:25}div{--p:72}', codigo: `/* web.css */\n@import "letra.css";`, dice: 'En **fila india**. El segundo no se pide hasta que llega el primero.' },
+    { v: 'dos link', css: 'i:nth-of-type(1){--a:0;--b:20}i:nth-of-type(2){--a:20;--b:25}i:nth-of-type(3){--a:20;--b:25}div{--p:47}', codigo: `<link rel="stylesheet" href="web.css">\n<link rel="stylesheet" href="letra.css">`, lenguaje: 'html', dice: '**A la vez.** El HTML los nombra a los dos.' },
+    { v: 'lo justo dentro', css: 'i:nth-of-type(1){--a:0;--b:23}i:nth-of-type(2){--a:23;--b:25;background:#c5d3e2}i:nth-of-type(3){--a:23;--b:25;background:#c5d3e2}div{--p:25}', codigo: `<style>\n  /* solo lo que se ve al entrar */\n</style>`, lenguaje: 'html', dice: 'El primer trozo viaja **con el HTML**. Lo demás llega después, sin que nadie espere.' },
+  ].map((a) => ({ ...a, describe: `Línea de tiempo de la carga con ${a.v}`, html: '<div><i>html</i><i>web.css</i><i>letra.css</i><u></u></div>', base: ':host{display:grid!important;align-items:center;min-height:170px}div{position:relative;display:grid;gap:9px;padding:6px 0}i{box-sizing:border-box;width:calc(var(--b)*1%);min-width:78px;margin-left:calc(var(--a)*1%);padding:8px 9px;border-radius:9px;background:#8fc3f5;font:700 15px system-ui;white-space:nowrap}i:nth-of-type(1){background:#ffd84d}u{position:absolute;top:0;bottom:0;left:calc(var(--p)*1%);width:5px;border-radius:5px;background:#d9301f}' }))}
+/>
+
+Es un dibujo del orden, no una medida.
+
+## Pruébalo
+
+Cuánto CSS lleva la página. Muévelo y mira cuándo aparece algo.
+
+<Prueba
+  titulo="Peso del CSS"
+  html={`<p>en blanco</p><div><i></i></div>`}
+  base={`:host{display:grid!important;align-content:center;gap:8px;min-height:96px;font:600 16px system-ui}div{height:38px;border-radius:10px;background:linear-gradient(90deg,#d9301f 0 calc(12% + var(--kb)*.26%),#6fe6d4 0)}p{color:#8c2414}`}
+  css={`/* {{v}} kB de CSS antes del primer dibujo */
+:host { --kb: {{v}}; }`}
+  opciones={[
+    { v: '14', t: '14 kB', dice: 'Cabe en el primer viaje. Es una buena meta para lo que se ve al entrar.' },
+    { v: '80', t: '80 kB', dice: 'Lo normal en muchas webs. En un teléfono con mala señal, se nota.' },
+    { v: '300', t: '300 kB', dice: 'Una librería entera para usar tres botones.' },
+  ]}
+  describe="Una barra roja de espera que crece con el peso del CSS"
+/>
+
+## La idea
+
+Para pintar hacen falta los dos árboles: el del HTML y el del CSS. Mientras falte CSS, **la pantalla sigue en blanco**. Se dice que el CSS *bloquea el dibujo*.
+
+No es un fallo: es para no enseñarte la página dos veces.
+
+### Lo que hay que hacer, por orden
+
+1. **Mandar menos CSS.** Es lo que más ayuda. Lección siguiente.
+2. **Quitar los `@import`** del CSS publicado. Tu herramienta los junta en uno.
+3. **Repartir por páginas.** Lo del pago, solo en el pago. Astro, Next y compañía lo hacen solos.
+4. **Comprimir** en el servidor, con Brotli.
+
+### `media` separa lo que no corre prisa
+
+```html
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="ancha.css" media="(width >= 60rem)">
+<link rel="stylesheet" href="papel.css" media="print">
+```
+
+Se descargan los tres, pero solo espera por los que se cumplen.
+
+### CSS crítico
+
+Es lo necesario para lo **primero que se ve**, dentro de un `<style>` en el HTML. Quita un viaje.
+
+Tiene un precio: no se guarda entre páginas y hay que generarlo con una herramienta. Déjalo para el final. Si tu CSS ya es pequeño, mételo **entero** en el HTML y listo.
+
+### Las letras también cuentan
+
+El navegador descubre una fuente al leer el CSS. Si es la del título, avísale antes:
+
+```html
+<link rel="preload" href="letra.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+Una o dos, no diez.
+
+## El código
+
+La `<style>` del principio basta para que la portada tenga forma. Bórrala por partes: ¿qué es imprescindible?
+
+<Cuadro
+  titulo="Lo primero que se ve"
+  html={`<header>Luna</header>
+<main>
+  <h1>Pan recién hecho</h1>
+  <a href="#">Reservar</a>
+</main>`}
+  css={`/* critico: cabe en el HTML */
+body {
+  margin: 0;
+  font: 18px/1.4 system-ui;
+}
+header {
+  padding: 14px 18px;
+  background: midnightblue;
+  color: white;
+}
+main {
+  padding: 24px 18px;
+}
+h1 {
+  margin: 0 0 16px;
+  font-size: 32px;
+}
+a {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 99px;
+  background: gold;
+  color: black;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cargas todo el CSS «sin bloquear» y la página aparece desnuda un instante.
+
+<Compara
+  html={`<h3>Luna</h3><a>Reservar</a>`}
+  base={`:host{min-height:112px;padding:0!important}`}
+  lados={[
+    { titulo: 'Sin nada al principio', css: `/* el CSS llegará luego */
+a { color: blue; text-decoration: underline; }`, html: '<div style="padding:10px;font:17px serif"><h3 style="font:700 21px serif;margin-bottom:10px">Luna</h3><a>Reservar</a></div>', describe: 'Texto sin estilos, con un enlace azul' },
+    { titulo: 'Con lo crítico', css: `h3 { padding: 12px; background: navy; color: white; }
+a { margin: 12px; padding: 8px 16px; background: gold; }`, html: '<h3 style="font:700 19px system-ui">Luna</h3><a style="display:inline-block;font:700 16px system-ui;border-radius:99px">Reservar</a>', describe: 'La cabecera y el botón, con su diseño' },
+  ]}
+/>
+
+Quitar el bloqueo sin dar nada a cambio enseña el HTML pelado y después **salta**. Es peor que esperar. Primero, lo crítico dentro.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Al CSS. Sin él no sabe cómo es nada, así que espera. Cuanto menos pese y menos viajes pida, antes aparece la página.
+
+<Resumen>
+
+## En resumen
+
+- El CSS bloquea el primer dibujo, a propósito.
+- Menos CSS y ningún `@import` publicado.
+- `media` deja pasar lo que no corre prisa.
+- Lo crítico, dentro del HTML, solo si de verdad hace falta.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{position:relative;display:grid;gap:7px;width:120px;margin:auto}div::after{content:'';position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:4px;background:#d9301f}i{height:17px;border-radius:5px;background:#ffb400;width:46px}" valores={[{ v: '@import', css: 'i:nth-child(2){margin-left:50px}div::after{left:102px}' }, { v: 'link', css: 'div::after{left:52px}' }]} />
+
+</Resumen>

@@ -1,0 +1,164 @@
+---
+minutos: 9
+pregunta: 'Usas un componente hecho por otra persona. Tu CSS no lo toca y el suyo no toca tu página. ¿Qué muro los separa?'
+resumen: CSS dentro de componentes web. Shadow DOM, los selectores host, slotted y part, y cómo dejar que la página cambie el diseño con variables.
+baseline: shadow-dom
+ejercicios:
+  - id: entra
+    tipo: opciones
+    enunciado: 'La página dice `p { color: red }` y `body { color: navy }`. Dentro del componente hay un `<p>` sin color propio. ¿Cómo sale?'
+    opciones: ['Rojo', 'Azul marino', 'Negro']
+    correcta: 1
+    bien: 'El selector no entra; la herencia sí.'
+    mal: '`p` es un selector y se queda en la puerta. ¿Qué sí pasa?'
+  - id: host
+    tipo: opciones
+    enunciado: 'Desde **dentro** del componente, ¿cómo le das estilo a la propia etiqueta `<mi-tarjeta>`?'
+    opciones: ['`mi-tarjeta { … }`', '`:host { … }`', '`body { … }`']
+    correcta: 1
+    bien: '`:host` es quien hospeda la sombra.'
+    mal: 'Desde dentro no se ve la etiqueta: tiene un nombre especial.'
+  - id: puerta
+    tipo: opciones
+    enunciado: 'El componente quiere que la página pueda cambiar **su color** y nada más. ¿Qué ofrece?'
+    opciones: ['Una variable, como `--tarjeta-color`', '`::part()` en todas sus piezas', 'Ningún muro']
+    correcta: 0
+    bien: 'Una puerta pequeña: un valor, no un diseño entero.'
+    mal: '¿Cuál deja pasar solo un valor?'
+---
+
+## Míralo
+
+La página pinta todos los títulos de rojo. Mira a quién llega.
+
+<Compara
+  html={`<h3>Título de la página</h3><section><h3>Título del componente</h3></section>`}
+  base={`:host{min-height:130px}h3{font:700 18px system-ui}section{margin-top:14px;padding:14px;border:3px dashed #0a3a68;border-radius:12px}`}
+  lados={[
+    { titulo: 'Sin muro', css: `h3 { color: crimson; }`, describe: 'Los dos títulos son rojos' },
+    { titulo: 'Con sombra', css: `h3 { color: crimson; }`, html: '<h3>Título de la página</h3><section style="background:#e3eefa"><h3 style="color:#1b1b1f">Título del componente</h3></section>', describe: 'Solo el título de fuera es rojo' },
+  ]}
+/>
+
+## Pruébalo
+
+Cuatro formas de llegar desde la página. Solo pasan las que el componente permite.
+
+<Pestanas
+  titulo="Desde fuera"
+  vistas={[
+    { v: 'h3', q: 0, css: '', codigo: `mi-tarjeta h3 { color: crimson; }`, dice: '**No entra.** Los selectores no cruzan el muro.' },
+    { v: 'herencia', q: 1, css: 'section{color:#c81e3a}', codigo: `mi-tarjeta { color: crimson; }`, dice: '**Entra.** El color, la letra y el interlineado se heredan.' },
+    { v: 'variable', q: 1, css: 'b{background:#c81e3a;color:#fff}', codigo: `mi-tarjeta { --boton: crimson; }`, dice: '**Entra.** Las variables también se heredan. Es la puerta más usada.' },
+    { v: '::part()', q: 1, css: 'b{background:#c81e3a;color:#fff;border-radius:0;letter-spacing:2px}', codigo: `mi-tarjeta::part(boton) {\n  background: crimson;\n  border-radius: 0;\n  letter-spacing: 2px;\n}`, dice: '**Entra**, porque el componente puso `part="boton"` en esa pieza.' },
+  ].map(({ q, ...a }) => ({ ...a, describe: `Un componente al que se llega con ${a.v}: ${q ? 'entra' : 'no entra'}`, html: `<p class="q${q}">${q ? '✓ entra' : '✕ no entra'}</p><section><h3>Pan de luna</h3><b>Pedir</b></section>`, base: ':host{display:grid!important;justify-items:center;align-content:center;gap:14px;min-height:190px;font:18px system-ui}p{padding:5px 14px;border-radius:99px;font:700 15px system-ui}.q0{background:#fbe0db;color:#8c2414}.q1{background:#dcf5e6;color:#0b5a3c}section{display:grid;gap:12px;justify-items:start;width:min(100%,250px);box-sizing:border-box;padding:16px;border:3px dashed #0a3a68;border-radius:14px}h3{font:700 21px system-ui}b{padding:8px 18px;border-radius:99px;background:#ffd84d}' }))}
+/>
+
+## La idea
+
+Un **componente web** es una etiqueta inventada, como `<mi-tarjeta>`, que funciona en cualquier página, con React o sin nada.
+
+Por dentro puede llevar un **Shadow DOM**: un trozo de HTML aparte, con su propio CSS. El navegador no deja que los selectores crucen, ni hacia dentro ni hacia fuera. Los controles de `<video>` ya funcionan así.
+
+### Se puede escribir solo con HTML
+
+```html
+<mi-tarjeta>
+  <template shadowrootmode="open">
+    <style>
+      :host { display: block; padding: 1rem; }
+      h3    { color: var(--titulo, navy); }
+    </style>
+    <h3>Pan de luna</h3>
+    <slot></slot>
+  </template>
+  <p>Este texto lo pone la página.</p>
+</mi-tarjeta>
+```
+
+### Selectores que solo existen ahí
+
+- **`:host`**: la propia etiqueta. Por defecto es `inline`: casi siempre querrás `display: block`.
+- **`:host([abierto])`**: la etiqueta, cuando lleva ese atributo.
+- **`::slotted(p)`**: lo que la página metió en el `<slot>`. Solo el primer nivel.
+- **`::part(boton)`**: desde **fuera**, una pieza a la que el componente puso nombre.
+- **`:host(:state(cargando))`**: un estado que activa su JavaScript.
+
+### ¿Quién gana?
+
+En `:host`, gana la **página**. Lo de dentro es solo un valor de partida, y así debe ser: quien usa el componente decide.
+
+### ¿Lo necesito?
+
+Para piezas que se **reparten** entre proyectos distintos, es ideal. Dentro de un solo proyecto suele sobrar: basta con los estilos aislados de tu herramienta.
+
+## El código
+
+Es un componente de verdad. Prueba a pintar el `h3` desde el CSS de la página; luego cambia `--titulo`.
+
+<Cuadro
+  titulo="Con sombra de verdad"
+  html={`<h3>Título de la página</h3>
+
+<mi-tarjeta>
+  <template shadowrootmode="open">
+    <style>
+      :host { display: block; padding: 16px; border-radius: 14px; background: aliceblue; }
+      h3 { margin: 0 0 8px; color: var(--titulo, navy); }
+      b { padding: 6px 14px; background: gold; }
+    </style>
+    <h3>Pan de luna</h3>
+    <b part="boton">Pedir</b>
+  </template>
+</mi-tarjeta>`}
+  css={`body {
+  padding: 18px;
+  font: 18px system-ui;
+}
+h3 {
+  color: crimson;
+}
+mi-tarjeta {
+  --titulo: teal;
+}
+mi-tarjeta::part(boton) {
+  border-radius: 99px;
+}`}
+  alto={220}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pones ancho y margen a la etiqueta desde dentro, y no hace caso.
+
+<Compara
+  html={`<span class="h">Pan de luna</span><span class="h">Tarta</span>`}
+  base={`:host{min-height:96px}.h{background:#ffd84d;font:700 17px/1.3 system-ui}`}
+  lados={[
+    { titulo: 'Es inline', css: `/* :host { width: 100%; padding: 8px; } */`, describe: 'Las dos etiquetas van seguidas, sin relleno' },
+    { titulo: 'Es un bloque', css: `/* :host { display: block; padding: 8px; } */`, html: '<span class="h" style="display:block;padding:8px;margin-bottom:6px">Pan de luna</span><span class="h" style="display:block;padding:8px">Tarta</span>', describe: 'Cada etiqueta ocupa su fila' },
+  ]}
+/>
+
+Una etiqueta inventada nace `inline`, y a lo `inline` no se le puede dar ancho. La primera línea de todo componente: `:host { display: block; }`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+El Shadow DOM. Los selectores se quedan en la puerta. Pasan la herencia, las variables y las piezas que el componente señaló con `part`.
+
+<Resumen>
+
+## En resumen
+
+- La sombra separa los selectores, no la herencia.
+- `:host` es la etiqueta; ponle `display: block`.
+- Las puertas: variables y `::part()`.
+- Ideal para piezas que viajan entre proyectos.
+
+<Ficha slot="dibujo" html="<div><i></i></div>" base=":host{display:grid!important;place-items:center;min-height:76px}div{display:grid;place-items:center;width:104px;height:58px;border:4px solid #0a3a68;border-radius:12px;box-sizing:border-box}i{width:46px;height:22px;border-radius:99px;background:#ffb400}" valores={[{ v: 'cerrado', css: '' }, { v: '::part()', css: 'div{border-style:dashed}i{background:#ff5a36;border-radius:4px}' }]} />
+
+</Resumen>

@@ -1,0 +1,180 @@
+---
+minutos: 7
+pregunta: 'Con `display: none` un elemento está en el HTML pero no en la pantalla. ¿Dónde se ha quedado?'
+resumen: El árbol de render. Qué elementos del HTML llegan a dibujarse, qué cajas aparecen sin estar en el HTML y qué diferencia hay entre none, hidden y contents.
+ejercicios:
+  - id: esta
+    tipo: opciones
+    enunciado: '¿Cuál de estos **sí** tiene caja en el árbol de render?'
+    opciones: ['`<title>` de la página', 'Un `<p>` con `visibility: hidden`', 'Un `<p>` con `display: none`']
+    correcta: 1
+    bien: 'No se pinta, pero ocupa su sitio: tiene caja.'
+    mal: '¿Cuál deja un hueco en la página?'
+  - id: contenido
+    tipo: iguala
+    enunciado: 'El `<div>` del medio estorba: sus hijos no son hijos de la rejilla. Haz que **su caja desaparezca** y ellos queden.'
+    html: |-
+      <div class="rejilla"><b class="a">1</b><div class="medio"><b class="b">2</b><b class="c">3</b></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 20px system-ui; }
+      .rejilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+      b { display: block; padding: 14px; background: gold; }
+    inicio: |-
+      .medio {
+
+      }
+    solucion: |-
+      .medio {
+        display: contents;
+      }
+    elementos: ['.a', '.b', '.c']
+    alto: 100
+    bien: 'El elemento sigue en el HTML, pero no fabrica caja.'
+    mal: 'Es un valor de `display` que significa «solo mi contenido».'
+  - id: pseudo
+    tipo: opciones
+    enunciado: '`.nuevo::before { color: red }` no dibuja nada. ¿Por qué?'
+    opciones: ['Falta `content`, y sin él no se crea la caja', 'Falta `position`', 'Los pseudoelementos no están en el DOM']
+    correcta: 0
+    bien: 'Con `content: ""` aparece en el árbol de render.'
+    mal: '¿Qué línea hace que exista?'
+---
+
+## Míralo
+
+La misma página, vista de dos maneras.
+
+<Pestanas
+  titulo="El árbol"
+  vistas={[
+    { v: 'del HTML', css: '.nuevo{display:none}', dice: 'Todo lo que escribiste, se vea o no.' },
+    { v: 'de render', css: '.fuera{opacity:.3;text-decoration:line-through;border-style:dashed}', dice: 'Se han caído **tres**: lo que no tiene caja. Y ha aparecido **una** que no estaba: el `::before`.' },
+  ].map((a) => ({ ...a, describe: `Árbol ${a.v}`, html: '<b>html</b><div><b class="fuera">head</b><div><b class="fuera">title</b></div><b>body</b><div><b>h1</b><b class="fuera">p · display: none</b><b>p</b><div><b class="nuevo">::before</b><b>texto</b></div></div></div>', base: ':host{min-height:330px}div{margin-left:14px;padding-left:18px;border-left:3px solid #c5d3e2}b{display:block;width:fit-content;margin:0 0 7px;padding:4px 13px;border:2px solid #0a3a68;border-radius:10px;background:#e3eefa;font:600 16px/1.35 ui-monospace,Consolas,monospace}.nuevo{background:#ffd84d}' }))}
+/>
+
+## Pruébalo
+
+Cambia el `display` de la caja del medio. Fíjate en las **dos** cosas: si se ve y si ocupa.
+
+<Prueba
+  titulo="La caja «dos»"
+  html={`<div class="f"><b>uno</b><b class="dos">dos</b><b>tres</b></div>`}
+  base={`:host{display:grid!important;align-content:center;min-height:92px}.f{display:flex;gap:10px;padding:10px;border-radius:12px;background:#e3eefa}b{padding:14px 18px;border-radius:10px;background:#ffd84d;font:700 18px system-ui}`}
+  css={`.dos {
+  {{v}};
+}`}
+  opciones={[
+    { v: 'display: block', dice: 'Tiene caja y se pinta.' },
+    { v: 'visibility: hidden', dice: 'Tiene caja, pero **no se pinta**. Queda el hueco.' },
+    { v: 'display: none', dice: '**No hay caja.** Los demás no saben que existía.' },
+    { v: 'display: contents', dice: 'Sin caja propia, pero su texto **se queda**: sin fondo ni relleno.' },
+  ]}
+  describe="Tres cajas en fila; la segunda se ve, deja hueco, desaparece o pierde su caja"
+/>
+
+## La idea
+
+Con los estilos calculados, el navegador arma otro árbol: el de **render**. Es la lista de cajas que se van a dibujar. Se parece al HTML, pero no es igual.
+
+### Falta gente
+
+- `<head>`, `<title>`, `<script>`: su `display` es `none` de fábrica.
+- Todo lo que lleve `display: none`, **con sus hijos dentro**.
+
+### Sobra gente
+
+Cajas que no están en el HTML:
+
+- `::before`, `::after` y `::marker`, el punto de las listas.
+- **Cajas anónimas**: el texto suelto junto a un bloque recibe una propia.
+- **Cajas de línea**: un párrafo de tres líneas tiene tres.
+
+### Por qué importa
+
+- Un hijo de algo con `display: none` **no se puede mostrar**. Su padre no tiene caja.
+- Lo que no está en el árbol no se mide ni se pinta. Esconder así una sección larga ahorra trabajo.
+- Pasar de `none` a `block` **fabrica** las cajas de nuevo. Con `visibility`, ya estaban.
+
+### El texto suelto también cuenta
+
+En un `flex`, un texto sin etiqueta se convierte en una pieza más. No puedes seleccionarla: es anónima. Si necesitas moverla, ponle un `<span>`.
+
+### ¿Y el lector de pantalla?
+
+Hay un tercer árbol, el de **accesibilidad**, que se arma a partir de este. `display: none` y `visibility: hidden` quitan de los dos.
+
+## El código
+
+Haz desaparecer la segunda pieza de las tres maneras.
+
+<Cuadro
+  titulo="¿Tiene caja?"
+  html={`<div class="fila">
+  Texto suelto
+  <b>uno</b>
+  <b class="dos">dos</b>
+  <b>tres</b>
+</div>`}
+  css={`body {
+  padding: 20px;
+  font: 700 18px system-ui;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: aliceblue;
+}
+b {
+  padding: 14px;
+  background: gold;
+}
+b::before {
+  content: "→ ";
+}
+.dos {
+  visibility: hidden;
+}`}
+  ver="cajas"
+  que={['.fila', 'b']}
+  alto={140}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El padre está escondido y quieres enseñar solo el botón de dentro.
+
+<Compara
+  html={`<div class="p">Aviso largo <b>Cerrar</b></div>`}
+  base={`:host{min-height:62px;background:#e3eefa}.p{font:17px/2.4 system-ui}b{padding:8px 14px;border-radius:9px;background:#ffd84d}`}
+  lados={[
+    { titulo: 'display', css: `.p { display: none; }
+b { display: inline; }`, describe: 'No se ve nada' },
+    { titulo: 'visibility', css: `.p { visibility: hidden; }
+b { visibility: visible; }`, describe: 'Se ve solo el botón, en su sitio' },
+  ]}
+/>
+
+Con `display: none` no hay caja, y dentro de lo que no existe no cabe nada. `visibility` conserva las cajas, así que un hijo sí puede volver.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+En el DOM. Al árbol de render no llegó: por eso no se mide, no se pinta y no deja hueco.
+
+<Resumen>
+
+## En resumen
+
+- El árbol de render son las cajas que se dibujan.
+- `display: none` no entra; `visibility: hidden` sí.
+- Hay cajas sin HTML: pseudoelementos, líneas y textos sueltos.
+- Dentro de `display: none` nada se puede mostrar.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:flex;gap:6px;justify-content:center}i{width:30px;height:38px;border-radius:7px;background:#ffb400}" valores={[{ v: 'hidden', css: 'i:nth-child(2){background:none;border:3px dashed #b9c6d5;box-sizing:border-box}' }, { v: 'none', css: 'i:nth-child(2){display:none}' }]} />
+
+</Resumen>

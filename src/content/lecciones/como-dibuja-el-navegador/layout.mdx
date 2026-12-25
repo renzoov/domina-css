@@ -1,0 +1,194 @@
+---
+minutos: 8
+pregunta: 'Cambias el alto de un aviso y el navegador recalcula media página. ¿Por qué no solo el aviso?'
+resumen: La fase de layout del navegador. Cómo calcula medidas y posiciones, por qué un cambio arrastra a los vecinos y qué es forzar el layout desde JavaScript.
+ejercicios:
+  - id: vecinos
+    tipo: opciones
+    enunciado: 'Un aviso al principio de la página crece `40px`. ¿A quién hay que recolocar?'
+    opciones: ['Solo al aviso', 'A todo lo que va detrás en el flujo', 'A nadie']
+    correcta: 1
+    bien: 'Todos bajan 40 píxeles.'
+    mal: '¿Dónde quedan los párrafos de abajo?'
+  - id: fuera
+    tipo: detective
+    enunciado: 'Al aparecer el aviso, empuja el texto. Sácalo **del flujo**: que quede arriba a la derecha, a `8px` de los dos bordes de `.pagina`.'
+    html: |-
+      <div class="pagina"><b class="aviso">Guardado</b><p class="texto">Pan de luna, de centeno.</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .pagina { position: relative; height: 110px; background: lightblue; }
+      .aviso { display: block; padding: 8px 12px; background: gold; }
+      .texto { margin: 0; padding: 12px; }
+    inicio: |-
+      .aviso {
+        margin: 8px;
+      }
+    solucion: |-
+      .aviso {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+    elementos: ['.aviso', '.texto']
+    alto: 150
+    bien: 'El texto ya no se entera de que existe. El navegador tampoco lo recoloca.'
+    mal: 'Hay un `position` que lo saca del flujo; después, `top` y `right`.'
+  - id: bucle
+    tipo: opciones
+    enunciado: 'Un bucle lee `offsetHeight` y cambia `style.height`, cien veces. ¿Qué pasa?'
+    opciones: ['El navegador mide una vez', 'El navegador mide hasta cien veces', 'Da error']
+    correcta: 1
+    bien: 'Cada lectura pide un dato al día y obliga a medir **ya**.'
+    mal: 'Si acabas de cambiar el alto, ¿vale la medida de antes?'
+---
+
+## Míralo
+
+El aviso crece. Lo rojo es lo que hay que **volver a colocar**.
+
+<Pestanas
+  titulo="Crece…"
+  vistas={[
+    { v: 'nada', css: '', dice: 'Todo medido. El navegador no trabaja.' },
+    { v: 'el primero', css: 'i:nth-of-type(1){height:66px}i{background:#ff9a80}', dice: 'Bajan **todos** los de detrás.' },
+    { v: 'el último', css: 'i:nth-of-type(4){height:66px;background:#ff9a80}', dice: 'Nadie detrás: solo él.' },
+    { v: 'uno fuera del flujo', css: 'i:nth-of-type(1){position:absolute;inset:14px 14px auto auto;width:42%;height:92px;background:#ff9a80;box-shadow:0 6px 16px #0003}', dice: 'Con `position: absolute`, los demás **no se mueven** cuando cambia.' },
+  ].map((a) => ({ ...a, describe: `Cuatro bloques; crece ${a.v}`, html: '<i></i><i></i><i></i><i></i>', base: ':host{position:relative;min-height:228px}i{display:block;height:36px;margin-bottom:9px;border-radius:9px;background:#a9c4e4;box-sizing:border-box}' }))}
+/>
+
+## Pruébalo
+
+Una sola columna cambia y las otras también se miden.
+
+<Prueba
+  titulo="Ancho de la primera"
+  html={`<div class="f"><b>Carta</b><i>Pan de centeno, doce horas de reposo y horno de piedra</i><i>Tarta de queso con base de galleta</i></div>`}
+  base={`:host{min-height:190px}.f{display:flex;gap:10px}b,i{box-sizing:border-box;padding:12px;border-radius:10px;font:16px/1.35 system-ui;font-style:normal}b{background:#ffd84d;font-weight:700}i{flex:1;min-width:0;background:#cfe6ff}`}
+  css={`b {
+  flex: 0 0 {{v}};
+}`}
+  rango={{ min: 20, max: 55, paso: 1, unidad: '%', dice: 'El texto de las otras dos se parte de otra forma, cambia su alto… y el de toda la fila.' }}
+  inicial="25"
+  describe="Tres columnas; al ensanchar la primera, las otras se estrechan y crecen a lo alto"
+/>
+
+## La idea
+
+Con el árbol de render listo, falta saber **cuánto mide** y **dónde va** cada caja. Esa fase se llama *layout*.
+
+Es una conversación entre padres e hijos:
+
+- El padre dice: «tienes 600 píxeles de ancho».
+- El hijo coloca su texto y contesta: «entonces mido 84 de alto».
+- El padre suma y se lo dice al suyo.
+
+El **ancho** baja y el **alto** sube. Por eso `width: 100%` funciona siempre y `height: 100%` casi nunca.
+
+### Qué obliga a medir otra vez
+
+- Tamaños: `width`, `height`, `padding`, `border`, `font-size`.
+- Posición en el flujo: `margin`, `top`, `display`.
+- Contenido: escribir en un campo, una foto que llega.
+- La ventana: girar el teléfono.
+
+El navegador es listo: solo revisa lo que pudo cambiar. Pero en el flujo, un cambio arriba arrastra a los de abajo.
+
+### Medir a la fuerza
+
+Normalmente espera al final y mide **una** vez. Si tu JavaScript cambia algo y enseguida pregunta una medida, no puede esperar:
+
+```js
+// Mal: mide en cada vuelta
+for (const c of cajas) {
+  c.style.height = c.offsetWidth + 'px';
+}
+
+// Bien: primero leer todo, después escribir
+const anchos = cajas.map((c) => c.offsetWidth);
+cajas.forEach((c, i) => { c.style.height = anchos[i] + 'px'; });
+```
+
+En las DevTools sale como **Forced reflow**. Muchas veces ni hace falta JavaScript: aquí bastaba con `aspect-ratio: 1`.
+
+### Ponerle paredes
+
+Con `contain: layout` prometes que lo de dentro no afecta a lo de fuera. Lo verás en la sección siguiente.
+
+## El código
+
+Pulsa «Ver las cajas» y sube el `padding` de `.aviso`.
+
+<Cuadro
+  titulo="Un cambio, varios vecinos"
+  html={`<div class="aviso">Hoy cerramos a las dos</div>
+<div class="fila">
+  <p>Pan de centeno con doce horas de reposo.</p>
+  <p>Tarta de queso.</p>
+</div>
+<div class="pie">Contacto</div>`}
+  css={`body {
+  padding: 14px;
+  font: 17px system-ui;
+}
+.aviso {
+  padding: 12px;
+  background: gold;
+}
+.fila {
+  display: flex;
+  gap: 12px;
+}
+p {
+  flex: 1;
+  padding: 12px;
+  background: lightblue;
+}
+.pie {
+  padding: 12px;
+  background: lightgray;
+}`}
+  ver="cajas"
+  que={['.aviso', 'p', '.pie']}
+  alto={260}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+`height: 100%` no llena nada, aunque `width: 100%` sí.
+
+<Compara
+  html={`<div class="padre"><div class="hijo">Pan</div></div>`}
+  base={`:host{min-height:96px}.padre{border-radius:10px;background:#e3eefa;outline:3px dashed #0a3a68}.hijo{border-radius:10px;background:#ffd84d;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'El padre no sabe su alto', css: `.padre { min-height: 90px; }
+.hijo { height: 100%; }`, describe: 'La caja amarilla solo ocupa su texto' },
+    { titulo: 'El padre estira', css: `.padre {
+  display: grid;
+  min-height: 90px;
+}`, describe: 'La caja amarilla llena al padre' },
+  ]}
+/>
+
+El alto del padre **depende** de sus hijos. Si el hijo pregunta por él, todavía no hay respuesta. Con `grid` es el padre quien reparte.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Porque los demás están colocados **a partir de** él. Si crece, todo lo que va detrás cambia de sitio.
+
+<Resumen>
+
+## En resumen
+
+- Layout: cuánto mide y dónde va cada caja.
+- El ancho baja del padre; el alto sube de los hijos.
+- En el flujo, un cambio arrastra a los de detrás.
+- En JavaScript, primero lee todo y después escribe.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;gap:5px;width:100px;height:78px;margin:auto;align-content:start}i{height:16px;border-radius:5px;background:#9fb0c4}" valores={[{ v: 'antes', css: '' }, { v: 'crece uno', css: 'i{background:#ff9a80}i:nth-child(1){height:34px;background:#ff5a36}' }]} />
+
+</Resumen>

@@ -59,11 +59,11 @@ for (const nombre of NAVEGADORES) describe(nombre, { concurrency: 3 }, () => {
   test('cada ruta tiene su página, con sus secciones y por dónde empezar', async () => {
     const c = await nav.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), p = await c.newPage();
     await p.goto(web.base);
-    for (const [i, [ruta, secciones, inicio]] of [['el-lenguaje', 8, S + 'la-web-sin-estilos'], ['maquetacion-y-movimiento', 10, '/maquetacion-y-movimiento/flujo-y-posicion/el-flujo-normal'], ['css-en-el-dia-a-dia', 8, null]].entries()) {
+    for (const [i, [ruta, secciones, inicio]] of [['el-lenguaje', 8, S + 'la-web-sin-estilos'], ['maquetacion-y-movimiento', 10, '/maquetacion-y-movimiento/flujo-y-posicion/el-flujo-normal'], ['css-en-el-dia-a-dia', 8, '/css-en-el-dia-a-dia/componentes-reales/botones-con-todos-sus-estados']].entries()) {
       await p.locator('.top a').nth(i).click(); await p.waitForURL(`**/${ruta}`);
       assert.equal(await p.locator('.top [aria-current=page]').count(), 1);
       assert.equal(await p.locator('.ru-t').count(), secciones, ruta);
-      if (inicio) assert.equal(await p.locator('[data-inicia]').getAttribute('href'), inicio); else assert.equal(await p.locator('[data-inicia]').count(), 0);
+      assert.equal(await p.locator('[data-inicia]').getAttribute('href'), inicio);
     }
     // Con una lección leída, los botones siguen por la siguiente
     await p.evaluate(() => localStorage.setItem('domina-css', JSON.stringify({ v: 1, leidas: { 'de-1994-a-hoy/la-web-sin-estilos': '2026-12-23' }, ej: {} })));

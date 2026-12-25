@@ -1,0 +1,188 @@
+---
+minutos: 8
+pregunta: 'CSS ya tiene variables, reglas anidadas y funciones de color. ¿Para qué queda Sass?'
+resumen: Sass hoy. Qué partes ya cubre CSS, qué sigue aportando (bucles, mezclas y módulos) y cuándo merece la pena en un proyecto nuevo.
+ejercicios:
+  - id: vive
+    tipo: opciones
+    enunciado: 'El modo oscuro cambia un color cuando la persona pulsa un botón. ¿Con qué se puede hacer?'
+    opciones: ['Con `$color`, de Sass', 'Con `--color`, de CSS', 'Con cualquiera de las dos']
+    correcta: 1
+    bien: 'La de Sass ya no existe cuando la página está abierta.'
+    mal: '¿Cuál de las dos llega viva al navegador?'
+  - id: bucle
+    tipo: opciones
+    enunciado: '¿Qué escribe `@each $n in 1, 2, 3 { .m-#{$n} { margin: $n * 4px; } }`?'
+    opciones: ['Una regla', 'Tres reglas', 'Un error']
+    correcta: 1
+    bien: '`.m-1`, `.m-2` y `.m-3`. Los bucles son lo que CSS no tiene.'
+    mal: 'Da una vuelta por cada número.'
+  - id: traduce
+    tipo: iguala
+    enunciado: 'Traduce a CSS puro: `$oro: gold;` y `.boton { background: $oro; &:first-child { background: coral; } }`. Usa una variable `--oro` y **anida**.'
+    html: |-
+      <b class="boton uno">Pan</b><b class="boton dos">Tarta</b>
+    base: |-
+      body { margin: 0; padding: 14px; }
+      b { display: inline-block; padding: 12px 18px; font: 700 18px system-ui; }
+    inicio: |-
+      .boton {
+        background: $oro;
+      }
+    solucion: |-
+      .boton {
+        --oro: gold;
+        background: var(--oro);
+
+        &:first-child {
+          background: coral;
+        }
+      }
+    elementos: ['.uno', '.dos']
+    propiedades: [background-color]
+    alto: 80
+    bien: 'Sin compilar nada.'
+    mal: '`--oro: gold`, `var(--oro)` y `&:first-child { … }` dentro.'
+---
+import Camino from '../../../components/grafico/Camino.astro';
+
+## Míralo
+
+Lo que escribes no siempre es lo que llega. Sigue el camino paso a paso.
+
+<Camino />
+
+## Pruébalo
+
+Cuatro cosas de Sass y lo que hay hoy en CSS.
+
+<Pestanas
+  titulo="¿Ya está en CSS?"
+  vistas={[
+    { v: 'variables', q: 'sí, y mejor', css: 'u{background:#dcf5e6;color:#0b5a3c}', codigo: `/* Sass */ $mar: navy;   color: $mar;\n/* CSS  */ --mar: navy;  color: var(--mar);`, dice: 'Las de CSS **siguen vivas** en la página: cambian con un tema o con un clic.' },
+    { v: 'anidar', q: 'sí', css: 'u{background:#dcf5e6;color:#0b5a3c}', codigo: `.menu {\n  a { color: navy; }\n  &:hover { color: red; }\n}`, dice: 'Casi igual. Lo único que no hace CSS es pegar trozos de nombre: `&--ancho`.' },
+    { v: 'mezclas', q: 'todavía no', css: 'u{background:#fff1bd;color:#5a4300}', codigo: `@mixin cortar($n) {\n  display: -webkit-box;\n  -webkit-line-clamp: $n;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}\n.texto { @include cortar(3); }`, dice: 'Un grupo de líneas con datos. En CSS, lo más parecido es una clase con variables.' },
+    { v: 'bucles', q: 'no', css: 'u{background:#fbe0db;color:#8c2414}', codigo: `@each $nombre, $color in $paleta {\n  .fondo-#{$nombre} { background: $color; }\n}`, dice: 'Veinte clases en tres líneas. Es lo que mejor justifica Sass hoy.' },
+  ].map(({ q, ...a }) => ({ ...a, describe: `${a.v}: ${q}`, html: `<p>${a.v}</p><u>${q}</u>`, base: ':host{display:grid!important;justify-items:center;align-content:center;gap:10px;min-height:100px}p{font:700 26px system-ui}u{padding:6px 16px;border-radius:99px;font:700 16px system-ui;text-decoration:none}' }))}
+/>
+
+## La idea
+
+**Sass** es un lenguaje que se convierte en CSS antes de publicar. Durante quince años fue la forma de tener variables y reglas anidadas. Hoy las trae el navegador.
+
+### Lo que sigue aportando
+
+- **Bucles**, para fabricar familias de clases.
+- **Mezclas** (`@mixin`), para repetir varias líneas con datos.
+- **Módulos** (`@use`), para repartir código en archivos con su propio espacio de nombres.
+- **Cuentas antes de publicar**, que no cuestan nada en el navegador.
+
+### Lo que cambió dentro de Sass
+
+`@import` está **retirado**. Se usa `@use`:
+
+```scss
+@use 'valores';
+
+.boton { padding: valores.$espacio; }
+```
+
+Y para dividir, `math.div(10px, 2)`, no `10px / 2`.
+
+### Las dos juntas
+
+Una mezcla que se ve mucho: los valores fijos, en Sass; los que cambian, en CSS.
+
+```scss
+@each $nombre, $color in $paleta {
+  :root { --#{$nombre}: #{$color}; }
+}
+```
+
+### ¿Lo pongo en un proyecto nuevo?
+
+- **No, de entrada.** Empieza con CSS. Es una pieza menos que mantener.
+- **Sí**, si haces una librería con muchas variantes o el equipo ya lo usa bien.
+- **No lo quites** de un proyecto que funciona solo por moda.
+
+## El código
+
+Lo que antes pedía Sass, sin nada que instalar.
+
+<Cuadro
+  titulo="Sin compilar"
+  html={`<nav class="menu">
+  <a class="activo">Inicio</a>
+  <a>Carta</a>
+  <a>Mesas</a>
+</nav>`}
+  css={`:root {
+  --mar: midnightblue;
+  --espacio: 12px;
+}
+body {
+  padding: 20px;
+  font: 700 18px system-ui;
+}
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio);
+
+  a {
+    padding: var(--espacio) calc(var(--espacio) * 1.6);
+    border-radius: 99px;
+    background: aliceblue;
+
+    &:hover {
+      background: gold;
+    }
+    &.activo {
+      background: var(--mar);
+      color: white;
+    }
+  }
+}`}
+  alto={140}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Copias un código de Sass en un archivo `.css` y el color no sale.
+
+<Compara
+  html={`<b>Pedir</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:84px}b{padding:12px 22px;border-radius:11px;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'Sin compilar', css: `b {
+  /* background: $oro; → descartado */
+}`, describe: 'El botón no tiene fondo' },
+    { titulo: 'Con CSS', css: `b {
+  --oro: gold;
+  background: var(--oro);
+}`, describe: 'El botón es dorado' },
+  ]}
+/>
+
+`$oro` solo lo entiende Sass. Si el archivo llega sin pasar por él, el navegador descarta la línea y no dice nada.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Para lo que CSS no tiene: bucles, mezclas y módulos. Si no los necesitas, empieza sin Sass.
+
+<Resumen>
+
+## En resumen
+
+- Variables y anidado: ya están en CSS.
+- Bucles, mezclas y módulos: siguen siendo de Sass.
+- `@use`, no `@import`.
+- En un proyecto nuevo, empieza sin él.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i></div>" base="div{display:flex;gap:8px;justify-content:center;align-items:end;height:62px}i{width:34px;border-radius:8px 8px 0 0}i:nth-child(1){background:#ffb400}i:nth-child(2){background:#ff8ac0}" valores={[{ v: '2012', css: 'i:nth-child(1){height:16px}i:nth-child(2){height:58px}', nota: 'CSS · Sass' }, { v: 'hoy', css: 'i:nth-child(1){height:54px}i:nth-child(2){height:20px}', nota: 'CSS · Sass' }]} />
+
+</Resumen>

@@ -1,0 +1,176 @@
+---
+minutos: 9
+pregunta: 'Llevas una hora cambiando números al azar y sigue mal. ¿Cómo lo haría alguien con experiencia?'
+resumen: Un método para depurar CSS paso a paso. Reproducir el fallo, mirar en las DevTools si la regla llega, aislar la causa y arreglarla en su sitio.
+ejercicios:
+  - id: pasos
+    tipo: ordenar
+    enunciado: 'Ordena el método.'
+    hechos:
+      - { t: 'Conseguir que falle siempre', cuando: 'reproducir' }
+      - { t: 'Señalar qué elemento falla', cuando: 'localizar' }
+      - { t: 'Mirar qué reglas le llegan', cuando: 'leer' }
+      - { t: 'Quitar cosas hasta que se arregle', cuando: 'aislar' }
+      - { t: 'Cambiar **una** línea y comprobar', cuando: 'arreglar' }
+    bien: 'Con este orden, casi todo se encuentra en minutos.'
+    mal: 'No se puede buscar algo que a veces pasa y a veces no.'
+  - id: tachada
+    tipo: opciones
+    enunciado: 'En Styles, tu línea sale **tachada**, sin ningún aviso. ¿Qué significa?'
+    opciones: ['Está mal escrita', 'Llega, pero otra le gana', 'El archivo no se cargó']
+    correcta: 1
+    bien: 'Busca más arriba quién gana. Si además lleva un triángulo amarillo, está mal escrita.'
+    mal: 'Si estuviera mal escrita, saldría con un aviso.'
+  - id: caso
+    tipo: detective
+    enunciado: 'El botón debía ser `gold`. La regla llega… ¿o no? Hay **un** error de escritura.'
+    html: |-
+      <button class="boton">Reservar</button>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .boton { padding: 12px 22px; border: 0; font: 700 18px system-ui; }
+    inicio: |-
+      .botón {
+        background: gold;
+        border-radius: 99px;
+      }
+    solucion: |-
+      .boton {
+        background: gold;
+        border-radius: 99px;
+      }
+    elementos: ['.boton']
+    propiedades: [background-color, border-top-left-radius]
+    alto: 90
+    bien: 'Una tilde. `.botón` es un selector válido, pero de otra clase: por eso nadie avisó.'
+    mal: 'Compara la clase del HTML con la del CSS, letra por letra.'
+---
+import Detective from '../../../components/grafico/Detective.astro';
+
+## Míralo
+
+Tres casos reales. Un diseño roto, una queja y cuatro líneas sospechosas.
+
+<Detective />
+
+## Pruébalo
+
+La primera pregunta siempre es la misma: **¿le llega la regla?** Así se ve en Styles.
+
+<Pestanas
+  titulo="Qué ves en las DevTools"
+  vistas={[
+    { v: 'no aparece', css: 'p:nth-of-type(2){display:none}', dice: 'El selector no encaja, o el archivo no se cargó. Mira **el nombre de la clase** y la pestaña Network.' },
+    { v: 'tachada', css: 'p:nth-of-type(2) s{text-decoration:line-through;opacity:.55}', dice: 'Llega, pero **otra gana**. Está más arriba, o en Computed.' },
+    { v: 'con aviso', css: 'p:nth-of-type(2) s{text-decoration:line-through;opacity:.55}p:nth-of-type(2)::before{content:"⚠ "}', dice: 'Mal escrita, o el navegador no la entiende.' },
+    { v: 'apagada', css: 'p:nth-of-type(2) s{opacity:.45}p:nth-of-type(2)::after{content:" ⓘ"}', dice: 'Es correcta, pero **aquí no hace nada**. Por ejemplo, `align-items` sin `flex` ni `grid`.' },
+    { v: 'normal', css: '', dice: 'Se aplica. El problema está **en otro sitio**: quizá en el padre.' },
+  ].map((a) => ({ ...a, fondo: '#04162b', describe: `Panel de estilos con la línea ${a.v}`, html: '<p>.boton {</p><p><s>align-items: center;</s></p><p>&nbsp;&nbsp;color: white;</p><p>}</p>', base: ':host{min-height:138px;color:#eaf3ff}p{margin:0 0 6px;font:17px/1.4 ui-monospace,Consolas,monospace}p:nth-of-type(2){padding-left:18px;color:#ffd84d}s{text-decoration:none}' }))}
+/>
+
+## La idea
+
+Cambiar números al azar a veces funciona. Y entonces no sabes por qué, y vuelve.
+
+### 1. Haz que falle siempre
+
+¿En qué navegador, con qué ancho y con qué contenido? Si solo pasa a 640 píxeles, ya tienes media respuesta.
+
+### 2. Señala al culpable
+
+Clic derecho → **Inspeccionar**. Muchas veces no es quien creías. Si algo se sale y no sabes qué, pinta todas las cajas:
+
+```css
+* { outline: 1px solid red; }
+```
+
+`outline` y no `border`: no ocupa sitio, así que no cambia nada.
+
+### 3. Lee antes de tocar
+
+- **Styles:** ¿llega la regla?, ¿está tachada?
+- **Computed:** el valor final, y quién lo puso.
+- **El dibujo de la caja:** ¿el espacio es margen, relleno o contenido?
+
+### 4. Parte por la mitad
+
+Desmarca reglas con su casilla. ¿Se arregla? Está ahí. ¿No? En la otra mitad. Con cien líneas, son **siete** intentos.
+
+Lo mismo con el HTML: borra piezas en Elements hasta dejar lo mínimo que falla. Casi siempre, al hacerlo, lo ves.
+
+### 5. Arregla la causa
+
+Si acabas escribiendo `margin-top: -7px` o `!important`, has tapado el síntoma. Pregunta otra vez **por qué**.
+
+Y cambia una sola cosa cada vez. Si cambias tres y funciona, no sabes cuál era.
+
+### Y si no sale
+
+Cuéntaselo a alguien, o a un patito de goma, desde el principio. Al explicarlo, aparece lo que dabas por hecho.
+
+## El código
+
+El título debería ser grande y rojo. Usa el panel **¿Quién gana?** antes de cambiar nada.
+
+<Cuadro
+  titulo="Investiga"
+  html={`<div class="ficha">
+  <h3 class="titulo">Pan de luna</h3>
+  <p>De centeno.</p>
+</div>`}
+  css={`body {
+  padding: 18px;
+  font: 17px system-ui;
+}
+.ficha {
+  padding: 16px;
+  background: aliceblue;
+}
+.titulo {
+  color: crimson;
+  font-size: 32px;
+}
+.ficha h3 {
+  color: gray;
+  font-size: 16px;
+}`}
+  rayos={{ elementos: ['.titulo', 'p'], propiedades: ['color', 'font-size'] }}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Hay un hueco encima de la caja y nadie ha escrito ese margen ahí.
+
+<Compara
+  html={`<div class="caja"><h4>Pan</h4></div>`}
+  base={`:host{min-height:112px;padding:0!important;background:#e3eefa;display:flow-root!important}.caja{background:#ffd84d;font-family:system-ui}h4{font-size:20px;padding:8px 14px}`}
+  lados={[
+    { titulo: 'El margen se escapa', css: `h4 { margin: 34px 0; }`, describe: 'La caja amarilla está separada del borde de arriba' },
+    { titulo: 'Se queda dentro', css: `h4 { margin: 34px 0; }
+.caja { display: flow-root; }`, describe: 'La caja amarilla empieza arriba y el hueco está dentro' },
+  ]}
+/>
+
+El culpable era el **hijo**: su margen atraviesa al padre. Mirando solo la caja no lo habrías visto. Inspecciona también a los de dentro y al de fuera.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No adivina. Lo hace fallar siempre, señala el elemento, lee qué reglas le llegan y va quitando mitades hasta que solo queda la causa.
+
+<Resumen>
+
+## En resumen
+
+- Reproduce, localiza, lee, parte por la mitad y arregla.
+- Tachada: otra gana. Con aviso: mal escrita. Ausente: el selector no encaja.
+- `* { outline: 1px solid red }` enseña todas las cajas.
+- Una sola cosa cada vez.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>" base="div{display:flex;gap:4px;justify-content:center;align-items:center;height:56px}i{width:11px;height:40px;border-radius:4px;background:#ff8a75}" valores={[{ v: 'todo', css: '' }, { v: '3 cortes', css: 'i:not(:nth-child(6)){background:#dbe4ee}' }]} />
+
+</Resumen>

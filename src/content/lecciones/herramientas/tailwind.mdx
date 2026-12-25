@@ -1,0 +1,185 @@
+---
+minutos: 8
+pregunta: 'La mitad de la gente que lo prueba lo adora y la otra mitad lo odia. ¿Quién tiene razón con Tailwind?'
+resumen: Tailwind explicado para quien ya sabe CSS. Cómo funciona, qué significan sus clases, qué cambia en la versión 4 y cuándo conviene usarlo.
+ejercicios:
+  - id: lee
+    tipo: iguala
+    enunciado: 'Traduce a CSS: `class="p-4 bg-amber-300 rounded-xl"`. Son relleno `1rem`, fondo `gold` (lo simplificamos) y esquinas `0.75rem`.'
+    html: |-
+      <div class="caja">Pan de luna</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 18px system-ui; }
+    inicio: |-
+      .caja {
+
+      }
+    solucion: |-
+      .caja {
+        padding: 1rem;
+        background: gold;
+        border-radius: 0.75rem;
+      }
+    elementos: ['.caja']
+    propiedades: [background-color, border-top-left-radius]
+    alto: 90
+    bien: 'Tres clases, tres líneas. Quien sabe CSS ya sabe casi todo Tailwind.'
+    mal: '`p` es `padding`, `bg` es `background` y `rounded` es `border-radius`.'
+  - id: prefijo
+    tipo: opciones
+    enunciado: '¿Qué hace `md:flex`?'
+    opciones: ['`display: flex` en pantallas medianas **y mayores**', '`display: flex` solo en las medianas', 'Un flex de tamaño mediano']
+    correcta: 0
+    bien: 'Es un `@media (width >= 48rem)`: del móvil hacia arriba.'
+    mal: 'Los prefijos de tamaño son «desde aquí en adelante».'
+  - id: dinamica
+    tipo: opciones
+    enunciado: 'En JavaScript escribes `"bg-" + color + "-500"` y el color no sale. ¿Por qué?'
+    opciones: ['Porque Tailwind busca clases **enteras** en tus archivos', 'Porque falta `!important`', 'Porque JavaScript no puede poner clases']
+    correcta: 0
+    bien: 'No ejecuta tu código: lo lee como texto. Escribe los nombres completos.'
+    mal: '¿Cómo sabe la herramienta qué clases tiene que crear?'
+---
+
+## Míralo
+
+El mismo botón, dos formas de escribirlo.
+
+<Pestanas
+  titulo="El botón"
+  vistas={[
+    { v: 'con CSS', codigo: `<a class="boton">Reservar</a>\n\n<style>\n.boton {\n  padding: 0.75rem 1.5rem;\n  border-radius: 9999px;\n  background: midnightblue;\n  color: white;\n  font-weight: 700;\n}\n.boton:hover { background: royalblue; }\n</style>`, dice: 'Un nombre en el HTML y el diseño en otro sitio.' },
+    { v: 'con Tailwind', codigo: `<a class="px-6 py-3 rounded-full bg-blue-950 text-white\n          font-bold hover:bg-blue-700">\n  Reservar\n</a>`, dice: 'El diseño, en el propio HTML. **Ningún nombre** que inventar.' },
+  ].map((a) => ({ ...a, css: '', lenguaje: 'html', describe: 'Un botón oscuro y redondeado', html: '<b>Reservar</b>', base: ':host{display:grid!important;place-items:center;min-height:92px}b{padding:12px 24px;border-radius:99px;background:midnightblue;color:#fff;font:700 18px system-ui}' }))}
+/>
+
+## Pruébalo
+
+Cada clase es una línea de CSS. Mueve el número.
+
+<Prueba
+  titulo="p-…"
+  html={`<div>Pan de luna</div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:150px}div{border-radius:14px;background:#ffd84d;font:700 18px system-ui}`}
+  css={`/* class="p-{{v}}" */
+div {
+  padding: calc(0.25rem * {{v}});
+}`}
+  rango={{ min: 0, max: 12, paso: 1, dice: 'Cada paso son `0.25rem`. `p-4` es `1rem`. Con saltos fijos, todo acaba cuadrando.' }}
+  inicial="4"
+  describe="Una caja cuyo relleno crece a saltos"
+/>
+
+## La idea
+
+Tailwind es la versión más usada de las **utilidades** que viste en la sección 20: una clase, una declaración. Lo que añade es una máquina: lee tus archivos, busca qué clases has escrito y crea **solo esas**.
+
+### Se lee así
+
+- `mt-8`: `margin-top` de ocho pasos.
+- `text-lg`: tamaño de letra.
+- `flex items-center gap-4`: ya lo entiendes.
+- `hover:underline`: al pasar el ratón.
+- `md:grid-cols-3`: tres columnas desde pantalla mediana.
+- `w-[137px]`: un valor suelto, cuando no hay más remedio.
+
+### La configuración es CSS
+
+Desde la versión 4 (2025), tus valores se escriben en CSS y son variables de verdad:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-oro: #ffd84d;
+  --radius-carta: 1rem;
+}
+```
+
+Con eso ya existen `bg-oro`, `text-oro` y `rounded-carta`.
+
+### Cuándo conviene
+
+- **Sí:** con componentes (React, Vue, Astro), en equipos que cambian mucho y cuando nadie quiere mantener nombres.
+- **No tanto:** en un HTML sin componentes, donde repetirás veinte clases en cada botón, o si lo que escribe el texto es un gestor de contenidos.
+
+### Lo que no hace
+
+No te ahorra aprender CSS. Si no sabes qué hace `flex`, `items-center` es magia. Y cuando algo se rompe, en las DevTools hay **CSS**.
+
+### Quién tiene razón
+
+Los dos. Quita un trabajo (nombrar, buscar archivos) y pone otro (leer listas largas). Depende de cuál te pese más.
+
+## El código
+
+Aquí tienes unas cuantas, escritas a mano. Cambia las clases del HTML.
+
+<Cuadro
+  titulo="Un Tailwind en miniatura"
+  html={`<div class="flex items-center gap-4 p-4 rounded-xl bg-sky">
+  <div class="p-6 rounded-full bg-amber"></div>
+  <div>
+    <b class="text-2xl">Pan de luna</b>
+    <p class="m-0">De centeno</p>
+  </div>
+</div>`}
+  css={`body { padding: 16px; font: 17px system-ui; }
+
+.flex { display: flex; }
+.items-center { align-items: center; }
+.items-start { align-items: start; }
+.gap-4 { gap: 1rem; }
+.gap-8 { gap: 2rem; }
+.m-0 { margin: 0; }
+.p-4 { padding: 1rem; }
+.p-6 { padding: 1.5rem; }
+.p-8 { padding: 2rem; }
+.rounded-xl { border-radius: 0.75rem; }
+.rounded-full { border-radius: 9999px; }
+.bg-sky { background: lightblue; }
+.bg-amber { background: gold; }
+.text-2xl { font-size: 1.5rem; }`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+`md:flex-row` no hace nada: las piezas siguen en columna en la computadora.
+
+<Compara
+  html={`<div class="f"><i>1</i><i>2</i><i>3</i></div>`}
+  base={`:host{min-height:122px}i{display:grid;place-items:center;width:44px;height:34px;border-radius:8px;background:#ffd84d;font:700 17px system-ui;font-style:normal}.f{gap:7px}`}
+  lados={[
+    { titulo: 'class="md:flex-row"', css: `.f {
+  flex-direction: row;
+}`, describe: 'Las tres piezas están en columna' },
+    { titulo: 'class="flex flex-col md:flex-row"', css: `.f {
+  display: flex;
+  flex-direction: row;
+}`, describe: 'Las tres piezas están en fila' },
+  ]}
+/>
+
+Falta `flex`. `flex-direction` sin `display: flex` no significa nada, con Tailwind o sin él. El fallo es de CSS.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Nadie y todos: cambia un trabajo por otro. Con componentes suele compensar. Sin ellos, casi nunca.
+
+<Resumen>
+
+## En resumen
+
+- Utilidades y una máquina que crea solo las que usas.
+- `md:` es «desde aquí hacia arriba».
+- Escribe los nombres enteros, nunca a trozos.
+- Los valores propios, en `@theme`.
+
+<Ficha slot="dibujo" ancha html="<p><i>flex</i><i>gap-4</i><i>p-4</i><i>rounded-xl</i></p>" base="p{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}i{padding:6px 13px;border-radius:99px;background:#ffb400;font:700 15px ui-monospace,Consolas,monospace}" valores={[{ v: 'una clase, una línea', css: '' }]} />
+
+</Resumen>

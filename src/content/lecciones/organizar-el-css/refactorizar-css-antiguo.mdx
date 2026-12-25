@@ -1,0 +1,214 @@
+---
+minutos: 9
+pregunta: 'Seis mil líneas de 2014 con `float` y `!important`. ¿Lo tiras todo o lo arreglas?'
+resumen: Refactorizar CSS antiguo sin romper la página. Guardar cómo se ve, meter lo viejo en una capa y cambiar pieza a pieza con flexbox y grid.
+ejercicios:
+  - id: flota
+    tipo: iguala
+    enunciado: 'Cambia el truco viejo por flexbox. Tres columnas iguales con `12px` de hueco, en **dos** líneas de `.fila` y una de `.col`.'
+    html: |-
+      <div class="fila"><div class="col">Pan</div><div class="col">Tarta</div><div class="col">Café</div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 17px system-ui; }
+      .col { box-sizing: border-box; padding: 14px; background: lightblue; }
+    inicio: |-
+      .fila::after {
+        content: "";
+        display: table;
+        clear: both;
+      }
+      .col {
+        float: left;
+        width: 31.33%;
+        margin-right: 2%;
+      }
+    solucion: |-
+      .fila {
+        display: flex;
+        gap: 12px;
+      }
+      .col {
+        flex: 1;
+      }
+    elementos: ['.col:nth-child(1)', '.col:nth-child(2)', '.col:nth-child(3)']
+    prohibe:
+      patron: 'float|clear'
+      mensaje: 'Sin `float`: de eso se trata.'
+      trampa: '.fila { display: flex; gap: 12px; } .col { flex: 1; float: left; }'
+    alto: 90
+    bien: 'De nueve líneas a tres. Y las columnas acaban donde deben.'
+    mal: '`display: flex` y `gap` en la fila; `flex: 1` en las columnas.'
+  - id: pasos
+    tipo: ordenar
+    enunciado: 'Ordena los pasos para cambiar una pieza sin romper nada.'
+    hechos:
+      - { t: 'Hacer una foto de cómo se ve ahora', cuando: 'antes' }
+      - { t: 'Meter todo lo viejo en una capa', cuando: 'preparar' }
+      - { t: 'Reescribir **una** pieza en la capa nueva', cuando: 'cambiar' }
+      - { t: 'Comparar con la foto', cuando: 'comprobar' }
+      - { t: 'Borrar las reglas viejas de esa pieza', cuando: 'limpiar' }
+    bien: 'Y vuelta a empezar con la siguiente.'
+    mal: 'Sin una foto de antes, no sabrás si algo cambió.'
+  - id: prefijo
+    tipo: opciones
+    enunciado: '¿Cuál se puede borrar hoy sin miedo?'
+    opciones: ['`-webkit-border-radius: 8px`', '`-webkit-line-clamp: 3`', '`border-radius: 8px`']
+    correcta: 0
+    bien: 'Ese prefijo dejó de hacer falta hace más de diez años.'
+    mal: 'Uno de los prefijos sigue siendo la única forma de hacerlo.'
+---
+
+## Míralo
+
+El mismo diseño, escrito en 2014 y hoy.
+
+<Pestanas
+  titulo="Tres columnas"
+  vistas={[
+    { v: '2014', css: '.f::after{content:"";display:table;clear:both}b{float:left;box-sizing:border-box;width:31.33%;margin-right:2%}', codigo: `.fila:before, .fila:after { content: " "; display: table; }\n.fila:after { clear: both; }\n.fila { *zoom: 1; }\n.col {\n  float: left;\n  width: 31.33%;\n  margin-right: 2%;\n  -webkit-box-sizing: border-box;\n     -moz-box-sizing: border-box;\n          box-sizing: border-box;\n}\n.col:last-child { margin-right: 0 !important; }`, dice: '**11 líneas.** Fíjate en el borde derecho: no cuadra del todo.' },
+    { v: 'hoy', css: '.f{display:grid;grid-template-columns:repeat(3,1fr);gap:2%}', codigo: `.fila {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 1rem;\n}`, dice: '**3 líneas.** Y si mañana son cuatro columnas, cambias un número.' },
+  ].map((a) => ({ ...a, describe: `Tres columnas hechas como en ${a.v}`, html: '<div class="f"><b>Pan</b><b>Tarta</b><b>Café</b></div>', base: ':host{min-height:84px}.f{background:#e3eefa}b{padding:18px 8px;background:#ffd84d;font:700 18px system-ui;text-align:center}' }))}
+/>
+
+## Pruébalo
+
+Lo viejo, en su capa. Mira quién gana cuando lo metes.
+
+<Prueba
+  titulo="El CSS de 2014"
+  html={`<div id="pagina"><b class="boton">Pedir</b></div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:100px}b{display:inline-block;padding:12px 24px;font:700 19px system-ui}`}
+  css={`{{v}}
+
+@layer nuevo {
+  .boton { background: gold; border-radius: 99px; }
+}`}
+  opciones={[
+    { v: '#pagina .boton { background: silver; border-radius: 0; }', t: 'suelto', dice: 'Lo viejo gana: está fuera de las capas y además lleva un `id`.' },
+    { v: '@layer viejo, nuevo;\n@layer viejo {\n  #pagina .boton { background: silver; border-radius: 0; }\n}', t: 'en una capa', dice: 'La misma regla, sin tocarla. Ahora **pierde** siempre.' },
+  ]}
+  describe="Un botón gris y cuadrado o dorado y redondo"
+/>
+
+## La idea
+
+**Refactorizar** es cambiar cómo está escrito sin cambiar cómo se ve. Tirarlo todo suena bien y casi nunca sale: aparecen casos que nadie recordaba.
+
+Mejor pieza a pieza.
+
+### 1. Haz fotos
+
+Guarda capturas de las páginas importantes, en teléfono y en computadora. Sin eso, no sabrás qué has roto. En la sección 25 verás cómo comparar solas.
+
+### 2. Encierra lo viejo
+
+```css
+@layer viejo, base, piezas, utilidades;
+
+@import "todo-lo-de-2014.css" layer(viejo);
+```
+
+Cuidado con una cosa: con `!important` el orden **se da la vuelta**, y gana la primera capa. Los `!important` antiguos hay que quitarlos.
+
+### 3. Cambia una pieza
+
+La más usada: suele ser el botón. Escríbela en `piezas`, compara con la foto, **borra lo viejo** y guarda. Si no borras, tendrás dos problemas.
+
+### Lo que se cambia casi siempre
+
+| Antes | Ahora |
+|---|---|
+| `float` y `clearfix` | `flex` o `grid` |
+| `margin-right` y `:last-child` | `gap` |
+| `padding-bottom: 56.25%` | `aspect-ratio: 16 / 9` |
+| `position` + `transform` para centrar | `place-items: center` |
+| `margin-left` | `margin-inline-start` |
+| Cinco media queries de letra | `clamp()` |
+| `-webkit-`, `-moz-`, `-ms-` | Casi todos sobran |
+
+### Lo que no se toca
+
+Lo que funciona, no estorba y nadie va a cambiar. Un `float` que rodea una foto con texto **sigue siendo** lo correcto.
+
+## El código
+
+Centrado y proporción a la antigua. Pásalos a hoy sin que cambie el dibujo.
+
+<Cuadro
+  titulo="Modernízalo"
+  html={`<div class="video">
+  <b class="play">▶</b>
+</div>`}
+  css={`body {
+  padding: 18px;
+}
+.video {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  height: 0;
+  padding-bottom: 56.25%;
+  max-height: 0;
+  background: midnightblue;
+}
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+      -ms-transform: translate(-50%, -50%);
+          transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  background: gold;
+  font-size: 24px;
+}`}
+  alto={250}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Metiste lo viejo en la primera capa, y su `!important` sigue ganando.
+
+<Compara
+  html={`<b class="boton">Pedir</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:86px}b{padding:12px 22px;border-radius:11px;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'Con !important', css: `@layer viejo, nuevo;
+@layer viejo {
+  .boton { background: silver !important; }
+}
+@layer nuevo {
+  .boton { background: gold !important; }
+}`, describe: 'El botón es gris' },
+    { titulo: 'Sin él', css: `@layer viejo, nuevo;
+@layer viejo {
+  .boton { background: silver; }
+}
+@layer nuevo {
+  .boton { background: gold; }
+}`, describe: 'El botón es dorado' },
+  ]}
+/>
+
+Con `!important`, manda la capa que estaba **más abajo**. Ponérselo también a lo nuevo no ayuda. Bórralo de lo viejo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Ni una cosa ni la otra: lo encierras en una capa y lo vas cambiando pieza a pieza. Un día la capa vieja estará vacía y la borrarás.
+
+<Resumen>
+
+## En resumen
+
+- Primero, fotos de cómo se ve.
+- Lo viejo, en la primera capa y sin `!important`.
+- Una pieza cada vez, y se borra lo que sustituye.
+- Lo que funciona y no estorba se queda.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i></div>" base="div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}i{height:42px;border-radius:7px;background:#9fb0c4}" valores={[{ v: 'hoy', css: 'i:nth-child(1){background:#ffb400}' }, { v: 'en tres meses', css: 'i:nth-child(-n+3){background:#ffb400}' }]} />
+
+</Resumen>

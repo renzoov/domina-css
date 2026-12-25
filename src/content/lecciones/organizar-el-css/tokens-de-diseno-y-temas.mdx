@@ -1,0 +1,217 @@
+---
+minutos: 9
+pregunta: 'Tienes la variable `--azul`. La marca cambia a verde. ¿Le pones verde a `--azul`?'
+resumen: Tokens de diseño en CSS. Tres niveles de variables, nombres por función y no por aspecto, y temas que cambian unas pocas líneas.
+ejercicios:
+  - id: nombre
+    tipo: opciones
+    enunciado: '¿Qué nombre aguanta mejor un cambio de marca?'
+    opciones: ['`--azul-boton`', '`--color-accion`', '`--color-1`']
+    correcta: 1
+    bien: 'Dice **para qué** es. El color puede ser cualquiera.'
+    mal: 'Imagina que mañana es verde. ¿Cuál sigue siendo verdad?'
+  - id: tema
+    tipo: iguala
+    enunciado: 'Escribe el tema de noche: cambia **solo las dos variables**. Fondo `midnightblue` y texto `white`.'
+    html: |-
+      <div class="tarjeta">Pan de luna</div><div class="tarjeta noche">Pan de luna</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      .tarjeta { --fondo: lightblue; --texto: black; }
+      .tarjeta { margin-bottom: 10px; padding: 14px; background: var(--fondo); color: var(--texto); }
+    inicio: |-
+      .noche {
+
+      }
+    solucion: |-
+      .noche {
+        --fondo: midnightblue;
+        --texto: white;
+      }
+    elementos: ['.noche']
+    propiedades: [background-color, color]
+    prohibe:
+      patron: '(^|[;{\s])(background(-color)?|color)\s*:'
+      mensaje: 'Un tema no pinta: cambia las variables.'
+      trampa: '.noche { background: midnightblue; color: white; }'
+    alto: 150
+    bien: 'La tarjeta no sabe que hay un tema. Esa es la gracia.'
+    mal: 'Las variables se llaman `--fondo` y `--texto`.'
+  - id: niveles
+    tipo: ordenar
+    enunciado: 'Un color recorre tres niveles hasta el botón. Ponlos en orden.'
+    hechos:
+      - { t: '`--mar-600: #0a5c8c`', cuando: 'el valor' }
+      - { t: '`--color-accion: var(--mar-600)`', cuando: 'la función' }
+      - { t: '`--boton-fondo: var(--color-accion)`', cuando: 'la pieza' }
+    bien: 'Valor, función y pieza.'
+    mal: 'Empieza por el único que tiene un color de verdad.'
+---
+import Sistema from '../../../components/grafico/Sistema.astro';
+
+## Míralo
+
+Un sistema entero, de la variable a la página. Cambia un valor y sigue su camino.
+
+<Sistema />
+
+## Pruébalo
+
+Un tema no reescribe la página: cambia **a qué apuntan** los nombres.
+
+<Pestanas
+  titulo="Tema"
+  vistas={[
+    { v: 'día', css: '.p{--fondo:#eef4fb;--papel:#fff;--texto:#12304f;--accion:#0a5c8c;--sobre:#fff}', codigo: `:root {\n  --fondo:  var(--nube-100);\n  --texto:  var(--mar-900);\n  --accion: var(--mar-600);\n}`, dice: 'Los nombres dicen **para qué** sirve cada color.' },
+    { v: 'noche', css: '.p{--fondo:#071a2e;--papel:#12304f;--texto:#eaf3ff;--accion:#7cc4ff;--sobre:#04213f}', codigo: `[data-tema="noche"] {\n  --fondo:  var(--mar-900);\n  --texto:  var(--nube-100);\n  --accion: var(--mar-300);\n}`, dice: 'Tres líneas. Ninguna pieza se ha enterado.' },
+    { v: 'navidad', css: '.p{--fondo:#fbeae6;--papel:#fff;--texto:#4a1209;--accion:#b3301a;--sobre:#fff}', codigo: `[data-tema="navidad"] {\n  --fondo:  var(--coral-100);\n  --texto:  var(--coral-900);\n  --accion: var(--coral-600);\n}`, dice: 'Una campaña, o la marca de otro cliente, funciona igual.' },
+  ].map((a) => ({ ...a, describe: `Una página pequeña con el tema ${a.v}`, html: '<div class="p"><h3>Luna</h3><div><b>Pan de luna</b><p>De centeno</p><i>Pedir</i></div></div>', base: ':host{padding:0}.p{display:grid;gap:12px;padding:20px;background:var(--fondo);color:var(--texto);font:17px system-ui}h3{font:700 22px system-ui}.p div{display:grid;gap:8px;justify-items:start;width:min(100%,280px);box-sizing:border-box;padding:16px;border-radius:14px;background:var(--papel)}i{padding:9px 18px;border-radius:99px;background:var(--accion);color:var(--sobre);font-style:normal;font-weight:700}' }))}
+/>
+
+## La idea
+
+Un **token de diseño** es una decisión con nombre: este azul, este espacio, esta esquina. En CSS se guarda en una variable. Lo importante es **cómo la llamas**.
+
+### Tres niveles
+
+```css
+:root {
+  /* 1. Valores: todo lo que existe */
+  --mar-600: #0a5c8c;
+  --mar-300: #7cc4ff;
+
+  /* 2. Función: para qué se usa */
+  --color-accion: var(--mar-600);
+
+  /* 3. Pieza: solo si hace falta */
+  --boton-fondo: var(--color-accion);
+}
+```
+
+- Las piezas usan el nivel **2**, nunca el 1.
+- El tema cambia el nivel **2**.
+- El nivel 3, solo cuando una pieza necesita ir por su cuenta.
+
+### No solo colores
+
+```css
+--espacio-1: 0.25rem;  --espacio-2: 0.5rem;  --espacio-3: 1rem;
+--esquina: 0.75rem;
+--letra-titulo: clamp(1.6rem, 1rem + 3vw, 2.6rem);
+--rapido: 0.15s;
+```
+
+Una escala **corta**. Si hay treinta espacios, nadie sabe cuál usar.
+
+### ¿Cuántos?
+
+Empieza con unos quince: seis colores, cinco espacios, dos esquinas y dos letras. Añade uno cuando un valor se repita **tres** veces y signifique lo mismo.
+
+### Compartirlos
+
+Si también los usan una app o Figma, se guardan en un archivo JSON y una herramienta saca de ahí el CSS. Hay un formato común, el del grupo *Design Tokens* del W3C. Para una sola web, con el CSS basta.
+
+## El código
+
+Pon `data-tema="noche"` en la segunda tarjeta. Luego inventa un tema.
+
+<Cuadro
+  titulo="Tokens y tema"
+  html={`<div class="tarjeta">
+  <b>Pan de luna</b>
+  <a class="boton">Pedir</a>
+</div>
+<div class="tarjeta" data-tema="">
+  <b>Tarta</b>
+  <a class="boton">Pedir</a>
+</div>`}
+  css={`:root {
+  --mar-900: #071a2e;
+  --mar-600: #0a5c8c;
+  --mar-300: #7cc4ff;
+  --nube: #e3eefa;
+}
+
+:root {
+  --fondo: var(--nube);
+  --texto: var(--mar-900);
+  --accion: var(--mar-600);
+  --sobre-accion: white;
+  --espacio: 16px;
+}
+[data-tema="noche"] {
+  --fondo: var(--mar-900);
+  --texto: var(--nube);
+  --accion: var(--mar-300);
+  --sobre-accion: var(--mar-900);
+}
+
+body {
+  padding: var(--espacio);
+  font: 18px system-ui;
+}
+.tarjeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--espacio);
+  padding: var(--espacio);
+  border-radius: 14px;
+  background: var(--fondo);
+  color: var(--texto);
+}
+.boton {
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: var(--accion);
+  color: var(--sobre-accion);
+}`}
+  rayos={{ elementos: ['[data-tema] .boton', '.tarjeta'], propiedades: ['background-color', 'color'] }}
+  alto={190}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+El tema cambia `--mar`, pero el botón sigue con el color antiguo.
+
+<Compara
+  html={`<div class="tema"><b class="boton">Pedir</b></div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:80px}.boton{display:inline-block;padding:11px 20px;border-radius:10px;color:#fff;font:700 17px system-ui}`}
+  lados={[
+    { titulo: 'Se calculó arriba', css: `:host {
+  --mar: navy;
+  --accion: var(--mar);
+}
+.tema { --mar: crimson; }
+.boton { background: var(--accion); }`, describe: 'El botón sigue azul' },
+    { titulo: 'Cambia la función', css: `:host {
+  --mar: navy;
+  --accion: var(--mar);
+}
+.tema { --accion: crimson; }
+.boton { background: var(--accion); }`, describe: 'El botón es rojo' },
+  ]}
+/>
+
+`--accion` se resuelve **donde se escribe**, arriba, y lo que se hereda es ya el color. Cambiar `--mar` más abajo llega tarde. Un tema redefine los nombres de función.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No: tendrías un `--azul` verde. Pon nombres por **función**, como `--color-accion`, y cambia a qué valor apuntan.
+
+<Resumen>
+
+## En resumen
+
+- Tres niveles: valor, función y pieza.
+- Las piezas usan nombres de función.
+- Un tema solo cambia variables.
+- Una escala corta: unos quince tokens para empezar.
+
+<Ficha slot="dibujo" ancha html="<p><i></i><b>→</b><i></i><b>→</b><i></i></p>" base="p{display:flex;justify-content:center;align-items:center;gap:9px}i{width:34px;height:34px;border-radius:50%;background:#0a5c8c}b{font:700 22px system-ui}i:nth-of-type(2){border-radius:8px;background:none;border:4px solid #0a5c8c;box-sizing:border-box}i:nth-of-type(3){width:74px;border-radius:99px}" valores={[{ v: 'valor → función → pieza', css: '' }]} />
+
+</Resumen>

@@ -1,0 +1,180 @@
+---
+minutos: 7
+pregunta: 'Animar `height` se traba y animar `transform` no. ¿Hay que aprenderse una lista?'
+resumen: Qué cuesta cambiar cada propiedad de CSS. Las que miden, las que pintan y las que solo componen, y cómo cambiar una cara por otra barata.
+ejercicios:
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Ordena de **más barata** a **más cara** de animar.'
+    hechos:
+      - { t: '`opacity`', cuando: 'solo compone' }
+      - { t: '`background-color`', cuando: 'pinta y compone' }
+      - { t: '`width`', cuando: 'mide, pinta y compone' }
+    bien: 'Cuantas más fases, más trabajo en cada cuadro.'
+    mal: '¿Cuál no obliga ni a medir ni a pintar?'
+  - id: cambia
+    tipo: iguala
+    enunciado: 'La barra de progreso anima `width`. Hazla con `scale`: el ancho **siempre** al 100%, encogida al `60%` a lo ancho y **desde la izquierda**.'
+    html: |-
+      <div class="carril"><div class="barra"></div></div>
+    base: |-
+      body { margin: 0; padding: 16px; }
+      .carril { height: 26px; background: lightgray; }
+      .barra { height: 100%; background: teal; }
+    inicio: |-
+      .barra {
+        width: 30%;
+      }
+    solucion: |-
+      .barra {
+        width: 100%;
+        scale: 0.6 1;
+        transform-origin: left;
+      }
+    elementos: ['.barra']
+    prohibe:
+      patron: 'width\s*:\s*60%'
+      mensaje: 'Con `scale`, no con `width`.'
+      trampa: '.barra { width: 60%; }'
+    alto: 70
+    bien: 'El mismo dibujo, sin medir ni una vez al animarlo.'
+    mal: '`scale: 0.6 1` encoge desde el centro; `transform-origin` lo corrige.'
+  - id: cuando
+    tipo: opciones
+    enunciado: 'Un botón cambia `padding` al pasar el ratón, sin animación. ¿Es un problema?'
+    opciones: ['Sí, siempre', 'No: ocurre una vez, no sesenta por segundo', 'Solo en Safari']
+    correcta: 1
+    bien: 'El coste importa cuando se **repite**. Una vez no se nota.'
+    mal: '¿Cuántas veces mide el navegador en ese caso?'
+---
+
+## Míralo
+
+Tres grupos. Lo que cuenta es **en qué fase entra** cada propiedad.
+
+<Ficha html="<div><i></i><i></i><i></i></div><p></p>" base=":host{display:grid!important;justify-items:center;gap:12px;align-content:start;min-height:136px}div{display:flex;gap:7px}i{width:26px;height:26px;border-radius:7px;background:#dde6f0}p{font:600 15px/1.45 ui-monospace,Consolas,monospace;text-align:center;white-space:pre}" valores={[
+  { v: 'mide', css: 'i{background:#ff7f66}p::before{content:"width · height\\A margin · padding\\A font-size · top"}', nota: 'Las tres fases' },
+  { v: 'pinta', css: 'i:nth-child(n+2){background:#ffc93c}p::before{content:"color · background\\A box-shadow\\A border-radius"}', nota: 'Dos fases' },
+  { v: 'compone', css: 'i:nth-child(3){background:#2fc79a}p::before{content:"transform · opacity\\A translate · scale\\A rotate · filter"}', nota: 'Una fase' },
+]} />
+
+## Pruébalo
+
+El mismo efecto, la versión cara y la barata.
+
+<Pestanas
+  titulo="Cambia esto por esto"
+  vistas={[
+    { v: 'mover', codigo: `/* cara   */ left: 100px;\n/* barata */ translate: 100px;`, dice: 'Se ve idéntico.', css: 'b{translate:46px}' },
+    { v: 'crecer', codigo: `/* cara   */ width: 120%;\n/* barata */ scale: 1.2;`, dice: 'Con `scale` **también crece el texto**. Para un hover pequeño, perfecto.', css: 'b{scale:1.25}' },
+    { v: 'sombra', codigo: `/* cara */\n.t:hover { box-shadow: 0 20px 40px #0005; }\n\n/* barata: la sombra ya está pintada en ::after */\n.t::after { box-shadow: 0 20px 40px #0005; opacity: 0; }\n.t:hover::after { opacity: 1; }`, dice: 'Se pinta una vez y después solo aparece.', css: 'b{box-shadow:0 14px 26px #0005}' },
+    { v: 'desplegar', codigo: `/* cara, pero correcta */ grid-template-rows: 0fr → 1fr;\n/* barata, si tapa     */ clip-path: inset(0 0 100% 0) → inset(0);`, dice: 'Si lo de abajo **tiene** que bajar, hay que medir. No pasa nada: que sea corto y con poco dentro.', css: 'b{clip-path:inset(0 0 45% 0)}' },
+  ].map((a) => ({ ...a, describe: `Una caja con el efecto: ${a.v}`, html: '<i></i><b>Pan de luna</b>', base: ':host{display:grid!important;place-items:center;min-height:130px}i,b{grid-area:1/1;box-sizing:border-box;width:150px;height:62px;border-radius:13px}i{border:3px dashed #9fb0c4}b{display:grid;place-items:center;background:#ffd84d;font:700 18px system-ui}' }))}
+/>
+
+## La idea
+
+No hace falta una lista. Hazte **tres preguntas**, en orden:
+
+1. ¿Cambia su tamaño o empuja a alguien? → **mide**.
+2. ¿Cambia el color de algún punto? → **pinta**.
+3. ¿Solo se mueve, gira, escala o se aclara entero? → **compone**.
+
+La fase en la que entra arrastra las siguientes.
+
+### Cuándo importa
+
+Cuando se **repite**: una animación, el desplazamiento, un arrastre. Tienes unos 16 milisegundos por cuadro a 60 Hz, y 8 en una pantalla de 120.
+
+Un cambio suelto, aunque mida la página entera, no se nota. No escribas un CSS raro por eso.
+
+### Matices
+
+- **Variables:** animar una propiedad personalizada obliga a recalcular estilos en cada cuadro, aunque acabe en un `transform`.
+- **`filter: blur()`** compone, pero con mucho desenfoque cuesta igualmente.
+- **Una capa enorme** también tarda en moverse en un teléfono sencillo.
+- `background-color` animado en un botón está **bien**. Es un trozo pequeño.
+
+### Mide antes de cambiar
+
+Panel **Performance** de las DevTools, con la CPU frenada 4×. Si las barras no pasan de la línea, está bien como está.
+
+## El código
+
+La barra de arriba mide en cada cuadro; la de abajo, no. Se ven iguales.
+
+<Cuadro
+  titulo="Dos barras"
+  html={`<div class="carril"><div class="cara"></div></div>
+<div class="carril"><div class="barata"></div></div>`}
+  css={`body {
+  padding: 24px;
+}
+.carril {
+  height: 28px;
+  margin-bottom: 16px;
+  background: lightgray;
+}
+.cara, .barata {
+  height: 100%;
+  background: teal;
+}
+.cara {
+  animation: ancho 2s infinite alternate;
+}
+.barata {
+  transform-origin: left;
+  animation: escala 2s infinite alternate;
+}
+@keyframes ancho {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes escala {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}`}
+  alto={140}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cambias `width` por `scale` y las esquinas y el texto salen aplastados.
+
+<Compara
+  html={`<b>Pan</b>`}
+  base={`:host{display:grid!important;align-items:center;min-height:92px}b{display:grid;place-items:center;height:52px;background:#ffd84d;font:700 22px system-ui;border-radius:18px}`}
+  lados={[
+    { titulo: 'scale', css: `b {
+  width: 80px;
+  transform-origin: left;
+  scale: 1.7 1;
+}`, describe: 'Las letras y las esquinas están estiradas' },
+    { titulo: 'width', css: `b {
+  width: 136px;
+}`, describe: 'La caja es ancha y el texto normal' },
+  ]}
+/>
+
+`scale` estira **la imagen** de la caja. Vale para barras lisas y cambios pequeños. Para lo demás, un `width` corto y suelto es mejor que un dibujo deformado.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No. `height` cambia el tamaño, así que obliga a medir. `transform` solo mueve una capa ya pintada. Con las tres preguntas lo deduces siempre.
+
+<Resumen>
+
+## En resumen
+
+- ¿Empuja? Mide. ¿Cambia un color? Pinta. ¿Solo se mueve? Compone.
+- Importa cuando se repite en cada cuadro.
+- Mover: `translate`. Crecer un poco: `scale`. Aparecer: `opacity`.
+- Mide con las DevTools antes de cambiar nada.
+
+<Ficha slot="dibujo" ancha html="<div><i></i><i></i><i></i></div>" base="div{display:flex;gap:10px;align-items:end;justify-content:center;height:62px}i{width:46px;border-radius:8px 8px 0 0}i:nth-child(1){height:58px;background:#ff5a36}i:nth-child(2){height:32px;background:#ffb400}i:nth-child(3){height:11px;background:#0b8f6f}" valores={[{ v: 'mide · pinta · compone', css: '' }]} />
+
+</Resumen>

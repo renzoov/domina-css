@@ -80,8 +80,10 @@ export function descartes(css: string): Descarte[] {
       trozo += css.slice(i, j + 1);
       i = j;
     } else if (c === '(') {
+      // Un paréntesis sin cerrar no pasa de su línea; los de if() sí ocupan varias
       let n = 0, j = i;
-      for (; j < css.length && css[j] !== '\n'; j++) { if (css[j] === '(') n++; else if (css[j] === ')' && !--n) break; }
+      const varias = /\bif$/.test(trozo);
+      for (; j < css.length && (varias ? css[j] !== '}' : css[j] !== '\n'); j++) { if (css[j] === '(') n++; else if (css[j] === ')' && !--n) break; }
       trozo += css.slice(i, j + 1);
       i = j;
     } else if (c === '{') {

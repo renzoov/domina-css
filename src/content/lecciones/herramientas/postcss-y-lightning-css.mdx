@@ -1,0 +1,171 @@
+---
+minutos: 7
+pregunta: 'Escribes `inset: 0` y en el archivo final aparecen `top`, `right`, `bottom` y `left`. ¿Quién lo ha cambiado?'
+resumen: PostCSS y Lightning CSS explicados fácil. Qué hacen con tu CSS, para qué sirve decir qué navegadores te importan y cuándo no necesitas nada.
+ejercicios:
+  - id: diferencia
+    tipo: opciones
+    enunciado: '¿Qué diferencia hay con Sass?'
+    opciones: ['Ninguna', 'Sass es otro lenguaje; estas herramientas leen CSS y devuelven CSS', 'Estas solo funcionan con React']
+    correcta: 1
+    bien: 'Entra CSS y sale CSS, retocado.'
+    mal: 'Piensa en qué escribes tú en cada caso.'
+  - id: lista
+    tipo: opciones
+    enunciado: 'Quitas los navegadores antiguos de la lista. ¿Qué le pasa al CSS que sale?'
+    opciones: ['Crece', 'Encoge: hacen falta menos traducciones', 'Nada']
+    correcta: 1
+    bien: 'Cada navegador antiguo de la lista se paga en líneas.'
+    mal: '¿Para quién eran esas líneas de más?'
+  - id: mano
+    tipo: iguala
+    enunciado: 'Haz de herramienta: `inset: 10px` no se entiende en un navegador viejo. Escríbelo con las **cuatro** propiedades de siempre.'
+    html: |-
+      <div class="caja"><div class="capa"></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .caja { position: relative; height: 110px; background: lightblue; }
+      .capa { position: absolute; background: gold; }
+    inicio: |-
+      .capa {
+        top: 10px;
+      }
+    solucion: |-
+      .capa {
+        top: 10px;
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+      }
+    elementos: ['.capa']
+    prohibe:
+      patron: 'inset'
+      mensaje: 'Sin `inset`: escribe los cuatro lados.'
+      trampa: '.capa { inset: 10px; }'
+    alto: 150
+    bien: 'Esto es lo que hace la herramienta, miles de veces y sin cansarse.'
+    mal: 'Los cuatro lados: arriba, derecha, abajo e izquierda.'
+---
+
+## Míralo
+
+Lo que escribes a la izquierda. Lo que sale, según para quién.
+
+<Pestanas
+  titulo="Navegadores que te importan"
+  vistas={[
+    { v: 'los de hoy', css: 'i{height:26px}', codigo: `.aviso {\n  color: oklch(60% .2 30);\n  inset: 0;\n\n  &:hover {\n    color: red;\n  }\n}`, dice: 'Casi lo mismo que escribiste: ya lo entienden todo.' },
+    { v: 'desde 2021', css: 'i{height:76px;background:#ff9a80}', codigo: `.aviso {\n  color: #de3e2d;\n  color: color(display-p3 .804153 .29419 .219574);\n  color: lab(51.6908% 61.9679 48.0969);\n  top: 0;\n  bottom: 0;\n  left: 0;\n  right: 0;\n}\n.aviso:hover { color: red; }`, dice: 'El color `oklch()` sale **tres veces**, de más viejo a más nuevo. Cada navegador se queda con el último que entiende.' },
+  ].map((a) => ({ ...a, describe: `Tamaño del resultado para ${a.v}`, html: '<p>Tú escribes<b></b></p><p>Sale<i></i></p>', base: ':host{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;align-items:end;min-height:120px}p{display:grid;gap:8px;font:600 16px system-ui;text-align:center}b,i{display:block;height:26px;border-radius:8px;background:#6fe6d4}b{background:#ffd84d}' }))}
+/>
+
+La salida es de verdad: la hizo Lightning CSS.
+
+## Pruébalo
+
+¿Qué hace cada pieza con tu archivo?
+
+<Pestanas
+  titulo="La cadena"
+  vistas={[
+    { v: 'juntar', codigo: `@import "base.css";\n@import "piezas.css";\n\n/* → un solo archivo */`, dice: 'Escribes en muchos archivos y se descarga **uno**.', css: 'i{margin:0;border-radius:0}' },
+    { v: 'traducir', codigo: `inset: 0;\n/* → top: 0; right: 0; bottom: 0; left: 0; */`, dice: 'Pasa lo nuevo a algo que entiendan los navegadores de tu lista.', css: 'i:nth-of-type(2){background:#ff9a80}' },
+    { v: 'prefijos', codigo: `user-select: none;\n/* → -webkit-user-select: none; user-select: none; */`, dice: 'Pone los que faltan **y quita** los que ya sobran.', css: 'i{border-left:9px solid #0a3a68}' },
+    { v: 'encoger', codigo: `margin: 10px 10px 10px 10px;\n/* → margin:10px */`, dice: 'Quita espacios y escribe lo mismo más corto.', css: 'i{width:32px}' },
+  ].map((a) => ({ ...a, describe: `Bloques de código al ${a.v}`, html: '<div><i></i><i></i><i></i></div>', base: ':host{display:grid!important;place-items:center;min-height:92px}div{display:flex}i{width:62px;height:46px;margin:0 6px;border-radius:9px;background:#ffd84d;box-sizing:border-box}' }))}
+/>
+
+## La idea
+
+Las dos leen CSS y devuelven CSS.
+
+- **PostCSS** es una caja vacía con enchufes. Sola no hace nada: le pones **piezas**. La más famosa, Autoprefixer, añade prefijos.
+- **Lightning CSS** trae lo habitual ya dentro (juntar, traducir, prefijos y encoger), y es mucho más rápida.
+
+### Seguramente ya la tienes
+
+Vite, Astro, Next y compañía traen una dentro. Este curso está hecho con Astro y su CSS pasa por ahí. Antes de instalar nada, mira qué hace ya tu proyecto.
+
+### La lista de navegadores
+
+Es lo único que de verdad tienes que decidir. Va en `package.json`:
+
+```json
+"browserslist": ["baseline widely available"]
+```
+
+Significa: lo que lleva al menos dos años y medio en todos los navegadores principales.
+
+### Hay cosas que no se pueden traducir
+
+- `:has()`, `@container` o las animaciones con el scroll **dependen de la página viva**. Ninguna herramienta puede escribirlas de otra manera.
+- Para eso está `@supports`, al final de esta sección.
+
+### ¿Y si no uso nada?
+
+Para una página pequeña, está bien. CSS funciona sin construir. Lo primero que echarás de menos será juntar archivos.
+
+## El código
+
+El orden de la traducción. Borra las dos primeras líneas de color: ¿cambia algo **en tu navegador**?
+
+<Cuadro
+  titulo="De viejo a nuevo"
+  html={`<p class="aviso">Pan de luna</p>`}
+  css={`body {
+  padding: 20px;
+  font: 700 26px system-ui;
+}
+.aviso {
+  padding: 18px;
+  background: aliceblue;
+
+  color: #de3e2d;
+  color: lab(51.6908% 61.9679 48.0969);
+  color: oklch(0.6 0.2 30);
+}`}
+  rayos={{ elementos: ['.aviso'], propiedades: ['color', 'background-color'] }}
+  alto={130}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Escribes el prefijo a mano, pero en el orden contrario.
+
+<Compara
+  html={`<b>Pan de luna</b>`}
+  base={`:host{display:grid!important;place-items:center;min-height:84px}b{padding:12px;border-radius:11px;font:700 18px system-ui;background:#e3eefa}`}
+  lados={[
+    { titulo: 'El viejo, al final', css: `b {
+  color: oklch(0.6 0.2 30);
+  color: gray;
+}`, describe: 'El texto es gris' },
+    { titulo: 'El nuevo, al final', css: `b {
+  color: gray;
+  color: oklch(0.6 0.2 30);
+}`, describe: 'El texto es rojo' },
+  ]}
+/>
+
+Gana la **última** línea que el navegador entienda. Lo antiguo va primero, siempre. Una herramienta no se equivoca en esto; por eso conviene dejárselo.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+La herramienta que construye tu web, porque en su lista hay un navegador que no entiende `inset`. Si lo quitas de la lista, dejará de hacerlo.
+
+<Resumen>
+
+## En resumen
+
+- PostCSS: piezas sueltas. Lightning CSS: todo dentro y rápida.
+- Juntan, traducen, ponen prefijos y encogen.
+- Decides una cosa: qué navegadores te importan.
+- Lo que depende de la página viva no se traduce.
+
+<Ficha slot="dibujo" ancha html="<p><i></i><b>→</b><u></u><b>→</b><s></s></p>" base="p{display:flex;justify-content:center;align-items:center;gap:9px;font:700 22px system-ui}i,s{width:42px;height:54px;border-radius:7px;background:#ffb400}u{width:44px;height:44px;border-radius:50%;border:7px dotted #0a3a68;box-sizing:border-box}s{width:26px;height:34px;background:#0b8f6f}" valores={[{ v: 'CSS → herramienta → CSS', css: '' }]} />
+
+</Resumen>

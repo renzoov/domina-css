@@ -1,0 +1,124 @@
+---
+minutos: 13
+pregunta: 'Tarda en aparecer, salta al cargar y se traba al moverse. ¿Por dónde empiezas?'
+resumen: Reto de rendimiento con CSS. Carga sin bloqueos, reglas que sobran, animaciones que solo componen, listas largas y huecos reservados.
+ejercicios:
+  - id: primero
+    tipo: opciones
+    enunciado: 'La pantalla tarda tres segundos en enseñar algo. El CSS pesa 400 kB, con tres `@import`. ¿Qué haces primero?'
+    opciones: ['Añadir `will-change`', 'Juntar los archivos y quitar lo que no se usa', 'Animar con `transform`']
+    correcta: 1
+    bien: 'El problema es la carga, no el movimiento.'
+    mal: '¿Qué está bloqueando el primer dibujo?'
+  - id: fases
+    tipo: ordenar
+    enunciado: 'Una animación se traba. Ordena los pasos.'
+    hechos:
+      - { t: 'Frenar la CPU a 4× en las DevTools', cuando: 'preparar' }
+      - { t: 'Grabar la animación', cuando: 'medir' }
+      - { t: 'Ver qué ocupa el cuadro: Layout, Paint o Scripting', cuando: 'causa' }
+      - { t: 'Cambiar una sola cosa', cuando: 'arreglar' }
+      - { t: 'Volver a grabar', cuando: 'comprobar' }
+    bien: 'Medir antes y después. Lo demás es adivinar.'
+    mal: 'No arregles nada hasta saber la causa.'
+  - id: barata
+    tipo: iguala
+    enunciado: 'La tarjeta destacada se agranda con `width` y `margin-top`. Consíguelo con `scale: 1.2` y subida `10px` con `translate` (`0 -10px`).'
+    html: |-
+      <div class="fila"><b class="carta">Pan</b><b class="carta destacada">Tarta</b><b class="carta tres">Café</b></div>
+    base: |-
+      body { margin: 0; padding: 34px 16px 20px; }
+      .fila { display: flex; gap: 30px; }
+      .carta { width: 70px; padding: 16px 0; background: lightblue; font: 700 17px system-ui; text-align: center; }
+    inicio: |-
+      .destacada {
+        width: 84px;
+        margin-top: -10px;
+      }
+    solucion: |-
+      .destacada {
+        scale: 1.2;
+        translate: 0 -10px;
+      }
+    elementos: ['.destacada', '.tres']
+    prohibe:
+      patron: '(^|[\s;{])(width|margin[\w-]*)\s*:'
+      mensaje: 'Sin `width` ni márgenes: `scale` y `translate`.'
+      trampa: '.destacada { scale: 1.2; margin-block: -10px 10px; }'
+    alto: 130
+    bien: 'Las vecinas no se han movido. Y ningún cuadro mide.'
+    mal: 'Dos líneas: `scale` y `translate`.'
+  - id: lista
+    tipo: opciones
+    enunciado: 'Una lista de 300 fichas pesadas. ¿Qué le pones a cada ficha?'
+    opciones: ['`display: none`', '`content-visibility: auto` y un `contain-intrinsic-size`', '`will-change: transform`']
+    correcta: 1
+    bien: 'Se dibujan al acercarse, y el hueco evita que la barra salte.'
+    mal: 'Deben poder verse al bajar, sin gastar antes de tiempo.'
+  - id: final
+    tipo: iguala
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Una ficha que no salta. `.foto`: todo el ancho, `16 / 9`, fondo `silver`, esquinas `12px`. `.anuncio`: alto **mínimo** `60px`, fondo `aliceblue`. `.oferta`: fuera del flujo, a `10px` de arriba y de la izquierda, fondo `gold`.'
+    html: |-
+      <div class="ficha"><div class="foto"></div><b class="oferta">Oferta</b><p class="texto">Pan de luna</p><div class="anuncio"></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 18px system-ui; }
+      .ficha { position: relative; width: 260px; }
+      .oferta { padding: 6px 12px; }
+      p { margin: 10px 0; }
+    inicio: |-
+      .foto {
+
+      }
+
+      .anuncio {
+
+      }
+
+      .oferta {
+
+      }
+    solucion: |-
+      .foto {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 12px;
+        background: silver;
+      }
+
+      .anuncio {
+        min-height: 60px;
+        background: aliceblue;
+      }
+
+      .oferta {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: gold;
+      }
+    elementos: ['.foto', '.anuncio', '.oferta', '.texto']
+    propiedades: [background-color, border-top-left-radius]
+    alto: 300
+    bien: 'La foto y el anuncio pueden tardar lo que quieran: nada se moverá.'
+    mal: 'Foto: proporción. Anuncio: `min-height`. Oferta: `absolute`.'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: '¿Por qué `@import` retrasa la página?', opciones: ['Los archivos se piden uno detrás de otro', 'Pesa más', 'No funciona en móviles'], correcta: 0, repasa: 'rendimiento/css-que-bloquea-la-carga' },
+  { t: 'Lo rojo en Coverage…', opciones: ['se borra', 'no se ha usado todavía', 'es un error'], correcta: 1, repasa: 'rendimiento/encontrar-css-sin-usar' },
+  { t: 'A 60 Hz, cada cuadro tiene…', opciones: ['16 ms', '60 ms', '1 ms'], correcta: 0, repasa: 'rendimiento/animar-sin-trabar-la-pagina' },
+  { t: 'Un salto de diseño se evita…', opciones: ['animándolo', 'reservando el sitio', 'con `z-index`'], correcta: 1, repasa: 'rendimiento/evitar-saltos-de-diseno' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** En la última montas una ficha que puede cargar a trozos sin dar un salto.
+
+## Lo que viene
+
+Queda una sección, y es la que más vas a usar: qué hacer cuando algo **no sale**. La 25 es **depurar**.

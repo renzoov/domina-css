@@ -1,0 +1,193 @@
+---
+minutos: 8
+pregunta: 'Una página con doscientos comentarios. La persona ve tres. ¿Por qué el navegador prepara los doscientos?'
+resumen: Las propiedades contain y content-visibility de CSS. Cómo aislar una pieza y saltarse el trabajo de lo que aún no se ve, sin que la barra de desplazamiento salte.
+baseline: content-visibility
+ejercicios:
+  - id: escribe
+    tipo: opciones
+    enunciado: '¿Qué hace `content-visibility: auto`?'
+    opciones: ['Esconde el elemento', 'No dibuja su contenido hasta que se acerca a la pantalla', 'Lo carga de internet más tarde']
+    correcta: 1
+    bien: 'El HTML ya está. Lo que se ahorra es el dibujo.'
+    mal: 'El contenido ya llegó con la página. ¿Qué trabajo queda?'
+  - id: reserva
+    tipo: opciones
+    enunciado: '¿Para qué sirve `contain-intrinsic-size: auto 300px`?'
+    opciones: ['Para limitar el alto a 300px', 'Para reservar un alto aproximado mientras no se dibuja', 'Para que mida siempre 300px']
+    correcta: 1
+    bien: 'Y con `auto`, después recuerda el alto de verdad.'
+    mal: 'Si no se dibuja, ¿cuánto cree el navegador que mide?'
+  - id: mide
+    tipo: iguala
+    enunciado: 'Compruébalo: con `contain: size`, la caja **ignora** lo que tiene dentro. Ponlo y dale un alto de reserva de `80px` con `contain-intrinsic-height`.'
+    html: |-
+      <div class="caja"><p>Un comentario muy largo que ocupa varias líneas y empuja todo lo que viene detrás de él.</p></div><div class="pie">Pie</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px/1.4 system-ui; width: 230px; }
+      p { margin: 0; }
+      .caja { background: lightblue; overflow: hidden; }
+      .pie { background: gold; }
+    inicio: |-
+      .caja {
+
+      }
+    solucion: |-
+      .caja {
+        contain: size;
+        contain-intrinsic-height: 80px;
+      }
+    elementos: ['.caja', '.pie']
+    prohibe:
+      patron: '(^|[\s;{])((max|min)-)?height\s*:'
+      mensaje: 'Sin `height`: usa `contain` y su medida de reserva.'
+      trampa: '.caja { height: 80px; }'
+    alto: 170
+    bien: 'Eso es lo que hace `content-visibility` por dentro mientras no se ve.'
+    mal: '`contain: size` la deja sin alto; la reserva se lo da.'
+---
+
+## Míralo
+
+Una página larga. Lo pintado es lo que el navegador ha tenido que preparar.
+
+<Pestanas
+  titulo="content-visibility"
+  vistas={[
+    { v: 'visible', css: '', dice: 'Lo normal: prepara **todo**, aunque nadie baje nunca.' },
+    { v: 'auto', css: 'i:nth-child(n+5){background:none;border:3px dashed #a9b9ca}', dice: 'Solo lo que está cerca de la pantalla. Lo demás son **huecos reservados**.' },
+  ].map((a) => ({ ...a, describe: `Página larga con ${a.v}`, html: '<div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u></u></div>', base: ':host{display:grid!important;place-items:center}div{position:relative;display:grid;gap:7px;width:190px;padding:10px}i{height:24px;box-sizing:border-box;border-radius:7px;background:#ffd84d}u{position:absolute;inset:3px -9px auto;height:104px;border:5px solid #0a3a68;border-radius:15px}' }))}
+/>
+
+## Pruébalo
+
+El hueco que reservas para lo que aún no se ha dibujado.
+
+<Prueba
+  titulo="contain-intrinsic-height"
+  html={`<div class="p"><i>A la vista</i><i>A la vista</i><b>sin dibujar</b><b>sin dibujar</b></div><s></s>`}
+  base={`:host{display:grid!important;grid-template-columns:1fr 14px;gap:12px;min-height:215px;align-items:start}.p{display:grid;gap:7px}i,b{box-sizing:border-box;border-radius:9px;padding:9px 12px;font:600 16px system-ui}i{height:42px;background:#ffd84d;font-style:normal}b{padding-block:0;overflow:hidden;border:3px dashed #a9b9ca;color:#56667a;display:grid;align-items:center}s{height:205px;border-radius:9px;background:linear-gradient(#0a5c8c,#0a5c8c) 0 0/100% var(--barra) no-repeat #dfe8f2}`}
+  css={`.comentario, b {
+  content-visibility: auto;
+  contain-intrinsic-height: {{v}};
+  height: {{v}}; /* lo que se reserva */
+}`}
+  opciones={[
+    { v: '6px', dice: 'Casi nada: al bajar, cada comentario crece de golpe y la barra **salta**.' },
+    { v: '42px', dice: 'Parecido al tamaño real. La barra se queda quieta.' },
+  ]}
+  describe="Dos comentarios dibujados y dos huecos reservados, bajos o altos"
+/>
+
+## La idea
+
+### `contain`: una promesa
+
+Le dices al navegador que lo de dentro **no afecta** a lo de fuera. Así puede trabajar en esa pieza sin mirar el resto.
+
+- `contain: layout`: lo de dentro no recoloca a los de fuera.
+- `contain: paint`: nada se pinta fuera de la caja.
+- `contain: size`: su tamaño no depende de su contenido.
+- `contain: content`: `layout`, `paint` y `style` juntas. **La más útil** para una tarjeta o un aviso.
+
+### `content-visibility: auto`
+
+Es `contain` con piloto automático. Mientras la pieza está lejos de la pantalla, el navegador **se salta** sus medidas y su pintura. Al acercarse, la dibuja.
+
+```css
+.comentario {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}
+```
+
+La segunda línea reserva el sitio. `auto` significa: «si ya lo dibujaste una vez, recuerda cuánto medía».
+
+### Lo que no se rompe
+
+- **Buscar** en la página (Ctrl + F) sigue encontrando el texto.
+- Los **enlaces** a un trozo (`#comentario-90`) funcionan.
+- El **teclado** y los lectores llegan igual.
+
+### Cuándo ponerlo
+
+En listas largas de piezas pesadas: comentarios, fichas, capítulos. En una página corta no se nota, y en lo que se ve **al entrar** estorba: retrasa justo lo primero.
+
+### Cuidado con los recortes
+
+`auto` incluye `paint`: un menú que se sale de la tarjeta **se corta**. Un `popover` se libra, porque vive en la capa superior.
+
+## El código
+
+Quita `contain: content` y pasa el ratón por la primera tarjeta: el globo deja de cortarse.
+
+<Cuadro
+  titulo="Una promesa que se nota"
+  html={`<div class="tarjeta">Pan de luna
+  <span class="globo">Doce horas de reposo</span>
+</div>
+<div class="tarjeta">Tarta de queso
+  <span class="globo">Con frutos rojos</span>
+</div>`}
+  css={`body {
+  display: grid;
+  gap: 40px;
+  padding: 20px;
+  font: 18px system-ui;
+}
+.tarjeta {
+  position: relative;
+  padding: 16px;
+  background: lightblue;
+  contain: content;
+}
+.globo {
+  position: absolute;
+  top: 70%;
+  left: 90px;
+  padding: 10px 14px;
+  background: midnightblue;
+  color: white;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pones `contain: size` en una tarjeta y se queda en una raya.
+
+<Compara
+  html={`<div class="t">Pan de luna, de centeno</div>`}
+  base={`:host{min-height:78px}.t{padding:8px;border-radius:9px;background:#ffd84d;font:700 17px/1.4 system-ui}`}
+  lados={[
+    { titulo: 'size', css: `.t {
+  contain: size;
+}`, describe: 'La tarjeta mide casi cero y el texto se sale' },
+    { titulo: 'content', css: `.t {
+  contain: content;
+}`, describe: 'La tarjeta tiene su tamaño normal' },
+  ]}
+/>
+
+`size` promete que el contenido **no cuenta** para el tamaño. Sin contenido y sin alto, mide cero. Usa `content`, que no toca las medidas.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Porque nadie le ha dicho que puede esperar. Con `content-visibility: auto` prepara los tres que se ven, reserva hueco para los demás y los dibuja al llegar.
+
+<Resumen>
+
+## En resumen
+
+- `contain: content` aísla una pieza.
+- `content-visibility: auto` se salta lo que no se ve.
+- Reserva sitio con `contain-intrinsic-size`.
+- Para listas largas; nunca en lo primero que se ve.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i><i></i></div>" base="div{display:grid;gap:6px;width:96px;margin:auto}i{height:14px;border-radius:5px;background:#ffb400;box-sizing:border-box}" valores={[{ v: 'visible', css: '' }, { v: 'auto', css: 'i:nth-child(n+3){background:none;border:3px dashed #a9b9ca}' }]} />
+
+</Resumen>

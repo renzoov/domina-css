@@ -1,0 +1,175 @@
+---
+minutos: 7
+pregunta: 'Escribiste `colr: red` y el navegador no dijo nada. ¿Quién te puede avisar antes de publicar?'
+resumen: Stylelint y Prettier para CSS. Un revisor automático que encuentra errores, mantiene las reglas del equipo y ordena el código sin discusiones.
+ejercicios:
+  - id: error
+    tipo: detective
+    enunciado: 'El revisor marca dos líneas: `property-no-unknown` y `color-no-invalid-hex`. Arréglalas: relleno `16px` y fondo `#ffd700`.'
+    html: |-
+      <div class="caja">Pan de luna</div>
+    base: |-
+      body { margin: 0; padding: 14px; font: 700 18px system-ui; }
+    inicio: |-
+      .caja {
+        pading: 16px;
+        background: #ffd70;
+      }
+    solucion: |-
+      .caja {
+        padding: 16px;
+        background: #ffd700;
+      }
+    elementos: ['.caja']
+    propiedades: [background-color]
+    alto: 90
+    bien: 'Dos despistes que el navegador nunca te habría contado.'
+    mal: 'A una le falta una letra; a la otra, una cifra.'
+  - id: quien
+    tipo: opciones
+    enunciado: '¿Quién se encarga de los espacios y los saltos de línea?'
+    opciones: ['Stylelint', 'Prettier', 'El navegador']
+    correcta: 1
+    bien: 'Prettier da formato; Stylelint busca errores.'
+    mal: 'Uno se ocupa del aspecto del código y el otro del contenido.'
+  - id: repetida
+    tipo: cascada
+    enunciado: 'El aviso dice `no-duplicate-selectors`. Mientras tanto, ¿qué color sale?'
+    html: |-
+      <b class="precio">2 €</b>
+    css: |-
+      .precio { color: crimson; }
+      .precio { color: navy; }
+    elemento: .precio
+    propiedad: color
+    reglas: ['.precio { color: crimson; } (línea 12)', '.precio { color: navy; } (línea 340)']
+    gana: 1
+    porque: orden
+    bien: 'Alguien editará la línea 12 y no entenderá nada. Por eso avisa.'
+    mal: 'Misma fuerza: cuenta el orden.'
+---
+
+## Míralo
+
+El mismo archivo, visto por el navegador y por el revisor.
+
+<Pestanas
+  titulo="Quién lo lee"
+  vistas={[
+    { v: 'el navegador', css: 's{display:none}', dice: 'Ignora lo que no entiende. **Ni una palabra.**' },
+    { v: 'Stylelint', css: 'p:nth-of-type(2),p:nth-of-type(3),p:nth-of-type(4){background:#5a1f1a}', dice: 'Tres avisos, con su línea, **antes** de publicar.' },
+  ].map((a) => ({ ...a, fondo: '#04162b', describe: `El código visto por ${a.v}`, html: '<p>.aviso {</p><p>&nbsp; colr: red;<s>propiedad desconocida</s></p><p>&nbsp; margin: 10xp;<s>unidad desconocida</s></p><p>&nbsp; color: #12345;<s>color incorrecto</s></p><p>}</p>', base: ':host{display:grid!important;align-content:center;gap:3px;min-height:180px;color:#eaf3ff}p{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding:4px 10px;border-radius:7px;font:16px ui-monospace,Consolas,monospace}s{padding:2px 10px;border-radius:99px;background:#ff9a80;color:#3d0d05;font:700 14px system-ui;text-decoration:none}' }))}
+/>
+
+## Pruébalo
+
+¿Qué clase de regla quieres que vigile?
+
+<Pestanas
+  titulo="Reglas"
+  vistas={[
+    { v: 'errores', codigo: `"property-no-unknown": true,\n"color-no-invalid-hex": true,\n"declaration-block-no-duplicate-properties": true`, dice: 'Siempre está mal. Vienen en la configuración **recomendada**.', css: 'i:nth-of-type(1){background:#ff9a80}' },
+    { v: 'acuerdos', codigo: `"declaration-no-important": true,\n"selector-max-id": 0,\n"selector-class-pattern": "^[a-z]+(__[a-z]+)?(--[a-z]+)?$"`, dice: 'No es un error: es lo que **tu equipo** decidió. Aquí, sin `!important`, sin `id` y con nombres BEM.', css: 'i:nth-of-type(2){background:#ffd84d}' },
+    { v: 'tokens', codigo: `"declaration-property-value-disallowed-list": {\n  "/color|background/": ["/#/"]\n}`, dice: 'Prohíbe colores sueltos: obliga a usar **variables**.', css: 'i:nth-of-type(3){background:#6fe6d4}' },
+  ].map((a) => ({ ...a, lenguaje: 'html', describe: `Reglas de tipo ${a.v}`, html: '<i>errores</i><i>acuerdos</i><i>tokens</i>', base: ':host{display:flex!important;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:84px}i{padding:13px 20px;border-radius:12px;background:#e3eefa;font:700 17px system-ui}' }))}
+/>
+
+## La idea
+
+CSS no da errores: se calla y sigue. **Stylelint** es un programa que lee tus archivos y protesta en tu lugar.
+
+### Ponerlo
+
+```bash
+npm init stylelint
+npx stylelint "src/**/*.css"
+```
+
+Se conecta con el editor, y así la línea se subraya **mientras escribes**. Con `--fix` arregla solo lo que es seguro.
+
+### Prettier, para el aspecto
+
+Los espacios, los saltos y las comillas los pone **Prettier** al guardar. Nadie vuelve a discutir de eso.
+
+### El orden de las propiedades
+
+Al navegador le da igual, salvo que una pise a otra. A las personas les ayuda tener un orden. El más útil va de fuera hacia dentro:
+
+1. **Dónde está:** `position`, `inset`, `z-index`.
+2. **Cómo reparte:** `display`, `flex`, `grid`, `gap`.
+3. **Cuánto mide:** `width`, `margin`, `padding`.
+4. **La letra:** `font`, `line-height`, `text-align`.
+5. **El aspecto:** `background`, `color`, `border`, `box-shadow`.
+6. **El movimiento:** `transition`, `animation`.
+
+Hay una pieza, `stylelint-order`, que lo hace sola. Si nadie la va a instalar, no lo impongas.
+
+### Ponlo donde no se pueda saltar
+
+Que se ejecute al subir los cambios. Un aviso que se puede ignorar se ignora.
+
+### Con medida
+
+Empieza por la configuración estándar. Cada regla que añadas debe responder a algo que **ya les pasó**. Cien avisos juntos no los lee nadie.
+
+## El código
+
+Tres errores callados. El cuadro te dice cuáles descartó tu navegador.
+
+<Cuadro
+  titulo="Haz de revisor"
+  html={`<div class="aviso">Hoy, pan de centeno</div>`}
+  css={`body {
+  padding: 20px;
+  font: 700 20px system-ui;
+}
+.aviso {
+  padding: 16xp;
+  bakground: gold;
+  color: #12345;
+  border-radius: 12px;
+}`}
+  alto={110}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Ordenaste las propiedades por alfabeto y el borde de abajo ha desaparecido.
+
+<Compara
+  html={`<p>Pan de luna</p>`}
+  base={`:host{min-height:74px}p{padding:12px;background:#e3eefa;font:700 18px system-ui}`}
+  lados={[
+    { titulo: 'El atajo, después', css: `p {
+  border-bottom: 6px solid crimson;
+  border: 0;
+}`, describe: 'El párrafo no tiene borde' },
+    { titulo: 'El atajo, primero', css: `p {
+  border: 0;
+  border-bottom: 6px solid crimson;
+}`, describe: 'El párrafo tiene un borde rojo abajo' },
+  ]}
+/>
+
+Un atajo pone **todo** a cero. Va siempre antes que el detalle. Stylelint tiene una regla para esto: `declaration-block-no-shorthand-property-overrides`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Un revisor automático. Lee el archivo antes que el navegador, conoce todas las propiedades y te dice la línea exacta.
+
+<Resumen>
+
+## En resumen
+
+- Stylelint encuentra errores; Prettier da formato.
+- Empieza por la configuración estándar.
+- Añade reglas solo para lo que ya ha dolido.
+- El atajo, antes que el detalle.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{display:grid;gap:8px;width:110px;margin:auto}i{height:13px;border-radius:5px;background:#9fb0c4}" valores={[{ v: 'sin revisor', css: '' }, { v: 'con revisor', css: 'i:nth-child(2){background:#ff5a36;outline:3px solid #ff5a3655;outline-offset:2px}' }]} />
+
+</Resumen>

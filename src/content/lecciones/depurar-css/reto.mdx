@@ -1,0 +1,165 @@
+---
+minutos: 15
+pregunta: 'El último Reto: una página con cinco fallos y ninguna explicación. ¿Los encuentras todos?'
+resumen: Reto final de depurar CSS. Selectores que no encajan, desbordes, capas, alturas y una página completa con varios fallos a la vez.
+ejercicios:
+  - id: lee
+    tipo: opciones
+    enunciado: 'Tu regla **ni siquiera aparece** en Styles. ¿Por dónde empiezas?'
+    opciones: ['Añadir `!important`', 'Comprobar el nombre de la clase y si el archivo se cargó', 'Subir el `z-index`']
+    correcta: 1
+    bien: 'Si no aparece, no compite. Ninguna fuerza la va a ayudar.'
+    mal: 'Para ganar, primero hay que presentarse.'
+  - id: gana
+    tipo: cascada
+    enunciado: 'El precio debía salir rojo. ¿Quién lo impide?'
+    html: |-
+      <div class="ficha"><p class="precio">4 €</p></div>
+    css: |-
+      .ficha p { color: gray; }
+      .precio { color: crimson; }
+    elemento: .precio
+    propiedad: color
+    reglas: ['.ficha p { color: gray; }', '.precio { color: crimson; }']
+    gana: 0
+    porque: especificidad
+    bien: 'Una clase y una etiqueta ganan a una clase. El arreglo: acortar la primera.'
+    mal: 'La última no gana siempre. Cuenta los pesos.'
+  - id: sale
+    tipo: detective
+    enunciado: 'En el teléfono, la página se mueve a los lados. La franja mide **más** que la pantalla.'
+    html: |-
+      <div class="pagina"><div class="franja">Hoy, pan de centeno</div><p class="texto">De luna</p></div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 17px system-ui; }
+      .pagina { width: 230px; background: lightblue; }
+      p { margin: 0; padding: 12px; }
+    inicio: |-
+      .franja {
+        width: 100%;
+        padding: 14px;
+        margin-inline: 10px;
+        background: gold;
+      }
+    solucion: |-
+      .franja {
+        padding: 14px;
+        background: gold;
+      }
+    elementos: ['.franja', '.texto']
+    alto: 130
+    bien: 'Un bloque ya llena su sitio. `width: 100%` más relleno y margen siempre se pasa.'
+    mal: '¿Hace falta escribir el ancho de un bloque? ¿Y el margen de los lados?'
+  - id: tapado
+    tipo: detective
+    enunciado: 'La etiqueta «Nuevo» sale **debajo** de la foto, con un `z-index: 50` que no hace nada. Falta una línea.'
+    html: |-
+      <div class="ficha"><b class="nuevo">Nuevo</b><div class="foto"></div></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .nuevo { display: block; width: 74px; padding: 8px 12px; margin-bottom: -20px; font: 700 17px system-ui; background: gold; }
+      .foto { position: relative; width: 200px; height: 90px; background: coral; }
+    inicio: |-
+      .nuevo {
+        z-index: 50;
+      }
+    solucion: |-
+      .nuevo {
+        position: relative;
+        z-index: 50;
+      }
+    elementos: ['.nuevo']
+    propiedades: [position, z-index]
+    alto: 140
+    bien: 'Sin `position`, un bloque normal no escucha a `z-index`.'
+    mal: '`z-index` solo cuenta en quien está posicionado (o dentro de flex y grid).'
+  - id: final
+    tipo: detective
+    titulo: 'Iguala el diseño: final'
+    enunciado: 'Cinco fallos. La barra debía estar **en fila** con el botón al otro extremo; la foto, ser de proporción `2 / 1` y no salirse; el título, `28px`; el aviso, crecer con su texto; y el botón, `gold`.'
+    html: |-
+      <div class="barra"><b class="logo">Luna</b><a class="boton">Pedir</a></div><div class="foto"></div><h2 class="titulo">Pan de luna</h2><div class="aviso">Hoy abrimos hasta las nueve por ser fiesta en el barrio</div>
+    base: |-
+      body { margin: 0 auto; padding: 12px; width: 250px; font: 17px/1.4 system-ui; }
+      .barra { padding: 10px; background: lightblue; }
+      .boton { padding: 6px 14px; }
+      .foto { margin: 10px 0; background: coral; }
+      h2 { margin: 0 0 10px; }
+      .aviso { padding: 10px; background: aliceblue; }
+    inicio: |-
+      .barra {
+        display: block;
+        justify-content: space-between;
+      }
+
+      .botn {
+        background: gold;
+      }
+
+      .foto {
+        width: 300px;
+        height: 90px;
+      }
+
+      h2.titulo {
+        font-size: 14px;
+      }
+      .titulo {
+        font-size: 28px;
+      }
+
+      .aviso {
+        height: 24px;
+        overflow: hidden;
+      }
+    solucion: |-
+      .barra {
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .boton {
+        background: gold;
+      }
+
+      .foto {
+        width: 100%;
+        aspect-ratio: 2 / 1;
+      }
+
+      .titulo {
+        font-size: 28px;
+      }
+
+      .aviso {
+        min-height: 24px;
+      }
+    elementos: ['.barra', '.logo', '.boton', '.foto', '.titulo', '.aviso']
+    propiedades: [background-color, font-size]
+    prohibe:
+      patron: '!important'
+      mensaje: 'Sin `!important`: busca por qué pierde.'
+      trampa: '.barra { display: flex; justify-content: space-between; } .boton { background: gold; } .foto { width: 100%; aspect-ratio: 2 / 1; } h2.titulo { font-size: 14px; } .titulo { font-size: 28px !important; } .aviso { min-height: 24px; }'
+    alto: 360
+    bien: 'Cinco de cinco. Has llegado al final del curso sabiendo **por qué** pasa cada cosa.'
+    mal: 'Ve de arriba abajo: ¿`flex`?, ¿el nombre de la clase?, ¿el ancho?, ¿quién gana?, ¿el alto?'
+---
+
+## Antes del Reto
+
+Cuatro preguntas rápidas. Si fallas una, te digo qué lección repasar.
+
+<Autoevaluacion preguntas={[
+  { t: 'Una línea tachada en Styles significa…', opciones: ['que otra le gana', 'que no se cargó', 'que está bien'], correcta: 0, repasa: 'depurar-css/un-metodo-para-encontrar-el-fallo' },
+  { t: '`height: 100%` no hace nada. Miras…', opciones: ['el `z-index`', 'el alto del padre', 'la letra'], correcta: 1, repasa: 'depurar-css/los-fallos-mas-comunes-y-su-causa' },
+  { t: 'Lo rayado en el dibujo de flex es…', opciones: ['margen', 'espacio que sobra', 'un error'], correcta: 1, repasa: 'depurar-css/flexbox-y-grid-en-devtools' },
+  { t: 'Una prueba visual encuentra…', opciones: ['cambios', 'todos los fallos', 'textos mal escritos'], correcta: 0, repasa: 'depurar-css/pruebas-visuales' },
+]} />
+
+## El Reto
+
+Son cinco pruebas y están en el cuadro **¡A practicar!** La última junta cinco fallos en una sola página.
+
+## Lo que viene
+
+Has recorrido las tres rutas. Ya no te toca aprenderte más propiedades: te toca **construir algo tuyo**. Elige una página que uses a diario y rehazla. Cuando algo no salga, tienes un método.

@@ -1,0 +1,208 @@
+---
+minutos: 8
+pregunta: 'Al desplazarte, el navegador mueve la página entera sesenta veces por segundo. ¿La pinta entera cada vez?'
+resumen: Las fases de pintura y composición. Cómo el navegador dibuja por capas, qué crea una capa nueva y para qué sirve will-change sin abusar.
+baseline: will-change
+ejercicios:
+  - id: capa
+    tipo: opciones
+    enunciado: '¿Qué hace el navegador al animar `transform`?'
+    opciones: ['Pinta de nuevo cada cuadro', 'Mueve una capa que ya estaba pintada', 'Vuelve a medir la página']
+    correcta: 1
+    bien: 'Como mover una pegatina: no hay que volver a dibujarla.'
+    mal: 'Piensa en una pegatina sobre un papel.'
+  - id: abuso
+    tipo: opciones
+    enunciado: 'Alguien pone `* { will-change: transform }`. ¿Qué consigue?'
+    opciones: ['Que todo vaya más rápido', 'Gastar mucha memoria y a menudo ir más lento', 'Nada']
+    correcta: 1
+    bien: 'Cada capa es una imagen guardada. Mil capas, mil imágenes.'
+    mal: '¿Dónde se guarda cada capa?'
+  - id: mueve
+    tipo: iguala
+    enunciado: 'Deja la caja en el mismo sitio, pero **sin** `left` ni `top`: con `translate`, `120px` a la derecha y `30px` abajo.'
+    html: |-
+      <div class="zona"><b class="caja">Pan</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; }
+      .zona { height: 110px; background: lightblue; }
+      .caja { display: inline-block; padding: 14px 20px; background: gold; font: 700 18px system-ui; }
+    inicio: |-
+      .caja {
+        position: relative;
+        left: 0;
+        top: 0;
+      }
+    solucion: |-
+      .caja {
+        translate: 120px 30px;
+      }
+    elementos: ['.caja']
+    prohibe:
+      patron: '(^|[\s;{])(left|top|margin[\w-]*|inset[\w-]*)\s*:'
+      mensaje: 'Sin `left`, `top` ni márgenes: usa `translate`.'
+      trampa: '.caja { position: relative; left: 120px; top: 30px; }'
+    alto: 150
+    bien: 'Se ve igual. Al animarlo, la diferencia es enorme.'
+    mal: '`translate` lleva dos medidas: horizontal y vertical.'
+---
+
+## Míralo
+
+La página, separada en capas. Pásalas de un montón a una sola imagen.
+
+<Pestanas
+  titulo="Capas"
+  vistas={[
+    { v: 'separadas', css: 'div{transform:rotateX(52deg) rotateZ(-32deg)}i:nth-child(2){transform:translateZ(46px)}i:nth-child(3){transform:translateZ(92px)}', dice: 'El navegador **pinta** cada capa por su cuenta, como una hoja transparente.' },
+    { v: 'juntas', css: '', dice: '**Componer** es apilarlas. Lo hace la tarjeta gráfica, y es rapidísimo.' },
+    { v: 'se mueve una', css: 'i:nth-child(3){transform:translate(-64px,34px)}', dice: 'La ventana ha cambiado de sitio y **no se ha pintado nada**. Solo se ha vuelto a apilar.' },
+  ].map((a) => ({ ...a, describe: `Tres capas de una página: ${a.v}`, html: '<div><i></i><i></i><i></i></div>', base: ':host{display:grid!important;place-items:center;min-height:250px;perspective:900px}div{position:relative;width:220px;height:150px;transform-style:preserve-3d}i{position:absolute;border-radius:12px;box-shadow:0 5px 14px #04213f40}i:nth-child(1){inset:0;background:linear-gradient(#0a5c8c 26px,#d5e5f5 0)}i:nth-child(2){inset:42px 116px 14px 14px;background:#ffd84d}i:nth-child(3){inset:52px 14px 34px 98px;background:#ff7f66}' }))}
+/>
+
+## Pruébalo
+
+Dos formas de mover la misma caja. Pulsa **Reproducir**.
+
+<Prueba
+  titulo="Qué se anima"
+  html={`<div><b>Pan</b></div>`}
+  base={`:host{display:grid!important;align-items:center;min-height:100px}div{position:relative;height:56px;border-radius:12px;background:#e3eefa}b{position:absolute;left:0;top:0;display:grid;place-items:center;width:80px;height:56px;border-radius:12px;background:#ffd84d;font:700 18px system-ui;animation-duration:1.4s;animation-timing-function:ease-in-out;animation-fill-mode:both}`}
+  css={`@keyframes mover {
+  to { {{v}}; }
+}
+b { animation-name: mover; }`}
+  opciones={[
+    { v: 'left: 150px', dice: 'Mide, pinta y compone **en cada cuadro**. Con una caja no se nota; con una página cargada, sí.' },
+    { v: 'translate: 150px', dice: 'Solo compone. Aunque la página esté ocupada, sigue fluida.' },
+  ]}
+  repite
+  describe="Una caja que se desplaza hacia la derecha"
+/>
+
+## La idea
+
+Ya se sabe dónde va todo. Quedan dos pasos.
+
+### Pintar
+
+Es decidir el color de **cada punto**: fondo, borde, sombra, letra. En orden, de atrás hacia delante, como viste con `z-index`.
+
+Unas cosas cuestan más: `filter: blur()`, `backdrop-filter`, sombras muy grandes y degradados enormes.
+
+### Componer
+
+La página no es una sola imagen, son varias **capas**. Al desplazarte, el navegador mueve las que ya tiene pintadas y solo pinta el trozo nuevo que asoma.
+
+Lo hace en otro hilo. Por eso una animación de `transform` sigue suave **aunque el JavaScript esté ocupado**.
+
+### Qué crea una capa
+
+El navegador decide. Suele dársela a:
+
+- lo que se está animando con `transform`, `opacity` o `filter`;
+- `position: fixed`, vídeos y `<canvas>`;
+- lo que lleva `will-change`.
+
+### `will-change`
+
+Avisa de que algo **va a cambiar**, para que la capa esté lista antes:
+
+```css
+.panel { will-change: transform; }
+```
+
+Es un último recurso. Cada capa ocupa memoria: una de pantalla completa, en un teléfono, son más de diez megas. Úsalo en **una** pieza que hayas visto trabarse, no por si acaso.
+
+`will-change: transform` tiene otro efecto: crea un contexto de apilamiento y atrapa a los hijos `fixed`, como lo haría un `transform` de verdad.
+
+### Verlo
+
+En las DevTools de Chrome: `⋮` → More tools → **Rendering** → *Paint flashing*. Lo que parpadea en verde se está pintando. Al desplazarte, casi nada debería parpadear.
+
+## El código
+
+Tres tarjetas y tres formas de reaccionar. Pasa el ratón: se ven parecidas, pero no cuestan lo mismo.
+
+<Cuadro
+  titulo="Mover sin pintar"
+  html={`<div class="fila">
+  <b class="a">margin</b>
+  <b class="b">box-shadow</b>
+  <b class="c">translate</b>
+</div>`}
+  css={`body {
+  padding: 30px 20px;
+  font: 700 16px system-ui;
+}
+.fila {
+  display: flex;
+  gap: 14px;
+}
+b {
+  padding: 22px 14px;
+  border-radius: 14px;
+  background: lightblue;
+  transition: 0.3s;
+}
+
+/* mide + pinta + compone */
+.a:hover {
+  margin-top: -10px;
+}
+/* pinta + compone */
+.b:hover {
+  box-shadow: 0 14px 24px gray;
+}
+/* solo compone */
+.c:hover {
+  translate: 0 -10px;
+}`}
+  alto={150}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Pusiste `will-change: transform` en la página y el botón fijo se va con el desplazamiento.
+
+<Compara
+  html={`<div class="p"><i></i><b>Pedir</b></div>`}
+  base={`:host{min-height:120px;padding:0!important;overflow:hidden;position:relative}.p{position:relative;height:190px;margin-top:-70px;background:repeating-linear-gradient(#e3eefa 0 22px,#cfe0f2 0 44px)}b{padding:8px 16px;border-radius:99px;background:#ffd84d;font:700 16px system-ui}`}
+  lados={[
+    { titulo: 'Atrapado', css: `/* .pagina { will-change: transform; } */
+b {
+  position: absolute;
+  top: 78px;
+  right: 10px;
+}`, describe: 'El botón se ha ido hacia arriba con la página' },
+    { titulo: 'Libre', css: `/* sin will-change en la página */
+b {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+}`, describe: 'El botón sigue abajo, en su sitio' },
+  ]}
+/>
+
+Quien lleva `will-change: transform` se convierte en la referencia de sus hijos `fixed`. Ponlo en la pieza que se anima, nunca en la página.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+No. Tiene las capas ya pintadas y las mueve. Solo pinta la franja nueva que entra por abajo.
+
+<Resumen>
+
+## En resumen
+
+- Pintar: el color de cada punto. Componer: apilar capas.
+- `transform` y `opacity` solo componen.
+- Desenfoques y sombras grandes son lo más caro de pintar.
+- `will-change`, en una pieza y con un motivo.
+
+<Ficha slot="dibujo" html="<div><i></i><i></i><i></i></div>" base="div{position:relative;height:66px;width:110px;margin:auto}i{position:absolute;width:62px;height:40px;border-radius:9px;background:#0a5c8c}i:nth-child(2){background:#ffb400}i:nth-child(3){background:#ff5a36}" valores={[{ v: 'pintar', css: 'i:nth-child(1){left:0;top:0}i:nth-child(2){left:24px;top:13px}i:nth-child(3){left:48px;top:26px}' }, { v: 'componer', css: 'i{left:24px;top:13px}i:nth-child(1){inset:3px 6px;width:auto;height:auto}i:nth-child(2){width:34px;height:36px;left:16px;top:18px}i:nth-child(3){width:34px;height:20px;left:60px;top:18px}' }]} />
+
+</Resumen>

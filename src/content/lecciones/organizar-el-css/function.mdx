@@ -1,0 +1,198 @@
+---
+minutos: 8
+pregunta: 'Escribes el mismo `clamp()` larguísimo en nueve sitios, cambiando dos números. ¿Y si le pusieras nombre?'
+resumen: Funciones propias en CSS con @function. Cómo declararlas, pasarles datos con tipo y valor por defecto y qué hacer donde aún no funcionan.
+baseline: function
+ejercicios:
+  - id: partes
+    tipo: opciones
+    enunciado: 'En `@function --doble(--n) { result: calc(var(--n) * 2); }`, ¿qué es `result`?'
+    opciones: ['El nombre de la función', 'Lo que la función devuelve', 'Una variable de la página']
+    correcta: 1
+    bien: 'Una función siempre acaba en un valor.'
+    mal: 'Es la línea que da la respuesta.'
+  - id: cuanto
+    tipo: opciones
+    enunciado: 'Con esa función, `padding: --doble(8px)`. ¿Cuánto relleno sale?'
+    opciones: ['8px', '16px', '82px']
+    correcta: 1
+    bien: '`--n` vale `8px` y se multiplica por dos.'
+    mal: 'Sustituye `--n` por `8px` en el `calc()`.'
+  - id: reserva
+    tipo: iguala
+    enunciado: 'Mientras llega a todos, se puede hacer algo parecido con variables. El relleno de `.caja` debe ser **el doble de `--n`**.'
+    html: |-
+      <div class="caja a">Pan</div><div class="caja b">Tarta</div>
+    base: |-
+      body { margin: 0; padding: 12px; font: 700 18px system-ui; }
+      div { margin-bottom: 10px; background: lightblue; }
+      .a { --n: 5px; }
+      .b { --n: 14px; }
+    inicio: |-
+      .caja {
+        padding: var(--n);
+      }
+    solucion: |-
+      .caja {
+        padding: calc(var(--n) * 2);
+      }
+    elementos: ['.a', '.b']
+    propiedades: [padding-top]
+    alto: 160
+    bien: 'Una fórmula y dos datos: la idea de una función, con lo que ya hay.'
+    mal: '`calc()` multiplica: `calc(algo * 2)`.'
+---
+
+## Míralo
+
+Tú escribes lo corto. El navegador hace la cuenta.
+
+<Pestanas
+  titulo="--fluido()"
+  vistas={[
+    { v: 'antes', css: '', codigo: `h1 { font-size: clamp(24px, 24px + 3vw, 52px); }\nh2 { font-size: clamp(20px, 20px + 2vw, 36px); }\nh3 { font-size: clamp(18px, 18px + 1vw, 26px); }`, dice: 'La misma fórmula tres veces. ¿Qué cambia entre ellas? Cuesta verlo.' },
+    { v: 'después', css: 'p{color:#0a5c8c}', codigo: `h1 { font-size: --fluido(24px, 3, 52px); }\nh2 { font-size: --fluido(20px, 2, 36px); }\nh3 { font-size: --fluido(18px, 1, 26px); }`, dice: 'Solo quedan los datos. La fórmula está escrita **una vez**.' },
+  ].map((a) => ({ ...a, describe: 'Tres títulos de tamaño decreciente', html: '<p>Pan de luna</p><p>De centeno</p><p>Doce horas de reposo</p>', base: ':host{min-height:138px}p{font:700 38px/1.2 system-ui}p:nth-of-type(2){font-size:27px}p:nth-of-type(3){font-size:20px}' }))}
+/>
+
+## Pruébalo
+
+Una función por dentro. Cambia el dato que le das.
+
+<Prueba
+  titulo="--n"
+  html={`<div>Pan de luna</div>`}
+  base={`:host{display:grid!important;place-items:center;min-height:170px}div{background:#ffd84d;border-radius:12px;font:700 18px system-ui;background-clip:content-box;outline:3px dashed #0a3a68}`}
+  css={`/* @function --doble(--n) */
+div {
+  --n: {{v}};
+  padding: calc(var(--n) * 2);
+}`}
+  rango={{ min: 0, max: 30, paso: 1, unidad: 'px', dice: 'Entra un dato, sale el doble. Con `@function` escribirías `padding: --doble(8px)`.' }}
+  inicial="8"
+  describe="Una caja cuyo relleno es el doble del número elegido"
+/>
+
+## La idea
+
+`@function` le pone nombre a una cuenta.
+
+```css
+@function --fluido(--min, --ritmo, --max) {
+  result: clamp(var(--min), var(--min) + var(--ritmo) * 1vw, var(--max));
+}
+
+h1 { font-size: --fluido(24px, 3, 52px); }
+```
+
+- El nombre lleva **dos guiones**, como las variables.
+- Dentro, los datos se leen con `var()`.
+- `result` es lo que devuelve.
+
+### Con tipo y valor por defecto
+
+```css
+@function --velo(--color <color>, --fuerza <percentage>: 50%) returns <color> {
+  result: color-mix(in oklch, var(--color), transparent var(--fuerza));
+}
+
+.a { background: --velo(navy); }
+.b { background: --velo(navy, 80%); }
+```
+
+Si llega algo que no es un color, la línea no vale y se nota enseguida.
+
+### Puede preguntar
+
+```css
+@function --lados() {
+  result: 1rem;
+  @media (width >= 60rem) { result: 4rem; }
+}
+```
+
+Como en el resto de CSS, gana el **último** `result` que se cumple. No se para en el primero.
+
+### Lo que no hace
+
+Devuelve **un valor**, no un grupo de propiedades. Para eso están las clases.
+
+### Está en camino
+
+Funciona en Chrome y Edge desde 2025 y en Safari 27.3. En Firefox, no. Hoy puedes usarla en mejoras que no sean imprescindibles o escribirla en Sass, que la resuelve antes de llegar al navegador.
+
+## El código
+
+Cambia los números de cada título.
+
+<Soporte si="color: if(else: red)">
+  <Muestra html={`<h3>Pan de luna</h3><p>De centeno</p>`} css={`h3{padding:32px;background:lightblue;font:700 24px system-ui}p{margin-top:10px;padding:10px;background:gold;font:700 18px system-ui}`} describe="Una caja celeste con mucho relleno y otra dorada con poco" />
+</Soporte>
+
+<Cuadro
+  titulo="Tu primera función"
+  html={`<h2 class="a">Pan de luna</h2>
+<h2 class="b">De centeno</h2>`}
+  css={`@function --doble(--n) {
+  result: calc(var(--n) * 2);
+}
+body {
+  padding: 16px;
+  font-family: system-ui;
+}
+h2 {
+  margin: 0 0 10px;
+  padding: 8px;
+  background: lightblue;
+}
+.a {
+  padding: --doble(16px);
+}
+.b {
+  padding: --doble(5px);
+  background: gold;
+}`}
+  alto={210}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Le pasas `16` y el relleno desaparece.
+
+<Compara
+  html={`<p>Pan de luna</p>`}
+  base={`:host{min-height:92px}p{background:#cfe6ff;font:700 17px system-ui}`}
+  lados={[
+    { titulo: '--doble(16)', css: `p {
+  --n: 16;
+  padding: calc(var(--n) * 2);
+}`, describe: 'El párrafo no tiene relleno' },
+    { titulo: '--doble(16px)', css: `p {
+  --n: 16px;
+  padding: calc(var(--n) * 2);
+}`, describe: 'El párrafo tiene 32 píxeles de relleno' },
+  ]}
+/>
+
+`16 * 2` es `32`, un número. `padding` necesita una **medida**. Pon la unidad en el dato, o declara el tipo: `--n <length>`.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Le pones nombre con `@function`. La fórmula queda en un sitio y en los nueve solo ves lo que cambia.
+
+<Resumen>
+
+## En resumen
+
+- `@function --nombre(--dato)` y dentro, `result`.
+- Admite tipos y valores por defecto.
+- Gana el último `result` que se cumple.
+- Falta Firefox: solo para mejoras, por ahora.
+
+<Ficha slot="dibujo" ancha html="<p><i>8px</i><b>--doble()</b><i>16px</i></p>" base="p{display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px system-ui}i{padding:7px 10px;border-radius:9px;background:#ffb400;font-style:normal}b{padding:16px 12px;border-radius:12px;background:#0a3a68;color:#fff}" valores={[{ v: 'dato → cuenta → valor', css: '' }]} />
+
+</Resumen>

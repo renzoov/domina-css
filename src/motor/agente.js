@@ -75,6 +75,11 @@
         // Se limpia en un documento inerte ANTES de insertarlo: un <meta refresh> actúa al entrar en la página.
         const inerte = new DOMParser().parseFromString(html, 'text/html');
         for (const el of inerte.querySelectorAll('meta, base, link, script, iframe, frame, object, embed')) el.remove();
+        // El analizador no monta las sombras escritas en el HTML: se montan aquí, igual de limpias.
+        for (const t of inerte.querySelectorAll('template[shadowrootmode]')) {
+          for (const el of t.content.querySelectorAll('meta, base, link, script, iframe, frame, object, embed')) el.remove();
+          try { t.parentElement.attachShadow({ mode: 'open' }).append(t.content); t.remove(); } catch { /* esa etiqueta no admite sombra */ }
+        }
         document.body.replaceChildren(...inerte.body.childNodes);
       }
       if (css !== undefined) hoja.textContent = css;

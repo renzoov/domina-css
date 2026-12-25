@@ -1,0 +1,175 @@
+---
+minutos: 8
+pregunta: 'Escribes `font-size: 2em` y nada más. ¿Cómo sabe el navegador cuántos píxeles son?'
+resumen: Cómo el navegador convierte el CSS en estilos calculados. Del texto al árbol de reglas, la cascada, la herencia y los valores finales de cada elemento.
+ejercicios:
+  - id: em
+    tipo: iguala
+    enunciado: 'Haz la cuenta del navegador. El padre mide `20px` y el título `2em`. Escribe el título en **px**.'
+    html: |-
+      <div class="padre">Texto<b class="titulo">Pan</b></div>
+    base: |-
+      body { margin: 0; padding: 12px; font-family: system-ui; }
+      .padre { font-size: 20px; }
+      .titulo { display: block; }
+    inicio: |-
+      .titulo {
+        font-size: 2px;
+      }
+    solucion: |-
+      .titulo {
+        font-size: 40px;
+      }
+    elementos: ['.titulo']
+    propiedades: [font-size]
+    prohibe:
+      patron: 'em|%'
+      mensaje: 'En píxeles: ese es el valor calculado.'
+      trampa: '.titulo { font-size: 2em; }'
+    alto: 130
+    bien: '`40px` es lo que verás en «Computed».'
+    mal: '`2em` es dos veces la letra del padre.'
+  - id: sin
+    tipo: opciones
+    enunciado: 'Un `<b>` sin ninguna regla tuya. ¿Cuántas propiedades tiene con valor?'
+    opciones: ['Ninguna', 'Solo `font-weight`', 'Todas']
+    correcta: 2
+    bien: 'Cada elemento tiene un valor para **todas**: heredado, inicial o de la hoja del navegador.'
+    mal: '¿De qué color es ese texto? Alguien lo ha decidido.'
+  - id: orden
+    tipo: ordenar
+    enunciado: 'Ordena lo que hace el navegador con una hoja de estilos.'
+    hechos:
+      - { t: 'Lee el texto y separa las reglas', cuando: 'leer' }
+      - { t: 'Busca qué reglas encajan con cada elemento', cuando: 'buscar' }
+      - { t: 'Decide cuál gana', cuando: 'cascada' }
+      - { t: 'Rellena lo que falta con la herencia', cuando: 'heredar' }
+      - { t: 'Convierte `2em` en píxeles', cuando: 'calcular' }
+    bien: 'Y todo eso, para cada elemento de la página.'
+    mal: 'No se puede decidir quién gana sin saber quién compite.'
+---
+import Recorrido from '../../../components/grafico/Recorrido.astro';
+
+## Míralo
+
+Todo el viaje, de una vez. Cambia una propiedad y mira qué fases trabajan.
+
+<Recorrido />
+
+Esta lección es la primera casilla: **Estilos**.
+
+## Pruébalo
+
+Sigue a un solo título por dentro.
+
+<Pestanas
+  titulo="El título, paso a paso"
+  vistas={[
+    { v: '1 · leer', codigo: `h2 { color: navy; colr: red; font-size: 2em }\n\n/* se queda: color, font-size */\n/* fuera:    colr */`, dice: 'El texto se vuelve una lista de reglas. Lo que no entiende **se cae aquí**, sin avisar.', css: 'b{font:700 16px system-ui;color:#1b1b1f}' },
+    { v: '2 · cascada', codigo: `h2      { color: navy; }     /* pierde */\n.titulo { color: crimson; }  /* gana   */`, dice: 'De las que encajan, gana **una por propiedad**.', css: 'b{font:700 16px system-ui;color:crimson}' },
+    { v: '3 · herencia', codigo: `font-family → la pone body\nline-height → la pone body\nmargin      → no se hereda: valor inicial`, dice: 'Los huecos se rellenan con el padre o con el valor inicial.', css: 'b{font:700 16px Georgia,serif;color:crimson}' },
+    { v: '4 · calcular', codigo: `font-size: 2em   → 40px\ncolor: crimson   → rgb(220, 20, 60)\nline-height: 1.2 → 48px`, dice: 'Todo queda en valores **absolutos**. Ya se puede medir.', css: 'b{font:700 40px/1.2 Georgia,serif;color:crimson}' },
+  ].map((a) => ({ ...a, describe: `El título en el paso ${a.v}`, html: '<b>Pan de luna</b>', base: ':host{display:grid!important;place-items:center;min-height:96px}' }))}
+/>
+
+## La idea
+
+El navegador recibe dos textos y hace dos árboles:
+
+- Del HTML, el **DOM**: los elementos.
+- Del CSS, el **CSSOM**: las reglas.
+
+Luego los cruza. Al terminar, **cada elemento** tiene un valor para **cada propiedad**, unas quinientas. Eso son los **estilos calculados**.
+
+### Los valores cambian de nombre por el camino
+
+- **Declarado:** lo que escribiste, `2em`.
+- **Calculado:** resuelto hasta donde se puede sin medir, `40px`.
+- **Usado:** ya con la caja medida. `width: 50%` pasa a `380px`.
+
+Por eso los hijos heredan `40px` y no `2em`: heredan el **calculado**.
+
+### Dónde se ve
+
+En las DevTools, la pestaña **Computed**. Despliega una propiedad y verás todas las reglas que compitieron. Desde JavaScript:
+
+```js
+getComputedStyle(titulo).fontSize; // "40px"
+```
+
+### Los selectores se leen al revés
+
+Ante `.menu li a`, el navegador coge cada `<a>` y mira hacia arriba: ¿hay un `li`?, ¿hay un `.menu`? Empieza por el final porque descarta antes.
+
+### ¿Son lentos los selectores?
+
+Casi nunca. Con miles de elementos, unos milisegundos. Lo que se nota es cambiar una clase en `<body>` a cada momento: obliga a repasar la página entera.
+
+## El código
+
+Mira el panel **¿Quién gana?**: enseña el valor calculado. Cambia la letra de `.padre`.
+
+<Cuadro
+  titulo="De em a píxeles"
+  html={`<div class="padre">
+  <h2 class="titulo">Pan de luna</h2>
+  <p>De centeno.</p>
+</div>`}
+  css={`body {
+  padding: 18px;
+  font-family: Georgia, serif;
+}
+.padre {
+  font-size: 20px;
+}
+h2 {
+  color: navy;
+}
+.titulo {
+  margin: 0.5em 0;
+  color: crimson;
+  font-size: 2em;
+}`}
+  rayos={{ elementos: ['.titulo', 'p'], propiedades: ['font-size', 'color', 'margin-top', 'font-family'] }}
+  alto={180}
+/>
+
+<Fallo>
+
+## ¿Por qué no funciona?
+
+Cada lista dentro de otra tiene la letra más pequeña.
+
+<Compara
+  html={`<div class="l">Pan<div class="l">Centeno<div class="l">Con nueces</div></div></div>`}
+  base={`:host{min-height:104px;font:20px/1.4 system-ui}.l{padding-left:12px}`}
+  lados={[
+    { titulo: 'em', css: `.l {
+  font-size: 0.8em;
+}`, describe: 'Cada nivel es más pequeño que el anterior' },
+    { titulo: 'rem', css: `.l {
+  font-size: 1rem;
+}`, describe: 'Los tres niveles tienen la misma letra' },
+  ]}
+/>
+
+Se hereda el valor **ya calculado**: 16, después 12,8 y después 10,2. `rem` parte siempre de la página.
+
+</Fallo>
+
+## Ahora lo entiendes
+
+Primero calcula la letra del padre. Después multiplica. `2em` es solo una nota: lo que guarda es `40px`.
+
+<Resumen>
+
+## En resumen
+
+- Leer, buscar, decidir, heredar y calcular.
+- Cada elemento acaba con un valor para cada propiedad.
+- Se hereda el valor calculado.
+- Está en la pestaña **Computed**.
+
+<Ficha slot="dibujo" html="<b></b>" base=":host{display:grid!important;place-items:center;min-height:66px}b{font:700 24px ui-monospace,Consolas,monospace}" valores={[{ v: 'escribes', css: 'b::before{content:"2em"}' }, { v: 'se calcula', css: 'b::before{content:"40px"}b{color:#0b8f6f}' }]} />
+
+</Resumen>
