@@ -26,7 +26,10 @@ for (const nombre of NAVEGADORES) describe(nombre, () => {
     for (const [r, n] of [['/maquetacion-y-movimiento', 10], ['/maquetacion-y-movimiento/flexbox/reto', 1], ['/atlas', 25], ['/ficha/flexbox', 1]]) {
       await p.goto(web.base + r);
       assert.equal(await p.locator('a[download][href^="/fichas/"]').count(), n, r);
-      const [d] = await Promise.all([p.waitForEvent('download'), p.locator('a[download][href$="-flexbox.pdf"]').click()]);
+      const a = p.locator('a[download][href$="-flexbox.pdf"]');
+      // En el atlas los dibujos calculan su alto al llegar: se pulsa cuando el enlace deja de moverse, como una persona
+      await a.evaluate(async (e) => { for (let quieto = 0, antes; quieto < 10;) { e.scrollIntoView({ block: 'center' }); await new Promise(requestAnimationFrame); const y = e.getBoundingClientRect().top; quieto = y === antes ? quieto + 1 : 0; antes = y; } });
+      const [d] = await Promise.all([p.waitForEvent('download'), a.click()]);
       assert.equal(d.suggestedFilename(), 'domina-css-flexbox.pdf');
     }
     await p.close();

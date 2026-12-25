@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { NAVEGADORES, abrir, escribir } from './navegadores.mjs';
 import { RUTAS, servir } from './servidor.mjs';
 
+// Sin freno de CPU: el que simula Chromium daba de 21 a 134 ms con el mismo código. El límite es unas tres veces lo normal en cada uno.
+const LIMITE = { chromium: 30, firefox: 45, webkit: 100 };
+
 let base, web;
 before(async () => { web = await servir(); base = web.base; });
 after(() => web.cerrar());
@@ -23,7 +26,6 @@ for (const nombre of NAVEGADORES) {
     const espera = (texto, donde = '.cuadro [data-gana]') => pag.waitForFunction(([d, t]) => document.querySelector(d).textContent.includes(t), [donde, texto], { timeout: 5000 });
 
     test('es rápido', async (t) => {
-      if (nombre === 'chromium') await (await pag.context().newCDPSession(pag)).send('Emulation.setCPUThrottlingRate', { rate: 6 });
       await pag.reload();
       await pag.locator('.cuadro').scrollIntoViewIfNeeded();
       await pag.waitForSelector('.cuadro[data-listo] li.gana');
@@ -45,7 +47,7 @@ for (const nombre of NAVEGADORES) {
         return r.sort((a, b) => a - b);
       });
       t.diagnostic(`escribir → explicación, con 151 reglas: mediana ${tiempos[12].toFixed(1)} ms, peor ${tiempos[24].toFixed(1)} ms`);
-      assert.ok(tiempos[12] < 100);
+      assert.ok(tiempos[12] < LIMITE[nombre], `${tiempos[12]} ms, y el límite es ${LIMITE[nombre]}`);
     });
   });
 }

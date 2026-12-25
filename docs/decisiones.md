@@ -137,7 +137,7 @@ Portada, glosario, buscador, Mi progreso (con exportar e importar), 404, **Noved
 - [x] **1. Prueba técnica:** cuadro de código aislado, motor de la cascada y corrección de «Iguala el diseño», también en tamaño de teléfono. Hecha el 2026-12-23.
 - [x] **2. Diseño**, por rondas. Terminado el 2026-12-23.
 - [x] **3. Muestra:** la estructura y las lecciones 3.1, 5.1 y 9.8. Aprobada el 2026-12-23, con un solo cambio: el pie, más pequeño.
-- [ ] **4. Secciones completas:** 0, 1, 2, 3, 5 y 9, cada una con su Reto, sus fichas y su parte del atlas.
+- [x] **4. Secciones completas:** las 26, cada una con su Reto, sus fichas y su parte del atlas. Terminada el 2026-12-24.
 - [ ] **5. Revisión final** y publicación.
 
 ## Prueba técnica (2026-12-23)
@@ -210,9 +210,20 @@ Lo aprendido:
 - **Fichas descargables (`/fichas/domina-css-<seccion>.pdf`):** 25, de la sección 1 a la 25; la 0 es historia y no lleva. Las ideas y el dibujo salen del resumen de cada lección; el código corto, de la lección o de `src/datos/fichas.ts`. La página `/ficha/<seccion>` es la fuente y `pruebas/pdf.mjs` hace el PDF. **Si cambia una lección, hay que ejecutar `npm run fichas`:** `pruebas/fichas.test.mjs` avisa si un PDF se quedó viejo. Los dibujos van como imagen porque los filtros y las máscaras no se ven en todos los lectores de PDF. Se descargan desde la ruta, el Reto y el atlas.
 - Pruebas en `pruebas/apoyo.test.mjs`. Los estilos comunes están en `src/estilos/apoyo.css`.
 
+## Velocidad y buscadores (2026-12-25)
+
+- **Lighthouse, en local:** computadora, 99 y 100 de rendimiento; teléfono, entre 78 y 99 según la página y la medida, que varía mucho. Accesibilidad, buenas prácticas y SEO, 100. El 96 de accesibilidad del atlas es un aviso de contraste falso.
+- **El editor de los proyectos se abre al acercarse,** como en las lecciones: la carga inicial bajó de 314 a 137 KiB.
+- **Las letras siguen dentro del CSS** aunque Lighthouse proponga sacarlas: así el texto no salta.
+- **La prueba de velocidad ya no frena la CPU:** el freno simulado de Chromium era lo que variaba, no la web.
+- **Atlas:** los dibujos fuera de la pantalla no se calculan (`content-visibility`) y su alto cambia al llegar. Por eso los enlaces a una sección se recolocan hasta que todo queda quieto.
+- **Google:** `sitemap.xml`, `robots.txt`, dirección canónica, verificación de Search Console (el mismo código que las webs hermanas) y datos estructurados: `WebSite` en la portada y el camino (`migas`) en las demás.
+
 ## Pendiente
 
 - [ ] Probar las lecciones en un teléfono real: solo se probaron con tamaño de teléfono (390 px).
-- [ ] Comprobar que `domina-css` esté libre en Cloudflare Pages.
+- [ ] Publicar en Cloudflare Pages. El 2026-12-25 `domina-css.pages.dev` no existía, así que parece libre.
+- [ ] Ya publicada: añadirla en Google Search Console, enviar `sitemap.xml` y repetir Lighthouse en la dirección real.
+- [ ] Recargar varias veces una lección en un Firefox normal. El de Playwright se congeló 4 veces en unas 390 cargas muy seguidas, también abierto sin Playwright; una página mínima con tres marcos, ninguna en 407. Causa sin encontrar.
 - Con varias páginas a la vez, el navegador deja a algunas sin fotogramas y Playwright espera por ellos: por eso a veces se agota un clic en las pruebas. No es de la web. Si vuelve, la prueba escribe el «Estado de la página».
 - **Firefox devuelve los estilos vacíos hasta que dibuja el marco.** El agente espera a tenerlos (`conEstilos`) antes de explicar o medir.

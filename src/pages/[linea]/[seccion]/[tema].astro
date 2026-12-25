@@ -32,7 +32,7 @@ const { entrada, i } = Astro.props, { linea, seccion, leccion } = todas[i], d = 
 const { Content } = await render(entrada);
 const [antes, ...resto] = leccion.titulo.split(': ');
 ---
-<Base titulo={`${leccion.titulo.replace(/`/g, '')} · domina.css`} descripcion={d.resumen} {linea} actual={entrada.id}>
+<Base titulo={`${leccion.titulo.replace(/`/g, '')} · domina.css`} descripcion={d.resumen} {linea} actual={entrada.id} migas={[[lineas[linea].titulo, `/${lineas[linea].slug}`], [leccion.titulo, leccion.url]]}>
   <main id="contenido" class="lec">
     <div class="cuerpo">
       <header>

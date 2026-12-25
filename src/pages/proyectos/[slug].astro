@@ -15,7 +15,7 @@ const repaso = (id: string) => { const t = todas.find((x) => x.leccion.id === id
 const sec = lineas.flatMap((l) => l.secciones.map((s) => ({ s, url: `/${l.slug}#${s.slug}` }))).find((x) => x.s.n === p.antes)!;
 const error = `${REPO}/issues/new?${new URLSearchParams({ title: `[Proyecto] ${p.titulo}: ` })}`;
 ---
-<Base proyectos titulo={`${p.titulo} · Proyectos · domina.css`} descripcion={`${p.resumen} Un proyecto de CSS en ${d.pasos.length} pasos.`}>
+<Base proyectos titulo={`${p.titulo} · Proyectos · domina.css`} descripcion={`${p.resumen} Un proyecto de CSS en ${d.pasos.length} pasos.`} migas={[['Proyectos', '/proyectos'], [p.titulo, `/proyectos/${p.slug}`]]}>
   <main id="contenido" class="pj" style={`--c:var(--a${p.ruta + 1})`}>
     <header>
       <div>

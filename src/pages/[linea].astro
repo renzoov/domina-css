@@ -16,7 +16,7 @@ const suma = (s: (typeof l.secciones)[number]) => {
   return !hechas ? `${todas} lecciones, en camino` : hechas < todas ? `${hechas} de ${todas} lecciones ${hechas > 1 ? 'listas' : 'lista'}` : `${todas} lecciones${s.lecciones.some((x) => x.reto) ? ' y un Reto' : ''}`;
 };
 ---
-<Base titulo={`${l.titulo} · domina.css`} descripcion={`${ruta.lema} ${l.secciones.length} secciones y ${cuenta(l)} lecciones de CSS, gratis y en español.`} linea={k} ruta>
+<Base titulo={`${l.titulo} · domina.css`} descripcion={`${ruta.lema} ${l.secciones.length} secciones y ${cuenta(l)} lecciones de CSS, gratis y en español.`} linea={k} ruta migas={[[l.titulo, `/${l.slug}`]]}>
   <main id="contenido" class="ru" style={`--c:var(--a${k + 1})`}>
     <header>
       <p class="ru-n">Ruta {k + 1} de {lineas.length}</p>

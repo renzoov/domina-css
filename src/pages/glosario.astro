@@ -18,7 +18,7 @@ if (doble) throw new Error(`Glosario: «${doble.t}» está dos veces`);
 const grupos = [...Map.groupBy(orden, (g) => letra(g.t))];
 const codigo = (t: string) => (/[{:]/.test(t) ? resaltarCss(t) : enLinea(t));
 ---
-<Base titulo="Glosario de CSS · domina.css" descripcion={`${orden.length} palabras de CSS explicadas en español, con un dibujo, su nombre en inglés y la lección que las cuenta.`}>
+<Base titulo="Glosario de CSS · domina.css" descripcion={`${orden.length} palabras de CSS explicadas en español, con un dibujo, su nombre en inglés y la lección que las cuenta.`} migas={[['Glosario', '/glosario']]}>
   <main id="contenido" class="ap">
     <header>
       <div><h1>Las palabras de <em>CSS</em></h1><p class="ba">{orden.length} palabras, dichas en claro. Con su nombre en inglés, que es el que verás en las herramientas.</p></div>

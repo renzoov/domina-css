@@ -7,9 +7,14 @@ import Menu from '../components/Menu.astro';
 import Peces from '../components/Peces.astro';
 import Pie from '../components/Pie.astro';
 import { lineas } from '../datos/temario';
-interface Props { titulo: string; descripcion: string; linea?: number; actual?: string; /** Que los buscadores no la guarden */ noindex?: boolean; /** La portada no lleva el fondo de olas */ portada?: boolean; /** Es la página de la propia ruta */ ruta?: boolean; /** Espacio de Proyectos: sin menú lateral ni rutas */ proyectos?: boolean }
-const { titulo, descripcion, linea, actual, noindex = false, portada = false, ruta = false, proyectos = false } = Astro.props;
+interface Props { titulo: string; descripcion: string; linea?: number; actual?: string; /** Que los buscadores no la guarden */ noindex?: boolean; /** La portada no lleva el fondo de olas */ portada?: boolean; /** Es la página de la propia ruta */ ruta?: boolean; /** Espacio de Proyectos: sin menú lateral ni rutas */ proyectos?: boolean; /** Camino desde el inicio, para los buscadores: nombre y dirección, sin contar el inicio */ migas?: [string, string][] }
+const { titulo, descripcion, linea, actual, noindex = false, portada = false, ruta = false, proyectos = false, migas = [] } = Astro.props;
 const canonica = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site);
+// Datos estructurados para Google: el nombre de la web en la portada y el camino en las demás
+const enSitio = (r: string) => new URL(r, Astro.site).href;
+const datosGoogle = noindex ? null : portada
+  ? { '@context': 'https://schema.org', '@type': 'WebSite', name: 'domina.css', alternateName: 'Domina CSS', url: enSitio('/'), inLanguage: 'es', description: descripcion }
+  : migas.length ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Inicio', '/'], ...migas].map(([name, r], i) => ({ '@type': 'ListItem', position: i + 1, name: name.replace(/`/g, ''), item: enSitio(r) })) } : null;
 ---
 <!doctype html>
 <html lang="es">
@@ -35,6 +40,9 @@ const canonica = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
+    {/* Verificación en Google Search Console: no quitar, Google la revisa cada tanto */}
+    <meta name="google-site-verification" content="McwpwESwYo4q7OFdGEw4CE0jT2RRsDECF_Nkye1Trrs" />
+    {datosGoogle && <script is:inline type="application/ld+json" set:html={JSON.stringify(datosGoogle).replace(/</g, '\\u003c')} />}
   </head>
   <body class:list={{ solo: proyectos }}>
     <a class="saltar" href="#contenido">Ir al contenido</a>

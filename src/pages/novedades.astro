@@ -11,7 +11,7 @@ grupos.push({ id: 'en-camino', titulo: 'En camino', dice: 'Todavía falta algún
 const codigo = (t: string) => (t.startsWith('<') ? resaltarHtml(t) : t.startsWith('document') ? enLinea(t) : resaltarCss(t));
 const liso = (t: string) => t.replace(/`/g, '');
 ---
-<Base titulo="Novedades de CSS · domina.css" descripcion={`${novedades.length} novedades de CSS, de 2024 a hoy: qué hacen, a qué sustituyen, desde cuándo funcionan y si tu navegador las entiende.`}>
+<Base titulo="Novedades de CSS · domina.css" descripcion={`${novedades.length} novedades de CSS, de 2024 a hoy: qué hacen, a qué sustituyen, desde cuándo funcionan y si tu navegador las entiende.`} migas={[['Novedades', '/novedades']]}>
   <main id="contenido" class="ap">
     <header>
       <div><h1>Lo <em>nuevo</em> de CSS</h1><p class="ba">Qué hace cada novedad, a qué sustituye y desde cuándo puedes usarla en todos los navegadores.</p></div>

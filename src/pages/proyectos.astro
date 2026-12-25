@@ -13,7 +13,7 @@ const guias = new Map((await getCollection('proyectos')).map((g) => [g.id, g.dat
 for (const p of PROYECTOS) if (p.slug && !guias.has(p.slug)) throw new Error(`Falta src/content/proyectos/${p.slug}.yaml`);
 const listos = PROYECTOS.filter((p) => p.slug).length;
 ---
-<Base proyectos titulo="Proyectos · domina.css" descripcion={`${PROYECTOS.length} proyectos para practicar CSS, de una tarjeta de perfil a rescatar una web antigua.`}>
+<Base proyectos titulo="Proyectos · domina.css" descripcion={`${PROYECTOS.length} proyectos para practicar CSS, de una tarjeta de perfil a rescatar una web antigua.`} migas={[['Proyectos', '/proyectos']]}>
   <main id="contenido" class="py">
     <h1>Ahora, <em>constrúyelo</em></h1>
     <p class="ba">{PROYECTOS.length} proyectos, tres por cada ruta. {listos === 0 ? 'Todos están en camino: mientras, prepárate con sus lecciones.' : listos < PROYECTOS.length ? `Ya puedes hacer ${listos}; los demás están en camino.` : 'Se hacen aquí mismo, paso a paso, y al final te llevas tu página.'}</p>

@@ -9,7 +9,7 @@ import { enLinea } from '../util/resaltar';
 const secciones = lineas.flatMap((l, k) => l.secciones.map((s) => ({ k, s, suyas: atlas.filter((a) => a.seccion === s) }))).filter((x) => x.suyas.length);
 const texto = (a: (typeof atlas)[number]) => [a.leccion.titulo, a.seccion.titulo, ...a.fichas.flatMap((f) => f.valores.flatMap((v) => [v.v, v.nota ?? '', v.css.length < 200 ? v.css : '']))].join(' ');
 ---
-<Base titulo="Atlas visual de CSS · domina.css" descripcion={`${dibujos} dibujos de CSS: los valores de cada propiedad, uno al lado del otro, con la lección que los explica.`}>
+<Base titulo="Atlas visual de CSS · domina.css" descripcion={`${dibujos} dibujos de CSS: los valores de cada propiedad, uno al lado del otro, con la lección que los explica.`} migas={[['Atlas visual', '/atlas']]}>
   <main id="contenido" class="ap">
     <header>
       <div><h1>El atlas de <em>CSS</em></h1><p class="ba">¿No recuerdas el nombre, pero sí cómo se ve? Búscalo con los ojos: {dibujos} dibujos, hechos con CSS de verdad.</p></div>
@@ -46,4 +46,13 @@ const texto = (a: (typeof atlas)[number]) => [a.leccion.titulo, a.seccion.titulo
   const cual = uno('[data-cual]'), de = cual.textContent;
   todos('.at-n a').forEach((a) => { a.onmouseenter = a.onfocus = () => { cual.textContent = `${a.title}`; }; a.onmouseleave = a.onblur = () => { cual.textContent = de; }; });
   filtrar();
+  // Los dibujos calculan su alto al llegar a ellos: se vuelve a la sección hasta que deja de moverse
+  const asienta = () => {
+    const e = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let k = 0;
+    const va = () => { e!.scrollIntoView(); if (++k < 12) requestAnimationFrame(va); };
+    if (e) requestAnimationFrame(va);
+  };
+  addEventListener('hashchange', asienta);
+  asienta();
 </script>
