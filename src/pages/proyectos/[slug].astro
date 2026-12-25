@@ -13,6 +13,9 @@ const { guia } = Astro.props, d = guia.data, p = PROYECTOS.find((x) => x.slug ==
 if (!p) throw new Error(`El proyecto «${guia.id}» no está en src/datos/proyectos.ts`);
 const repaso = (id: string) => { const t = todas.find((x) => x.leccion.id === id && x.leccion.publicada); if (!t) throw new Error(`Proyecto ${guia.id}: no existe la lección «${id}»`); return { url: t.leccion.url, n: `${t.seccion.n}.${t.leccion.n}`, titulo: t.leccion.titulo }; };
 const sec = lineas.flatMap((l) => l.secciones.map((s) => ({ s, url: `/${l.slug}#${s.slug}` }))).find((x) => x.s.n === p.antes)!;
+// El hueco del resultado se reserva con la vista que se abrirá primero (la misma cuenta que en proyecto.ts), para que nada salte
+const propias = d.pasos[0].vistas.map((v) => d.vistas[v]), ancha = propias[0], estrecha = propias.find((v) => v.ancho < 500) ?? ancha;
+const hueco = `--an:${ancha.ancho};--al:${ancha.alto};--an-t:${estrecha.ancho};--al-t:${estrecha.alto}`;
 const error = `${REPO}/issues/new?${new URLSearchParams({ title: `[Proyecto] ${p.titulo}: ` })}`;
 ---
 <Base proyectos titulo={`${p.titulo} · Proyectos · domina.css`} descripcion={`${p.resumen} Un proyecto de CSS en ${d.pasos.length} pasos.`} migas={[['Proyectos', '/proyectos'], [p.titulo, `/proyectos/${p.slug}`]]}>
@@ -52,7 +55,7 @@ const error = `${REPO}/issues/new?${new URLSearchParams({ title: `[Proyecto] ${p
       <section class="pj-v" aria-label="Resultado">
         <div class="panel">
           <div class="seg pj-m" role="group" aria-label="Qué ver"><button type="button" data-modo="mio" aria-pressed="true">El tuyo</button><button type="button" data-modo="modelo" aria-pressed="false">El modelo</button><button type="button" data-modo="comparar" aria-pressed="false">Comparar</button></div>
-          <div class="pj-w" data-ver="mio"><div data-marcos><div data-mio></div><div data-modelo></div></div></div>
+          <div class="pj-w" data-ver="mio" style={hueco}><div data-marcos><div data-mio></div><div data-modelo></div></div></div>
           <label class="pj-c" hidden><span>El tuyo</span><input type="range" min="0" max="100" value="50" aria-label="Dónde se corta entre el tuyo y el modelo" data-corte /><span>El modelo</span></label>
           <div class="seg pj-s" role="group" aria-label="Cómo mirarlo">{Object.entries(d.vistas).map(([k, v]) => <button type="button" data-vista={k} aria-pressed="false">{v.nombre}</button>)}</div>
         </div>

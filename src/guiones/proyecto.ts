@@ -23,7 +23,7 @@ const soluciones = d.pasos.map((p) => p.solucion);
 
 // Lo que se ve: el modelo y el tuyo, uno encima del otro
 const zona = uno('[data-marcos]', caja), ventana = zona.parentElement!, suyo = new Marco(uno('[data-modelo]', caja), 'Cómo debe verse'), mio = new Marco(uno('[data-mio]', caja), 'Tu versión');
-const mide = () => { const v = d.vistas[vista], escala = Math.min(1, ventana.clientWidth / v.ancho); zona.style.cssText = `width:${v.ancho}px;height:${v.alto}px;scale:${escala};margin-left:${Math.max(0, (ventana.clientWidth - v.ancho) / 2)}px`; ventana.style.height = `${v.alto * escala}px`; };
+const mide = () => { const v = d.vistas[vista], escala = Math.min(1, ventana.clientWidth / v.ancho); zona.style.cssText = `width:${v.ancho}px;height:${v.alto}px;scale:${escala};margin-left:${Math.max(0, (ventana.clientWidth - v.ancho) / 2)}px`; ventana.style.height = `${v.alto * escala}px`; ventana.dataset.medido = ''; };
 new ResizeObserver(() => requestAnimationFrame(mide)).observe(ventana);
 const pinta = (conHtml = false) => {
   const v = d.vistas[vista], html = conHtml ? htmlPara(d.html, v) : undefined;

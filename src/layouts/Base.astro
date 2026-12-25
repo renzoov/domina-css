@@ -45,6 +45,8 @@ const datosGoogle = noindex ? null : portada
     {datosGoogle && <script is:inline type="application/ld+json" set:html={JSON.stringify(datosGoogle).replace(/</g, '\\u003c')} />}
   </head>
   <body class:list={{ solo: proyectos }}>
+    {/* Las letras van dentro del CSS, pero el navegador las prepara al usarlas. Se piden ya, antes de dibujar, o los títulos saltan */}
+    <script is:inline>for (const f of ['Fredoka', 'Lexend', 'Red Hat Mono']) document.fonts.load(`1em "${f} Variable"`);</script>
     <a class="saltar" href="#contenido">Ir al contenido</a>
     {!proyectos && <Menu {linea} {actual} {ruta} />}
     <div class:list={['todo', { olas: !portada }]}>
