@@ -22,7 +22,8 @@ for (const nombre of NAVEGADORES) describe(nombre, { concurrency: 2 }, () => {
   after(() => nav.close());
   const pagina = async (ruta, datos) => {
     const c = await nav.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), p = await c.newPage(), errores = [];
-    p.on('pageerror', (e) => errores.push(String(e)));
+    // WebKit avisa si al hacer clic se corta la precarga de esa misma página. No es un fallo: la página llega
+    p.on('pageerror', (e) => { if (!(nombre === 'webkit' && /^(Error: )?Fetch API cannot load .* due to access control checks\.$/.test(String(e)))) errores.push(String(e)); });
     if (datos) await p.addInitScript((d) => { if (!localStorage.getItem('domina-css')) localStorage.setItem('domina-css', d); }, JSON.stringify(datos));
     await p.goto(web.base + ruta);
     return { p, fin: async () => { assert.deepEqual(errores, []); await c.close(); } };
@@ -39,6 +40,24 @@ for (const nombre of NAVEGADORES) describe(nombre, { concurrency: 2 }, () => {
     await p.locator('.filtra [data-f="1"]').click(); assert.ok(!(await p.locator('#seccion-1').isVisible())); assert.ok(await p.locator('#seccion-9').isVisible());
     await p.evaluate(() => { location.hash = 'color-y-fondos--oklch'; });
     await p.locator('#color-y-fondos--oklch').waitFor({ state: 'visible' });
+    await fin();
+  });
+
+  test('Proyectos: se llega desde arriba, no lleva menú y se vuelve al inicio con el logo y el botón', async () => {
+    const { p, fin } = await pagina('/atlas');
+    for (const sel of ['.cab .marca', '.cab .a-py']) {
+      await p.goto(web.base + '/atlas'); await p.locator('.cab .a-py').click(); await p.waitForURL('**/proyectos'); await p.waitForLoadState('networkidle');
+      assert.equal(await p.locator('.lat, .top').count(), 0); assert.equal(await p.locator('.bento>li').count(), 9);
+      await p.locator(sel).click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForLoadState('networkidle'); assert.equal(await p.locator('.lat').count(), 1);
+    }
+    await p.goto(web.base + '/proyectos');
+    for (const width of [390, 768, 1100, 1440, 1920]) {
+      await p.setViewportSize({ width, height: 900 });
+      const mal = await p.evaluate(() => [document.documentElement.scrollWidth > innerWidth && 'la página se desborda', ...[...document.querySelectorAll('.bento>li')].flatMap((l) => { const h = l.querySelector('.mu-h'), t = l.querySelector('h2').textContent; return [(h.scrollHeight > h.clientHeight + 1 || h.scrollWidth > h.clientWidth + 1) && `dibujo cortado: ${t}`, l.scrollHeight > l.clientHeight + 1 && `tarjeta desbordada: ${t}`]; })].filter(Boolean));
+      assert.deepEqual(mal, [], `a ${width}`);
+    }
+    const ids = await p.$$eval('.py-a', (as) => as.map((a) => a.getAttribute('href')));
+    for (const h of ids) { const [r, id] = h.split('#'); assert.ok((await (await fetch(web.base + r)).text()).includes(`id="${id}"`), h); }
     await fin();
   });
 

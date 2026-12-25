@@ -15,7 +15,7 @@ Acordadas el 2026-12-23 en una sesión de preguntas y respuestas (grill-me, una 
 
 - Secciones **0, 1, 2, 3, 5 y 9**: 55 lecciones y 6 retos (desde el 2026-12-24, también la 4, la 6 y la 7). Lo demás aparece «en camino» y se publica por secciones, en orden, desde la 4.
 - Flexbox sale antes que las secciones 4 y 8: donde haga falta, un recuadro breve explica lo necesario.
-- **Sin proyectos.** La página de Proyectos aparece cuando haya más secciones publicadas.
+- **Sin proyectos** en la primera versión. La página `/proyectos` se hizo el 2026-12-24: botón arriba en todas las páginas, sin menú lateral, y el logo y «Volver a las lecciones» llevan al inicio. Son nueve tarjetas en bento, tres por ruta, en `src/datos/proyectos.ts`; cada una dice «En camino» hasta que se le pone su `slug`.
 - **Después de la v1:** minijuego de flexbox (lo primero), página libre de Rayos CSS, vista de capas en 3D (con la sección 8), simulador de grid y botón «ver cómo está hecho».
 
 ## Lecciones

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Muestra from '../components/leccion/Muestra.astro';
+import { PROYECTOS } from '../datos/proyectos';
+import { lineas } from '../datos/temario';
+import { enLinea } from '../util/resaltar';
+// Tamaños del bento: 6 filas de 4 casillas, sin huecos
+const TAM: Record<number, string> = { 1: 'grande', 2: 'alta', 3: 'alta', 4: 'ancha', 5: 'grande', 6: 'ancha', 7: 'grande', 8: 'ancha', 9: 'ancha' };
+const liso = (t: string) => t.replace(/`/g, '');
+const antes = (n: number) => { for (const l of lineas) { const s = l.secciones.find((x) => x.n === n); if (s) return { url: `/${l.slug}#${s.slug}`, titulo: liso(s.titulo) }; } throw new Error(`Proyectos: no hay sección ${n}`); };
+const listos = PROYECTOS.filter((p) => p.slug).length;
+---
+<Base proyectos titulo="Proyectos · domina.css" descripcion={`${PROYECTOS.length} proyectos para practicar CSS, de una tarjeta de perfil a rescatar una web antigua.`}>
+  <main id="contenido" class="py">
+    <h1>Ahora, <em>constrúyelo</em></h1>
+    <p class="ba">{PROYECTOS.length} proyectos, tres por cada ruta. {listos === 0 ? 'Todos están en camino: mientras, prepárate con sus lecciones.' : listos < PROYECTOS.length && `Ya puedes hacer ${listos}; los demás están en camino.`}</p>
+    <ul class="bento">{PROYECTOS.map((p) => { const a = antes(p.antes); return (
+      <li class={TAM[p.n]} style={`--c:var(--a${p.ruta + 1});--z:p${p.n}`}>
+        <div class="py-d"><Muestra html={p.html} css={`:host{display:grid;place-items:center;padding:16px}*{box-sizing:border-box;min-width:0}${p.css}`} describe={p.describe} /></div>
+        <div class="py-t">
+          <p class="py-n"><b><span class="oculto">Proyecto </span>{p.n}</b><span>{lineas[p.ruta].titulo}</span></p>
+          <h2>{p.titulo}</h2>
+          <p set:html={enLinea(p.resumen)} />
+          <ul class="py-k" aria-label="Qué practicas">{p.temas.map((t) => <li set:html={enLinea(t)} />)}</ul>
+          <p class="py-p">{p.slug ? <a class="py-b" href={`/proyectos/${p.slug}`}>Empezar<span class="oculto">: {p.titulo}</span></a> : <span class="py-c">En camino</span>}<a class="py-a" href={a.url}>Prepárate: sección {p.antes}<span class="oculto">, {a.titulo}</span></a></p>
+        </div>
+      </li>); })}</ul>
+  </main>
+</Base>
+<style>
+  .py{max-width:1560px;margin:0 auto;padding:14px var(--g) 40px}h1{font-size:clamp(2.6rem,5vw,4.8rem);line-height:1}.ba{max-width:none;margin:14px 0 26px}
+  .bento{display:grid;gap:16px;padding:0;list-style:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(290px,auto);grid-template-areas:"p1 p1 p2 p3" "p1 p1 p2 p3" "p4 p4 p5 p5" "p6 p6 p5 p5" "p7 p7 p8 p8" "p7 p7 p9 p9"}
+  .bento>li{grid-area:var(--z);display:flex;flex-direction:column;gap:16px;padding:14px 14px 20px;border-radius:32px;background:var(--c);color:var(--tinta);transition:translate .25s}.bento>li:hover{translate:0 -5px}
+  .py-d{flex:1 0 auto;display:grid;min-height:210px}.py-d :global(:is(.mu,.mu-h)){height:100%}.py-t{padding:0 8px}
+  .py-n{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.95rem}.py-n b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tinta);color:var(--c);font:700 1.1rem/1 var(--fh)}
+  h2{margin:9px 0 6px;font-size:1.6rem}.grande h2{font-size:clamp(1.9rem,2.7vw,2.7rem)}.py-t>p{line-height:1.45}.grande .py-t>p:not(.py-n,.py-p){font-size:1.12rem}.py-t :global(code){padding:0;background:none;color:inherit;font-weight:700}
+  .py-k{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;padding:0;list-style:none}.py-k li{padding:2px 12px;border:2px solid #04213f73;border-radius:99px;font-size:.9rem;font-weight:600}
+  .py-p{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:13px}.py-c,.py-b{padding:6px 16px;border-radius:99px;font-weight:700}.py-c{border:2px dashed var(--tinta)}.py-b{background:var(--tinta);color:#fff}
+  .py-a{padding:7px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}.py-a:hover{text-decoration-thickness:3px}.bento a:focus-visible{outline-color:var(--tinta)}
+  /* Las anchas llevan el dibujo al lado */
+  @media(min-width:1101px){.bento>.ancha{flex-direction:row;align-items:stretch;padding:14px}.ancha .py-d{flex:1.15 1 0}.ancha .py-t{flex:1 1 0;align-self:center}}
+  @media(max-width:1100px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;grid-template-areas:"p1 p1" "p2 p3" "p4 p6" "p5 p5" "p7 p7" "p8 p9"}.grande .py-d{min-height:330px}}
+  @media(max-width:619px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.bento>li{grid-area:auto}.grande .py-d{min-height:300px}}
+</style>
