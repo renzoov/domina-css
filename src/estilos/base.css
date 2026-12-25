@@ -24,7 +24,7 @@ code,pre,kbd,textarea,output{font-family:var(--fm);font-variant-ligatures:none}
 .cab{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:flex-end;padding:16px var(--g)}.top{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}
 .a-py{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:3px 20px;border-radius:99px;background:var(--a4);color:var(--tinta);font:700 1rem/1.1 var(--fh);transition:background .2s}.a-py:hover{background:#fff}.a-py svg{width:20px;height:20px;flex:none}
 /* Proyectos: sin menú lateral */
-.solo{--lado:0px;grid-template-columns:minmax(0,1fr)}.solo .cab{justify-content:space-between}
+.solo{--lado:0px;grid-template-columns:minmax(0,1fr)}.solo .cab .marca{margin-right:auto}.cab .todos{background:var(--a2)}
 body{--g:clamp(16px,3vw,44px)}
 /* Marea: el agua llena la ruta elegida y se mueve siempre. La ola se repite cada 160 px */
 .top a{--c:var(--a1);display:grid;place-items:center;text-align:center;--agua:11px;position:relative;isolation:isolate;overflow:hidden;min-height:44px;padding:3px 17px;border:0;border-radius:16px;background:var(--hondo);font:700 .92rem/1.1 var(--fh);text-wrap:balance}.top a:nth-child(2){--c:var(--a2)}.top a:nth-child(3){--c:var(--a3)}

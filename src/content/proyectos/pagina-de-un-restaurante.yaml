@@ -1,0 +1,369 @@
+minutos: 70
+pregunta: 'Portada, carta y horario. Es la página que más se pide en el mundo, y reúne casi todo lo que sabes de maquetación.'
+html: |-
+  <header class="cabecera ancho">
+    <b class="logo">La Barca</b>
+    <nav class="enlaces"><a href="#carta">Carta</a> <a href="#horario">Horario</a></nav>
+  </header>
+  <section class="portada">
+    <div class="ancho dos">
+      <div>
+        <h1>Del mar a tu mesa</h1>
+        <p>Pescado del día, cocinado sin prisa y servido frente al puerto.</p>
+        <a class="reservar" href="#">Reservar mesa</a>
+      </div>
+      <img class="estrella" src="/proyectos/pescado.svg" alt="Plato de pescado con limón">
+    </div>
+  </section>
+  <section class="ancho" id="carta">
+    <h2>La carta</h2>
+    <ul class="platos">
+      <li class="plato"><img src="/proyectos/sopa.svg" alt=""><h3>Sopa de calabaza</h3><p>Con jengibre y un hilo de crema.</p><b class="precio">7 €</b></li>
+      <li class="plato"><img src="/proyectos/ensalada.svg" alt=""><h3>Ensalada verde</h3><p>Hojas tiernas, tomate dulce, maíz y una vinagreta de naranja hecha en casa.</p><b class="precio">9 €</b></li>
+      <li class="plato"><img src="/proyectos/pescado.svg" alt=""><h3>Pescado al horno</h3><p>El que haya entrado hoy.</p><b class="precio">18 €</b></li>
+      <li class="plato"><img src="/proyectos/flan.svg" alt=""><h3>Flan de la abuela</h3><p>Con mucho caramelo.</p><b class="precio">5 €</b></li>
+    </ul>
+  </section>
+  <section class="ancho" id="horario">
+    <h2>Horario</h2>
+    <dl class="horario">
+      <dt>Martes a viernes</dt><dd>13:00 a 16:00</dd>
+      <dt>Sábado</dt><dd>13:00 a 23:00</dd>
+      <dt>Domingo y lunes</dt><dd>Cerrado</dd>
+    </dl>
+  </section>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding-bottom: 32px;
+    background: #fffaf0;
+    color: #04213f;
+    font: 17px/1.5 system-ui, sans-serif;
+  }
+
+  h1, h2, h3, p, dl, dd { margin: 0; }
+  h2 { padding: 40px 0 16px; font-size: 2rem; }
+  .logo { font-size: 1.5rem; }
+  .enlaces a { margin-left: 16px; color: inherit; }
+  .platos { padding: 0; margin: 0; list-style: none; }
+  .platos img { width: 200px; }
+  .estrella { width: 200px; }
+vistas:
+  normal: { nombre: Computadora, ancho: 1100, alto: 820 }
+  tableta: { nombre: Tableta, ancho: 720, alto: 820 }
+  movil: { nombre: Teléfono, ancho: 360, alto: 820 }
+  encima: { nombre: Ratón encima, ancho: 1100, alto: 820, simula: [encima], pon: { .reservar: ._encima } }
+  calma: { nombre: Menos movimiento, ancho: 1100, alto: 820, simula: [calma] }
+pasos:
+  - id: ancho
+    titulo: Un ancho para todo
+    explica:
+      - 'Todas las secciones comparten el mismo margen lateral. Se resuelve una vez, en una clase que se repite.'
+      - '`min()` elige la medida más pequeña: en una pantalla grande gana `1000px`; en un teléfono, «todo menos 32 píxeles».'
+    haz:
+      - '`.ancho`: mide lo menor entre `100% - 32px` y `1000px`.'
+      - 'Centrada, con márgenes automáticos a los lados.'
+    repasa: [diseno-adaptable/adaptar-sin-media-queries, valores-unidades-y-variables/calc-min-max-y-clamp]
+    pista: 'Dentro de `min()` se puede restar sin `calc()`. Usa `margin-inline`, para no tocar los márgenes de arriba y abajo.'
+    inicio: |-
+      .ancho {
+
+      }
+    solucion: |-
+      .ancho {
+        width: min(100% - 32px, 1000px);
+        margin-inline: auto;
+      }
+    elementos: [.cabecera, .dos, '#carta', '#horario']
+    vistas: [normal, tableta, movil]
+    bien: 'Una línea hace el trabajo de `width`, `max-width` y el relleno lateral.'
+  - id: cabecera
+    titulo: La cabecera
+    explica:
+      - 'Dos piezas: una en cada punta. Si algún día no caben, `flex-wrap` deja que la segunda baje en vez de salirse.'
+    haz:
+      - '`.cabecera`: flex, con el espacio **entre** las piezas y centradas a lo alto.'
+      - 'Con permiso para saltar de línea, `8px` de hueco y `16px` de relleno arriba y abajo.'
+    repasa: [flexbox/repartir-en-el-eje-principal, flexbox/saltar-de-linea]
+    pista: '`justify-content: space-between` deja el espacio en medio. Para arriba y abajo a la vez, `padding-block`.'
+    inicio: |-
+      .cabecera {
+
+      }
+    solucion: |-
+      .cabecera {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-block: 16px;
+      }
+    elementos: [.cabecera, .logo, .enlaces]
+    propiedades: [flex-wrap]
+    vistas: [normal, movil]
+    bien: 'Lista para un nombre largo: si no cabe, baja y ya está.'
+  - id: portada
+    titulo: La portada, en dos columnas
+    explica:
+      - 'En pantalla ancha, el texto va a un lado y el plato al otro. En el teléfono, uno debajo de otro.'
+      - 'Se empieza por el teléfono, que ya sale bien solo, y se **añade** la segunda columna cuando hay sitio.'
+    haz:
+      - '`.portada`: fondo `#04213f`, letra `white` y relleno de `clamp(32px, 6vw, 72px)` arriba y abajo.'
+      - '`.dos`: grid, centrado a lo alto y con `32px` de hueco.'
+      - 'Desde `700px` de ancho: dos columnas, `1.2fr` y `1fr`.'
+      - '`.estrella`: `100%` de ancho, como mucho `380px`, colocada en el centro de su celda y con esquinas de `24px`.'
+    repasa: [grid/fr, diseno-adaptable/el-viewport-y-mobile-first]
+    pista: 'La media query: `@media (width >= 700px)`. Una sola pieza se centra a lo ancho en su celda con `justify-self`.'
+    inicio: |-
+      .portada {
+
+      }
+
+      .dos {
+
+      }
+
+      .estrella {
+
+      }
+
+      @media (width >= 700px) {
+
+      }
+    solucion: |-
+      .portada {
+        padding-block: clamp(32px, 6vw, 72px);
+        background: #04213f;
+        color: white;
+      }
+
+      .dos {
+        display: grid;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .estrella {
+        justify-self: center;
+        width: 100%;
+        max-width: 380px;
+        border-radius: 24px;
+      }
+
+      @media (width >= 700px) {
+        .dos {
+          grid-template-columns: 1.2fr 1fr;
+        }
+      }
+    elementos: [.portada, .dos, h1, .estrella, .reservar]
+    propiedades: [background-color, color, border-top-left-radius]
+    vistas: [normal, tableta, movil]
+    bien: 'El teléfono no necesitó ninguna regla propia. Solo se añadió lo de la pantalla ancha.'
+  - id: titular
+    titulo: El titular y el botón
+    explica:
+      - 'El titular es lo primero que se lee: grande, apretado y con un tamaño que acompaña a la pantalla.'
+      - 'El botón va en amarillo con letra oscura. Con letra blanca no se leería.'
+    haz:
+      - '`h1`: tamaño `clamp(2.4rem, 1.4rem + 4vw, 4rem)`, interlineado `1.05` y `12px` de margen abajo.'
+      - '`.reservar`: `inline-block`, `24px` de margen arriba, relleno de `12px` y `28px`, esquinas de `99px`.'
+      - 'Fondo `#ffc21f`, letra `#04213f` en `700` y sin subrayado. Con el ratón encima, fondo `white`.'
+    repasa: [diseno-adaptable/tamanos-fluidos, color-y-fondos/contraste-y-contrast-color]
+    pista: 'El margen del título va solo abajo: `margin-bottom`.'
+    inicio: |-
+      h1 {
+
+      }
+
+      .reservar {
+
+      }
+
+      .reservar:hover {
+
+      }
+    solucion: |-
+      h1 {
+        margin-bottom: 12px;
+        font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+        line-height: 1.05;
+      }
+
+      .reservar {
+        display: inline-block;
+        margin-top: 24px;
+        padding: 12px 28px;
+        border-radius: 99px;
+        background: #ffc21f;
+        color: #04213f;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .reservar:hover {
+        background: white;
+      }
+    elementos: [h1, .reservar, .portada]
+    propiedades: [font-size, background-color, color, font-weight, text-decoration-line, border-top-left-radius]
+    vistas: [normal, movil, encima]
+    bien: 'Un solo botón en toda la portada: se sabe qué hacer sin pensarlo.'
+  - id: platos
+    titulo: Una carta que se acomoda sola
+    explica:
+      - 'Cuatro platos en fila, dos y dos, o uno debajo de otro. No hace falta decir cuándo: grid lo calcula con `auto-fit` y `minmax()`.'
+      - 'El `min(100%, 210px)` de dentro es un seguro: si la pantalla mide menos que la tarjeta, la tarjeta cede.'
+    haz:
+      - '`.platos`: grid con `20px` de hueco.'
+      - 'Columnas: `repeat(auto-fit, minmax(min(100%, 210px), 1fr))`.'
+    repasa: [grid/auto-fit-y-auto-fill, grid/repeat-y-minmax]
+    pista: 'Esa línea va en `grid-template-columns`. Cuenta los paréntesis: se cierran tres seguidos, uno a uno.'
+    inicio: |-
+      .platos {
+
+      }
+    solucion: |-
+      .platos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+        gap: 20px;
+      }
+    elementos: [.platos, '.plato:nth-child(1)', '.plato:nth-child(2)', '.plato:nth-child(3)', '.plato:nth-child(4)']
+    vistas: [normal, tableta, movil]
+    bien: 'Tres pantallas, una línea y ninguna media query.'
+  - id: plato
+    titulo: Cada plato, con el precio al fondo
+    explica:
+      - 'Los textos miden distinto, pero los precios deben quedar a la misma altura. Dentro de cada tarjeta, una columna flex; y en el precio, un margen automático que lo empuja abajo.'
+      - 'Las fotos se igualan con `aspect-ratio`, y `object-fit: cover` evita que se deformen.'
+    haz:
+      - '`.plato`: columna flex con `6px` de hueco, `16px` de relleno abajo, fondo `white` y esquinas de `20px`, sin que nada se salga (`overflow: hidden`).'
+      - 'Su `img`: `100%` de ancho, proporción `4 / 3`, `cover` y `8px` de margen abajo.'
+      - 'Su `h3`, su `p` y su `.precio`: `16px` de margen a los lados.'
+      - '`.precio`: además, margen automático arriba, tamaño `1.3rem` y color `#a8321a`.'
+    repasa: [flexbox-y-grid-en-la-practica/tarjetas-con-titulos-y-botones-alineados, diseno-adaptable/imagenes-adaptables-y-object-fit]
+    pista: 'Para los tres textos: `.plato :is(h3, p, .precio) { margin-inline: 16px; }`. La `img` lleva también `width: 100%`.'
+    inicio: |-
+      .plato {
+
+      }
+
+      .plato img {
+
+      }
+
+      .plato :is(h3, p, .precio) {
+
+      }
+
+      .plato .precio {
+
+      }
+    solucion: |-
+      .plato {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: hidden;
+        padding-bottom: 16px;
+        border-radius: 20px;
+        background: white;
+      }
+
+      .plato img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        margin-bottom: 8px;
+        object-fit: cover;
+      }
+
+      .plato :is(h3, p, .precio) {
+        margin-inline: 16px;
+      }
+
+      .plato .precio {
+        margin-top: auto;
+        color: #a8321a;
+        font-size: 1.3rem;
+      }
+    elementos: ['.plato', '.plato:nth-child(2)', '.plato img', '.plato h3', '.plato:nth-child(1) .precio', '.plato:nth-child(4) .precio']
+    propiedades: [background-color, border-top-left-radius, object-fit, color, font-size, overflow-x]
+    vistas: [normal, tableta, movil]
+    bien: 'Los cuatro precios, en línea, diga lo que diga cada texto.'
+  - id: horario
+    titulo: El horario
+    explica:
+      - 'Una lista de días y horas es una `<dl>`. Con grid se convierte en dos columnas: la primera mide lo que su texto más largo y la segunda se queda con el resto.'
+    haz:
+      - '`.horario`: grid con columnas `auto` y `1fr`, `10px` de hueco entre filas y `32px` entre columnas.'
+      - 'Relleno de `20px`, fondo `#fff0c9` y esquinas de `20px`.'
+      - 'Los `dt`, en `700`.'
+    repasa: [grid/definir-columnas-y-filas]
+    pista: '`gap` admite dos valores: primero el de las filas y después el de las columnas.'
+    inicio: |-
+      .horario {
+
+      }
+
+      .horario dt {
+
+      }
+    solucion: |-
+      .horario {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px 32px;
+        padding: 20px;
+        border-radius: 20px;
+        background: #fff0c9;
+      }
+
+      .horario dt {
+        font-weight: 700;
+      }
+    elementos: [.horario, '.horario dt', '.horario dd', '.horario dd:last-child']
+    propiedades: [font-weight, background-color, border-top-left-radius]
+    vistas: [normal, movil]
+    bien: 'Las horas quedan alineadas sin medir nada a ojo.'
+  - id: flota
+    titulo: Un plato que flota
+    explica:
+      - 'Un solo movimiento, lento y pequeño, da vida a la portada. Más de uno, cansa.'
+      - 'La animación va **dentro** de `prefers-reduced-motion: no-preference`: solo se mueve para quien no ha pedido calma.'
+    haz:
+      - 'Una animación `flota` que en el `50%` suba el plato `10px` con `translate`.'
+      - '`.estrella` la usa: `5s`, `ease-in-out` y sin fin.'
+      - 'Esa regla, dentro de `@media (prefers-reduced-motion: no-preference)`.'
+    repasa: [animaciones/keyframes, animaciones/movimiento-con-sentido-y-cuando-no-animar]
+    pista: 'Con solo el `50%` basta: el principio y el final son como estaba. `animation: flota 5s ease-in-out infinite`.'
+    inicio: |-
+      @keyframes flota {
+
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+
+      }
+    solucion: |-
+      @keyframes flota {
+        50% {
+          translate: 0 -10px;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .estrella {
+          animation: flota 5s ease-in-out infinite;
+        }
+      }
+    elementos: [.estrella]
+    propiedades: [animation-name, animation-duration, animation-timing-function, animation-iteration-count]
+    vistas: [normal, calma]
+    pide: [{ patron: '@keyframes\s+flota\s*\{[^@]*(translate|transform)', mensaje: 'En `@keyframes flota`, mueve el plato con `translate`.' }]
+    bien: 'Mover con `translate` no obliga a recolocar la página: por eso va fluido.'
+ideas:
+  - 'Añade una sección de contacto con un mapa dibujado en CSS.'
+  - 'Haz que los platos aparezcan al bajar con `animation-timeline: view()`.'
+  - 'Cambia los colores por variables y prueba otra marca.'

@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import '../../estilos/apoyo.css';
+import '../../estilos/proyecto.css';
+import Base from '../../layouts/Base.astro';
+import Muestra from '../../components/leccion/Muestra.astro';
+import { PROYECTOS } from '../../datos/proyectos';
+import { lineas, todas } from '../../datos/temario';
+import { REPO } from '../../datos/sitio';
+import { enLinea, resaltarCss, resaltarHtml } from '../../util/resaltar';
+export async function getStaticPaths() { return (await getCollection('proyectos')).map((guia) => ({ params: { slug: guia.id }, props: { guia } })); }
+const { guia } = Astro.props, d = guia.data, p = PROYECTOS.find((x) => x.slug === guia.id)!, sigue = PROYECTOS.find((x) => x.n === p.n + 1);
+if (!p) throw new Error(`El proyecto «${guia.id}» no está en src/datos/proyectos.ts`);
+const repaso = (id: string) => { const t = todas.find((x) => x.leccion.id === id && x.leccion.publicada); if (!t) throw new Error(`Proyecto ${guia.id}: no existe la lección «${id}»`); return { url: t.leccion.url, n: `${t.seccion.n}.${t.leccion.n}`, titulo: t.leccion.titulo }; };
+const sec = lineas.flatMap((l) => l.secciones.map((s) => ({ s, url: `/${l.slug}#${s.slug}` }))).find((x) => x.s.n === p.antes)!;
+const error = `${REPO}/issues/new?${new URLSearchParams({ title: `[Proyecto] ${p.titulo}: ` })}`;
+---
+<Base proyectos titulo={`${p.titulo} · Proyectos · domina.css`} descripcion={`${p.resumen} Un proyecto de CSS en ${d.pasos.length} pasos.`}>
+  <main id="contenido" class="pj" style={`--c:var(--a${p.ruta + 1})`}>
+    <header>
+      <div>
+        <p class="donde"><b>Proyecto {p.n}</b><span>{lineas[p.ruta].titulo}</span><span>{d.pasos.length} pasos</span><span>{d.minutos} min</span></p>
+        <h1>{p.titulo}</h1>
+        <p class="pj-q" set:html={enLinea(d.pregunta)} />
+        <p class="pj-a">Conviene haber leído hasta la <a class="enl" href={sec.url}>sección {p.antes}: <span set:html={enLinea(sec.s.titulo)} /></a>.</p>
+      </div>
+      <div class="pj-d"><Muestra html={p.html} css={`:host{display:grid;place-items:center;padding:16px}*{box-sizing:border-box;min-width:0}${p.css}`} describe={p.describe} /></div>
+    </header>
+
+    <div class="pj-mesa" data-proyecto={guia.id} data-titulo={p.titulo}>
+      <script type="application/json" data-datos set:html={JSON.stringify({ ...d, pasos: d.pasos.map((x) => ({ ...x, bien: enLinea(x.bien), pide: x.pide.map((y) => ({ ...y, mensaje: enLinea(y.mensaje) })), prohibe: x.prohibe.map((y) => ({ ...y, mensaje: enLinea(y.mensaje) })) })) }).replace(/</g, '\\u003c')} />
+      <section class="pj-p panel" aria-label="Pasos del proyecto">
+        <div class="pr-cab"><h2>Paso a paso</h2><span data-cuenta aria-live="polite">0 de {d.pasos.length}</span></div>
+        <div class="pr-pasos" role="tablist" aria-label="Pasos">{d.pasos.map((x, i) => <button type="button" role="tab" id={`tab-${x.id}`} aria-controls={`paso-${x.id}`} aria-selected={i ? 'false' : 'true'} aria-label={`Paso ${i + 1}: ${x.titulo.replace(/`/g, '')}`} disabled={i > 0}>{i + 1}</button>)}</div>
+        {d.pasos.map((x, i) => (
+          <div role="tabpanel" id={`paso-${x.id}`} aria-labelledby={`tab-${x.id}`} hidden={i > 0} data-paso={x.id}>
+            <h3><small>Paso {i + 1}</small><span set:html={enLinea(x.titulo)} /></h3>
+            {x.explica.map((t) => <p set:html={enLinea(t)} />)}
+            <div class="pj-haz"><b>Hazlo así</b><ul>{x.haz.map((t) => <li set:html={enLinea(t)} />)}</ul></div>
+            {x.repasa.length > 0 && <p class="pj-r">Repasa: {x.repasa.map(repaso).map((r, k) => <>{k > 0 && ' · '}<a class="enl" href={r.url} target="_blank">{r.n} <span set:html={enLinea(r.titulo)} /><span class="oculto"> (se abre en otra pestaña)</span></a></>)}</p>}
+            <div class="cu-ed" data-editor><pre class="cod"><code set:html={resaltarCss(x.inicio)} /></pre></div>
+            <div class="signos" role="group" aria-label="Signos para escribir">{['{', '}', ':', ';', '.', '#', '-'].map((s) => <button type="button" data-signo={s}>{s}</button>)}</div>
+            <div class="desc" data-descartes role="status" hidden></div>
+            <div class="bts"><button type="button" class="bt" data-comprobar>Comprobar</button><button type="button" class="bt d" data-reinicia>Reiniciar el paso</button><button type="button" class="bt d" data-solucion hidden>Ver una solución</button></div>
+            <details><summary>Una pista</summary><p set:html={enLinea(x.pista)} /></details>
+            <div class="pr-n" role="status"></div>
+            <button type="button" class="bt pr-sig" data-sigue disabled>Acierta para continuar</button>
+          </div>
+        ))}
+      </section>
+
+      <section class="pj-v" aria-label="Resultado">
+        <div class="panel">
+          <div class="seg pj-m" role="group" aria-label="Qué ver"><button type="button" data-modo="mio" aria-pressed="true">El tuyo</button><button type="button" data-modo="modelo" aria-pressed="false">El modelo</button><button type="button" data-modo="comparar" aria-pressed="false">Comparar</button></div>
+          <div class="pj-w" data-ver="mio"><div data-marcos><div data-mio></div><div data-modelo></div></div></div>
+          <label class="pj-c" hidden><span>El tuyo</span><input type="range" min="0" max="100" value="50" aria-label="Dónde se corta entre el tuyo y el modelo" data-corte /><span>El modelo</span></label>
+          <div class="seg pj-s" role="group" aria-label="Cómo mirarlo">{Object.entries(d.vistas).map(([k, v]) => <button type="button" data-vista={k} aria-pressed="false">{v.nombre}</button>)}</div>
+        </div>
+        <details class="panel"><summary>El HTML</summary><pre class="cod"><code set:html={resaltarHtml(d.html)} /></pre></details>
+        <details class="panel"><summary>Toda la hoja de estilos hasta aquí</summary><pre class="cod"><code data-hoja set:html={resaltarCss(d.base)} /></pre></details>
+        <button type="button" class="bt d" data-descarga>Descargar lo que llevo</button>
+      </section>
+      <div data-medir class="pj-x" aria-hidden="true" inert></div>
+    </div>
+
+    <section class="pj-fin" data-fin hidden aria-label="Proyecto terminado">
+      <h2>¡Lo construiste!</h2>
+      <p>Descárgalo: es una sola página que se abre en cualquier navegador, con tu CSS dentro.</p>
+      <div class="bts"><button type="button" class="bt" data-descarga>Descargar mi proyecto</button>{sigue?.slug && <a class="bt d" href={`/proyectos/${sigue.slug}`}>Siguiente: {sigue.titulo}</a>}</div>
+      <h3>Para seguir por tu cuenta</h3>
+      <ul>{d.ideas.map((t) => <li set:html={enLinea(t)} />)}</ul>
+    </section>
+    <p class="pj-e">¿Viste un error en este proyecto? <a class="enl" href={error} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="oculto"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
+  </main>
+</Base>
+<script>import '../../guiones/proyecto';</script>

@@ -1,0 +1,361 @@
+minutos: 60
+pregunta: 'Un panel con menú, cifras y una gráfica. Ahora ponlo en oscuro… sin tocar ninguna de sus piezas.'
+html: |-
+  <div class="panel">
+    <nav class="lado">
+      <b class="logo">Mareas</b>
+      <a href="#" aria-current="page">Resumen</a>
+      <a href="#">Pedidos</a>
+      <a href="#">Clientes</a>
+    </nav>
+    <main class="contenido">
+      <div class="titular">
+        <h1>Hoy</h1>
+        <label class="cambio"><input id="tema" type="checkbox"> Tema oscuro</label>
+      </div>
+      <section class="cifras">
+        <article class="carta destacada"><b>84</b><span>ventas</span></article>
+        <article class="carta"><b>12</b><span>clientes nuevos</span></article>
+        <article class="carta"><b>97 %</b><span>a tiempo</span></article>
+      </section>
+      <section class="carta grafica">
+        <h2>Ventas de la semana</h2>
+        <ul class="barras">
+          <li style="--v: 45">L</li>
+          <li style="--v: 60">M</li>
+          <li style="--v: 38">X</li>
+          <li style="--v: 72">J</li>
+          <li style="--v: 95">V</li>
+          <li style="--v: 100">S</li>
+          <li style="--v: 54">D</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+
+  h1, h2 { margin: 0; line-height: 1.2; }
+  h2 { font-size: 1.2rem; }
+  .logo { font-size: 1.4rem; }
+  .titular { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .cambio { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+  .cambio input { width: 24px; height: 24px; margin: 0; }
+  .carta b { display: block; font-size: 2rem; line-height: 1.1; }
+  .barras { margin: 0; padding: 0; list-style: none; }
+vistas:
+  normal: { nombre: Computadora, ancho: 960, alto: 620 }
+  movil: { nombre: Teléfono, ancho: 360, alto: 760 }
+  sistema: { nombre: Sistema en oscuro, ancho: 960, alto: 620, simula: [oscuro] }
+  marcado: { nombre: Casilla marcada, ancho: 960, alto: 620, pon: { '#tema': checked } }
+  foco: { nombre: Con el teclado, ancho: 960, alto: 620, simula: [foco], pon: { '.lado a:nth-of-type(2)': ._foco } }
+pasos:
+  - id: tokens
+    titulo: Los colores tienen nombre
+    explica:
+      - 'Antes de pintar nada, decide los nombres. No «verde» ni «gris claro», sino para qué sirve cada uno: fondo, carta, texto y marca.'
+      - 'Van en `:root`, así los ve toda la página. Es el paso más corto y el que hace posible todo lo demás.'
+    haz:
+      - 'En `:root`: `--fondo` vale `#eaf1f8`; `--carta`, `#ffffff`; `--texto`, `#04213f`; y `--marca`, `#0b7a68`.'
+      - '`body`: el fondo y el color de letra salen de `--fondo` y `--texto`.'
+    repasa: [organizar-el-css/tokens-de-diseno-y-temas, valores-unidades-y-variables/variables]
+    pista: 'Una variable se crea con dos guiones y se usa con `var()`: `background: var(--fondo)`.'
+    inicio: |-
+      :root {
+
+      }
+
+      body {
+
+      }
+    solucion: |-
+      :root {
+        --fondo: #eaf1f8;
+        --carta: #ffffff;
+        --texto: #04213f;
+        --marca: #0b7a68;
+      }
+
+      body {
+        background: var(--fondo);
+        color: var(--texto);
+      }
+    elementos: [body, h1]
+    propiedades: [background-color, color, '--carta', '--marca']
+    vistas: [normal]
+    pide: [{ patron: 'var\(\s*--fondo[\s\S]*var\(\s*--texto|var\(\s*--texto[\s\S]*var\(\s*--fondo', mensaje: 'El `body` tiene que usar `var(--fondo)` y `var(--texto)`.' }]
+    bien: 'Cuatro nombres. A partir de aquí, ningún color se escribe dos veces.'
+  - id: esqueleto
+    titulo: El esqueleto
+    explica:
+      - 'Menú a un lado y contenido al otro. La columna del menú es fija y la del contenido se queda con el resto.'
+      - 'El `minmax(0, 1fr)` evita un fallo clásico: con `1fr` a secas, un contenido ancho empuja la columna y desborda la página.'
+    haz:
+      - '`.panel`: grid de al menos `100vh` de alto, con columnas de `200px` y `minmax(0, 1fr)`.'
+      - '`.lado`: grid con `6px` de hueco, contenido pegado arriba, `20px` de relleno y fondo `--carta`.'
+      - '`.contenido`: grid con `20px` de hueco, contenido pegado arriba y `24px` de relleno.'
+      - 'Por debajo de `700px`: `.panel` con una sola columna, `minmax(0, 1fr)`, y sus filas pegadas arriba (`align-content: start`).'
+    repasa: [flexbox-y-grid-en-la-practica/el-esqueleto-de-una-pagina-completa, grid/por-que-1fr-a-veces-se-desborda]
+    pista: '«Pegado arriba» en un grid con espacio de sobra es `align-content: start`.'
+    inicio: |-
+      .panel {
+
+      }
+
+      .lado {
+
+      }
+
+      .contenido {
+
+      }
+
+      @media (width < 700px) {
+
+      }
+    solucion: |-
+      .panel {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .lado {
+        display: grid;
+        align-content: start;
+        gap: 6px;
+        padding: 20px;
+        background: var(--carta);
+      }
+
+      .contenido {
+        display: grid;
+        align-content: start;
+        gap: 20px;
+        padding: 24px;
+      }
+
+      @media (width < 700px) {
+        .panel {
+          grid-template-columns: minmax(0, 1fr);
+          align-content: start;
+        }
+      }
+    elementos: [.panel, .lado, .contenido, .titular, .cifras]
+    propiedades: [background-color]
+    vistas: [normal, movil]
+    bien: 'El menú usa `--carta`, no `white`. Pronto verás por qué.'
+  - id: cartas
+    titulo: Una carta para todo
+    explica:
+      - 'Las cifras y la gráfica son la misma pieza: una carta. Se escribe una vez.'
+      - 'La carta declara también `color: var(--texto)`, aunque parezca que sobra. Es lo que permitirá cambiarle los colores a una sola carta.'
+    haz:
+      - '`.carta`: `20px` de relleno, esquinas de `16px`, fondo `--carta` y letra `--texto`.'
+      - '`.cifras`: grid con `16px` de hueco y columnas `repeat(auto-fit, minmax(150px, 1fr))`.'
+    repasa: [componentes-reales/tarjetas, grid/auto-fit-y-auto-fill]
+    pista: 'El nombre de la clase y el de la variable coinciden, pero son cosas distintas: `.carta { background: var(--carta); }`.'
+    inicio: |-
+      .carta {
+
+      }
+
+      .cifras {
+
+      }
+    solucion: |-
+      .carta {
+        padding: 20px;
+        border-radius: 16px;
+        background: var(--carta);
+        color: var(--texto);
+      }
+
+      .cifras {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+      }
+    elementos: [.destacada, '.carta:nth-child(2)', '.carta:nth-child(3)', .grafica]
+    propiedades: [background-color, color, border-top-left-radius]
+    vistas: [normal, movil]
+    pide: [{ patron: 'color\s*:\s*var\(\s*--texto', mensaje: 'Declara también `color: var(--texto)` en la carta.' }]
+    bien: 'Cuatro cartas con una regla.'
+  - id: destacada
+    titulo: Una carta con otros colores
+    explica:
+      - 'La primera cifra es la importante. En vez de escribirle otro fondo y otra letra, le cambias **sus variables**: dentro de ella, `--carta` y `--texto` valen otra cosa.'
+    haz:
+      - '`.destacada`: `--carta` pasa a valer `var(--marca)`, y `--texto`, `var(--fondo)`.'
+    repasa: [organizar-el-css/tokens-de-diseno-y-temas, cascada-especificidad-y-herencia/herencia]
+    pista: 'Solo dos líneas, y ninguna es `background` ni `color`.'
+    inicio: |-
+      .destacada {
+
+      }
+    solucion: |-
+      .destacada {
+        --carta: var(--marca);
+        --texto: var(--fondo);
+      }
+    elementos: [.destacada, '.destacada span', '.carta:nth-child(2)']
+    propiedades: [background-color, color]
+    vistas: [normal]
+    prohibe: [{ patron: '(^|[;{\s])(background|color)[\w-]*\s*:', mensaje: 'Hazlo cambiando solo las dos variables.' }]
+    bien: 'La carta no sabe que es especial: solo lee sus variables.'
+  - id: grafica
+    titulo: Una gráfica sin imágenes
+    explica:
+      - 'Cada barra trae su valor en el HTML, como `--v: 45`. El CSS lo convierte en alto con una multiplicación.'
+      - 'Las letras de los días quedan dentro de cada barra, abajo.'
+    haz:
+      - '`.barras`: flex, alineadas abajo, `8px` de hueco, `180px` de alto y `16px` de margen arriba.'
+      - 'Cada `li`: crece por igual (`flex: 1`) y su alto es `--v` por `1%`.'
+      - 'La letra, abajo y en el centro: un grid con `place-content: end center` y `6px` de relleno abajo.'
+      - 'Fondo `--marca`, letra `--carta` en `700`, y esquinas de `8px` solo arriba.'
+    repasa: [flexbox/alinear-en-el-eje-cruzado, valores-unidades-y-variables/calc-min-max-y-clamp]
+    pista: '`height: calc(var(--v) * 1%)`. El porcentaje funciona porque `.barras` tiene un alto definido.'
+    inicio: |-
+      .barras {
+
+      }
+
+      .barras li {
+
+      }
+    solucion: |-
+      .barras {
+        display: flex;
+        align-items: end;
+        gap: 8px;
+        height: 180px;
+        margin-top: 16px;
+      }
+
+      .barras li {
+        display: grid;
+        place-content: end center;
+        flex: 1;
+        height: calc(var(--v) * 1%);
+        padding-bottom: 6px;
+        border-radius: 8px 8px 0 0;
+        background: var(--marca);
+        color: var(--carta);
+        font-weight: 700;
+      }
+    elementos: [.barras, '.barras li', '.barras li:nth-child(3)', '.barras li:nth-child(6)', .grafica]
+    propiedades: [background-color, color, border-top-left-radius, border-bottom-left-radius, font-weight]
+    vistas: [normal, movil]
+    pide: [{ patron: 'var\(\s*--v\s*\)', mensaje: 'El alto tiene que salir de `var(--v)`.' }]
+    bien: 'Para cambiar un dato basta tocar el HTML. La gráfica se redibuja sola.'
+  - id: sistema
+    titulo: Oscuro, si el sistema lo pide
+    explica:
+      - 'Llega el momento. Mucha gente ya eligió el tema oscuro en su sistema: la página solo tiene que preguntar.'
+      - 'No vas a tocar ni el menú, ni las cartas, ni la gráfica. Solo los cuatro nombres.'
+    haz:
+      - 'Dentro de `@media (prefers-color-scheme: dark)`, en `:root`:'
+      - '`--fondo` vale `#04213f`; `--carta`, `#0d3a63`; `--texto`, `#ffffff`; y `--marca`, `#6ff5e2`.'
+      - 'Añade `color-scheme: dark`, para que las casillas y las barras del navegador también cambien.'
+    repasa: [diseno-adaptable/preferencias-del-usuario, color-y-fondos/modo-claro-y-oscuro-con-light-dark]
+    pista: 'La regla `:root` va dentro de la media query, con las cinco líneas.'
+    inicio: |-
+      @media (prefers-color-scheme: dark) {
+        :root {
+
+        }
+      }
+    solucion: |-
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --fondo: #04213f;
+          --carta: #0d3a63;
+          --texto: #ffffff;
+          --marca: #6ff5e2;
+        }
+      }
+    elementos: [body, .lado, .destacada, '.carta:nth-child(2)', '.barras li']
+    propiedades: [background-color, color]
+    vistas: [sistema, normal]
+    pide: [{ patron: 'color-scheme\s*:\s*dark\s*[;}]', mensaje: 'Falta `color-scheme: dark` dentro de `:root`.' }]
+    bien: 'Cambiaste cuatro valores y cambió el panel entero, incluida la carta destacada.'
+  - id: casilla
+    titulo: Y si lo pide la persona
+    explica:
+      - 'La casilla «Tema oscuro» está dentro de la página, pero las variables viven en `:root`, arriba del todo. `:has()` deja que `:root` mire si está marcada.'
+      - 'Repetir los cuatro valores es el precio de este método. Con JavaScript, además, podrías recordar la elección.'
+    haz:
+      - 'Cuando `:root` tenga `#tema` marcada: los mismos cuatro valores y `color-scheme: dark`.'
+    repasa: [selectores/has-el-selector-que-mira-hacia-dentro, selectores/formularios]
+    pista: 'El selector es `:root:has(#tema:checked)`.'
+    inicio: |-
+      :root:has(#tema:checked) {
+
+      }
+    solucion: |-
+      :root:has(#tema:checked) {
+        color-scheme: dark;
+        --fondo: #04213f;
+        --carta: #0d3a63;
+        --texto: #ffffff;
+        --marca: #6ff5e2;
+      }
+    elementos: [body, .lado, .destacada, '.carta:nth-child(2)', '.barras li']
+    propiedades: [background-color, color]
+    vistas: [marcado, normal]
+    pide: [{ patron: 'color-scheme\s*:\s*dark\s*[;}]', mensaje: 'Falta `color-scheme: dark`.' }]
+    bien: 'Vuelve a **Computadora** y marca la casilla: funciona de verdad.'
+  - id: menu
+    titulo: El menú, para todos
+    explica:
+      - 'Falta el menú. La página actual se marca con el fondo **y** con la negrita, para no depender solo del color.'
+      - 'El contorno del foco usa `--marca`: se ve bien en los dos temas sin escribirlo dos veces.'
+    haz:
+      - '`.lado a`: un bloque con relleno de `10px` y `12px`, esquinas de `10px`, sin subrayado y con la letra heredada (`inherit`).'
+      - 'El que tenga `aria-current`: fondo `--fondo` y letra en `700`.'
+      - 'Con el foco del teclado: contorno de `3px`, sólido y de color `--marca`.'
+    repasa: [componentes-reales/navegacion-y-menus, accesibilidad/foco-visible]
+    pista: '`color: inherit` toma el color del padre. El contorno: `outline: 3px solid var(--marca)`.'
+    inicio: |-
+      .lado a {
+
+      }
+
+      .lado a[aria-current] {
+
+      }
+
+      .lado a:focus-visible {
+
+      }
+    solucion: |-
+      .lado a {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .lado a[aria-current] {
+        background: var(--fondo);
+        font-weight: 700;
+      }
+
+      .lado a:focus-visible {
+        outline: 3px solid var(--marca);
+      }
+    elementos: ['.lado a:nth-of-type(1)', '.lado a:nth-of-type(2)', '.lado a:nth-of-type(3)']
+    propiedades: [background-color, color, font-weight, text-decoration-line, border-top-left-radius, outline-style, outline-color]
+    vistas: [normal, foco, sistema]
+    bien: 'Pruébalo en oscuro: no escribiste nada para ese tema y está listo.'
+ideas:
+  - 'Junta los dos temas en una sola lista de valores con `light-dark()`.'
+  - 'Añade un tercer tema, de alto contraste. ¿Cuántas líneas cuesta?'
+  - 'Escribe el valor de cada barra encima con un contador.'

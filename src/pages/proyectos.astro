@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Muestra from '../components/leccion/Muestra.astro';
 import { PROYECTOS } from '../datos/proyectos';
@@ -8,12 +9,14 @@ import { enLinea } from '../util/resaltar';
 const TAM: Record<number, string> = { 1: 'grande', 2: 'alta', 3: 'alta', 4: 'ancha', 5: 'grande', 6: 'ancha', 7: 'grande', 8: 'ancha', 9: 'ancha' };
 const liso = (t: string) => t.replace(/`/g, '');
 const antes = (n: number) => { for (const l of lineas) { const s = l.secciones.find((x) => x.n === n); if (s) return { url: `/${l.slug}#${s.slug}`, titulo: liso(s.titulo) }; } throw new Error(`Proyectos: no hay sección ${n}`); };
+const guias = new Map((await getCollection('proyectos')).map((g) => [g.id, g.data]));
+for (const p of PROYECTOS) if (p.slug && !guias.has(p.slug)) throw new Error(`Falta src/content/proyectos/${p.slug}.yaml`);
 const listos = PROYECTOS.filter((p) => p.slug).length;
 ---
 <Base proyectos titulo="Proyectos · domina.css" descripcion={`${PROYECTOS.length} proyectos para practicar CSS, de una tarjeta de perfil a rescatar una web antigua.`}>
   <main id="contenido" class="py">
     <h1>Ahora, <em>constrúyelo</em></h1>
-    <p class="ba">{PROYECTOS.length} proyectos, tres por cada ruta. {listos === 0 ? 'Todos están en camino: mientras, prepárate con sus lecciones.' : listos < PROYECTOS.length && `Ya puedes hacer ${listos}; los demás están en camino.`}</p>
+    <p class="ba">{PROYECTOS.length} proyectos, tres por cada ruta. {listos === 0 ? 'Todos están en camino: mientras, prepárate con sus lecciones.' : listos < PROYECTOS.length ? `Ya puedes hacer ${listos}; los demás están en camino.` : 'Se hacen aquí mismo, paso a paso, y al final te llevas tu página.'}</p>
     <ul class="bento">{PROYECTOS.map((p) => { const a = antes(p.antes); return (
       <li class={TAM[p.n]} style={`--c:var(--a${p.ruta + 1});--z:p${p.n}`}>
         <div class="py-d"><Muestra html={p.html} css={`:host{display:grid;place-items:center;padding:16px}*{box-sizing:border-box;min-width:0}${p.css}`} describe={p.describe} /></div>
@@ -22,7 +25,7 @@ const listos = PROYECTOS.filter((p) => p.slug).length;
           <h2>{p.titulo}</h2>
           <p set:html={enLinea(p.resumen)} />
           <ul class="py-k" aria-label="Qué practicas">{p.temas.map((t) => <li set:html={enLinea(t)} />)}</ul>
-          <p class="py-p">{p.slug ? <a class="py-b" href={`/proyectos/${p.slug}`}>Empezar<span class="oculto">: {p.titulo}</span></a> : <span class="py-c">En camino</span>}<a class="py-a" href={a.url}>Prepárate: sección {p.antes}<span class="oculto">, {a.titulo}</span></a></p>
+          <p class="py-p">{p.slug ? <a class="py-b" href={`/proyectos/${p.slug}`} data-slug={p.slug} data-pasos={guias.get(p.slug)!.pasos.length}>Empezar<span class="oculto">: {p.titulo}</span></a> : <span class="py-c">En camino</span>}<a class="py-a" href={a.url}>Prepárate: sección {p.antes}<span class="oculto">, {a.titulo}</span></a></p>
         </div>
       </li>); })}</ul>
   </main>
@@ -42,3 +45,8 @@ const listos = PROYECTOS.filter((p) => p.slug).length;
   @media(max-width:1100px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;grid-template-areas:"p1 p1" "p2 p3" "p4 p6" "p5 p5" "p7 p7" "p8 p9"}.grande .py-d{min-height:330px}}
   @media(max-width:619px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.bento>li{grid-area:auto}.grande .py-d{min-height:300px}}
 </style>
+<script>
+  import { datos } from '../guiones/progreso';
+  const { ej } = datos();
+  document.querySelectorAll<HTMLElement>('[data-slug]').forEach((b) => { const n = Object.keys(ej).filter((k) => k.startsWith(`proyecto/${b.dataset.slug}#`)).length, t = +b.dataset.pasos!; if (n) b.firstChild!.textContent = n >= t ? 'Terminado: volver a verlo' : `Seguir: ${n} de ${t} pasos`; });
+</script>

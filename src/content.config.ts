@@ -31,4 +31,20 @@ const lecciones = defineCollection({
     ejercicios: z.array(ejercicio).min(3).max(6).refine((e) => new Set(e.map((x) => x.id)).size === e.length, 'Dos ejercicios con el mismo id'),
   }),
 });
-export const collections = { lecciones };
+/** Cómo se mira la página de un proyecto. «simula» fuerza lo que un marco no puede provocar; «pon» añade una clase falsa (`._encima`) o un atributo (`checked`). */
+const vista = z.object({ nombre: z.string(), ancho: z.number(), alto: z.number(), simula: z.array(z.enum(['encima', 'foco', 'oscuro', 'impreso', 'calma', 'tocado'])).default([]), pon: z.record(z.string(), z.string()).default({}) });
+export type Vista = z.infer<typeof vista>;
+const pasoProyecto = z.object({
+  id: z.string(), titulo: z.string(), /** Párrafos */ explica: z.array(z.string()).min(1), /** Lo que se pide, con sus valores exactos */ haz: z.array(z.string()).min(1),
+  repasa: z.array(z.string()).default([]), pista: z.string(), inicio: z.string(), solucion: z.string(), elementos: z.array(z.string()).min(1), propiedades: z.array(z.string()).default([]), vistas: z.array(z.string()).min(1),
+  /** Lo que tiene que aparecer en el código, o no aparecer, además de verse igual */
+  pide: z.array(z.object({ patron: z.string(), mensaje: z.string() })).default([]), prohibe: z.array(z.object({ patron: z.string(), mensaje: z.string() })).default([]), bien: z.string(),
+});
+const proyecto = z.object({
+    minutos: z.number(), pregunta: z.string(), html: z.string(), /** CSS ya puesto */ base: z.string(),
+    /** Los pasos que faltan se ven con su código inicial: para arreglar una web que ya existe */ entera: z.boolean().default(false),
+    vistas: z.record(z.string(), vista), pasos: z.array(pasoProyecto).min(3), ideas: z.array(z.string()).min(2),
+  }).refine((p) => p.pasos.every((x) => x.vistas.every((v) => v in p.vistas)), 'Un paso usa una vista que no existe').refine((p) => new Set(p.pasos.map((x) => x.id)).size === p.pasos.length, 'Dos pasos con el mismo id');
+export type Proyecto = z.infer<typeof proyecto>;
+const proyectos = defineCollection({ loader: glob({ pattern: '*.yaml', base: './src/content/proyectos' }), schema: proyecto });
+export const collections = { lecciones, proyectos };

@@ -1,0 +1,276 @@
+minutos: 40
+pregunta: 'Una foto, un nombre y un botón. ¿Qué hace que una tarjeta parezca terminada y otra no? Casi siempre, el espacio.'
+html: |-
+  <main class="lienzo">
+    <article class="perfil">
+      <div class="portada"></div>
+      <img class="foto" src="/proyectos/lucia.svg" alt="Lucía Mar">
+      <h1 class="nombre">Lucía Mar</h1>
+      <p class="oficio">Fotógrafa submarina</p>
+      <p class="bio">Bajo al agua con una cámara y subo con historias.</p>
+      <ul class="datos">
+        <li><b>128</b> fotos</li>
+        <li><b>4</b> mares</li>
+        <li><b>9</b> años</li>
+      </ul>
+      <a class="seguir" href="#">Seguir</a>
+    </article>
+  </main>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #ffe3da;
+    color: #04213f;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+
+  .lienzo { padding: 32px 16px; }
+vistas:
+  normal: { nombre: Computadora, ancho: 700, alto: 620 }
+  movil: { nombre: Teléfono, ancho: 320, alto: 620 }
+  encima: { nombre: Ratón encima, ancho: 700, alto: 620, simula: [encima], pon: { .seguir: ._encima } }
+  foco: { nombre: Con el teclado, ancho: 700, alto: 620, simula: [foco], pon: { .seguir: ._foco } }
+pasos:
+  - id: caja
+    titulo: La caja
+    explica:
+      - 'Empieza por la caja que lo contiene todo. Sin un límite, ocuparía la pantalla entera; con un `width` fijo, se saldría en un teléfono estrecho.'
+      - '`max-width` resuelve los dos casos: crece hasta ahí y, si hay menos sitio, se encoge.'
+    haz:
+      - 'Como mucho `320px` de ancho, centrada con márgenes automáticos a los lados.'
+      - 'Fondo `white`, esquinas de `24px` y `24px` de relleno **solo abajo**.'
+      - 'Todo el texto, centrado.'
+    repasa: [la-caja/relleno-borde-y-margen, la-caja/ancho-y-alto]
+    pista: 'Son seis líneas: `max-width`, `margin: 0 auto`, `padding-bottom`, `background`, `border-radius` y `text-align`.'
+    inicio: |-
+      .perfil {
+
+      }
+    solucion: |-
+      .perfil {
+        max-width: 320px;
+        margin: 0 auto;
+        padding-bottom: 24px;
+        border-radius: 24px;
+        background: white;
+        text-align: center;
+      }
+    elementos: [.perfil, .nombre]
+    propiedades: [background-color, border-top-left-radius, border-bottom-right-radius, text-align]
+    vistas: [normal, movil]
+    bien: 'El margen automático reparte lo que sobra a los dos lados. Por eso centra.'
+  - id: portada
+    titulo: La portada
+    explica:
+      - 'La portada es un `<div>` vacío: sin contenido no tiene alto, así que no se ve. Hay que dárselo.'
+      - 'El color va en un degradado. Es una imagen que dibuja el navegador: no se descarga nada.'
+    haz:
+      - '`110px` de alto.'
+      - 'Un degradado de `tomato` a `hotpink`, a `120deg`.'
+      - 'Esquinas de `24px` arriba y rectas abajo, para seguir la forma de la tarjeta.'
+    repasa: [color-y-fondos/degradados, efectos-visuales/bordes-redondeados-y-formas-de-esquina]
+    pista: '`border-radius` admite cuatro valores: arriba a la izquierda, arriba a la derecha, abajo a la derecha y abajo a la izquierda.'
+    inicio: |-
+      .portada {
+
+      }
+    solucion: |-
+      .portada {
+        height: 110px;
+        border-radius: 24px 24px 0 0;
+        background: linear-gradient(120deg, tomato, hotpink);
+      }
+    elementos: [.portada, .foto]
+    propiedades: [background-image, border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius]
+    vistas: [normal]
+    bien: 'Cuatro esquinas, cuatro valores. Y el degradado pesa cero.'
+  - id: foto
+    titulo: La foto, a caballo entre las dos
+    explica:
+      - 'Este es el detalle que da carácter a la tarjeta: la foto pisa la portada. Lo consigue un **margen negativo**, que sube la foto la mitad de su alto.'
+      - 'Una imagen va en la línea, como una letra. Con `display: block` pasa a ser una caja y ya se puede centrar con márgenes automáticos.'
+    haz:
+      - 'Un bloque de `96px` por `96px`, redondo.'
+      - 'Borde de `5px`, sólido y `white`.'
+      - 'Margen de `-48px` arriba, automático a los lados y cero abajo.'
+    repasa: [la-caja/relleno-borde-y-margen, flujo-y-posicion/display]
+    pista: 'El margen cabe en una línea: `margin: -48px auto 0`. Un círculo es un cuadrado con `border-radius: 50%`.'
+    inicio: |-
+      .foto {
+
+      }
+    solucion: |-
+      .foto {
+        display: block;
+        width: 96px;
+        height: 96px;
+        margin: -48px auto 0;
+        border: 5px solid white;
+        border-radius: 50%;
+      }
+    elementos: [.foto, .nombre]
+    propiedades: [border-top-width, border-top-style, border-top-color]
+    vistas: [normal, movil]
+    bien: 'Un margen negativo no recorta nada: solo mueve la caja y todo lo que va detrás.'
+  - id: textos
+    titulo: Los textos
+    explica:
+      - 'El nombre, el oficio y la frase pesan distinto. Se nota con el tamaño, el color y, sobre todo, con el aire: lo que va junto se entiende junto.'
+      - 'La frase necesita un límite de ancho. En `ch`, el límite se cuenta en letras y acompaña al tamaño del texto.'
+    haz:
+      - '`.nombre`: `1.6rem`, interlineado `1.2` y margen de `12px` solo arriba.'
+      - '`.oficio`: color `#a8321a` y margen de `4px` solo arriba.'
+      - '`.bio`: como mucho `26ch`, centrada, con `12px` de margen arriba y cero abajo.'
+    repasa: [tipografia/interlineado-y-medida, valores-unidades-y-variables/unidades-de-texto]
+    pista: 'Los títulos y los párrafos ya traen márgenes del navegador. Si escribes `margin` con todos sus lados, los quitas a la vez.'
+    inicio: |-
+      .nombre {
+
+      }
+
+      .oficio {
+
+      }
+
+      .bio {
+
+      }
+    solucion: |-
+      .nombre {
+        margin: 12px 0 0;
+        font-size: 1.6rem;
+        line-height: 1.2;
+      }
+
+      .oficio {
+        margin: 4px 0 0;
+        color: #a8321a;
+      }
+
+      .bio {
+        max-width: 26ch;
+        margin: 12px auto 0;
+      }
+    elementos: [.nombre, .oficio, .bio, .datos]
+    propiedades: [color, font-size]
+    vistas: [normal, movil]
+    bien: 'Nombre y oficio, pegados. La frase, un poco aparte. Eso ya cuenta quién es quién.'
+  - id: datos
+    titulo: Tres datos en fila
+    explica:
+      - 'Es una lista, y en el HTML debe seguir siéndolo. Los puntos y la sangría son solo estilo, y se quitan.'
+      - 'Con `inline-block`, cada dato se coloca en la línea como una palabra, pero respeta sus medidas. Y como la tarjeta centra el texto, los tres quedan centrados.'
+    haz:
+      - '`.datos`: sin puntos, sin relleno y con `16px` de margen solo arriba.'
+      - 'Cada `li`: en la línea, pero con medidas, y `10px` de margen a los lados.'
+      - 'Cada `b`: en su propia línea, a `1.4rem`.'
+    repasa: [flujo-y-posicion/display, tipografia/listas-contadores-y-comillas]
+    pista: 'Para que el número quede encima de la palabra, `b` tiene que ser un bloque.'
+    inicio: |-
+      .datos {
+
+      }
+
+      .datos li {
+
+      }
+
+      .datos b {
+
+      }
+    solucion: |-
+      .datos {
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .datos li {
+        display: inline-block;
+        margin: 0 10px;
+      }
+
+      .datos b {
+        display: block;
+        font-size: 1.4rem;
+      }
+    elementos: [.datos, '.datos li', '.datos li:nth-child(3)', '.datos b', .seguir]
+    propiedades: [list-style-type, font-size]
+    vistas: [normal, movil]
+    bien: 'Sigue siendo una lista para quien la escucha, y tres columnas para quien la ve.'
+  - id: boton
+    titulo: El botón y sus estados
+    explica:
+      - 'Un botón necesita, al menos, tres aspectos: quieto, con el ratón encima y con el foco del teclado. Si falta el último, quien navega con Tab no sabe dónde está.'
+      - '`:focus-visible` se enciende al llegar con el teclado, no al hacer clic.'
+    haz:
+      - '`.seguir`: `inline-block`, `20px` de margen arriba, relleno de `10px` y `32px`, esquinas de `99px`.'
+      - 'Fondo `#04213f`, letra `white` en negrita (`700`) y sin subrayado.'
+      - 'Con el ratón encima, fondo `#a8321a`.'
+      - 'Con el foco, un contorno de `3px`, sólido y `#0b5cd6`, separado `3px`.'
+    repasa: [selectores/estados, componentes-reales/botones-con-todos-sus-estados]
+    pista: 'Las tres reglas son `.seguir`, `.seguir:hover` y `.seguir:focus-visible`. El contorno es `outline`, y su separación, `outline-offset`.'
+    inicio: |-
+      .seguir {
+
+      }
+
+      .seguir:hover {
+
+      }
+
+      .seguir:focus-visible {
+
+      }
+    solucion: |-
+      .seguir {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 10px 32px;
+        border-radius: 99px;
+        background: #04213f;
+        color: white;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .seguir:hover {
+        background: #a8321a;
+      }
+
+      .seguir:focus-visible {
+        outline: 3px solid #0b5cd6;
+        outline-offset: 3px;
+      }
+    elementos: [.seguir, .perfil]
+    propiedades: [background-color, color, font-weight, text-decoration-line, border-top-left-radius, outline-style, outline-color, outline-offset]
+    vistas: [normal, encima, foco]
+    bien: 'Tres estados, tres reglas. El contorno se dibuja fuera y no mueve nada.'
+  - id: sombra
+    titulo: Un poco de altura
+    explica:
+      - 'Una sombra creíble cae hacia abajo, es suave y no es negra: es el color del texto, casi transparente.'
+      - 'El cuarto número la encoge. Así asoma solo por debajo y no ensucia los lados.'
+    haz:
+      - 'Sombra de `.perfil`: `0` a los lados, `18px` hacia abajo, `34px` de desenfoque y `-14px` de tamaño.'
+      - 'Color `rgb(4 33 63 / 45%)`.'
+    repasa: [efectos-visuales/sombras, color-y-fondos/transparencia-y-currentcolor]
+    pista: 'El orden de `box-shadow` es: horizontal, vertical, desenfoque, tamaño y color.'
+    inicio: |-
+      .perfil {
+
+      }
+    solucion: |-
+      .perfil {
+        box-shadow: 0 18px 34px -14px rgb(4 33 63 / 45%);
+      }
+    elementos: [.perfil]
+    propiedades: [box-shadow]
+    vistas: [normal]
+    bien: 'Escribiste otra regla `.perfil` y no se perdió nada de la primera: las dos se suman.'
+ideas:
+  - 'Cambia la portada por una foto de verdad con `background-size: cover`.'
+  - 'Haz una segunda tarjeta con otros colores usando variables.'
+  - 'Prueba un nombre larguísimo. ¿Aguanta?'

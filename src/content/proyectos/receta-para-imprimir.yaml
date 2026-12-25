@@ -1,0 +1,296 @@
+minutos: 45
+pregunta: 'La lees en la cocina, con las manos llenas de harina y el teléfono lejos. Y también la quieres en papel. ¿Cómo sirve la misma página para las dos cosas?'
+html: |-
+  <nav class="menu"><a href="#">Inicio</a> <a href="#">Recetas</a></nav>
+  <article class="receta">
+    <h1>Pan de molde</h1>
+    <p class="datos">45 minutos · 8 rebanadas</p>
+    <p class="entrada">Un pan tierno para el desayuno de toda la semana. Solo pide un rato de calma: la masa trabaja sola mientras tú haces otra cosa.</p>
+    <h2>Ingredientes</h2>
+    <ul class="ingredientes">
+      <li>500 g de harina</li>
+      <li>320 ml de agua tibia</li>
+      <li>7 g de levadura</li>
+      <li>10 g de sal</li>
+    </ul>
+    <h2>Pasos</h2>
+    <ol class="pasos">
+      <li>Mezcla todo hasta que no quede harina suelta.</li>
+      <li>Amasa diez minutos, hasta que esté lisa y no se pegue.</li>
+      <li>Déjala crecer una hora, tapada con un paño.</li>
+      <li>Hornea a 200 grados durante 35 minutos.</li>
+    </ol>
+    <p class="nota"><strong>Consejo:</strong> espera a que se enfríe antes de cortarlo. Caliente, se aplasta.</p>
+    <button class="imprimir">Imprimir</button>
+  </article>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #ffe3da;
+    color: #04213f;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+
+  .menu { padding: 12px 24px; background: #04213f; }
+  .menu a { margin-right: 16px; color: white; }
+  .imprimir { padding: 10px 20px; font: inherit; }
+vistas:
+  normal: { nombre: Computadora, ancho: 900, alto: 900 }
+  movil: { nombre: Teléfono, ancho: 360, alto: 900 }
+  papel: { nombre: En papel, ancho: 720, alto: 900, simula: [impreso] }
+pasos:
+  - id: hoja
+    titulo: Una hoja con la medida justa
+    explica:
+      - 'Un renglón muy largo cansa: el ojo se pierde al volver. Entre 45 y 75 letras se lee sin esfuerzo, y eso se mide en `ch`.'
+      - 'El tamaño va en `rem`, para respetar a quien ha agrandado la letra de su navegador.'
+    haz:
+      - '`.receta`: como mucho `60ch`, centrada, con relleno de `32px` arriba y abajo y `24px` a los lados.'
+      - 'Fondo `white`, letra `Georgia, serif` a `1.125rem` e interlineado `1.6`.'
+    repasa: [tipografia/interlineado-y-medida, valores-unidades-y-variables/px-em-y-rem]
+    pista: 'Puedes escribir `font: 1.125rem/1.6 Georgia, serif`, o las tres propiedades por separado.'
+    inicio: |-
+      .receta {
+
+      }
+    solucion: |-
+      .receta {
+        max-width: 60ch;
+        margin: 0 auto;
+        padding: 32px 24px;
+        background: white;
+        font: 1.125rem/1.6 Georgia, serif;
+      }
+    elementos: [.receta, h1, .entrada]
+    propiedades: [background-color, font-size, line-height]
+    vistas: [normal, movil]
+    bien: 'El ancho en `ch` depende de la letra: si la cambias, el renglón se ajusta solo.'
+  - id: titular
+    titulo: Un título que crece con la pantalla
+    explica:
+      - '`clamp()` recibe un mínimo, un ideal y un máximo. El ideal mezcla `rem` y `vw`: crece con la pantalla y también al ampliar la página.'
+    haz:
+      - '`h1`: sin margen, interlineado `1.1` y tamaño entre `2rem` y `3.25rem`, con ideal `1.2rem + 4vw`.'
+      - '`.datos`: `8px` de margen solo arriba, letra `system-ui, sans-serif` a `1rem` y color `#a8321a`.'
+    repasa: [diseno-adaptable/tamanos-fluidos, valores-unidades-y-variables/calc-min-max-y-clamp]
+    pista: 'Dentro de `clamp()` se puede sumar sin `calc()`: `clamp(2rem, 1.2rem + 4vw, 3.25rem)`.'
+    inicio: |-
+      h1 {
+
+      }
+
+      .datos {
+
+      }
+    solucion: |-
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 1.2rem + 4vw, 3.25rem);
+        line-height: 1.1;
+      }
+
+      .datos {
+        margin: 8px 0 0;
+        color: #a8321a;
+        font-family: system-ui, sans-serif;
+        font-size: 1rem;
+      }
+    elementos: [h1, .datos, .entrada]
+    propiedades: [font-size, color]
+    vistas: [normal, movil]
+    bien: 'Un solo valor para todas las pantallas, sin media queries.'
+  - id: capital
+    titulo: La letra capital
+    explica:
+      - '`::first-letter` elige la primera letra sin tocar el HTML. Con `float`, el texto la rodea.'
+      - 'El tamaño va en `em`: así es siempre «tres veces y media la letra de este párrafo».'
+    haz:
+      - 'La primera letra de `.entrada`: flotando a la izquierda, a `3.5em`, con interlineado `0.8`.'
+      - 'Margen de `8px` arriba y `10px` a la derecha, y color `#a8321a`.'
+    repasa: [tipografia/subrayados-sombras-de-texto-y-letra-capital, selectores/pseudo-elementos]
+    pista: 'El margen, en una línea: `margin: 8px 10px 0 0`.'
+    inicio: |-
+      .entrada::first-letter {
+
+      }
+    solucion: |-
+      .entrada::first-letter {
+        float: left;
+        margin: 8px 10px 0 0;
+        color: #a8321a;
+        font-size: 3.5em;
+        line-height: 0.8;
+      }
+    elementos: ['.entrada::first-letter', .entrada]
+    propiedades: [float, font-size, color, margin-top, margin-right, line-height]
+    vistas: [normal]
+    bien: 'El adorno está en el CSS, donde le toca. El HTML sigue siendo un párrafo.'
+  - id: ingredientes
+    titulo: Una lista para ir marcando
+    explica:
+      - 'Los puntos se cambian por casillas dibujadas con `::before`. Son solo un adorno, así que su `content` va vacío.'
+      - 'La raya entre ingredientes ayuda a no saltarse ninguno.'
+    haz:
+      - '`.ingredientes`: sin puntos, sin relleno y sin margen.'
+      - 'Cada `li`: `8px` de relleno arriba y abajo, y un borde inferior de `1px`, `dashed` y `#d8a48f`.'
+      - 'Su `::before`: una pieza `inline-block` de `14px` por `14px`, con `12px` de margen a la derecha, borde de `2px` sólido `#a8321a` y esquinas de `4px`.'
+    repasa: [selectores/pseudo-elementos, tipografia/listas-contadores-y-comillas]
+    pista: 'Sin `content`, un `::before` no existe. Escribe `content: ""`.'
+    inicio: |-
+      .ingredientes {
+
+      }
+
+      .ingredientes li {
+
+      }
+
+      .ingredientes li::before {
+
+      }
+    solucion: |-
+      .ingredientes {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .ingredientes li {
+        padding: 8px 0;
+        border-bottom: 1px dashed #d8a48f;
+      }
+
+      .ingredientes li::before {
+        content: "";
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 12px;
+        border: 2px solid #a8321a;
+        border-radius: 4px;
+      }
+    elementos: [.ingredientes, '.ingredientes li::before', '.ingredientes li:nth-child(3)', .pasos]
+    propiedades: [list-style-type, width, height, margin-right, border-bottom-width, border-bottom-style, border-bottom-color, border-top-left-radius]
+    vistas: [normal, movil]
+    bien: 'En papel también servirá: se puede marcar con un lápiz.'
+  - id: pasos
+    titulo: Pasos con números grandes
+    explica:
+      - 'Los números de una lista ordenada casi no admiten estilo. Un contador, sí: el padre lo pone a cero, cada `li` suma uno y su `::before` lo escribe.'
+      - 'Para dejar sitio al número, el `li` lleva relleno a la izquierda, y el número vuelve atrás con un margen negativo.'
+    haz:
+      - '`.pasos`: sin marcas, sin relleno, sin margen, y pone a cero el contador `paso`.'
+      - 'Cada `li`: suma uno a `paso`, `48px` de relleno a la izquierda y `16px` de margen abajo.'
+      - 'Su `::before`: escribe el contador, flota a la izquierda y mide `32px` por `32px`, con `-48px` de margen a la izquierda.'
+      - 'El número: centrado, con interlineado `32px`, en un círculo `#04213f` con letra `white`, `system-ui` y `1rem`.'
+    repasa: [tipografia/listas-contadores-y-comillas]
+    pista: 'Las tres piezas son `counter-reset: paso`, `counter-increment: paso` y `content: counter(paso)`.'
+    inicio: |-
+      .pasos {
+
+      }
+
+      .pasos li {
+
+      }
+
+      .pasos li::before {
+
+      }
+    solucion: |-
+      .pasos {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: paso;
+      }
+
+      .pasos li {
+        margin-bottom: 16px;
+        padding-left: 48px;
+        counter-increment: paso;
+      }
+
+      .pasos li::before {
+        content: counter(paso);
+        float: left;
+        width: 32px;
+        height: 32px;
+        margin-left: -48px;
+        border-radius: 50%;
+        background: #04213f;
+        color: white;
+        font: 1rem/32px system-ui, sans-serif;
+        text-align: center;
+      }
+    elementos: [.pasos, '.pasos li::before', '.pasos li:nth-child(4)', .nota]
+    propiedades: [content, width, height, margin-left, background-color, color, text-align, line-height, border-top-left-radius]
+    vistas: [normal, movil]
+    bien: 'Si mañana añades un paso en medio, los números se corrigen solos.'
+  - id: nota
+    titulo: Un consejo que se distingue
+    explica:
+      - 'Un aviso dentro del texto no necesita gritar. Un fondo suave y una raya a un lado bastan, y la raya se sigue viendo si alguien no distingue el color.'
+    haz:
+      - '`.nota`: `24px` de margen arriba y abajo, y cero a los lados.'
+      - 'Relleno de `16px` y `20px`, fondo `#fff6d6` y un borde **solo a la izquierda** de `6px`, sólido y `#e0a100`.'
+    repasa: [la-caja/relleno-borde-y-margen]
+    pista: 'Un solo lado: `border-left`.'
+    inicio: |-
+      .nota {
+
+      }
+    solucion: |-
+      .nota {
+        margin: 24px 0;
+        padding: 16px 20px;
+        border-left: 6px solid #e0a100;
+        background: #fff6d6;
+      }
+    elementos: [.nota, .imprimir]
+    propiedades: [background-color, border-left-width, border-left-color, border-left-style, border-right-width]
+    vistas: [normal, movil]
+    bien: 'Color y forma: dos pistas, por si una falla.'
+  - id: papel
+    titulo: Y ahora, en papel
+    explica:
+      - 'En papel no hay menú que pulsar ni botón que sirva. Lo que hay es tinta que ahorrar.'
+      - 'Con `@media print` escribes reglas que solo valen al imprimir. Pulsa **En papel** para ver el resultado.'
+    haz:
+      - 'Todo dentro de `@media print`.'
+      - '`.menu` e `.imprimir` desaparecen.'
+      - 'El `body`, con fondo `white`.'
+      - '`.receta`: sin límite de ancho (`none`), sin relleno y con letra de `12pt`.'
+    repasa: [componentes-reales/estilos-para-imprimir, diseno-adaptable/media-queries-con-rangos]
+    pista: 'Puedes juntar los dos selectores con una coma: `.menu, .imprimir { display: none; }`.'
+    inicio: |-
+      @media print {
+
+      }
+    solucion: |-
+      @media print {
+        .menu,
+        .imprimir {
+          display: none;
+        }
+
+        body {
+          background: white;
+        }
+
+        .receta {
+          max-width: none;
+          padding: 0;
+          font-size: 12pt;
+        }
+      }
+    elementos: [body, .menu, .imprimir, .receta, .nota]
+    propiedades: [display, background-color, font-size]
+    vistas: [papel, normal]
+    bien: 'La misma página, dos formatos. Descárgala y pruébalo con Ctrl + P.'
+ideas:
+  - 'Evita que un paso se parta entre dos hojas con `break-inside: avoid`.'
+  - 'Tacha los ingredientes ya usados: una casilla de verdad y `:has(:checked)`.'
+  - 'Prueba otra pareja de letras para el título y el texto.'

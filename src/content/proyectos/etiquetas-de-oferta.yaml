@@ -1,0 +1,238 @@
+minutos: 35
+pregunta: 'Cinco etiquetas distintas. ¿Cinco bloques de CSS copiados y pegados? No: una sola pieza que cambia con variables.'
+html: |-
+  <ul class="ofertas">
+    <li class="etiqueta"><b class="precio">−20 %</b> <span class="nombre">Pan de molde</span></li>
+    <li class="etiqueta fruta"><b class="precio">2 × 1</b> <span class="nombre">Naranjas</span></li>
+    <li class="etiqueta cafe nueva"><b class="precio">6,50 €</b> <span class="nombre">Café de altura</span></li>
+    <li class="etiqueta grande"><b class="precio">−50 %</b> <span class="nombre">Solo hoy</span></li>
+    <li class="etiqueta fruta agotada"><b class="precio">3 × 2</b> <span class="nombre">Mangos</span></li>
+  </ul>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #ffe3da;
+    font: 16px/1.4 system-ui, sans-serif;
+  }
+
+  .ofertas { margin: 0; padding: 0; list-style: none; }
+vistas:
+  normal: { nombre: Computadora, ancho: 600, alto: 640 }
+  movil: { nombre: Teléfono, ancho: 300, alto: 640 }
+pasos:
+  - id: pieza
+    titulo: La pieza
+    explica:
+      - 'Todas comparten forma: redonda por la izquierda, donde irá el agujero, y casi recta por la derecha.'
+      - 'El color no se escribe en el fondo, sino en una **variable** que el fondo usa. Todavía no se nota la diferencia; en el paso siguiente, sí.'
+    haz:
+      - '`.etiqueta`: una variable `--color` que valga `#c62f10`, y el color de fondo sale de ella.'
+      - 'Como mucho `300px` de ancho y `16px` de margen solo abajo.'
+      - 'Relleno: `16px` arriba, `20px` a la derecha, `16px` abajo y `56px` a la izquierda.'
+      - 'Esquinas: `40px` las dos de la izquierda y `14px` las dos de la derecha. Letra `white`.'
+    repasa: [valores-unidades-y-variables/variables, la-caja/relleno-borde-y-margen]
+    pista: 'Usa `background-color: var(--color)`, no el atajo. Las esquinas van en el orden del reloj: `40px 14px 14px 40px`.'
+    inicio: |-
+      .etiqueta {
+        --color: #c62f10;
+
+      }
+    solucion: |-
+      .etiqueta {
+        --color: #c62f10;
+        max-width: 300px;
+        margin-bottom: 16px;
+        padding: 16px 20px 16px 56px;
+        border-radius: 40px 14px 14px 40px;
+        background-color: var(--color);
+        color: white;
+      }
+    elementos: [.etiqueta, .fruta, .agotada]
+    propiedades: [background-color, color, border-top-left-radius, border-top-right-radius, border-bottom-right-radius, border-bottom-left-radius]
+    vistas: [normal, movil]
+    pide: [{ patron: 'background(-color)?\s*:\s*var\(\s*--color', mensaje: 'El fondo tiene que salir de la variable: `var(--color)`.' }]
+    bien: 'Una variable es un hueco con nombre. Ahora se puede rellenar de otra forma.'
+  - id: versiones
+    titulo: Dos versiones, dos líneas
+    explica:
+      - 'Aquí está la gracia. Una versión no repite la forma ni el fondo: solo cambia el valor de `--color`.'
+    haz:
+      - '`.fruta`: `--color` vale `#0b7a68`.'
+      - '`.cafe`: `--color` vale `#3b5fd0`.'
+    repasa: [valores-unidades-y-variables/variables]
+    pista: 'Cada regla lleva una sola línea. No escribas `background` otra vez.'
+    inicio: |-
+      .fruta {
+
+      }
+
+      .cafe {
+
+      }
+    solucion: |-
+      .fruta {
+        --color: #0b7a68;
+      }
+
+      .cafe {
+        --color: #3b5fd0;
+      }
+    elementos: [.fruta, .cafe, .etiqueta]
+    propiedades: [background-color]
+    vistas: [normal]
+    prohibe: [{ patron: 'background', mensaje: 'Hazlo sin escribir `background`: basta con cambiar la variable.' }]
+    bien: 'Dos versiones en dos líneas. La décima costará lo mismo.'
+  - id: textos
+    titulo: Precio y nombre
+    explica:
+      - 'El precio manda. Va en `em`, que cuenta desde la letra de la etiqueta: si la etiqueta crece, el precio crece con ella. Lo vas a usar enseguida.'
+    haz:
+      - '`.precio`: en su propia línea, a `1.8em` y con interlineado `1.1`.'
+      - '`.nombre`: a `1.05em`.'
+    repasa: [valores-unidades-y-variables/px-em-y-rem]
+    pista: 'Un `<b>` va en la línea. Para que ocupe la suya, `display: block`.'
+    inicio: |-
+      .precio {
+
+      }
+
+      .nombre {
+
+      }
+    solucion: |-
+      .precio {
+        display: block;
+        font-size: 1.8em;
+        line-height: 1.1;
+      }
+
+      .nombre {
+        font-size: 1.05em;
+      }
+    elementos: [.precio, .nombre, .etiqueta]
+    propiedades: [font-size, line-height]
+    vistas: [normal]
+    pide: [{ patron: '[\d.]+em\b', mensaje: 'Usa `em`: lo vas a necesitar en el paso siguiente.' }]
+    bien: 'Con `em`, los textos dependen de su etiqueta y no de la página.'
+  - id: tamano
+    titulo: El tamaño, también con una variable
+    explica:
+      - 'Una variable puede ser un número suelto. Con `calc()` se multiplica por una medida.'
+    haz:
+      - 'En `.etiqueta`: una variable `--talla` que valga `1`, y la letra mide `1rem` por esa talla.'
+      - 'En `.grande`: `--talla` vale `1.4`.'
+    repasa: [valores-unidades-y-variables/calc-min-max-y-clamp, valores-unidades-y-variables/variables]
+    pista: '`font-size: calc(1rem * var(--talla))`. En una multiplicación, solo uno de los dos lleva unidad.'
+    inicio: |-
+      .etiqueta {
+        --talla: 1;
+
+      }
+
+      .grande {
+
+      }
+    solucion: |-
+      .etiqueta {
+        --talla: 1;
+        font-size: calc(1rem * var(--talla));
+      }
+
+      .grande {
+        --talla: 1.4;
+      }
+    elementos: [.grande, '.grande .precio', .etiqueta, .agotada]
+    propiedades: [font-size]
+    vistas: [normal, movil]
+    pide: [{ patron: 'var\(\s*--talla', mensaje: 'El tamaño tiene que salir de `var(--talla)`.' }]
+    bien: 'Una línea agranda la etiqueta entera, porque sus textos iban en `em`.'
+  - id: agujero
+    titulo: El agujero y el brillo
+    explica:
+      - 'Una caja admite varios fondos, separados por comas. El primero queda encima.'
+      - 'El agujero es un degradado radial con un corte seco, pintado del color de la página. El brillo es otro, lineal, que empieza transparente.'
+    haz:
+      - 'En `.etiqueta`, dos imágenes de fondo con `background-image`.'
+      - 'Primera: `radial-gradient(circle at 28px 50%, #ffe3da 8px, transparent 9px)`.'
+      - 'Segunda: `linear-gradient(100deg, transparent 60%, rgb(255 255 255 / 20%))`.'
+    repasa: [color-y-fondos/varios-fondos-recortes-y-bordes-con-imagen, color-y-fondos/degradados]
+    pista: 'Si escribes el atajo `background`, borras el `background-color` del primer paso. Con `background-image` conviven.'
+    inicio: |-
+      .etiqueta {
+
+      }
+    solucion: |-
+      .etiqueta {
+        background-image:
+          radial-gradient(circle at 28px 50%, #ffe3da 8px, transparent 9px),
+          linear-gradient(100deg, transparent 60%, rgb(255 255 255 / 20%));
+      }
+    elementos: [.etiqueta, .cafe]
+    propiedades: [background-image, background-color]
+    vistas: [normal]
+    bien: 'El color queda debajo de las dos imágenes, y cada versión conserva el suyo.'
+  - id: nueva
+    titulo: Un aviso de «Nuevo»
+    explica:
+      - 'El aviso sale del CSS con `::after`. Y su color se calcula: `color-mix()` mezcla el de la etiqueta con negro, así combina en todas las versiones.'
+    haz:
+      - '`.nueva::after`: escribe `Nuevo`, como `inline-block`, con `8px` de margen a la izquierda.'
+      - 'Relleno de `2px` y `10px`, y esquinas de `99px`.'
+      - 'Fondo: `color-mix(in srgb, var(--color) 60%, black)`.'
+    repasa: [selectores/pseudo-elementos, color-y-fondos/color-mix-y-colores-relativos]
+    pista: 'El texto va entre comillas: `content: "Nuevo"`.'
+    inicio: |-
+      .nueva::after {
+
+      }
+    solucion: |-
+      .nueva::after {
+        content: "Nuevo";
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 10px;
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--color) 60%, black);
+      }
+    elementos: ['.nueva::after', .nueva]
+    propiedades: [content, display, margin-left, padding-left, padding-top, background-color, border-top-left-radius]
+    vistas: [normal]
+    bien: 'El aviso usa la variable de su etiqueta: si cambia el color, cambia con ella.'
+  - id: agotada
+    titulo: La que ya no queda
+    explica:
+      - 'La última etiqueta lleva dos clases que quieren el color: `.fruta` y `.agotada`. Pesan lo mismo, así que gana **la que está escrita después**.'
+      - 'El gris solo no basta para decir «agotado». El precio tachado lo cuenta sin depender del color.'
+    haz:
+      - '`.agotada`: `--color` vale `#5b6675`.'
+      - 'El `.precio` que esté dentro de una `.agotada`: tachado con `line-through`.'
+    repasa: [cascada-especificidad-y-herencia/quien-gana, selectores/combinar]
+    pista: 'Un espacio entre dos selectores significa «dentro de»: `.agotada .precio`. No necesitas `!important`.'
+    inicio: |-
+      .agotada {
+
+      }
+
+      .agotada .precio {
+
+      }
+    solucion: |-
+      .agotada {
+        --color: #5b6675;
+      }
+
+      .agotada .precio {
+        text-decoration: line-through;
+      }
+    elementos: [.agotada, '.agotada .precio', .precio]
+    propiedades: [background-color, text-decoration-line]
+    vistas: [normal]
+    prohibe: [{ patron: '!important', mensaje: 'Aquí no hace falta `!important`: tu regla ya va después.' }]
+    bien: 'Esta es la cascada trabajando a tu favor: el orden decidió.'
+ideas:
+  - 'Inclina cada etiqueta un poco con `rotate` y una variable `--giro`.'
+  - 'Crea una versión `.dorada` con texto oscuro. ¿Qué variable te falta?'
+  - 'Haz que la talla dependa de la pantalla con `clamp()`.'

@@ -1,0 +1,297 @@
+minutos: 60
+pregunta: 'Nadie disfruta rellenando un formulario. Pero hay unos que ayudan y otros que riñen. ¿Dónde está la diferencia?'
+html: |-
+  <form class="registro">
+    <h1>Crea tu cuenta</h1>
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" autocomplete="name" value="Ana" required>
+      <p class="error" id="error-nombre">Escribe tu nombre.</p>
+    </div>
+    <div class="campo">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" name="correo" autocomplete="email" value="ana@" aria-describedby="error-correo" required>
+      <p class="error" id="error-correo">Falta lo que va después de la arroba. Por ejemplo: ana@correo.com.</p>
+    </div>
+    <div class="par">
+      <div class="campo"><label for="ciudad">Ciudad</label><input id="ciudad" name="ciudad" autocomplete="address-level2"></div>
+      <div class="campo"><label for="postal">Código postal</label><input id="postal" name="postal" inputmode="numeric" autocomplete="postal-code"></div>
+    </div>
+    <label class="acepto"><input type="checkbox" name="acepto"> <span>Quiero recibir una carta al mes. Nada más.</span></label>
+    <button class="crear">Crear cuenta</button>
+  </form>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    background: #d8f7f1;
+    color: #04213f;
+    font: 17px/1.5 system-ui, sans-serif;
+  }
+
+  h1, p { margin: 0; }
+  h1 { font-size: 1.8rem; line-height: 1.2; }
+vistas:
+  normal: { nombre: Computadora, ancho: 760, alto: 720 }
+  movil: { nombre: Teléfono, ancho: 340, alto: 720 }
+  foco: { nombre: Con el teclado, ancho: 760, alto: 720, simula: [foco], pon: { '#nombre, .crear': ._foco } }
+  tocado: { nombre: Ya rellenado, ancho: 760, alto: 720, simula: [tocado] }
+  encima: { nombre: Ratón encima, ancho: 760, alto: 720, simula: [encima], pon: { .crear: ._encima } }
+pasos:
+  - id: hoja
+    titulo: Una columna tranquila
+    explica:
+      - 'Un formulario se rellena de arriba abajo. Una sola columna, estrecha y con aire, se recorre sin pensar.'
+      - 'El hueco entre grupos lo pone `gap`, así ningún campo necesita sus propios márgenes.'
+    haz:
+      - '`.registro`: grid con `20px` de hueco, como mucho `460px` de ancho y centrado.'
+      - 'Relleno de `28px`, fondo `white` y esquinas de `24px`.'
+    repasa: [componentes-reales/formularios, flexbox/gap-y-margenes-automaticos]
+    pista: 'Para centrar algo con `max-width`: `margin-inline: auto`.'
+    inicio: |-
+      .registro {
+
+      }
+    solucion: |-
+      .registro {
+        display: grid;
+        gap: 20px;
+        max-width: 460px;
+        margin-inline: auto;
+        padding: 28px;
+        border-radius: 24px;
+        background: white;
+      }
+    elementos: [.registro, h1, .campo, .crear]
+    propiedades: [background-color, border-top-left-radius]
+    vistas: [normal, movil]
+    bien: 'El espacio agrupa: lo que está cerca se entiende junto.'
+  - id: campos
+    titulo: Campos que se tocan bien
+    explica:
+      - 'La etiqueta va encima de su campo y siempre a la vista. Un texto gris dentro del campo no la sustituye: desaparece al escribir.'
+      - 'Los campos no heredan la letra. Sin `font: inherit` salen en pequeño, y en un iPhone la página se amplía sola al tocarlos.'
+    haz:
+      - '`.campo`: grid con `6px` de hueco, y su `label` en `600`.'
+      - '`.campo input`: `100%` de ancho, al menos `48px` de alto, relleno de `10px` y `14px`, y la letra heredada.'
+      - 'Borde de `2px`, sólido y `#5b6b80`, con esquinas de `12px`.'
+    repasa: [componentes-reales/formularios, cascada-especificidad-y-herencia/herencia]
+    pista: 'Al menos `48px`: `min-height`, no `height`. Así crece si crece la letra.'
+    inicio: |-
+      .campo {
+
+      }
+
+      .campo label {
+
+      }
+
+      .campo input {
+
+      }
+    solucion: |-
+      .campo {
+        display: grid;
+        gap: 6px;
+      }
+
+      .campo label {
+        font-weight: 600;
+      }
+
+      .campo input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border: 2px solid #5b6b80;
+        border-radius: 12px;
+        font: inherit;
+      }
+    elementos: ['.campo', '.campo label', '#nombre', '#correo', .crear]
+    propiedades: [font-weight, font-size, border-top-width, border-top-color, border-top-left-radius]
+    vistas: [normal, movil]
+    bien: 'El borde contrasta con el blanco más de 3 a 1: el campo se ve sin buscarlo.'
+  - id: errores
+    titulo: Errores a su tiempo
+    explica:
+      - 'Hay formularios que te riñen antes de empezar a escribir. Eso hace `:invalid`: un campo vacío y obligatorio ya es inválido al abrir la página.'
+      - '`:user-invalid` espera a que la persona haya pasado por el campo. Y con `:has()`, el grupo enseña su mensaje.'
+    haz:
+      - '`.error`: escondido, de color `#b3261e` y tamaño `0.95rem`.'
+      - 'Un `input` que la persona dejó mal: borde `#b3261e`.'
+      - 'El `.campo` que tenga uno así: su `.error` se muestra como bloque.'
+    repasa: [selectores/formularios, selectores/has-el-selector-que-mira-hacia-dentro]
+    pista: 'La última regla: `.campo:has(input:user-invalid) .error`. Míralo en la vista **Ya rellenado**.'
+    inicio: |-
+      .error {
+
+      }
+
+      .campo input:user-invalid {
+
+      }
+
+      .campo:has(input:user-invalid) .error {
+
+      }
+    solucion: |-
+      .error {
+        display: none;
+        color: #b3261e;
+        font-size: 0.95rem;
+      }
+
+      .campo input:user-invalid {
+        border-color: #b3261e;
+      }
+
+      .campo:has(input:user-invalid) .error {
+        display: block;
+      }
+    elementos: ['#error-nombre', '#error-correo', '#correo', '#nombre', .crear]
+    propiedades: [display, color, font-size, border-top-color]
+    vistas: [tocado, normal]
+    pide: [{ patron: ':user-invalid', mensaje: 'Usa `:user-invalid`, que espera a que la persona termine.' }]
+    bien: 'El mensaje dice qué falta y cómo arreglarlo. «Campo no válido» no ayuda a nadie.'
+  - id: aciertos
+    titulo: Y también los aciertos
+    explica:
+      - 'Saber que un campo está bien quita dudas. Pero un borde verde no basta: hay quien no distingue el verde del rojo.'
+      - 'Un signo de verificación junto a la etiqueta lo dice con forma, no solo con color.'
+    haz:
+      - 'El `input` que la persona dejó bien y que sea obligatorio (`:required`): borde `#0b7a68`.'
+      - 'La `label` de ese `.campo` añade detrás un texto: un espacio y `✓`, de color `#0b7a68`.'
+    repasa: [accesibilidad/contraste-y-tamano-del-texto, selectores/pseudo-elementos]
+    pista: 'La pareja de `:user-invalid` es `:user-valid`. La segunda regla termina en `label::after`.'
+    inicio: |-
+      .campo input:required:user-valid {
+
+      }
+
+      .campo:has(input:required:user-valid) label::after {
+
+      }
+    solucion: |-
+      .campo input:required:user-valid {
+        border-color: #0b7a68;
+      }
+
+      .campo:has(input:required:user-valid) label::after {
+        content: " ✓";
+        color: #0b7a68;
+      }
+    elementos: ['#nombre', '#correo', 'label[for=nombre]::after', 'label[for=correo]::after', 'label[for=ciudad]::after']
+    propiedades: [border-top-color, content, color]
+    vistas: [tocado, normal]
+    bien: 'Los campos opcionales no presumen de estar bien: vacíos también valen.'
+  - id: par
+    titulo: Dos campos que van juntos
+    explica:
+      - 'La ciudad y el código postal son cortos y se piensan a la vez. Si hay sitio, comparten fila.'
+      - 'Aquí no importa la pantalla, sino el hueco del formulario. `auto-fit` lo resuelve sin preguntar nada.'
+    haz:
+      - '`.par`: grid con `20px` de hueco entre filas y `16px` entre columnas.'
+      - 'Columnas: `repeat(auto-fit, minmax(150px, 1fr))`.'
+    repasa: [diseno-adaptable/adaptar-sin-media-queries, grid/auto-fit-y-auto-fill]
+    pista: '`gap: 20px 16px`: primero filas, después columnas.'
+    inicio: |-
+      .par {
+
+      }
+    solucion: |-
+      .par {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px 16px;
+      }
+    elementos: [.par, '#ciudad', '#postal', .crear]
+    vistas: [normal, movil]
+    bien: 'En el teléfono, uno debajo de otro. En el mismo orden en que se leen.'
+  - id: casilla
+    titulo: La casilla
+    explica:
+      - 'La casilla está dentro de su `<label>`, así que se puede pulsar en el texto. Solo falta que tenga buen tamaño y combine.'
+      - '`accent-color` la pinta con tu color sin perder la casilla de verdad, que ya sabe usarse con el teclado.'
+    haz:
+      - '`.acepto`: flex, con `12px` de hueco y las piezas pegadas arriba.'
+      - 'Su `input`: `24px` por `24px`, sin margen, sin encogerse (`flex: none`) y con `accent-color` en `#0b7a68`.'
+    repasa: [componentes-reales/formularios, flexbox/flex-shrink]
+    pista: '«Pegadas arriba», en una fila: `align-items: start`.'
+    inicio: |-
+      .acepto {
+
+      }
+
+      .acepto input {
+
+      }
+    solucion: |-
+      .acepto {
+        display: flex;
+        align-items: start;
+        gap: 12px;
+      }
+
+      .acepto input {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        margin: 0;
+        accent-color: #0b7a68;
+      }
+    elementos: [.acepto, '.acepto input', '.acepto span']
+    propiedades: [accent-color]
+    vistas: [normal, movil]
+    bien: 'No viene marcada. Elegir por la otra persona no es ayudarla.'
+  - id: boton
+    titulo: El botón y el foco
+    explica:
+      - 'El botón dice lo que va a pasar: «Crear cuenta», no «Enviar». Ocupa todo el ancho y es lo único oscuro de la página.'
+      - 'Y el contorno del foco es el mismo en todas partes. Quien rellena con el teclado lo sigue de un campo a otro.'
+    haz:
+      - '`.crear`: al menos `52px` de alto, sin borde, esquinas de `99px`, fondo `#04213f` y letra `white`.'
+      - 'La letra, heredada y después en `700`. Con el ratón encima, fondo `#0b5c96`.'
+      - 'Cualquier `input` o `button` con el foco del teclado: contorno de `3px`, sólido y `#0b5cd6`, separado `3px`.'
+    repasa: [componentes-reales/botones-con-todos-sus-estados, accesibilidad/foco-visible]
+    pista: '`font: inherit` cambia también el grosor. Por eso `font-weight` va después. El último selector: `:is(input, button):focus-visible`.'
+    inicio: |-
+      .crear {
+
+      }
+
+      .crear:hover {
+
+      }
+
+      :is(input, button):focus-visible {
+
+      }
+    solucion: |-
+      .crear {
+        min-height: 52px;
+        border: 0;
+        border-radius: 99px;
+        background: #04213f;
+        color: white;
+        font: inherit;
+        font-weight: 700;
+      }
+
+      .crear:hover {
+        background: #0b5c96;
+      }
+
+      :is(input, button):focus-visible {
+        outline: 3px solid #0b5cd6;
+        outline-offset: 3px;
+      }
+    elementos: [.crear, '#nombre', '#correo', .registro]
+    propiedades: [background-color, color, font-weight, font-size, border-top-width, border-top-left-radius, outline-style, outline-color, outline-offset]
+    vistas: [normal, encima, foco]
+    bien: 'Suelta el ratón y rellénalo entero con Tab, espacio e Intro. Si puedes tú, puede cualquiera.'
+ideas:
+  - 'Añade un campo de contraseña con una lista de lo que falta.'
+  - 'Muestra arriba un resumen de los errores al enviar.'
+  - 'Pruébalo con la página ampliada al 200 %.'

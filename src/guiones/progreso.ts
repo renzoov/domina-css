@@ -22,4 +22,7 @@ export function importar(texto: string): boolean {
   } catch { return false; }
 }
 /** Borra todo el avance de este navegador. */
-export const borrar = () => guardar(vacio());
+export const borrar = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith(`${CLAVE}:proyecto:`)) localStorage.removeItem(k); } catch { /* sin almacenamiento */ } guardar(vacio()); };
+/** El CSS que el alumno lleva escrito en un proyecto, un texto por paso. */
+export function codigoDe(slug: string): (string | null)[] { try { const d = JSON.parse(localStorage.getItem(`${CLAVE}:proyecto:${slug}`) ?? '[]'); return Array.isArray(d) ? d.map((x) => (typeof x === 'string' ? x : null)) : []; } catch { return []; } }
+export function guardarCodigo(slug: string, textos: (string | null)[]) { try { localStorage.setItem(`${CLAVE}:proyecto:${slug}`, JSON.stringify(textos)); } catch { /* navegación privada */ } }

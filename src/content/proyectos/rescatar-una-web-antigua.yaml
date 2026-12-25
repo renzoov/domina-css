@@ -1,0 +1,314 @@
+minutos: 70
+pregunta: 'Funciona, pero nadie se atreve a tocarla. Tu misión: ordenar su CSS por dentro sin que se note por fuera.'
+entera: true
+html: |-
+  <div id="cabecera">
+    <b class="logo">Taller Ruiz</b>
+    <ul class="enlaces"><li><a href="#">Inicio</a></li><li><a href="#">Servicios</a></li><li><a href="#">Contacto</a></li></ul>
+  </div>
+  <div id="contenido">
+    <h1>Bicicletas como nuevas</h1>
+    <p class="entrada">Las limpiamos, las ajustamos y te las devolvemos en dos días.</p>
+    <div class="servicios">
+      <div class="servicio"><h2>Limpieza</h2><p>Cadena, piñones y frenos.</p><a class="boton" href="#">Pedir</a></div>
+      <div class="servicio"><h2>Ajuste</h2><p>Cambios y ruedas centradas.</p><a class="boton boton-rojo" href="#">Pedir</a></div>
+      <div class="servicio"><h2>Completo</h2><p>Las dos cosas y un repaso.</p><a class="boton" href="#">Pedir</a></div>
+    </div>
+    <p class="aviso">Cerramos en agosto. <a class="boton oculto" href="#">Aviso antiguo</a></p>
+  </div>
+base: ''
+vistas:
+  normal: { nombre: Computadora, ancho: 900, alto: 560 }
+  movil: { nombre: Teléfono, ancho: 360, alto: 760 }
+  encima: { nombre: Ratón encima, ancho: 900, alto: 560, simula: [encima], pon: { '.servicio:nth-child(2)': ._encima } }
+pasos:
+  - id: capas
+    titulo: Primero, las capas
+    explica:
+      - 'Esta página ya se ve bien. En cada paso te doy un trozo de su CSS viejo y tú lo escribes de nuevo. **Tiene que verse igual**: si algo se mueve, te aviso.'
+      - 'Su problema se llama `!important`. Alguien lo puso para ganar, otro lo puso para ganarle, y así doce años. Las capas lo arreglan de raíz: tú decides qué grupo manda.'
+    haz:
+      - 'En la primera línea, declara el orden: `@layer base, piezas, ajustes;`.'
+      - 'Mete estas dos reglas dentro de `@layer base { }`.'
+      - 'Quita todos los `!important`.'
+    repasa: [cascada-especificidad-y-herencia/capas, organizar-el-css/refactorizar-css-antiguo]
+    pista: 'La primera línea solo pone los nombres en orden, con punto y coma. Después abres `@layer base {` y dejas las reglas dentro.'
+    inicio: |-
+      * {
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      body {
+        background: #f2f5f8 !important;
+        color: #04213f !important;
+        font: 17px/1.5 system-ui, sans-serif !important;
+      }
+    solucion: |-
+      @layer base, piezas, ajustes;
+
+      @layer base {
+        * {
+          margin: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          background: #f2f5f8;
+          color: #04213f;
+          font: 17px/1.5 system-ui, sans-serif;
+        }
+      }
+    elementos: [body, .logo, h1, .entrada, .aviso]
+    propiedades: [background-color, color, font-size]
+    vistas: [normal, movil]
+    pide:
+      - { patron: '^\s*@layer\s+base\s*,\s*piezas\s*,\s*ajustes\s*;', mensaje: 'Falta la primera línea: `@layer base, piezas, ajustes;`.' }
+      - { patron: '@layer\s+base\s*\{', mensaje: 'Las reglas van dentro de `@layer base { }`.' }
+    prohibe: [{ patron: '!important', mensaje: 'Todavía queda algún `!important`.' }]
+    bien: 'Lo que está fuera de las capas gana a lo que está dentro. Por eso el resto, aún sin ordenar, sigue funcionando.'
+  - id: cabecera
+    titulo: La cabecera, sin flotar
+    explica:
+      - 'Así se hacían las barras: todo con `float`, y un truco al final para que la caja no se quedara sin alto. El truco tenía hasta nombre: *clearfix*.'
+      - 'Hoy son cuatro líneas de flexbox. Y de paso desaparece `#cabecera` del CSS: un `id` pesa tanto que obliga a los demás a gritar.'
+    haz:
+      - 'Dentro de `@layer piezas { }`, la misma cabecera con flex: una pieza en cada punta y centradas a lo alto.'
+      - 'Los enlaces, también con flex y `24px` de hueco.'
+      - 'Conserva los rellenos y los colores. Sin `float` y sin `#cabecera`: elige con `:has(> .logo)`.'
+    repasa: [flujo-y-posicion/float, flexbox/repartir-en-el-eje-principal]
+    pista: 'El selector `div:has(> .logo)` encuentra la cabecera por lo que tiene dentro. El alto lo fijan los `64px`: consérvalo como `min-height`.'
+    inicio: |-
+      #cabecera { height: 64px; padding: 0 24px; background: #04213f; color: white; }
+      #cabecera .logo { float: left; font-size: 20px; line-height: 64px; }
+      #cabecera ul { float: right; padding: 0; list-style: none; }
+      #cabecera ul li { float: left; margin-left: 24px !important; line-height: 64px; }
+      #cabecera ul li a { color: white !important; }
+      #cabecera:after { content: ""; display: table; clear: both; }
+    solucion: |-
+      @layer piezas {
+        div:has(> .logo) {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          min-height: 64px;
+          padding: 0 24px;
+          background: #04213f;
+          color: white;
+        }
+
+        .logo {
+          font-size: 20px;
+        }
+
+        .enlaces {
+          display: flex;
+          gap: 24px;
+          padding: 0;
+          list-style: none;
+        }
+
+        .enlaces a {
+          color: inherit;
+        }
+      }
+    elementos: ['#cabecera', '.enlaces li:nth-child(1) a', '.enlaces li:nth-child(3) a', h1]
+    propiedades: [background-color, color]
+    vistas: [normal]
+    pide: [{ patron: '@layer\s+piezas\s*\{', mensaje: 'Va dentro de `@layer piezas { }`.' }]
+    prohibe: [{ patron: '\bfloat\b|#cabecera|!important|clear\s*:', mensaje: 'Queda algo viejo: `float`, `clear`, `#cabecera` o `!important`.' }]
+    bien: 'Adiós al *clearfix*. Una caja flex siempre abraza a sus hijos.'
+  - id: servicios
+    titulo: Tres columnas de verdad
+    explica:
+      - 'Las tarjetas miden `31.333%` porque alguien restó a mano los márgenes. Y llevan un alto fijo: el día que un texto crezca, se saldrá.'
+      - 'Con grid, los márgenes son `gap`, la cuenta la hace el navegador y las tres se igualan solas.'
+    haz:
+      - 'Dentro de `@layer piezas { }`: `.servicios` es un grid con columnas `repeat(auto-fit, minmax(min(100%, 220px), 1fr))` y `24px` de hueco.'
+      - '`.servicio`: `20px` de relleno, fondo `white`, esquinas de `12px` y `position: relative`.'
+      - 'El bloque entero conserva su margen de `24px` arriba y abajo. Sin `float`, sin anchos y sin altos fijos.'
+      - 'Aquí sí cambia algo: las columnas se mueven unos píxeles, y en el teléfono dejan de ir apretadas.'
+    repasa: [flexbox-y-grid-en-la-practica/una-galeria-que-se-acomoda-sola, grid/auto-fit-y-auto-fill]
+    pista: 'El margen se escribe en `.servicios`: `margin-block: 24px`. En `.servicio` no queda ninguna medida, salvo el relleno.'
+    inicio: |-
+      .servicios { overflow: hidden; margin: 24px 0 !important; }
+      .servicios .servicio { float: left; position: relative; width: 31.333%; height: 170px; margin-right: 3% !important; padding: 20px; background: white; border-radius: 12px; }
+      .servicios .servicio:nth-child(3) { margin-right: 0 !important; }
+    solucion: |-
+      @layer piezas {
+        .servicios {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+          gap: 24px;
+          margin-block: 24px;
+        }
+
+        .servicio {
+          position: relative;
+          padding: 20px;
+          border-radius: 12px;
+          background: white;
+        }
+      }
+    elementos: [.servicios, .servicio, '.servicio:nth-child(2)', '.servicio:nth-child(3)', .aviso]
+    propiedades: [background-color, border-top-left-radius]
+    vistas: [normal, movil]
+    pide: [{ patron: '@layer\s+piezas\s*\{', mensaje: 'Va dentro de `@layer piezas { }`.' }]
+    prohibe: [{ patron: '\bfloat\b|!important|31\.3|[\s;{]height\s*:', mensaje: 'Queda algo viejo: `float`, `!important`, el `31.333%` o el alto fijo.' }]
+    bien: 'Ahora sí se adapta al teléfono. Es lo que pasa al quitar medidas puestas a mano.'
+  - id: botones
+    titulo: Un botón y su versión
+    explica:
+      - 'Mira el selector viejo: `div#contenido div.servicios div.servicio a.boton`. Para cambiarle el color al rojo hubo que escribir uno aún más largo, con `!important`.'
+      - 'Un botón es una pieza: una clase para la forma y una variable para el color.'
+    haz:
+      - 'Dentro de `@layer piezas { }`: `.boton`, con el mismo aspecto y el fondo en una variable `--color` que valga `#0b5c96`.'
+      - '`.boton-rojo` solo cambia `--color` a `#b3261e`.'
+      - 'Los selectores, de una sola clase.'
+    repasa: [cascada-especificidad-y-herencia/especificidad-sin-calculadora, arquitecturas-css/bem]
+    pista: 'Conserva `inline-block`, los `12px` de margen arriba y el relleno de `8px 20px`.'
+    inicio: |-
+      div#contenido div.servicios div.servicio a.boton,
+      div#contenido p.aviso a.boton { display: inline-block; margin-top: 12px !important; padding: 8px 20px; background: #0b5c96; border-radius: 99px; color: white; font-weight: bold; text-decoration: none; }
+      div#contenido div.servicios div.servicio a.boton.boton-rojo { background: #b3261e !important; }
+    solucion: |-
+      @layer piezas {
+        .boton {
+          --color: #0b5c96;
+          display: inline-block;
+          margin-top: 12px;
+          padding: 8px 20px;
+          border-radius: 99px;
+          background: var(--color);
+          color: white;
+          font-weight: bold;
+          text-decoration: none;
+        }
+
+        .boton-rojo {
+          --color: #b3261e;
+        }
+      }
+    elementos: [.boton, .boton-rojo, '.servicio:nth-child(3) .boton', .servicio]
+    propiedades: [background-color, color, font-weight, text-decoration-line, border-top-left-radius]
+    vistas: [normal, movil]
+    pide:
+      - { patron: '@layer\s+piezas\s*\{', mensaje: 'Va dentro de `@layer piezas { }`.' }
+      - { patron: 'var\(\s*--color', mensaje: 'El fondo tiene que salir de `var(--color)`.' }
+    prohibe: [{ patron: '#contenido|!important|div', mensaje: 'Elige solo por la clase: sin `div`, sin `#contenido` y sin `!important`.' }]
+    bien: 'De trece palabras a una. Y ahora otro botón cuesta una línea.'
+  - id: textos
+    titulo: Los colores repetidos
+    explica:
+      - 'El mismo gris aparece escrito de tres maneras: `#5b6675`, `#5B6675` y `rgb(91, 102, 117)`. Si mañana cambia, alguien se olvidará de una.'
+      - 'Con variables, el valor se escribe una vez y los demás lo llaman por su nombre.'
+    haz:
+      - 'En `@layer base { }`, dentro de `:root`: `--suave` vale `#5b6675` y `--espacio` vale `24px`.'
+      - 'En `@layer piezas { }`: las reglas de abajo, usando las dos variables y sin `#contenido`.'
+      - 'Elige el contenedor con `div:has(> .servicios)`.'
+    repasa: [organizar-el-css/tokens-de-diseno-y-temas, valores-unidades-y-variables/variables]
+    pista: 'Puedes volver a abrir una capa que ya existe: lo nuevo se añade a ella. `.entrada, .servicio p, .aviso` comparten color.'
+    inicio: |-
+      #contenido { max-width: 960px; margin: 0 auto !important; padding: 24px; }
+      #contenido h1 { font-size: 32px; line-height: 1.2; }
+      #contenido p.entrada { color: #5b6675; }
+      #contenido div.servicio p { color: #5B6675; }
+      #contenido div.servicio h2 { font-size: 20px; }
+      #contenido p.aviso { color: rgb(91, 102, 117); }
+    solucion: |-
+      @layer base {
+        :root {
+          --suave: #5b6675;
+          --espacio: 24px;
+        }
+
+        h1 {
+          font-size: 32px;
+          line-height: 1.2;
+        }
+
+        h2 {
+          font-size: 20px;
+        }
+      }
+
+      @layer piezas {
+        div:has(> .servicios) {
+          max-width: 960px;
+          margin: 0 auto;
+          padding: var(--espacio);
+        }
+
+        .entrada,
+        .servicio p,
+        .aviso {
+          color: var(--suave);
+        }
+      }
+    elementos: ['#contenido', h1, h2, .entrada, '.servicio p', .aviso]
+    propiedades: [color, font-size]
+    vistas: [normal, movil]
+    pide:
+      - { patron: 'var\(\s*--suave', mensaje: 'El gris tiene que salir de `var(--suave)`.' }
+      - { patron: 'var\(\s*--espacio', mensaje: 'El relleno tiene que salir de `var(--espacio)`.' }
+    prohibe: [{ patron: '#contenido|!important', mensaje: 'Quita `#contenido` y `!important`.' }]
+    bien: 'Los títulos bajan a la base: son la norma, no la excepción.'
+  - id: movimiento
+    titulo: Un movimiento que no pesa
+    explica:
+      - 'Al pasar el ratón, la tarjeta sube seis píxeles. Lo hacía cambiando `top`, y eso obliga al navegador a recolocar la página en cada fotograma. Además, `transition: all` vigila todas las propiedades.'
+      - '`translate` hace el mismo movimiento sin recolocar nada.'
+    haz:
+      - 'Dentro de `@layer piezas { }`: `.servicio` con una transición de `0.2s` **solo** para `translate`.'
+      - 'Con el ratón encima, `translate` de `0` y `-6px`.'
+      - 'Sin `top` y sin `all`.'
+    repasa: [rendimiento/animar-sin-trabar-la-pagina, como-dibuja-el-navegador/que-cuesta-cada-propiedad]
+    pista: '`transition: translate 0.2s` y, en `:hover`, `translate: 0 -6px`.'
+    inicio: |-
+      .servicios .servicio { top: 0; transition: all 0.2s; }
+      .servicios .servicio:hover { top: -6px; }
+    solucion: |-
+      @layer piezas {
+        .servicio {
+          transition: translate 0.2s;
+        }
+
+        .servicio:hover {
+          translate: 0 -6px;
+        }
+      }
+    elementos: ['.servicio:nth-child(1)', '.servicio:nth-child(2)', .aviso]
+    vistas: [encima, normal]
+    pide:
+      - { patron: '@layer\s+piezas\s*\{', mensaje: 'Va dentro de `@layer piezas { }`.' }
+      - { patron: 'transition[\w-]*\s*:[^;}]*translate', mensaje: 'La transición tiene que nombrar `translate`.' }
+      - { patron: '[{;]\s*translate\s*:', mensaje: 'Muévela con `translate`.' }
+    prohibe: [{ patron: '[{;\s]top\s*:|\ball\b', mensaje: 'Todavía queda `top` o `transition: all`.' }]
+    bien: 'Se ve igual, y en un teléfono modesto se nota.'
+  - id: ajustes
+    titulo: El último !important
+    explica:
+      - '`.oculto` esconde cosas y tiene que ganar siempre, también a `.boton`. Antes solo lo conseguía con `!important`.'
+      - 'Ahora hay una capa para eso. `ajustes` se declaró la última, así que gana a `piezas` aunque su selector pese lo mismo o menos.'
+    haz:
+      - 'Mete `.oculto` en `@layer ajustes { }`, sin `!important`.'
+    repasa: [cascada-especificidad-y-herencia/capas, cascada-especificidad-y-herencia/important-y-cuando-se-justifica]
+    pista: 'Son tres líneas. Lo difícil ya lo hiciste en el primer paso, al poner el orden.'
+    inicio: |-
+      .oculto { display: none !important; }
+    solucion: |-
+      @layer ajustes {
+        .oculto {
+          display: none;
+        }
+      }
+    elementos: [.oculto, .aviso, .boton]
+    propiedades: [display]
+    vistas: [normal, movil]
+    pide: [{ patron: '@layer\s+ajustes\s*\{', mensaje: 'Va dentro de `@layer ajustes { }`.' }]
+    prohibe: [{ patron: '!important', mensaje: 'Este es el último `!important`. Quítalo.' }]
+    bien: 'Ni un `!important` en toda la hoja. Y quien llegue después sabrá dónde poner cada cosa.'
+ideas:
+  - 'Cambia los `id` del HTML por etiquetas: `<header>`, `<nav>` y `<main>`.'
+  - 'Añade el tema oscuro. Con variables es un rato; antes, una semana.'
+  - 'Busca CSS sin usar con la pestaña Coverage de las DevTools.'

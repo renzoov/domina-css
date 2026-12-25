@@ -86,5 +86,6 @@ export class Marco {
   explicar = (que: Que, propiedad: string) => this.#pedir<Explicacion | null>('explicar', { que, propiedad });
   encender = (selector: string) => this.#pedir<{ error?: true; caminos: number[][] }>('encender', { selector });
   dibujar = (capas: Dibujo[] | null) => this.#pedir<null>('dibujar', { capas });
-  medir = (elementos: Que[], propiedades: string[]) => this.#pedir<(Medida | null)[]>('medir', { elementos, propiedades });
+  /** Con `tamano`, espera a que el marco mida eso antes de medir. */
+  medir = (elementos: Que[], propiedades: string[], tamano?: { ancho: number; alto: number }) => this.#pedir<(Medida | null)[]>('medir', { elementos, propiedades, ...tamano });
 }

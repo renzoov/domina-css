@@ -134,11 +134,17 @@
   const conEstilos = async () => {
     for (let i = 0; i < 150 && !getComputedStyle(document.body).display; i++) await new Promise((bien) => { setTimeout(bien, 20); });
   };
+  const conTamano = async (ancho, alto) => {
+    const falta = () => innerWidth !== ancho || innerHeight !== alto || [...document.images].some((m) => !m.complete);
+    for (let i = 0; i < 125 && falta(); i++) await new Promise((bien) => { setTimeout(bien, 20); });
+  };
   let turno = Promise.resolve();
   const atiende = async ({ id, orden, datos }) => {
     let respuesta;
     try {
       if (orden !== 'poner' && orden !== 'encender') await conEstilos();
+      // El cambio de tamaño del marco llega por otro camino que las órdenes: se espera a tenerlo y a las imágenes
+      if (datos?.ancho) await conTamano(datos.ancho, datos.alto);
       respuesta = { id, valor: ordenes[orden](datos ?? {}) ?? null };
     } catch (error) {
       respuesta = { id, error: String(error) };

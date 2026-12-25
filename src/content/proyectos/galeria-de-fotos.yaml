@@ -1,0 +1,274 @@
+minutos: 45
+pregunta: 'Ocho fotos: unas altas, otras anchas, otras cuadradas. ¿Cómo encajan sin huecos y sin deformar ninguna?'
+html: |-
+  <ul class="galeria">
+    <li class="foto grande"><a href="#"><img src="/proyectos/playa.svg" alt="Playa de arena clara"><span class="pie">Playa</span></a></li>
+    <li class="foto"><a href="#"><img src="/proyectos/bosque.svg" alt="Colinas verdes"><span class="pie">Bosque</span></a></li>
+    <li class="foto alta"><a href="#"><img src="/proyectos/atardecer.svg" alt="Montañas al atardecer"><span class="pie">Atardecer</span></a></li>
+    <li class="foto"><a href="#"><img src="/proyectos/isla.svg" alt="Isla al sol"><span class="pie">Isla</span></a></li>
+    <li class="foto ancha"><a href="#"><img src="/proyectos/valle.svg" alt="Valle rosado"><span class="pie">Valle</span></a></li>
+    <li class="foto"><a href="#"><img src="/proyectos/nieve.svg" alt="Montañas nevadas"><span class="pie">Nieve</span></a></li>
+    <li class="foto"><a href="#"><img src="/proyectos/desierto.svg" alt="Dunas del desierto"><span class="pie">Desierto</span></a></li>
+    <li class="foto ancha"><a href="#"><img src="/proyectos/noche.svg" alt="Montañas de noche"><span class="pie">Noche</span></a></li>
+  </ul>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #fff3c4;
+    color: #04213f;
+    font: 17px/1.4 system-ui, sans-serif;
+  }
+
+  .galeria { margin: 0; padding: 0; list-style: none; }
+  .foto a { color: inherit; }
+vistas:
+  normal: { nombre: Computadora, ancho: 1100, alto: 400 }
+  movil: { nombre: Teléfono, ancho: 360, alto: 720 }
+  encima: { nombre: Ratón encima, ancho: 1100, alto: 400, simula: [encima], pon: { '.grande, .grande a': ._encima } }
+  foco: { nombre: Con el teclado, ancho: 1100, alto: 400, simula: [foco], pon: { '.ancha a': ._foco } }
+pasos:
+  - id: cuadricula
+    titulo: La cuadrícula
+    explica:
+      - 'Aquí las columnas no se cuentan: se dice cuánto debe medir cada una como mínimo y grid pone las que quepan.'
+      - 'Las filas las crea el navegador según hacen falta. `grid-auto-rows` les da el alto a todas.'
+    haz:
+      - '`.galeria`: grid con `12px` de hueco.'
+      - 'Tantas columnas como quepan (`auto-fill`), de `140px` como mínimo y `1fr` como máximo.'
+      - 'Las filas automáticas, de `150px`.'
+    repasa: [grid/auto-fit-y-auto-fill, grid/la-cuadricula-implicita]
+    pista: '`grid-template-columns: repeat(auto-fill, minmax(140px, 1fr))`. De momento las fotos se salen: es el paso siguiente.'
+    inicio: |-
+      .galeria {
+
+      }
+    solucion: |-
+      .galeria {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        grid-auto-rows: 150px;
+        gap: 12px;
+      }
+    elementos: [.galeria, '.foto:nth-child(2)', '.foto:nth-child(8)']
+    vistas: [normal, movil]
+    bien: 'La cuadrícula ya está, aunque las fotos la ignoren todavía.'
+  - id: encajar
+    titulo: Fotos que llenan su hueco
+    explica:
+      - 'Una foto trae su propio tamaño. Si le das el ancho y el alto de la celda, se estira y se deforma.'
+      - '`object-fit: cover` conserva la proporción: llena el hueco y recorta lo que sobra.'
+    haz:
+      - '`.foto`: esquinas de `16px` y sin que nada se salga.'
+      - 'Su enlace, `.foto a`: un bloque del `100%` de alto.'
+      - 'Su `img`: un bloque del `100%` de ancho y de alto, con `cover`.'
+    repasa: [diseno-adaptable/imagenes-adaptables-y-object-fit, la-caja/desbordamiento]
+    pista: 'El `100%` de alto de la imagen se mide contra el enlace. Por eso el enlace también necesita su alto.'
+    inicio: |-
+      .foto {
+
+      }
+
+      .foto a {
+
+      }
+
+      .foto img {
+
+      }
+    solucion: |-
+      .foto {
+        overflow: hidden;
+        border-radius: 16px;
+      }
+
+      .foto a {
+        display: block;
+        height: 100%;
+      }
+
+      .foto img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    elementos: [.foto, '.foto a', '.foto img', '.foto:nth-child(3) img']
+    propiedades: [object-fit, border-top-left-radius, overflow-x]
+    vistas: [normal, movil]
+    bien: 'Altas, anchas y cuadradas: todas llenan su celda sin aplastarse.'
+  - id: tamanos
+    titulo: Unas más grandes que otras
+    explica:
+      - 'Una galería con todas las fotos iguales no tiene protagonista. Con `span`, una foto ocupa varias columnas o filas.'
+      - 'Al crecer dejan agujeros. `dense` da permiso a grid para volver atrás y llenarlos con las pequeñas.'
+    haz:
+      - '`.ancha` ocupa dos columnas; `.alta`, dos filas; y `.grande`, dos y dos.'
+      - '`.galeria`: `grid-auto-flow: dense`.'
+    repasa: [grid/colocar-por-lineas-y-con-span, grid/grid-auto-flow-y-dense]
+    pista: '`grid-column: span 2` y `grid-row: span 2`. Puedes juntar selectores: `.ancha, .grande`.'
+    inicio: |-
+      .galeria {
+
+      }
+
+      .ancha {
+
+      }
+
+      .alta {
+
+      }
+
+      .grande {
+
+      }
+    solucion: |-
+      .galeria {
+        grid-auto-flow: dense;
+      }
+
+      .ancha {
+        grid-column: span 2;
+      }
+
+      .alta {
+        grid-row: span 2;
+      }
+
+      .grande {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+    elementos: [.galeria, .grande, .alta, .ancha, '.foto:nth-child(6)', '.foto:nth-child(7)', '.foto:nth-child(8)']
+    propiedades: [grid-auto-flow]
+    vistas: [normal, movil]
+    bien: '`dense` cambia el orden que se ve, no el del teclado. En una galería no importa; en unos pasos numerados, sí.'
+  - id: pie
+    titulo: El nombre, sobre la foto
+    explica:
+      - 'Letra blanca sobre una foto clara no se lee. Un degradado oscuro detrás del texto lo arregla, y casi no se nota.'
+      - 'El pie se coloca con `position: absolute`, así que alguien tiene que ser su referencia: `.foto`.'
+    haz:
+      - '`.foto`: posición `relative`.'
+      - '`.pie`: absoluto, pegado abajo y a los dos lados (`0`).'
+      - 'Relleno de `32px` arriba, `14px` a los lados y `10px` abajo. Letra `white` en `700`.'
+      - 'Fondo: `linear-gradient(transparent, rgb(0 0 0 / 80%))`.'
+    repasa: [flujo-y-posicion/relative-y-absolute, color-y-fondos/degradados]
+    pista: '`inset: auto 0 0` deja libre el lado de arriba y pega los otros tres.'
+    inicio: |-
+      .foto {
+
+      }
+
+      .pie {
+
+      }
+    solucion: |-
+      .foto {
+        position: relative;
+      }
+
+      .pie {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 32px 14px 10px;
+        background: linear-gradient(transparent, rgb(0 0 0 / 80%));
+        color: white;
+        font-weight: 700;
+      }
+    elementos: [.pie, '.ancha .pie', '.foto:nth-child(7) .pie']
+    propiedades: [background-image, color, font-weight]
+    vistas: [normal, movil]
+    bien: 'Pon una foto blanca y sigue leyéndose. Ese era el examen.'
+  - id: acercar
+    titulo: Acercarse al mirar
+    explica:
+      - 'Al pasar el ratón, la foto crece dentro de su marco. No invade a las vecinas porque `.foto` recorta lo que se sale.'
+      - 'La transición va en la foto quieta: así también es suave al salir.'
+    haz:
+      - '`.foto img`: transición de `0.4s` para `scale` y `filter`.'
+      - 'Con el ratón sobre `.foto`, su `img` crece a `1.08` y se satura a `1.3`.'
+    repasa: [transformaciones-y-transiciones/transiciones, efectos-visuales/filtros-y-backdrop-filter]
+    pista: 'El ratón está sobre `.foto`, pero cambia la `img`: `.foto:hover img`. El filtro es `saturate(1.3)`.'
+    inicio: |-
+      .foto img {
+
+      }
+
+      .foto:hover img {
+
+      }
+    solucion: |-
+      .foto img {
+        transition: scale 0.4s, filter 0.4s;
+      }
+
+      .foto:hover img {
+        scale: 1.08;
+        filter: saturate(1.3);
+      }
+    elementos: ['.grande img', '.alta img', .grande]
+    propiedades: [scale, filter]
+    vistas: [normal, encima]
+    pide: [{ patron: 'transition[\w-]*\s*:', mensaje: 'Falta la `transition` en `.foto img`.' }]
+    bien: 'Solo se mueven `scale` y `filter`: la cuadrícula no se entera.'
+  - id: apagar
+    titulo: Las demás, en gris
+    explica:
+      - 'Para que una foto destaque, apaga las otras. `:has()` permite preguntarle a la galería: «¿tienes algún enlace con el ratón encima?».'
+      - 'Si la respuesta es sí, cambian las que **no** lo tienen.'
+    haz:
+      - 'Cuando `.galeria` tenga un enlace con el ratón encima, la `img` de cada `.foto` que no lo tenga: `grayscale(1)` y opacidad de `0.6`.'
+    repasa: [selectores/has-el-selector-que-mira-hacia-dentro, selectores/is-where-y-not]
+    pista: 'Se lee de izquierda a derecha: `.galeria:has(a:hover) .foto:not(:hover) img`.'
+    inicio: |-
+      .galeria:has(a:hover) .foto:not(:hover) img {
+
+      }
+    solucion: |-
+      .galeria:has(a:hover) .foto:not(:hover) img {
+        filter: grayscale(1);
+        opacity: 0.6;
+      }
+    elementos: ['.grande img', '.alta img', '.ancha img']
+    propiedades: [filter, opacity]
+    vistas: [encima, normal]
+    bien: 'Hace unos años esto pedía JavaScript. Ahora es un selector.'
+  - id: teclado
+    titulo: También con el teclado
+    explica:
+      - 'Cada foto es un enlace, así que recibe el foco con Tab. Pero `.foto` recorta lo que se sale y el contorno del navegador queda cortado.'
+      - 'Quien no se recorta a sí misma es `.foto`. Por eso el contorno va en ella, y `:has()` la avisa de que su enlace tiene el foco.'
+    haz:
+      - 'La `.foto` que tenga un enlace con el foco del teclado: contorno de `4px`, sólido y `#0b5cd6`, separado `2px`.'
+      - 'El enlace con el foco, sin contorno propio: `outline: none`.'
+    repasa: [accesibilidad/foco-visible, selectores/has-el-selector-que-mira-hacia-dentro]
+    pista: 'Otra vez `:has()`: `.foto:has(a:focus-visible)`. El contorno de `.foto` no se recorta a sí mismo.'
+    inicio: |-
+      .foto:has(a:focus-visible) {
+
+      }
+
+      .foto a:focus-visible {
+
+      }
+    solucion: |-
+      .foto:has(a:focus-visible) {
+        outline: 4px solid #0b5cd6;
+        outline-offset: 2px;
+      }
+
+      .foto a:focus-visible {
+        outline: none;
+      }
+    elementos: [.ancha, '.ancha a', .grande]
+    propiedades: [outline-style, outline-color, outline-offset]
+    vistas: [foco, normal]
+    bien: '`outline: none` solo se perdona cuando pones otra señal en su lugar. Aquí la hay.'
+ideas:
+  - 'Abre la foto en grande con `popover` o `<dialog>`.'
+  - 'Respeta a quien pide menos movimiento: sin `scale`, solo el cambio de color.'
+  - 'Haz una versión de mampostería con `columns`.'

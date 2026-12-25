@@ -1,0 +1,324 @@
+minutos: 45
+pregunta: 'En la computadora, una fila. En el teléfono, un botón que abre un panel. ¿Se puede hacer sin una sola línea de JavaScript?'
+html: |-
+  <header class="barra">
+    <a class="logo" href="#">La Ola</a>
+    <input class="boton" type="checkbox" aria-label="Abrir el menú">
+    <nav class="menu">
+      <ul>
+        <li><a href="#" aria-current="page">Inicio</a></li>
+        <li><a href="#">Clases</a></li>
+        <li><a href="#">Precios</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="texto">
+    <h1>Aprende a surfear</h1>
+    <p>Clases para todas las edades, con tablas y trajes incluidos.</p>
+    <p>Empezamos en la arena, seguimos en la orilla y terminamos de pie sobre una ola pequeña. Nadie entra solo al agua.</p>
+    <p>Hay grupos cada mañana, de lunes a sábado. Si llueve, también: ya vas a estar mojado.</p>
+    <p>Trae toalla, agua y ganas. Lo demás lo ponemos nosotros.</p>
+  </main>
+base: |-
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #eef6fb;
+    color: #04213f;
+    font: 17px/1.6 system-ui, sans-serif;
+  }
+
+  .texto { max-width: 60ch; padding: 24px; }
+
+  .logo {
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  /* El botón es una casilla de verdad, dibujada con tres rayas */
+  .boton {
+    appearance: none;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 12px;
+    background: linear-gradient(white 0 0) 50% 15px / 24px 3px no-repeat, linear-gradient(white 0 0) 50% 50% / 24px 3px no-repeat, linear-gradient(white 0 0) 50% 30px / 24px 3px no-repeat;
+    cursor: pointer;
+  }
+vistas:
+  normal: { nombre: Computadora, ancho: 900, alto: 460 }
+  movil: { nombre: Teléfono, ancho: 360, alto: 460 }
+  abierto: { nombre: Teléfono abierto, ancho: 360, alto: 460, pon: { .boton: checked } }
+  encima: { nombre: Ratón encima, ancho: 900, alto: 460, simula: [encima], pon: { 'li:nth-child(2) a': ._encima } }
+  foco: { nombre: Con el teclado, ancho: 900, alto: 460, simula: [foco], pon: { 'li:nth-child(3) a': ._foco } }
+  calma: { nombre: Menos movimiento, ancho: 360, alto: 460, simula: [calma] }
+pasos:
+  - id: barra
+    titulo: La barra
+    explica:
+      - 'Una barra es el caso perfecto de flexbox: varias piezas en una fila, cada una con su tamaño, centradas a lo alto.'
+      - 'No le des un alto fijo. Con relleno, la barra crece si crece la letra.'
+    haz:
+      - '`.barra`: un contenedor flex, con sus hijos centrados a lo alto y `24px` de hueco.'
+      - 'Relleno de `10px` arriba y abajo y `24px` a los lados. Fondo `#04213f`.'
+    repasa: [flexbox/la-idea, flexbox-y-grid-en-la-practica/una-barra-superior-que-no-se-rompe]
+    pista: 'A lo alto, en una fila, es el eje cruzado: `align-items`.'
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 10px 24px;
+        background: #04213f;
+      }
+    elementos: [.barra, .logo, .boton, .menu]
+    propiedades: [background-color]
+    vistas: [normal]
+    bien: 'Logo, botón y menú ya comparten fila. El botón sobra en la computadora: lo resolvemos luego.'
+  - id: fila
+    titulo: Los enlaces, en fila y al final
+    explica:
+      - 'El menú es una lista, y dentro hay otro contenedor flex. Un `gap` separa los enlaces sin dejar aire en las puntas.'
+      - 'Para mandar el menú al final basta un margen automático: se queda con todo el espacio libre.'
+    haz:
+      - '`.menu`: margen automático a la izquierda.'
+      - '`.menu ul`: en fila, con `6px` de hueco, sin margen, sin relleno y sin puntos.'
+    repasa: [flexbox/gap-y-margenes-automaticos]
+    pista: 'El margen automático va en `.menu`, que es hijo de la barra. La lista está un nivel más adentro.'
+    inicio: |-
+      .menu {
+
+      }
+
+      .menu ul {
+
+      }
+    solucion: |-
+      .menu {
+        margin-left: auto;
+      }
+
+      .menu ul {
+        display: flex;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+    elementos: [.menu, '.menu ul', '.menu li:nth-child(4)', .barra]
+    propiedades: [list-style-type]
+    vistas: [normal]
+    bien: 'Un margen automático en un hijo flex empuja. Es más claro que inventar un hueco.'
+  - id: enlaces
+    titulo: Enlaces fáciles de acertar
+    explica:
+      - 'Un enlace en línea solo se puede pulsar justo sobre las letras. Con `display: block` y relleno, toda la pastilla responde.'
+      - 'La página en la que estás se marca con `aria-current`, y el CSS la elige por ese atributo. Así el aspecto y lo que oye un lector de pantalla nunca se contradicen.'
+    haz:
+      - '`.menu a`: un bloque con relleno de `10px` y `16px`, esquinas de `99px`, letra `white` y sin subrayado.'
+      - 'El que tenga `aria-current`: fondo `#0b5c96`.'
+      - 'Con el ratón encima: fondo `#ffdc5a` y letra `#04213f`.'
+    repasa: [selectores/atributos, selectores/estados]
+    pista: 'Se puede elegir por un atributo sin decir su valor: `.menu a[aria-current]`.'
+    inicio: |-
+      .menu a {
+
+      }
+
+      .menu a[aria-current] {
+
+      }
+
+      .menu a:hover {
+
+      }
+    solucion: |-
+      .menu a {
+        display: block;
+        padding: 10px 16px;
+        border-radius: 99px;
+        color: white;
+        text-decoration: none;
+      }
+
+      .menu a[aria-current] {
+        background: #0b5c96;
+      }
+
+      .menu a:hover {
+        background: #ffdc5a;
+        color: #04213f;
+      }
+    elementos: ['.menu a', '.menu li:nth-child(2) a', '.menu li:nth-child(4) a']
+    propiedades: [background-color, color, text-decoration-line, border-top-left-radius]
+    vistas: [normal, encima]
+    bien: 'Más de 44 píxeles de alto: cómodo para un dedo y para un ratón.'
+  - id: pegada
+    titulo: Que no se vaya al bajar
+    explica:
+      - 'Con `position: sticky`, la barra ocupa su sitio como siempre y, al bajar, se queda pegada arriba. No tapa nada, porque nunca salió del flujo.'
+      - 'Necesita saber a qué distancia pegarse. Sin `top`, no hace nada.'
+    haz:
+      - '`.barra`: pegajosa, a `0` de arriba.'
+      - 'Con `z-index` de `1`, para que el contenido pase por detrás.'
+    repasa: [flujo-y-posicion/fixed-y-sticky-y-por-que-a-veces-no-se-pega]
+    pista: 'Tres líneas: `position`, `top` y `z-index`.'
+    inicio: |-
+      .barra {
+
+      }
+    solucion: |-
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+    elementos: [.barra, .texto]
+    propiedades: [position, top, z-index]
+    vistas: [normal]
+    bien: 'Baja dentro del resultado y compruébalo: la barra te sigue.'
+  - id: telefono
+    titulo: El teléfono
+    explica:
+      - 'En pantalla ancha el botón sobra. En la estrecha, el menú se separa de la fila y se convierte en un panel que cuelga de la barra.'
+      - 'La barra ya es `sticky`, así que sirve de referencia: `position: absolute` se mide desde ella.'
+    haz:
+      - 'Fuera de la media query: `.boton` no se muestra.'
+      - 'Dentro de `@media (width < 640px)`: `.boton` es un bloque con margen automático a la izquierda.'
+      - '`.menu`: absoluto, a `100%` de arriba y a `0` de los dos lados, con `16px` de relleno y fondo `#04213f`.'
+      - '`.menu ul`: en columna.'
+    repasa: [diseno-adaptable/media-queries-con-rangos, flujo-y-posicion/relative-y-absolute]
+    pista: 'Los lados caben en una línea: `inset: 100% 0 auto`. El tercer valor es el de abajo.'
+    inicio: |-
+      .boton {
+
+      }
+
+      @media (width < 640px) {
+        .boton {
+
+        }
+
+        .menu {
+
+        }
+
+        .menu ul {
+
+        }
+      }
+    solucion: |-
+      .boton {
+        display: none;
+      }
+
+      @media (width < 640px) {
+        .boton {
+          display: block;
+          margin-left: auto;
+        }
+
+        .menu {
+          position: absolute;
+          inset: 100% 0 auto;
+          padding: 16px;
+          background: #04213f;
+        }
+
+        .menu ul {
+          flex-direction: column;
+        }
+      }
+    elementos: [.boton, .menu, '.menu ul', '.menu li:nth-child(4)', .barra]
+    propiedades: [display, background-color]
+    vistas: [movil, normal]
+    bien: 'El HTML no cambió: es la misma lista, colocada de dos formas.'
+  - id: abrir
+    titulo: Abrir y cerrar
+    explica:
+      - 'El botón es una casilla. Cuando está marcada, `.boton:checked ~ .menu` elige el menú que viene detrás de ella.'
+      - 'Cerrado, el panel no solo es transparente: con `visibility: hidden` tampoco recibe el foco del teclado. Y a diferencia de `display`, `visibility` sabe esperar a que termine la transición.'
+    haz:
+      - 'Todo dentro de `@media (width < 640px)`.'
+      - '`.menu` cerrado: `opacity: 0`, `visibility: hidden` y desplazado `-12px` hacia arriba con `translate`.'
+      - '`.menu` abierto: opacidad `1`, visible y desplazamiento `0`.'
+      - 'Una `transition` de `0.25s` para las tres propiedades.'
+    repasa: [transformaciones-y-transiciones/transiciones, la-caja/desaparecer]
+    pista: '`translate` recibe primero lo horizontal: `translate: 0 -12px`. La transición va en el estado cerrado, y así vale para abrir y para cerrar.'
+    inicio: |-
+      @media (width < 640px) {
+        .menu {
+
+        }
+
+        .boton:checked ~ .menu {
+
+        }
+      }
+    solucion: |-
+      @media (width < 640px) {
+        .menu {
+          visibility: hidden;
+          opacity: 0;
+          translate: 0 -12px;
+          transition: opacity 0.25s, translate 0.25s, visibility 0.25s;
+        }
+
+        .boton:checked ~ .menu {
+          visibility: visible;
+          opacity: 1;
+          translate: 0;
+        }
+      }
+    elementos: [.menu, '.menu li:nth-child(2)']
+    propiedades: [visibility, opacity]
+    vistas: [movil, abierto, normal]
+    pide: [{ patron: 'transition[\w-]*\s*:', mensaje: 'Añade la `transition` en el `.menu` cerrado.' }]
+    bien: 'Pulsa las tres rayas en la vista **Teléfono**: se abre y se cierra sin JavaScript.'
+  - id: cuidado
+    titulo: Teclado y movimiento
+    explica:
+      - 'Quedan dos detalles que casi nadie ve y que a algunas personas les cambian la página.'
+      - 'Quien usa el teclado necesita ver dónde está. Y quien pidió menos movimiento en su sistema no quiere que nada se deslice.'
+    haz:
+      - 'Los enlaces del menú y el botón, con el foco del teclado: contorno de `3px`, sólido y `#ffdc5a`, separado `2px`.'
+      - 'Dentro de `@media (prefers-reduced-motion: reduce)`: el `.menu`, sin transición.'
+    repasa: [accesibilidad/foco-visible, accesibilidad/movimiento-reducido]
+    pista: 'Puedes juntar los dos con una coma: `.menu a:focus-visible, .boton:focus-visible`. Quitar una transición es `transition: none`.'
+    inicio: |-
+      .menu a:focus-visible,
+      .boton:focus-visible {
+
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+
+      }
+    solucion: |-
+      .menu a:focus-visible,
+      .boton:focus-visible {
+        outline: 3px solid #ffdc5a;
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .menu {
+          transition: none;
+        }
+      }
+    elementos: ['.menu li:nth-child(3) a', .menu]
+    propiedades: [outline-style, outline-color, outline-offset, transition-duration]
+    vistas: [foco, calma]
+    bien: 'Va después de la transición, y por eso la anula. El orden vuelve a contar.'
+ideas:
+  - 'Convierte las tres rayas en una cruz cuando el menú está abierto.'
+  - 'Haz lo mismo con un `<button>` y `popover`: se cierra al pulsar fuera y con Escape.'
+  - 'Añade una sombra a la barra solo cuando la página ya bajó.'
