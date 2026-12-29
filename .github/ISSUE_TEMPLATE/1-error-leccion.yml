@@ -46,5 +46,5 @@ body:
     id: navegador
     attributes:
       label: Navegador y dispositivo
-      description: Opcional, pero ayuda mucho: en CSS el resultado puede cambiar de un navegador a otro.
+      description: "Opcional, pero ayuda mucho: en CSS el resultado puede cambiar de un navegador a otro."
       placeholder: Chrome en Windows, Safari en iPhone…
